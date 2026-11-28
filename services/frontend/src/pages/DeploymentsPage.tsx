@@ -4,8 +4,10 @@
  * tools: the app is automatic first, so this is an overview for
  * administration and history, not a to-do list.
  *
- * A move is not a row of its own but how a deployment started: the Moved
- * from column (rows.ts). Status is quiet: only Suspicious (the app doubts
+ * A move is not a row of its own but how a deployment started (rows.ts).
+ * The table does not show it: the deployment's panel does, with the map,
+ * and the Moved filter lists the deployments that started with one. Status
+ * is quiet: only Suspicious (the app doubts
  * the deployment) and Corrected (a person set it) show a pill. To do and
  * a card's Details link here, with the right filter or panel.
  *
@@ -23,7 +25,7 @@ import { deploymentKeys, deploymentsApi } from '../api/deployments';
 import { sitesApi } from '../api/sites';
 import { DeploymentStatus } from '../components/deployments/DeploymentStatus';
 import { DeploymentSheet } from '../components/deployments/DeploymentSheet';
-import { cameraLabel, dayLabel, daysOverlap, metresLabel, siteLabel } from '../components/deployments/format';
+import { cameraLabel, dayLabel, daysOverlap, siteLabel } from '../components/deployments/format';
 import { deploymentRows, type DeploymentRow } from '../components/deployments/rows';
 import { UnnamedSiteChip } from '../components/sites/UnnamedSiteChip';
 import { Card, CardContent } from '../components/ui/Card';
@@ -36,7 +38,7 @@ import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } fro
 import { DEPLOYMENT_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
 
-type Column = 'camera' | 'site' | 'first' | 'last' | 'photos' | 'from' | 'status';
+type Column = 'camera' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
 const FILTER_SCHEMA: FilterSchema = {
   camera: 'string',
@@ -60,15 +62,13 @@ const MOVED_OPTIONS = [
 
 const statusOrder = (row: DeploymentRow) => (row.suspicious ? 0 : row.corrected ? 1 : 2);
 
-// Null sorts last either way: one that did not move has no Moved from. An
-// open deployment (no end) sorts as the latest last day: "now".
-const SORT: Record<Column, (row: DeploymentRow) => string | number | null> = {
+// An open deployment (no end) sorts as the latest last day: "now".
+const SORT: Record<Column, (row: DeploymentRow) => string | number> = {
   camera: (row) => row.deployment.camera_label ?? '',
   site: (row) => row.deployment.site_name ?? '',
   first: (row) => row.deployment.start_at,
   last: (row) => row.deployment.end_at ?? '9999',
   photos: (row) => row.deployment.image_count,
-  from: (row) => row.previous?.site_name ?? null,
   status: statusOrder,
 };
 
@@ -89,11 +89,11 @@ const SiteCell: React.FC<{ name: string | null }> = ({ name }) =>
     </span>
   );
 
-// A fixed layout: the short columns get a set width, the three text
-// columns (camera, site, moved from; undefined here) share the rest, and
+// A fixed layout: the short columns get a set width, the two text
+// columns (camera and site; undefined here) share the rest, and
 // long text is cut to fit. Every row is one line. Below the minimum width
 // the table scrolls sideways instead.
-const COLUMN_WIDTHS = [undefined, undefined, '8.5rem', '8.5rem', '5.5rem', undefined, '8rem'];
+const COLUMN_WIDTHS = [undefined, undefined, '8.5rem', '8.5rem', '5.5rem', '8rem'];
 
 export const DeploymentsPage: React.FC = () => {
   const { selectedProject, canAdminCurrentProject: canAdmin } = useProject();
@@ -151,9 +151,8 @@ export const DeploymentsPage: React.FC = () => {
     const siteNames = new Map<string, string>();
     for (const row of rows) {
       cameras.set(String(row.deployment.camera_id), cameraOf(row));
-      for (const d of [row.deployment, row.previous]) {
-        if (d?.site_id != null) siteNames.set(String(d.site_id), d.site_name ?? '');
-      }
+      const d = row.deployment;
+      if (d.site_id != null) siteNames.set(String(d.site_id), d.site_name ?? '');
     }
     const sorted = (m: Map<string, string>) =>
       [...m.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }));
@@ -171,8 +170,7 @@ export const DeploymentsPage: React.FC = () => {
   const shown = useMemo(() => {
     const matches = rows.filter(({ deployment: d, previous, suspicious, corrected }) =>
       (!f.camera || String(d.camera_id) === f.camera) &&
-      // A site matches where the camera stood and where it came from.
-      (!f.site || String(d.site_id) === f.site || String(previous?.site_id) === f.site) &&
+      (!f.site || String(d.site_id) === f.site) &&
       (!f.status || (f.status === 'suspicious' ? suspicious : corrected)) &&
       (!f.moved || (f.moved === 'yes') === !!previous) &&
       // Days in the range: the deployment's period overlaps it.
@@ -180,8 +178,7 @@ export const DeploymentsPage: React.FC = () => {
         daysOverlap(d.start_date, d.end_date, f.from || '0000-01-01', f.to || null)));
     const value = SORT[sort.column ?? 'first'];
     const sign = sort.direction === 'asc' ? 1 : -1;
-    const compare = (va: string | number | null, vb: string | number | null) => {
-      if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1;
+    const compare = (va: string | number, vb: string | number) => {
       if (typeof va === 'number' && typeof vb === 'number') return sign * (va - vb);
       return sign * String(va).localeCompare(String(vb), undefined, { sensitivity: 'base' });
     };
@@ -243,7 +240,7 @@ export const DeploymentsPage: React.FC = () => {
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[60rem]">
+              <Table className="table-fixed min-w-[48rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
@@ -254,14 +251,13 @@ export const DeploymentsPage: React.FC = () => {
                     {header('First day', 'first')}
                     {header('Last day', 'last')}
                     {header('Photos', 'photos')}
-                    {header('Moved from', 'from')}
                     {header('Status', 'status')}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                         No deployments match your filters.
                       </TableCell>
                     </TableRow>
@@ -279,16 +275,6 @@ export const DeploymentsPage: React.FC = () => {
                         <TableCell className="whitespace-nowrap">{d.start_date ? dayLabel(d.start_date) : '-'}</TableCell>
                         <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : 'now'}</TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">{d.image_count.toLocaleString()}</TableCell>
-                        <TableCell>
-                          {row.previous && (
-                            <span className="flex min-w-0 items-center gap-2">
-                              <span className="min-w-0"><SiteCell name={row.previous.site_name} /></span>
-                              {row.distanceM !== undefined && (
-                                <span className="shrink-0 text-muted-foreground tabular-nums">{metresLabel(row.distanceM)}</span>
-                              )}
-                            </span>
-                          )}
-                        </TableCell>
                         <TableCell className="whitespace-nowrap">
                           <DeploymentStatus row={row} />
                         </TableCell>

@@ -760,11 +760,12 @@ deployment started.
     covers part of its days (`covers`, also used by the cards).
   - The key is the camera and the start (`rowKey`), which come from the
     photos, not the row id, which a rebuild may change.
-- **Table:** Camera, Site, First day, Last day, Photos, Moved from, Status.
+- **Table:** Camera, Site, First day, Last day, Photos, Status. No Moved
+  from column (removed 28 November 2026): it was empty for most rows and
+  told half of a move; the panel shows both directions.
   One line per row, long names cut with the full text on hover. Status is
   quiet: a pill for Suspicious and Corrected only (`DeploymentStatus`,
-  shared with the card). Shared `FilterBar`: camera, site (where it stood
-  or where it came from), status, date (the period overlaps the range),
+  shared with the card). Shared `FilterBar`: camera, site (where it stood), status, date (the period overlaps the range),
   and Moved under More. Newest first until a header sorts, so rows stay
   put. No checkboxes and no bulk actions: nothing has to be answered, so
   there is nothing to answer in bulk.
