@@ -71,7 +71,7 @@ function whatWasSet(changes: string[] | null): string {
 
 function setBy(c: Correction): string {
   if (c.source === 'upload') return 'Set by an upload';
-  if (c.source === 'carried_over') return 'Kept from before the update';
+  if (c.source === 'carried_over') return 'Site set by hand before the update';
   const when = dayLabel(c.created_at.slice(0, 10));
   const what = whatWasSet(c.changes);
   const verb = what ? `${what} set` : 'Set';

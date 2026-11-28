@@ -63,7 +63,7 @@ export interface Correction {
   site_name: string;
   from_date: string; // YYYY-MM-DD
   until_date: string | null; // the last day, null = still there
-  // 'person', 'upload' or 'carried_over' (kept from before the update)
+  // 'person', 'upload' or 'carried_over' (set by hand before the update that brought corrections)
   source: string;
   created_by: string | null; // email, null when the account is gone
   created_at: string;

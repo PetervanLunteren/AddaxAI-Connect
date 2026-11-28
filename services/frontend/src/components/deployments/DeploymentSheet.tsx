@@ -17,21 +17,21 @@
  * - Moved from and Moved to, when it did;
  * - the photos that tell whether a move is real: the last one at the old
  *   site next to the first one here (or its first two photos);
- * - links to its photos in Images and in Curation.
+ * - buttons to its photos in Images and in Curation.
  *
  * Nobody has to answer anything; a person fixes a deployment with Edit.
  */
 import React, { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CardSim, Check, Loader2, Undo2, X } from 'lucide-react';
+import { CardSim, Check, ListChecks, Images, Loader2, Undo2, X } from 'lucide-react';
 import {
   deploymentKeys, deploymentsApi, invalidateDeployments, type DeploymentListItem, type DeploymentPhoto,
 } from '../../api/deployments';
-import { imageHref } from '../../lib/panel-links';
+import { curationHref, imageHref, imagesHref, type PhotoSet } from '../../lib/panel-links';
 import { errorDetail } from '../../lib/utils';
 import { formatDateTime } from '../../utils/datetime';
 import { AuthenticatedImage } from '../AuthenticatedImage';
-import { Button } from '../ui/Button';
+import { Button, buttonVariants } from '../ui/Button';
 import { DetailRow } from '../ui/DetailRow';
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '../ui/Sheet';
 import { useToast } from '../ui/Toaster';
@@ -40,7 +40,6 @@ import { DeploymentCards } from './DeploymentCards';
 import { DeploymentStatus } from './DeploymentStatus';
 import { DeploymentsMap, type MapArrow } from './DeploymentsMap';
 import { cameraLabel, dayLabel, metresLabel, placeName, siteLabel } from './format';
-import { PhotoLinks } from './PhotoLinks';
 import { SUSPICIOUS_REASON, type DeploymentRow } from './rows';
 
 interface Props {
@@ -58,6 +57,7 @@ const moveLabel = (site: DeploymentListItem, day: string | null, distanceM: numb
 export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClose }) => {
   const d = row.deployment;
   const { previous, next } = row;
+  const photos: PhotoSet = { cameraId: d.camera_id, firstDay: d.start_date, lastDay: d.end_date };
 
   // From site to site, so an arrow meets the two magenta markers.
   const arrows: MapArrow[] = useMemo(() => {
@@ -134,12 +134,18 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
 
           <Photos projectId={projectId} row={row} />
 
-          <p className="text-sm text-muted-foreground">
-            <PhotoLinks
-              projectId={projectId}
-              photos={{ cameraId: d.camera_id, firstDay: d.start_date, lastDay: d.end_date }}
-            />
-          </p>
+          {/* The panel's actions, as buttons like the site panel's. In a new
+              tab, as the same links in the Edit form (PhotoLinks). */}
+          <div className="grid grid-cols-2 gap-2">
+            <a href={imagesHref(projectId, photos)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
+              <Images className="h-4 w-4 mr-2" />
+              Show in Images
+            </a>
+            <a href={curationHref(projectId, photos)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
+              <ListChecks className="h-4 w-4 mr-2" />
+              Open in Curation
+            </a>
+          </div>
         </SheetBody>
       </SheetContent>
     </Sheet>
