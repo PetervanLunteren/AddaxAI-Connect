@@ -45,6 +45,14 @@ function metresBetween(a: DeploymentListItem, b: DeploymentListItem): number | u
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * A correction a person made in this app, with Edit, Set site or Wrong.
+ * Only those count as Corrected and show on a card with Undo; what an
+ * upload set or the update carried over is how the app knows the history,
+ * and is changed with Edit like anything else.
+ */
+export const byPerson = (c: Correction) => c.source === 'person';
+
 export const rowKey = (cameraId: number, startAt: string) => `${cameraId}@${startAt}`;
 
 /**
@@ -56,8 +64,8 @@ export const covers = (c: Correction, cameraId: number, startDate: string | null
 
 /**
  * Every deployment of the project, newest first. `corrections` are the
- * project's corrections in force; only those a person made count, not the
- * ones an upload set or the update carried over: nobody decided those.
+ * project's corrections in force; only those a person made count
+ * (byPerson).
  */
 export function deploymentRows(deployments: DeploymentListItem[], corrections: Correction[] = []): DeploymentRow[] {
   const byCamera = new Map<number, DeploymentListItem[]>();
@@ -66,7 +74,7 @@ export function deploymentRows(deployments: DeploymentListItem[], corrections: C
     list.push(d);
     byCamera.set(d.camera_id, list);
   }
-  const people = corrections.filter((c) => c.source === 'person');
+  const people = corrections.filter(byPerson);
   const rows: DeploymentRow[] = [];
   for (const list of byCamera.values()) {
     list.sort((a, b) => a.start_at.localeCompare(b.start_at));

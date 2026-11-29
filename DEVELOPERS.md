@@ -835,7 +835,11 @@ deployment started.
   Deployments page), the Suspicious marker of the Deployments page
   (`deploymentRows` on the same cached list) and each correction
   on the card it made, "Last day set by … on date" with Undo (matched by
-  camera and days; a card the app placed shows nothing). A new line on a
+  camera and days). Only corrections a person made in this app show,
+  the rule of the Corrected status (`byPerson` in `rows.ts`): a card the
+  app placed, an upload set or the update carried over shows nothing
+  (29 November 2026), since Undo there would take the site from photos
+  nobody meant to touch. Those are changed with Edit. A new line on a
   card goes in `DeploymentCards`, so every panel gets it.
 - **Edit deployment.** A deployment is a camera, a
   site and a period, and Edit deployment (`SetDeploymentDialog`) shows just

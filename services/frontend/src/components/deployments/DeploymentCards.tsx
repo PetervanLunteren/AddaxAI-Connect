@@ -11,10 +11,12 @@
  * - Suspicious uses the Deployments page's rows (deploymentRows) on the
  *   same cached list, so card and page agree; the question is answered in
  *   the deployment's panel.
- * - A correction belongs to the cards of its camera whose days it covers.
- *   Undo takes back the whole edit: a correction is one fact about one
- *   period, so its parts cannot be undone apart. Cards the app placed show
- *   no line.
+ * - A correction a person made (byPerson in rows.ts, the rule of the
+ *   Corrected status) belongs to the cards of its camera whose days it
+ *   covers. Undo takes back the whole edit: a correction is one fact about
+ *   one period, so its parts cannot be undone apart. Cards the app placed,
+ *   an upload set or the update carried over show no line: Undo there
+ *   would take the site from photos nobody meant to touch.
  *
  * Edit, Details, Undo and Suspicious are for project admins (the endpoints
  * and the Deployments page are);
@@ -31,7 +33,7 @@ import { useToast } from '../ui/Toaster';
 import { errorDetail } from '../../lib/utils';
 import { DeploymentStatus } from './DeploymentStatus';
 import { dayLabel, today } from './format';
-import { covers, deploymentRows, type DeploymentRow } from './rows';
+import { byPerson, covers, deploymentRows, type DeploymentRow } from './rows';
 import { SetDeploymentDialog } from './SetDeploymentDialog';
 
 /** One deployment, as both panels have it. */
@@ -70,8 +72,6 @@ function whatWasSet(changes: string[] | null): string {
 }
 
 function setBy(c: Correction): string {
-  if (c.source === 'upload') return 'Set by an upload';
-  if (c.source === 'carried_over') return 'Site set by hand before the update';
   const when = dayLabel(c.created_at.slice(0, 10));
   const what = whatWasSet(c.changes);
   const verb = what ? `${what} set` : 'Set';
@@ -129,7 +129,7 @@ export const DeploymentCards: React.FC<Props> = ({
   const footer = (item: JourneyItem) => {
     const d = byId.get(item.id)!;
     const row = inOwnPanel ? undefined : suspicious.get(d.id);
-    const mine = corrections.filter((c) => covers(c, d.cameraId, d.startDate, d.endDate));
+    const mine = corrections.filter((c) => byPerson(c) && covers(c, d.cameraId, d.startDate, d.endDate));
     return (
       <>
         {row && (
