@@ -16,13 +16,13 @@ GPS is noisy, more so under trees. On five servers with about 219,000 photos, mo
 
 ## Where you see deployments
 
-Open a camera on the Cameras page and go to its Deployments tab to see every place it stood, oldest first. Open a site on the Sites page and go to its Deployments tab to see the cameras there now, and under "Earlier here" the ones that stood there before. The Deployments page under Admin tools lists every deployment of the project in one table, with filters for camera, site, status and date, and under More whether it moved. A deployment always shows as the same card: its site, camera, period and number of photos, each a link to what it names. A card a person set also says who set it and when. For a project admin, Details on a card opens that deployment on the Deployments page.
+Open a camera on the Cameras page and go to its Deployments tab to see every place it stood, oldest first. Open a site on the Sites page and go to its Deployments tab to see the cameras there now, and under "Earlier here" the ones that stood there before. The Deployments page under Admin tools lists every deployment of the project in one table: site, camera, first and last day, trap-days, photos and status, with filters for site, camera, status and date, and under More whether it moved. Trap-days count from the first day to the last photo, or to the last day when someone set it, the same as in the statistics. A deployment always shows as the same card: its site, camera, period and number of photos, each a link to what it names. A card a person set also says who set it and when. For a project admin, Details on a card opens that deployment on the Deployments page.
 
 ![Deployment cards in the camera panel](https://github.com/user-attachments/assets/ede95215-eeed-45cb-b795-87559f3e0f2f)
 
 *The Deployments tab of a camera, after a split. Each card says who set it, with Undo.*
 
-On the Deployments page, click a row to open the deployment in a panel, as on the Sites and Cameras pages. It shows the card, a map with an arrow from the site the camera came from and one to the site it went to, and the day and distance of each move. Under the map is the last photo at the old site next to the first photo at the new one, which usually tells you straight away whether the camera really moved. "Show in Images" and "Open in Curation" open the deployment's photos in a new tab.
+On the Deployments page, click a row to open the deployment in a panel, as on the Sites and Cameras pages. It shows the card, a map with an arrow from the site the camera came from and one to the site it went to, and the day and distance of each move. Under the map is the last photo at the old site next to the first photo at the new one, which usually tells you straight away whether the camera really moved. Open in Curation opens its photos in a new tab, where you can hide or delete them, for example test photos.
 
 ![A deployment that moved](https://github.com/user-attachments/assets/fb6510c8-83c3-4e1a-b474-d09dea1207f4)
 
@@ -30,7 +30,7 @@ On the Deployments page, click a row to open the deployment in a panel, as on th
 
 ## Correcting a deployment
 
-Click Edit on a card. The form holds the site, the first day and the last day. Next to it, Now shows the deployment as it is, and After saving shows what saving will make of it. Under Now, "Show in Images" opens the deployment's photos in a new tab, for example to find the day a camera was moved, and "Open in Curation" opens them where you can delete photos. Days you leave out go back to the app, which places them from the GPS again. Undo on a card takes a correction back, and the app then places those days from the GPS again too.
+Click Edit on a card. The form holds the site, the first day and the last day. Next to it, Now shows the deployment as it is, and After saving shows what saving will make of it. Days you leave out go back to the app, which places them from the GPS again. Undo on a card takes a correction back, and the app then places those days from the GPS again too.
 
 ![Edit deployment with a split](https://github.com/user-attachments/assets/a4fea7b2-658c-4515-b744-a31a6a12d001)
 

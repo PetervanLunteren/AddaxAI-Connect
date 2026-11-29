@@ -760,12 +760,16 @@ deployment started.
     covers part of its days (`covers`, also used by the cards).
   - The key is the camera and the start (`rowKey`), which come from the
     photos, not the row id, which a rebuild may change.
-- **Table:** Camera, Site, First day, Last day, Photos, Status. No Moved
-  from column (removed 28 November 2026): it was empty for most rows and
-  told half of a move; the panel shows both directions.
+- **Table:** Site, Camera, First day, Last day, Trap-days, Photos, Status:
+  where, what, when, how long, how much, in the order of the card.
+  Trap-days come from the server (`trap_days` on the list, `days_sql` in
+  `shared/effort.py`), so the table and the statistics give the same
+  number; the browser never subtracts days. No Moved from column (removed
+  28 November 2026): it was empty for most rows and told half of a move;
+  the panel shows both directions.
   One line per row, long names cut with the full text on hover. Status is
   quiet: a pill for Suspicious and Corrected only (`DeploymentStatus`,
-  shared with the card). Shared `FilterBar`: camera, site (where it stood), status, date (the period overlaps the range),
+  shared with the card). Shared `FilterBar`: site (where it stood), camera, status, date (the period overlaps the range),
   and Moved under More. Newest first until a header sorts, so rows stay
   put. No checkboxes and no bulk actions: nothing has to be answered, so
   there is nothing to answer in bulk.
@@ -779,8 +783,8 @@ deployment started.
   and back draws two curves); Moved from and Moved to with day and
   distance (`previous` and `next` of the row); the last photo at the old
   site next to the first one here, or the first two photos
-  (`GET .../deployments/{id}/thumbnails`); links to its photos in Images
-  and Curation (`PhotoLinks`).
+  (`GET .../deployments/{id}/thumbnails`); Open in Curation. No Show in
+  Images: the photo count on the card opens the same page.
   The page holds the key of the open row and reads the row fresh. An Edit
   or an Undo can move a deployment's start and with it its key; the row
   is gone then, and the page closes the panel with a message.
@@ -1128,10 +1132,11 @@ deployment in the camera panel). The rule for those photos:
   sees these photos (`site_image_clause` fails closed).
 - **Images** and **Curation** take `site_id=none` for these photos
   (`image_site_filter` in `utils/site_scope.py`); for a viewer with a site
-  list "none" matches nothing. The Edit and Add deployment form and a
-  camera's "photos have no site yet" line link to both pages with the
-  right filters (`PhotoLinks`, `imagesHref` and `curationHref` in
-  `lib/panel-links.ts`). Other site filters have no "none": on the server they are
+  list "none" matches nothing. A camera's "photos have no site yet"
+  line links to both pages with the right filters (`imagesHref` and
+  `curationHref` in `lib/panel-links.ts`). The Edit and Add deployment
+  form has no links (removed 29 November 2026): it is about site and
+  days, and it is opened from a card or that line, which have them. Other site filters have no "none": on the server they are
   hand-written SQL in about ten places, and the views need a place anyway.
 - **The trend** asks the daily trend helpers for `placed_only`, because it
   divides by trap effort, which only knows deployments.

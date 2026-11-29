@@ -17,17 +17,18 @@
  * - Moved from and Moved to, when it did;
  * - the photos that tell whether a move is real: the last one at the old
  *   site next to the first one here (or its first two photos);
- * - buttons to its photos in Images and in Curation.
+ * - Open in Curation, to hide or delete its photos. The card's photo count
+ *   opens them in Images.
  *
  * Nobody has to answer anything; a person fixes a deployment with Edit.
  */
 import React, { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CardSim, Check, ListChecks, Images, Loader2, Undo2, X } from 'lucide-react';
+import { CardSim, Check, ListChecks, Loader2, Undo2, X } from 'lucide-react';
 import {
   deploymentKeys, deploymentsApi, invalidateDeployments, type DeploymentListItem, type DeploymentPhoto,
 } from '../../api/deployments';
-import { curationHref, imageHref, imagesHref, type PhotoSet } from '../../lib/panel-links';
+import { curationHref, imageHref, type PhotoSet } from '../../lib/panel-links';
 import { errorDetail } from '../../lib/utils';
 import { formatDateTime } from '../../utils/datetime';
 import { AuthenticatedImage } from '../AuthenticatedImage';
@@ -134,13 +135,9 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
 
           <Photos projectId={projectId} row={row} />
 
-          {/* The panel's actions, as buttons like the site panel's. In a new
-              tab, as the same links in the Edit form (PhotoLinks). */}
+          {/* Cleaning up its photos (test photos, for example), in a new tab.
+              The card's photo count opens them in Images. */}
           <div className="grid grid-cols-2 gap-2">
-            <a href={imagesHref(projectId, photos)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
-              <Images className="h-4 w-4 mr-2" />
-              Show in Images
-            </a>
             <a href={curationHref(projectId, photos)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
               <ListChecks className="h-4 w-4 mr-2" />
               Open in Curation

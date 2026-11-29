@@ -11,14 +11,16 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, MapPinPlus } from 'lucide-react';
 import { camerasApi } from '../api/cameras';
+import { curationHref, imagesHref, type PhotoSet } from '../lib/panel-links';
 import type { Camera } from '../api/types';
 import { deploymentKeys } from '../api/deployments';
 import { DeploymentCards } from './deployments/DeploymentCards';
 import { dayLabel, today } from './deployments/format';
-import { PhotoLinks } from './deployments/PhotoLinks';
 import { SetDeploymentDialog, type SetDeploymentPrefill } from './deployments/SetDeploymentDialog';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
+
+const LINK_CLASS = 'tap-target underline hover:text-foreground';
 
 interface Props {
   camera: Camera;
@@ -46,6 +48,12 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
 
   const deployments = data ?? [];
   const unplaced = camera.unplaced_photo_count ?? 0;
+  const unplacedPhotos: PhotoSet = {
+    cameraId: camera.id,
+    firstDay: camera.unplaced_first_day ?? null,
+    lastDay: camera.unplaced_last_day ?? null,
+    noSite: true,
+  };
   const add = (fromDate: string) =>
     setAdding({ deploymentId: null, siteId: null, fromDate, untilDate: null, lat: null, lon: null });
 
@@ -62,15 +70,17 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
         >
           {unplaced} {unplaced === 1 ? 'photo has' : 'photos have'} no site yet, taken
           from {dayLabel(camera.unplaced_first_day)} to {dayLabel(camera.unplaced_last_day!)}.{' '}
-          <PhotoLinks
-            projectId={projectId}
-            photos={{
-              cameraId: camera.id,
-              firstDay: camera.unplaced_first_day,
-              lastDay: camera.unplaced_last_day ?? null,
-              noSite: true,
-            }}
-          />
+          {/* Photos no card shows: open them to look through (is it a test
+              photo?) or to delete them, in a new tab. */}
+          <span className="whitespace-nowrap">
+            <a href={imagesHref(projectId, unplacedPhotos)} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              Show in Images
+            </a>
+            {' · '}
+            <a href={curationHref(projectId, unplacedPhotos)} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              Open in Curation
+            </a>
+          </span>
         </Callout>
       )}
 

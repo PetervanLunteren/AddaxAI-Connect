@@ -13,7 +13,7 @@ import pytest
 from deployment_db import (
     HOME, at, day, deployments, history, make_camera, make_project, make_site, offset, rows,
 )
-from routers.deployments import SetDeploymentRequest, not_moved, remove_statement, set_deployment
+from routers.deployments import SetDeploymentRequest, list_deployments, not_moved, remove_statement, set_deployment
 from shared.effort import days_sql
 
 pytestmark = pytest.mark.asyncio
@@ -114,3 +114,13 @@ async def test_the_flag_is_written_only_for_a_typed_last_day(session, admin, sil
     await edit(session, admin, project, cam, first["id"], pond, 1, 19)
     assert [r["last_day_set"] for r in rows(
         "SELECT last_day_set FROM deployments WHERE camera_id = :c ORDER BY start_at", c=cam)] == [False, False]
+
+
+async def test_the_deployments_list_shows_the_same_trap_days(session, admin, silent_then_moved):
+    """The Deployments table reads trap_days from the list: the number above,
+    for an untouched deployment and for one with a typed last day."""
+    project, cam, home, pond, first = silent_then_moved
+    await edit(session, admin, project, cam, first["id"], home, 1, 15)
+    listed = await list_deployments(project, session, admin, None)
+    assert [d.trap_days for d in listed] == [effort_days(d.id) for d in listed]
+    assert listed[0].trap_days == 15

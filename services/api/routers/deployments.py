@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.database import get_async_session
 from shared.deployment_queries import SHORT_TRIP_SQL
+from shared.effort import days_sql
 from shared.logger import get_logger
 from shared.models import Camera, Deployment, DeploymentStatement, Image, Site, User
 from auth.permissions import require_project_access, require_project_admin_access
@@ -50,6 +51,9 @@ class DeploymentListItem(BaseModel):
     start_at: str
     end_at: Optional[str] = None
     image_count: int
+    # Effort: the days the camera counts as working, the same number the
+    # statistics use (shared/effort.py days_sql).
+    trap_days: int
     site_source: str = 'auto'
     # Looks like a GPS error (SHORT_TRIP_SQL). Suspicious while nobody
     # answered it.
@@ -88,6 +92,7 @@ async def list_deployments(
                        d.start_date, d.end_date, d.start_at, d.end_at,
                        d.site_source, d.checked_at, u.email AS checked_by,
                        {SHORT_TRIP_SQL} AS short_trip,
+                       {days_sql('d')} AS trap_days,
                        (SELECT count(*) FROM images i WHERE i.deployment_id = d.id) AS image_count
                 FROM deployments d
                 JOIN cameras c ON c.id = d.camera_id
@@ -114,6 +119,7 @@ async def list_deployments(
             start_at=r["start_at"].isoformat(),
             end_at=r["end_at"].isoformat() if r["end_at"] else None,
             image_count=r["image_count"],
+            trap_days=r["trap_days"],
             site_source=r["site_source"],
             short_trip=r["short_trip"],
             checked_at=r["checked_at"].isoformat() if r["checked_at"] else None,

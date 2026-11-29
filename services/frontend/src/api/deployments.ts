@@ -24,6 +24,9 @@ export interface DeploymentListItem {
   start_at: string; // camera clock, exact
   end_at: string | null;
   image_count: number;
+  // Effort: the days the camera counts as working, the number the
+  // statistics use (shared/effort.py days_sql).
+  trap_days: number;
   // 'manual' when a correction made it, 'auto' when the GPS did.
   site_source: string;
   // Looks like a GPS error: the GPS made it and the camera was back at the

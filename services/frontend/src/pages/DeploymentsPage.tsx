@@ -38,7 +38,7 @@ import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } fro
 import { DEPLOYMENT_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
 
-type Column = 'camera' | 'site' | 'first' | 'last' | 'photos' | 'status';
+type Column = 'site' | 'camera' | 'first' | 'last' | 'days' | 'photos' | 'status';
 
 const FILTER_SCHEMA: FilterSchema = {
   camera: 'string',
@@ -64,10 +64,11 @@ const statusOrder = (row: DeploymentRow) => (row.suspicious ? 0 : row.corrected 
 
 // An open deployment (no end) sorts as the latest last day: "now".
 const SORT: Record<Column, (row: DeploymentRow) => string | number> = {
-  camera: (row) => row.deployment.camera_label ?? '',
   site: (row) => row.deployment.site_name ?? '',
+  camera: (row) => row.deployment.camera_label ?? '',
   first: (row) => row.deployment.start_at,
   last: (row) => row.deployment.end_at ?? '9999',
+  days: (row) => row.deployment.trap_days,
   photos: (row) => row.deployment.image_count,
   status: statusOrder,
 };
@@ -89,11 +90,13 @@ const SiteCell: React.FC<{ name: string | null }> = ({ name }) =>
     </span>
   );
 
+// Where, what, when, how long, how much, as the card reads: site, camera,
+// first and last day, trap-days, photos, status.
 // A fixed layout: the short columns get a set width, the two text
-// columns (camera and site; undefined here) share the rest, and
+// columns (site and camera; undefined here) share the rest, and
 // long text is cut to fit. Every row is one line. Below the minimum width
 // the table scrolls sideways instead.
-const COLUMN_WIDTHS = [undefined, undefined, '8.5rem', '8.5rem', '5.5rem', '8rem'];
+const COLUMN_WIDTHS = [undefined, undefined, '8.5rem', '8.5rem', '6.5rem', '5.5rem', '8rem'];
 
 export const DeploymentsPage: React.FC = () => {
   const { selectedProject, canAdminCurrentProject: canAdmin } = useProject();
@@ -160,8 +163,8 @@ export const DeploymentsPage: React.FC = () => {
   }, [rows]);
 
   const fields: FilterFieldDef[] = [
-    { kind: 'select', key: 'camera', label: 'Camera', options: options.cameras, primary: true },
     { kind: 'select', key: 'site', label: 'Site', options: options.sites, primary: true },
+    { kind: 'select', key: 'camera', label: 'Camera', options: options.cameras, primary: true },
     { kind: 'select', key: 'status', label: 'Status', options: STATUS_OPTIONS, primary: true },
     { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Date', primary: true },
     { kind: 'select', key: 'moved', label: 'Moved', options: MOVED_OPTIONS, primary: false },
@@ -240,16 +243,17 @@ export const DeploymentsPage: React.FC = () => {
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[48rem]">
+              <Table className="table-fixed min-w-[54rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('Camera', 'camera')}
                     {header('Site', 'site')}
+                    {header('Camera', 'camera')}
                     {header('First day', 'first')}
                     {header('Last day', 'last')}
+                    {header('Trap-days', 'days')}
                     {header('Photos', 'photos')}
                     {header('Status', 'status')}
                   </TableRow>
@@ -257,7 +261,7 @@ export const DeploymentsPage: React.FC = () => {
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                         No deployments match your filters.
                       </TableCell>
                     </TableRow>
@@ -270,10 +274,11 @@ export const DeploymentsPage: React.FC = () => {
                         className="cursor-pointer"
                         onClick={() => setOpened(row.key)}
                       >
-                        <TableCell className="font-medium"><Clip text={cameraOf(row)} /></TableCell>
-                        <TableCell><SiteCell name={d.site_name} /></TableCell>
+                        <TableCell className="font-medium"><SiteCell name={d.site_name} /></TableCell>
+                        <TableCell><Clip text={cameraOf(row)} /></TableCell>
                         <TableCell className="whitespace-nowrap">{d.start_date ? dayLabel(d.start_date) : '-'}</TableCell>
                         <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : 'now'}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">{d.trap_days.toLocaleString()}</TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">{d.image_count.toLocaleString()}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           <DeploymentStatus row={row} />

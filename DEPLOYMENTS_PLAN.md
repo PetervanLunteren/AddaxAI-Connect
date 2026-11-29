@@ -504,6 +504,14 @@ Notes per step:
     stepping with arrows and keys, "This deployment is now" (the panel
     closes with a message when its deployment is gone), "Check this
     move" (a card has Details for admins). Browser code only.
+  - Changed 28 and 29 Nov, Peter's calls while clicking around: the
+    table drops Moved from (empty for most rows, half of a move) and reads
+    site, camera, first and last day, trap-days, photos, status. Trap-days
+    come from the server's `days_sql`, the statistics' number. Show in
+    Images went from the panel (the card's photo count does it) and the
+    links went from the Edit and Add form; Curation stays as one button
+    in the panel and a link on the "no site yet" line. "Kept from before
+    the update" reads "Site set by hand before the update".
   - Still open before the release: the phone check on a real phone
     (layout checked in Chrome's phone emulation, 27 Nov).
   - Fixed 26 Nov, was blocking: the update's migrations could deadlock
