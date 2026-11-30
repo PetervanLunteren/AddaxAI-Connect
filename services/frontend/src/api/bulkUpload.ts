@@ -38,6 +38,8 @@ export interface BulkUploadManifest {
 }
 
 export interface BulkUploadJob {
+  // The number people call an upload by ("Upload 17"). Unique per server.
+  id: number;
   uuid: string;
   project_id: number;
   camera_id: number | null;

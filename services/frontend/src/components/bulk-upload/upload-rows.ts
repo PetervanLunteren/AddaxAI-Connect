@@ -30,8 +30,13 @@ export interface UploadStatus {
   order: number;
 }
 
+/** The Site column of an upload whose photos each find their site by GPS. */
+export const BY_GPS = 'By GPS';
+
 export interface UploadRow {
   key: string;
+  /** The number people call it by ("Upload 17"). Null while it waits in the line: no job yet. */
+  id: number | null;
   /** Null for a new folder that waits in this tab's line: no job yet. */
   job: BulkUploadJob | null;
   /** Its id in this tab's upload line while it waits there. */
@@ -45,6 +50,8 @@ export interface UploadRow {
   startedBy: string | null;
   /** The site the user chose for the whole upload, or null when the photos find their own by GPS. */
   siteId: number | null;
+  /** The chosen site's name, or BY_GPS. */
+  site: string;
   /** The first and last capture time of the photos, after the clock correction. */
   dateRange: BulkUploadManifest['date_range'] | null;
   /** The camera clock correction, in seconds. */
@@ -61,7 +68,11 @@ export function uploadRows(
   uploadEta: string | null,
   waiting: Queued[],
   blocked: boolean,
+  siteNames: Map<number, string>,
 ): UploadRow[] {
+  // A site deleted since the upload has no name any more.
+  const siteOf = (siteId: number | null) => (siteId === null ? BY_GPS : siteNames.get(siteId) ?? '');
+
   // The line is the tab's, over all projects: what is ahead counts in full.
   const ahead = (index: number) => index + (active ? 1 : 0);
   const waitingStatusOf = (id: string) => {
@@ -72,8 +83,10 @@ export function uploadRows(
   const jobRows = jobs.map((job): UploadRow => {
     const live = active !== null && active.jobUuid === job.uuid ? active : null;
     const queued = waitingStatusOf(job.uuid);
+    const siteId = job.manifest?.site_id ?? null;
     return {
       key: job.uuid,
+      id: job.id,
       job,
       queuedId: queued ? job.uuid : null,
       live: live !== null,
@@ -82,7 +95,8 @@ export function uploadRows(
       photos: job.total_files,
       startedAt: job.created_at,
       startedBy: job.created_by_email,
-      siteId: job.manifest?.site_id ?? null,
+      siteId,
+      site: siteOf(siteId),
       dateRange: job.manifest?.date_range ?? null,
       timeOffsetSeconds: job.time_offset_seconds,
       status: queued ?? uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
@@ -96,6 +110,7 @@ export function uploadRows(
       const summary = queuedSummary(q);
       return {
         key: q.id,
+        id: null,
         job: null,
         queuedId: q.id,
         live: false,
@@ -105,6 +120,7 @@ export function uploadRows(
         startedAt: null,
         startedBy: null,
         siteId: q.args.siteId ?? null,
+        site: siteOf(q.args.siteId ?? null),
         dateRange: q.args.manifest.date_range,
         timeOffsetSeconds: q.args.timeOffsetSeconds,
         status: waitingStatusOf(q.id)!,

@@ -18,7 +18,7 @@ import { useBulkUploadStore, type ActiveUpload } from '../../lib/bulkUploadStore
 import type { FilterSchema } from '../../lib/filter-url';
 import { compareValues, nextSort } from '../../lib/table-sort';
 import { useStringFilters } from '../../lib/use-persisted-filter-params';
-import { formatDateTime, formatRelative } from '../../utils/datetime';
+import { formatDate, formatDateTime } from '../../utils/datetime';
 import { Card, CardContent } from '../ui/Card';
 import { Clip } from '../ui/Clip';
 import { FilterBar, type FilterFieldDef } from '../ui/FilterBar';
@@ -26,11 +26,11 @@ import { SortableHeader, type SortState } from '../ui/SortableHeader';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/Table';
 import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
-import { computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
+import { BY_GPS, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
-type Column = 'folder' | 'camera' | 'photos' | 'status' | 'started';
+type Column = 'id' | 'uploaded' | 'site' | 'photos' | 'status';
 
-const FILTER_SCHEMA: FilterSchema = { status: 'string', camera: 'string', from: 'date', to: 'date' };
+const FILTER_SCHEMA: FilterSchema = { status: 'string', site: 'string', from: 'date', to: 'date' };
 
 const STATUS_OPTIONS: { value: StatusGroup; label: string }[] = [
   { value: 'active', label: 'Active' },
@@ -39,21 +39,23 @@ const STATUS_OPTIONS: { value: StatusGroup; label: string }[] = [
   { value: 'stopped', label: 'Stopped' },
 ];
 
+// A folder still waiting in the line has no number and no upload day yet,
+// so it sorts after the uploads that have them.
 const SORT: Record<Column, (row: UploadRow) => string | number> = {
-  folder: (row) => row.folder,
-  camera: (row) => row.camera ?? '',
+  id: (row) => row.id ?? Number.MAX_SAFE_INTEGER,
+  uploaded: (row) => row.startedAt ?? '9999',
+  site: (row) => row.site,
   photos: (row) => row.photos,
   status: (row) => row.status.order,
-  started: (row) => row.startedAt ?? '',
 };
 
-// The day an upload started, in the browser's time, for the Date filter.
-// Empty for a folder that has not started yet.
-const startDay = (row: UploadRow) => (row.startedAt ? format(new Date(row.startedAt), 'yyyy-MM-dd') : '');
+// The day of the bulk upload, in the browser's time, for the Date filter.
+// Empty for a folder that has not gone up yet.
+const uploadDay = (row: UploadRow) => (row.startedAt ? format(new Date(row.startedAt), 'yyyy-MM-dd') : '');
 
-// Folder, camera and result share the width that is left; the rest is fixed.
-// Below the minimum width the table scrolls sideways.
-const COLUMN_WIDTHS = [undefined, '10rem', '6rem', '11rem', undefined, '8rem'];
+// The site takes the width that is left; the rest is fixed. Below the
+// minimum width the table scrolls sideways.
+const COLUMN_WIDTHS = ['8rem', '9rem', undefined, '6rem', '12rem'];
 
 interface UploadsTableProps {
   projectId: number;
@@ -73,9 +75,14 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const waiting = useBulkUploadStore((s) => s.waiting);
   const blocked = useBulkUploadStore((s) => s.blocked !== null);
   const uploadEta = useThrottledUploadEta(active);
+  const { data: sites } = useQuery({
+    queryKey: ['sites', projectId],
+    queryFn: () => sitesApi.list(projectId),
+  });
+  const siteNames = useMemo(() => new Map((sites ?? []).map((s) => [s.id, s.name])), [sites]);
   const rows = useMemo(
-    () => uploadRows(projectId, jobs ?? [], active, uploadEta, waiting, blocked),
-    [projectId, jobs, active, uploadEta, waiting, blocked],
+    () => uploadRows(projectId, jobs ?? [], active, uploadEta, waiting, blocked, siteNames),
+    [projectId, jobs, active, uploadEta, waiting, blocked, siteNames],
   );
 
   // The key of the row whose panel is open. The row itself is read from the
@@ -83,30 +90,26 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   // leaves the line becomes a job with another key, and its panel closes.
   const [opened, setOpened] = useState<string | null>(null);
   const openedRow = rows.find((r) => r.key === opened);
-  const { data: sites } = useQuery({
-    queryKey: ['sites', projectId],
-    queryFn: () => sitesApi.list(projectId),
-  });
 
-  const cameraOptions = useMemo(
-    () => [...new Set(rows.map((r) => r.camera).filter((c): c is string => !!c))]
+  const siteOptions = useMemo(
+    () => [...new Set(rows.map((r) => r.site).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b))
-      .map((c) => ({ value: c, label: c })),
+      .map((s) => ({ value: s, label: s })),
     [rows],
   );
 
   const fields: FilterFieldDef[] = [
     { kind: 'select', key: 'status', label: 'Status', options: STATUS_OPTIONS },
-    { kind: 'select', key: 'camera', label: 'Camera', options: cameraOptions },
+    { kind: 'select', key: 'site', label: 'Site', options: siteOptions },
     { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Date' },
   ];
 
   const shown = useMemo(() => {
     const matches = rows.filter((row) =>
       (!f.status || row.status.group === f.status) &&
-      (!f.camera || row.camera === f.camera) &&
-      (!f.from || (startDay(row) !== '' && startDay(row) >= f.from)) &&
-      (!f.to || (startDay(row) !== '' && startDay(row) <= f.to)));
+      (!f.site || row.site === f.site) &&
+      (!f.from || (uploadDay(row) !== '' && uploadDay(row) >= f.from)) &&
+      (!f.to || (uploadDay(row) !== '' && uploadDay(row) <= f.to)));
     const value = SORT[sort.column ?? 'status'];
     const sign = sort.direction === 'asc' ? 1 : -1;
     // Ties: what is not finished goes oldest first, the order it runs in;
@@ -117,7 +120,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
       return a.status.group === 'active' ? older : -older;
     };
     return [...matches].sort((a, b) => sign * compareValues(value(a), value(b)) || byStart(a, b));
-  }, [rows, f.status, f.camera, f.from, f.to, sort]);
+  }, [rows, f.status, f.site, f.from, f.to, sort]);
   const isFiltered = Object.values(f).some(Boolean);
 
   const onSort = (column: Column) => setSort((p) => nextSort(p, column));
@@ -149,46 +152,42 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[60rem]">
+              <Table className="table-fixed min-w-[44rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('Folder', 'folder')}
-                    {header('Camera', 'camera')}
+                    {header('Upload', 'id')}
+                    {header('Bulk uploaded', 'uploaded')}
+                    {header('Site', 'site')}
                     {header('Photos', 'photos', 'right')}
                     {header('Status', 'status')}
-                    <TableHead>Result</TableHead>
-                    {header('Started', 'started')}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                         No uploads match your filters.
                       </TableCell>
                     </TableRow>
                   )}
                   {shown.map((row) => (
                     <TableRow key={row.key} className="cursor-pointer" onClick={() => setOpened(row.key)}>
-                      <TableCell className="font-medium"><Clip text={row.folder} /></TableCell>
-                      <TableCell>{row.camera ? <Clip text={row.camera} /> : '-'}</TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">
+                        {row.id !== null ? `Upload ${row.id}` : <span className="text-muted-foreground">-</span>}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {row.startedAt
+                          ? <span title={formatDateTime(row.startedAt)}>{formatDate(row.startedAt)}</span>
+                          : <span className="text-muted-foreground">-</span>}
+                      </TableCell>
+                      <TableCell className={row.site === BY_GPS ? 'text-muted-foreground' : undefined}>
+                        <Clip text={row.site} />
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{row.photos.toLocaleString()}</TableCell>
                       <TableCell><UploadStatusLabel status={row.status} /></TableCell>
-                      <TableCell className="text-muted-foreground"><Clip text={row.result} /></TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {row.startedAt ? (
-                          <span
-                            title={`${formatDateTime(row.startedAt)}${row.startedBy ? `, by ${row.startedBy}` : ''}`}
-                          >
-                            {formatRelative(row.startedAt)}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -202,7 +201,6 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
         <UploadSheet
           projectId={projectId}
           row={openedRow}
-          sites={sites ?? []}
           onClose={() => setOpened(null)}
           onResume={onResume}
           onStop={onStop}

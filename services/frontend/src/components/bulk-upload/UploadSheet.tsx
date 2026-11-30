@@ -1,11 +1,13 @@
 /**
  * One upload, in a slide-out like a deployment's, a site's and a camera's.
  * It opens on a row of the bulk upload table and shows, top to bottom:
- * - the folder and its status, the same as in the table;
+ * - its number and its status, the same as in the table;
  * - what can be done with it now, as buttons;
- * - what came of it, in full where the table cuts it off;
- * - the facts of the upload: camera, chosen site, photos, their dates, a
- *   clock correction, who started it and when.
+ * - what came of it;
+ * - the facts of the upload: folder, site, photos, their dates, a clock
+ *   correction, when it was bulk uploaded and by whom. The camera only for
+ *   an upload whose photos find their site by GPS: an upload to a chosen
+ *   site has a made-up camera that means nothing to anyone.
  *
  * A folder that waits in this tab's upload line has no job yet: it shows
  * what it has, and Remove. Stop, Delete images and Resume open a dialog of
@@ -17,13 +19,11 @@ import { CircleStop, FileDown, Images, RotateCw, Trash2, X, type LucideIcon } fr
 
 import { bulkUploadApi, type BulkUploadJob } from '../../api/bulkUpload';
 import { apiErrorMessage } from '../../api/client';
-import type { SiteListItem } from '../../api/sites';
 import { useBulkUploadStore } from '../../lib/bulkUploadStore';
 import { cn } from '../../lib/utils';
 import { formatOffset } from '../../utils/clock-offset';
 import { formatDateTime } from '../../utils/datetime';
 import { downloadBlob } from '../../utils/download';
-import { siteLabel } from '../deployments/format';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
 import { DetailRow } from '../ui/DetailRow';
@@ -43,7 +43,6 @@ interface Action {
 interface UploadSheetProps {
   projectId: number;
   row: UploadRow; // kept fresh by the table
-  sites: SiteListItem[];
   onClose: () => void;
   onResume: (job: BulkUploadJob) => void;
   onStop: (job: BulkUploadJob) => void;
@@ -51,7 +50,7 @@ interface UploadSheetProps {
 }
 
 export const UploadSheet: React.FC<UploadSheetProps> = ({
-  projectId, row, sites, onClose, onResume, onStop, onDeleteImages,
+  projectId, row, onClose, onResume, onStop, onDeleteImages,
 }) => {
   const navigate = useNavigate();
   const toast = useToast();
@@ -96,7 +95,6 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
     ];
   })();
 
-  const site = row.siteId !== null ? sites.find((s) => s.id === row.siteId) : undefined;
   const dates = row.dateRange && (row.dateRange.start || row.dateRange.end)
     ? formatDateRange(row.dateRange.start, row.dateRange.end)
     : null;
@@ -105,7 +103,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent onClose={onClose}>
         <SheetHeader>
-          <SheetTitle className="pr-8 break-words">{row.folder}</SheetTitle>
+          <SheetTitle className="pr-8 break-words">{row.id !== null ? `Upload ${row.id}` : row.folder}</SheetTitle>
           <UploadStatusLabel status={row.status} />
         </SheetHeader>
 
@@ -133,18 +131,16 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             : row.result && <p className="text-sm">{row.result}</p>}
 
           <div className="rounded-lg border p-4 space-y-3 text-sm">
-            <DetailRow label="Camera">{row.camera}</DetailRow>
-            <DetailRow label="Site">{site && siteLabel(site.name)}</DetailRow>
+            <DetailRow label="Folder">{row.folder}</DetailRow>
+            <DetailRow label="Site">{row.site}</DetailRow>
+            <DetailRow label="Camera">{row.siteId === null && row.camera}</DetailRow>
             <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>
             <DetailRow label="Photo dates">{dates}</DetailRow>
             <DetailRow label="Clock correction">
               {row.timeOffsetSeconds !== 0 && formatOffset(row.timeOffsetSeconds)}
             </DetailRow>
-            <DetailRow label="Started">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
-            <DetailRow label="Started by">{row.startedBy}</DetailRow>
-            <DetailRow label="Analysis started">
-              {job?.process_started_at && formatDateTime(job.process_started_at)}
-            </DetailRow>
+            <DetailRow label="Bulk uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
+            <DetailRow label="By">{row.startedBy}</DetailRow>
           </div>
         </SheetBody>
       </SheetContent>

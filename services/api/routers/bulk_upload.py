@@ -98,6 +98,8 @@ _upload_semaphore = asyncio.Semaphore(_UPLOAD_CONCURRENCY)
 
 class BulkUploadJobResponse(BaseModel):
     """One bulk-upload job row, as returned to the frontend."""
+    # The number people call an upload by ("Upload 17"). Unique per server.
+    id: int
     uuid: str
     project_id: int
     camera_id: Optional[int]
@@ -391,6 +393,7 @@ def _job_to_response(
     if manifest is not None and not include_file_log and "file_log" in manifest:
         manifest = {k: v for k, v in manifest.items() if k != "file_log"}
     return BulkUploadJobResponse(
+        id=job.id,
         uuid=job.uuid,
         project_id=job.project_id,
         camera_id=job.camera_id,
