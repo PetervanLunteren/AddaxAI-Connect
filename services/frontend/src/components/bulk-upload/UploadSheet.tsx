@@ -1,15 +1,18 @@
 /**
  * One upload, in a slide-out like a deployment's, a site's and a camera's.
- * It opens on a row of the bulk upload table and shows, top to bottom:
- * - its number and its status, the same as in the table;
+ * It opens on a row of the bulk upload table and holds the whole upload,
+ * top to bottom:
+ * - its number and its status with the time left or the uploads ahead;
  * - what can be done with it now, as buttons;
- * - what came of it;
- * - the facts of the upload: folder, site, photos, a clock correction, when it was bulk uploaded and by whom. The camera only for
- *   an upload whose photos find their site by GPS: an upload to a chosen
- *   site has a made-up camera that means nothing to anyone.
+ * - everything the table shows, and more: when, site, photo days, photos,
+ *   folder, clock correction, who. The camera only for an upload whose
+ *   photos find their site by GPS: an upload to a chosen site has a made-up
+ *   camera that means nothing to anyone;
+ * - what came of it, one count per line (resultLines). The Log has the
+ *   same per photo.
  *
  * A folder that waits in this tab's upload line has no job yet: it shows
- * what it has, and Remove. Stop, Delete images and Resume open a dialog of
+ * what it has, and Remove. Stop, Delete photos and Resume open a dialog of
  * the page, so they close the panel first.
  */
 import React from 'react';
@@ -29,7 +32,8 @@ import { DetailRow } from '../ui/DetailRow';
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '../ui/Sheet';
 import { useToast } from '../ui/Toaster';
 import { UploadStatusLabel } from './UploadStatusLabel';
-import { buildCurationHref, type UploadRow } from './upload-rows';
+import { DayText } from './DayText';
+import { buildCurationHref, resultLines, type UploadRow } from './upload-rows';
 
 interface Action {
   label: string;
@@ -55,6 +59,10 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
   const toast = useToast();
   const removeWaiting = useBulkUploadStore((s) => s.removeWaiting);
   const { job } = row;
+  // Paused: a job that is still uploading while this tab does not send it,
+  // and that does not wait in the line.
+  const paused = job !== null && job.status === 'uploading' && !row.live && row.queuedId === null;
+  const lines = job ? resultLines(job) : [];
 
   const downloadLog = async (j: BulkUploadJob) => {
     try {
@@ -71,7 +79,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
     act();
   };
 
-  // What an upload offers follows its status. Stop and Delete images ask
+  // What an upload offers follows its status. Stop and Delete photos ask
   // first, on the page.
   const actions = ((): Action[] => {
     if (row.queuedId !== null || job === null) {
@@ -79,7 +87,6 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
       return [{ label: 'Remove', icon: X, onClick: closeThen(() => removeWaiting(id)), destructive: true }];
     }
     const curationHref = buildCurationHref(projectId, job);
-    const paused = job.status === 'uploading' && !row.live;
     const running = row.live || job.status === 'uploading' || job.status === 'processing';
     return [
       ...(paused ? [{ label: 'Resume', icon: RotateCw, onClick: closeThen(() => onResume(job)) }] : []),
@@ -89,7 +96,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
       ...(!running ? [{ label: 'Log', icon: FileDown, onClick: () => downloadLog(job) }] : []),
       ...(running ? [{ label: 'Stop', icon: CircleStop, onClick: closeThen(() => onStop(job)), destructive: true }] : []),
       ...(job.status === 'cancelled'
-        ? [{ label: 'Delete images', icon: Trash2, onClick: closeThen(() => onDeleteImages(job)), destructive: true }]
+        ? [{ label: 'Delete photos', icon: Trash2, onClick: closeThen(() => onDeleteImages(job)), destructive: true }]
         : []),
     ];
   })();
@@ -98,7 +105,9 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent onClose={onClose}>
         <SheetHeader>
-          <SheetTitle className="pr-8 break-words">{row.id !== null ? `Upload ${row.id}` : row.folder}</SheetTitle>
+          <SheetTitle className="pr-8 break-words">
+            {row.number !== null ? `Upload ${row.number}` : row.folder}
+          </SheetTitle>
           <UploadStatusLabel status={row.status} />
         </SheetHeader>
 
@@ -121,21 +130,33 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             </div>
           </div>
 
-          {job?.status === 'failed'
-            ? <Callout variant="error">{row.result}</Callout>
-            : row.result && <p className="text-sm">{row.result}</p>}
+          {job?.status === 'failed' && job.error_message && <Callout variant="error">{job.error_message}</Callout>}
+          {paused && <p className="text-sm">Resume to send the rest of the folder.</p>}
 
           <div className="rounded-lg border p-4 space-y-3 text-sm">
-            <DetailRow label="Folder">{row.folder}</DetailRow>
+            <DetailRow label="Uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
             <DetailRow label="Site">{row.site}</DetailRow>
-            <DetailRow label="Camera">{row.siteId === null && row.camera}</DetailRow>
+            <DetailRow label="First photo"><DayText value={row.firstPhoto} /></DetailRow>
+            <DetailRow label="Last photo"><DayText value={row.lastPhoto} /></DetailRow>
             <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>
+            <DetailRow label="Folder">{row.folder}</DetailRow>
+            <DetailRow label="Camera">{row.siteId === null && row.camera}</DetailRow>
             <DetailRow label="Clock correction">
               {row.timeOffsetSeconds !== 0 && formatOffset(row.timeOffsetSeconds)}
             </DetailRow>
-            <DetailRow label="Bulk uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
             <DetailRow label="By">{row.startedBy}</DetailRow>
           </div>
+
+          {lines.length > 0 && (
+            <div>
+              <p className="text-xs text-muted-foreground">Result</p>
+              <div className="mt-1 rounded-lg border p-4 space-y-3 text-sm">
+                {lines.map(({ label, value }) => (
+                  <DetailRow key={label} label={label}>{value.toLocaleString()}</DetailRow>
+                ))}
+              </div>
+            </div>
+          )}
         </SheetBody>
       </SheetContent>
     </Sheet>

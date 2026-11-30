@@ -18,17 +18,18 @@ import { useBulkUploadStore, type ActiveUpload } from '../../lib/bulkUploadStore
 import type { FilterSchema } from '../../lib/filter-url';
 import { compareValues, nextSort } from '../../lib/table-sort';
 import { useStringFilters } from '../../lib/use-persisted-filter-params';
-import { formatDate, formatDateTime } from '../../utils/datetime';
+import { formatDateTime } from '../../utils/datetime';
 import { Card, CardContent } from '../ui/Card';
 import { Clip } from '../ui/Clip';
 import { FilterBar, type FilterFieldDef } from '../ui/FilterBar';
 import { SortableHeader, type SortState } from '../ui/SortableHeader';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/Table';
+import { DayText } from './DayText';
 import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
 import { BY_GPS, DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
-type Column = 'id' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
+type Column = 'number' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
 const FILTER_SCHEMA: FilterSchema = { status: 'string', site: 'string', from: 'date', to: 'date' };
 
@@ -42,28 +43,18 @@ const STATUS_OPTIONS: { value: StatusGroup; label: string }[] = [
 // A folder still waiting in the line has no number and no upload day yet,
 // so it sorts after the uploads that have them.
 const SORT: Record<Column, (row: UploadRow) => string | number> = {
-  id: (row) => row.id ?? Number.MAX_SAFE_INTEGER,
+  number: (row) => row.number ?? Number.MAX_SAFE_INTEGER,
   uploaded: (row) => row.startedAt ?? '9999',
   site: (row) => row.site,
-  first: (row) => firstPhotoDay(row) ?? '9999',
-  last: (row) => lastPhotoDay(row) ?? '9999',
+  first: (row) => row.firstPhoto ?? '9999',
+  last: (row) => row.lastPhoto ?? '9999',
   photos: (row) => row.photos,
   status: (row) => row.status.order,
 };
 
-// The day of the first and the last photo, "2026-09-02". The photo times
-// are the camera's clock reading after the correction, without a time zone.
-const firstPhotoDay = (row: UploadRow) => row.dateRange?.start?.slice(0, 10) ?? null;
-const lastPhotoDay = (row: UploadRow) => row.dateRange?.end?.slice(0, 10) ?? null;
-
-/** A day as "2 Sept 2026", or "-" when there is none. */
-const DayCell: React.FC<{ value: string | null; title?: string }> = ({ value, title }) => (
-  value ? <span title={title}>{formatDate(value)}</span> : <span className="text-muted-foreground">-</span>
-);
-
 // The site takes the width that is left; the rest is fixed. Below the
 // minimum width the table scrolls sideways. Every row is one line.
-const COLUMN_WIDTHS = ['7.5rem', '8.5rem', undefined, '8.5rem', '8.5rem', '5.5rem', '12rem'];
+const COLUMN_WIDTHS = ['5rem', '8.5rem', undefined, '8.5rem', '8.5rem', '5.5rem', '12rem'];
 
 interface UploadsTableProps {
   projectId: number;
@@ -119,7 +110,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
       // Photo dates: the photos of the upload overlap the chosen days, as
       // the Date filter on Deployments.
       ((!f.from && !f.to) ||
-        daysOverlap(firstPhotoDay(row), lastPhotoDay(row), f.from || '0000-01-01', f.to || null)));
+        daysOverlap(row.firstPhoto, row.lastPhoto, f.from || '0000-01-01', f.to || null)));
     const value = SORT[sort.column ?? 'status'];
     const sign = sort.direction === 'asc' ? 1 : -1;
     // Ties: what is not finished goes oldest first, the order it runs in;
@@ -162,14 +153,14 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[64rem]">
+              <Table className="table-fixed min-w-[62rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('Upload', 'id')}
-                    {header('Bulk uploaded', 'uploaded')}
+                    {header('ID', 'number')}
+                    {header('Uploaded', 'uploaded')}
                     {header('Site', 'site')}
                     {header('First photo', 'first')}
                     {header('Last photo', 'last')}
@@ -188,16 +179,16 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                   {shown.map((row) => (
                     <TableRow key={row.key} className="cursor-pointer" onClick={() => setOpened(row.key)}>
                       <TableCell className="font-medium whitespace-nowrap">
-                        {row.id !== null ? `Upload ${row.id}` : <span className="text-muted-foreground">-</span>}
+                        {row.number ?? <span className="text-muted-foreground">-</span>}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
-                        <DayCell value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
+                        <DayText value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
                       </TableCell>
                       <TableCell className={row.site === BY_GPS || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
                         <Clip text={row.site} />
                       </TableCell>
-                      <TableCell className="whitespace-nowrap"><DayCell value={firstPhotoDay(row)} /></TableCell>
-                      <TableCell className="whitespace-nowrap"><DayCell value={lastPhotoDay(row)} /></TableCell>
+                      <TableCell className="whitespace-nowrap"><DayText value={row.firstPhoto} /></TableCell>
+                      <TableCell className="whitespace-nowrap"><DayText value={row.lastPhoto} /></TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">{row.photos.toLocaleString()}</TableCell>
                       <TableCell><UploadStatusLabel status={row.status} oneLine /></TableCell>
                     </TableRow>

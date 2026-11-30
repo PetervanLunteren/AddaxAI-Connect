@@ -930,6 +930,9 @@ class BulkUploadJob(Base):
     priority on the detection / classification workers.
     """
     __tablename__ = "bulk_upload_jobs"
+    __table_args__ = (
+        UniqueConstraint('project_id', 'number', name='uq_bulk_upload_jobs_project_number'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     uuid = Column(String(36), unique=True, nullable=False, index=True)
@@ -939,6 +942,9 @@ class BulkUploadJob(Base):
         nullable=False,
         index=True,
     )
+    # The number people call it by ("Upload 12"): 1, 2, 3 within the
+    # project, given at creation (next_upload_number) and never changed.
+    number = Column(Integer, nullable=False)
     created_by_user_id = Column(
         Integer, ForeignKey("users.id"), nullable=False
     )

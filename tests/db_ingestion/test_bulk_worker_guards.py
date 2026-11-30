@@ -42,9 +42,9 @@ def make_job(status: str, manifest: dict) -> str:
     job_uuid = str(uuid.uuid4())
     execute(
         """INSERT INTO bulk_upload_jobs
-             (uuid, project_id, created_by_user_id, camera_id, original_filename,
+             (uuid, project_id, number, created_by_user_id, camera_id, original_filename,
               staged_object_key, status, total_files, skipped_files, manifest)
-           VALUES (:u, :p, :usr, :c, 'card', 'staging/', :s, 30, 4, CAST(:m AS json))
+           VALUES (:u, :p, 1, :usr, :c, 'card', 'staging/', :s, 30, 4, CAST(:m AS json))
            RETURNING id""",
         u=job_uuid, p=project_id, usr=make_user(), c=camera_id, s=status, m=json.dumps(manifest),
     )

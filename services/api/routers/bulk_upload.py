@@ -36,7 +36,7 @@ from shared.bulk_jobs import BULK_IMAGE_EXTENSIONS, BULK_MAX_FILE_MB
 from shared.camera_profiles import identify_camera_profile
 from shared.database import get_async_session
 from shared.logger import get_logger
-from shared.models import BulkUploadJob, Camera, Image, Site, User
+from shared.models import BulkUploadJob, Camera, Image, Project, Site, User
 from shared.queue import QUEUE_BULK_UPLOAD_JOB_PROCESS, RedisQueue
 from shared.storage import BUCKET_BULK_UPLOAD_STAGING, StorageClient
 from auth.permissions import require_project_admin_access
@@ -98,8 +98,8 @@ _upload_semaphore = asyncio.Semaphore(_UPLOAD_CONCURRENCY)
 
 class BulkUploadJobResponse(BaseModel):
     """One bulk-upload job row, as returned to the frontend."""
-    # The number people call an upload by ("Upload 17"). Unique per server.
-    id: int
+    # The number people call an upload by ("Upload 12"), 1, 2, 3 per project.
+    number: int
     uuid: str
     project_id: int
     camera_id: Optional[int]
@@ -356,6 +356,23 @@ async def _expire_orphan_jobs(db: AsyncSession, project_id: int) -> None:
     await db.commit()
 
 
+async def next_upload_number(db: AsyncSession, project_id: int) -> int:
+    """
+    The number of a project's next upload: one more than its highest.
+
+    Locks the project row until the caller commits, so two uploads created
+    at the same moment cannot get the same number. A deleted upload's
+    number is not given out again unless it was the highest.
+    """
+    await db.execute(select(Project.id).where(Project.id == project_id).with_for_update())
+    highest = (
+        await db.execute(
+            select(func.max(BulkUploadJob.number)).where(BulkUploadJob.project_id == project_id)
+        )
+    ).scalar_one()
+    return (highest or 0) + 1
+
+
 async def _queue_positions(db: AsyncSession, project_id: int) -> Dict[int, int]:
     """
     Map of bulk_upload_job.id -> jobs-ahead-in-the-worker-queue, for
@@ -393,7 +410,7 @@ def _job_to_response(
     if manifest is not None and not include_file_log and "file_log" in manifest:
         manifest = {k: v for k, v in manifest.items() if k != "file_log"}
     return BulkUploadJobResponse(
-        id=job.id,
+        number=job.number,
         uuid=job.uuid,
         project_id=job.project_id,
         camera_id=job.camera_id,
@@ -657,6 +674,7 @@ async def create_bulk_upload_job(
     job = BulkUploadJob(
         uuid=job_uuid,
         project_id=project_id,
+        number=await next_upload_number(db, project_id),
         created_by_user_id=user.id,
         camera_id=camera.id,
         original_filename=safe_folder_name,

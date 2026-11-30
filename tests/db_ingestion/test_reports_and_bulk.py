@@ -45,9 +45,10 @@ def make_job(camera_id: int, project_id: int) -> int:
     user = scalar("SELECT id FROM users LIMIT 1") or make_user()
     return execute(
         """INSERT INTO bulk_upload_jobs
-             (uuid, project_id, created_by_user_id, camera_id, original_filename,
+             (uuid, project_id, number, created_by_user_id, camera_id, original_filename,
               staged_object_key, status, manifest)
-           VALUES (:u, :p, :usr, :c, 'card', 'x', 'processing', '{}') RETURNING id""",
+           VALUES (:u, :p, (SELECT coalesce(max(number), 0) + 1 FROM bulk_upload_jobs WHERE project_id = :p), :usr, :c, 'card', 'x', 'processing', '{}')
+           RETURNING id""",
         u=str(uuid.uuid4()), p=project_id, usr=user, c=camera_id,
     )
 

@@ -2153,12 +2153,14 @@ def insert_bulk_jobs(session: Session, jobs: list, project_id: int,
         result = session.execute(
             text("""
                 INSERT INTO bulk_upload_jobs (
-                    uuid, project_id, created_by_user_id, camera_id,
+                    uuid, project_id, number, created_by_user_id, camera_id,
                     original_filename, staged_object_key, status,
                     total_files, processed_files, skipped_files, manifest,
                     created_at, started_at, process_started_at, finished_at
                 ) VALUES (
-                    :uuid, :pid, :created_by, :camera_id,
+                    :uuid, :pid,
+                    (SELECT coalesce(max(number), 0) + 1 FROM bulk_upload_jobs WHERE project_id = :pid),
+                    :created_by, :camera_id,
                     :orig, :staged, :status,
                     :total, :processed, :skipped, CAST(:manifest AS json),
                     :created_at, :started_at, :process_started_at, :finished_at

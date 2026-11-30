@@ -9,7 +9,7 @@
  * is sending and the folders waiting in its line, the server for everything
  * else. A resume that waits is its job's row, so an upload never shows twice.
  */
-import type { BulkUploadJob, BulkUploadManifest } from '../../api/bulkUpload';
+import type { BulkUploadJob } from '../../api/bulkUpload';
 import { queuedSummary, type ActiveUpload, type Queued } from '../../lib/bulkUploadStore';
 import type { PillTone } from '../ui/StatusPill';
 
@@ -37,8 +37,8 @@ export const DELETED_SITE = 'Deleted site';
 
 export interface UploadRow {
   key: string;
-  /** The number people call it by ("Upload 17"). Null while it waits in the line: no job yet. */
-  id: number | null;
+  /** The number people call it by ("Upload 12"), per project. Null while it waits in the line: no job yet. */
+  number: number | null;
   /** Null for a new folder that waits in this tab's line: no job yet. */
   job: BulkUploadJob | null;
   /** Its id in this tab's upload line while it waits there. */
@@ -54,13 +54,12 @@ export interface UploadRow {
   siteId: number | null;
   /** The chosen site's name, DELETED_SITE or BY_GPS. */
   site: string;
-  /** The first and last capture time of the photos, after the clock correction. */
-  dateRange: BulkUploadManifest['date_range'] | null;
+  /** The day of the first and of the last photo, "2026-09-02", after the clock correction. */
+  firstPhoto: string | null;
+  lastPhoto: string | null;
   /** The camera clock correction, in seconds. */
   timeOffsetSeconds: number;
   status: UploadStatus;
-  /** What came of it, or what to do next. Empty while it runs. */
-  result: string;
 }
 
 export function uploadRows(
@@ -86,13 +85,16 @@ export function uploadRows(
     return index < 0 ? null : waitingStatus(ahead(index), blocked && index === 0);
   };
 
+  // The photo times are the camera's clock reading, without a time zone.
+  const day = (time: string | null | undefined) => time?.slice(0, 10) ?? null;
+
   const jobRows = jobs.map((job): UploadRow => {
     const live = active !== null && active.jobUuid === job.uuid ? active : null;
     const queued = waitingStatusOf(job.uuid);
     const siteId = job.manifest?.site_id ?? null;
     return {
       key: job.uuid,
-      id: job.id,
+      number: job.number,
       job,
       queuedId: queued ? job.uuid : null,
       live: live !== null,
@@ -103,10 +105,10 @@ export function uploadRows(
       startedBy: job.created_by_email,
       siteId,
       site: siteOf(siteId),
-      dateRange: job.manifest?.date_range ?? null,
+      firstPhoto: day(job.manifest?.date_range.start),
+      lastPhoto: day(job.manifest?.date_range.end),
       timeOffsetSeconds: job.time_offset_seconds,
       status: queued ?? uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
-      result: queued ? '' : resultText(job, live !== null),
     };
   });
 
@@ -116,7 +118,7 @@ export function uploadRows(
       const summary = queuedSummary(q);
       return {
         key: q.id,
-        id: null,
+        number: null,
         job: null,
         queuedId: q.id,
         live: false,
@@ -127,10 +129,10 @@ export function uploadRows(
         startedBy: null,
         siteId: q.args.siteId ?? null,
         site: siteOf(q.args.siteId ?? null),
-        dateRange: q.args.manifest.date_range,
+        firstPhoto: day(q.args.manifest.date_range.start),
+        lastPhoto: day(q.args.manifest.date_range.end),
         timeOffsetSeconds: q.args.timeOffsetSeconds,
         status: waitingStatusOf(q.id)!,
-        result: '',
       };
     });
 
@@ -195,13 +197,6 @@ export function uploadStatus(
   }
 }
 
-function resultText(job: BulkUploadJob, live: boolean): string {
-  if (job.status === 'failed') return job.error_message ?? jobSummaryText(job);
-  if (TERMINAL_STATUSES.has(job.status)) return jobSummaryText(job);
-  if (job.status === 'uploading' && !live) return 'Resume to send the rest of the folder';
-  return '';
-}
-
 /** "3 Jun 2026", or "3 Jun 2026 to 9 Jun 2026", in the browser's locale. */
 export function formatDateRange(start: string | null, end: string | null): string {
   const fmt = (iso: string) =>
@@ -219,18 +214,23 @@ export function buildCurationHref(projectId: number, job: BulkUploadJob): string
   // which is the whole import for a done job. Skip when nothing was imported
   // (all duplicates, or images later deleted) so the link never lands on an
   // empty curation view. A cancelled job has non-classified leftovers curation
-  // cannot show, so it uses the row's "Delete images" (all statuses) instead.
+  // cannot show, so it uses "Delete photos" (all statuses) instead.
   if (job.status !== 'done' || job.processed_files <= 0) return null;
   const params = new URLSearchParams();
   params.set('bulk_upload_job', job.uuid);
   return `/projects/${projectId}/manage-images?${params.toString()}`;
 }
 
-// ----- Summary of a finished job -----
+// ----- What came of a finished job -----
 
-// Why the worker skipped a file, as the end of "N skipped ...". The keys are
-// the reasons in services/bulk-upload/worker.py. Unknown keys fall back to
-// "for another reason", so a new reason never breaks the line.
+export interface ResultLine {
+  label: string;
+  value: number;
+}
+
+// Why the worker skipped a photo. The keys are the reasons in
+// services/bulk-upload/worker.py. Unknown keys fall back to "for another
+// reason", so a new reason never breaks the list.
 const SKIP_REASON_LABELS: Record<string, string> = {
   // Jobs from before photos without a usable location were kept.
   invalid_gps: 'without location',
@@ -243,40 +243,38 @@ const SKIP_REASON_LABELS: Record<string, string> = {
   unexpected_error: 'as unreadable',
 };
 
-// "2 skipped without location, 25 skipped as too large". Jobs from before
-// the worker recorded reasons only have the total.
-function skipReasonParts(summary: NonNullable<BulkUploadManifest['process_summary']>): string[] {
-  if (!summary.skip_reasons) {
-    return summary.other_skipped > 0 ? [`${summary.other_skipped} other skipped`] : [];
-  }
-  const byLabel = new Map<string, number>();
-  for (const [reason, n] of Object.entries(summary.skip_reasons)) {
-    const label = SKIP_REASON_LABELS[reason] ?? 'for another reason';
-    byLabel.set(label, (byLabel.get(label) ?? 0) + n);
-  }
-  return Array.from(byLabel, ([label, n]) => `${n} skipped ${label}`);
-}
-
-function jobSummaryText(job: BulkUploadJob): string {
+/**
+ * What came of a finished upload, one count per line: new photos, photos
+ * already in the project, and the skipped ones by reason. The Log has the
+ * same per photo. Empty while the upload still runs.
+ */
+export function resultLines(job: BulkUploadJob): ResultLine[] {
+  if (!TERMINAL_STATUSES.has(job.status)) return [];
   const summary = job.manifest?.process_summary;
   if (!summary) {
-    return `${job.processed_files} of ${job.total_files} processed`
-      + (job.skipped_files > 0 ? `, ${job.skipped_files} skipped` : '');
+    // Jobs from before the worker kept a summary, or that ended before it.
+    return [
+      { label: 'Analysed', value: job.processed_files },
+      { label: 'Skipped', value: job.skipped_files },
+    ].filter((line) => line.value > 0);
   }
-  const queued = summary.queued_for_pipeline;
-  const dups = summary.duplicates;
-  const skipParts = skipReasonParts(summary);
-  if (queued === 0 && dups > 0 && skipParts.length === 0) {
-    return `All ${dups} images were already in the project, nothing new added`;
+  const skipped = new Map<string, number>();
+  if (summary.skip_reasons) {
+    for (const [reason, n] of Object.entries(summary.skip_reasons)) {
+      const label = `Skipped ${SKIP_REASON_LABELS[reason] ?? 'for another reason'}`;
+      skipped.set(label, (skipped.get(label) ?? 0) + n);
+    }
+  } else if (summary.other_skipped > 0) {
+    // Jobs from before the worker recorded reasons only have the total.
+    skipped.set('Skipped', summary.other_skipped);
   }
-  const parts: string[] = [];
-  if (dups > 0) parts.push(`${dups} duplicate${dups === 1 ? '' : 's'}`);
-  parts.push(...skipParts);
-  if (queued === 0 && parts.length > 0) {
-    return `No new images added, ${parts.join(', ')}`;
-  }
-  return `${job.processed_files} of ${queued} classified`
-    + (parts.length ? `, ${parts.join(', ')}` : '');
+  return [
+    { label: 'New photos', value: summary.queued_for_pipeline },
+    { label: 'Already in the project', value: summary.duplicates },
+    ...Array.from(skipped, ([label, value]) => ({ label, value })),
+    // A stopped upload ends before all its new photos are analysed.
+    ...(job.status === 'cancelled' ? [{ label: 'Analysed before the stop', value: job.processed_files }] : []),
+  ].filter((line) => line.value > 0);
 }
 
 // ----- Progress -----

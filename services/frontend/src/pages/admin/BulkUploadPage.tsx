@@ -94,7 +94,7 @@ export const BulkUploadPage: React.FC = () => {
     mutationFn: (uuid: string) => bulkUploadApi.deleteImages(projectId!, uuid),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId!) });
-      toast.success(`Deleted ${res.deleted} image${res.deleted === 1 ? '' : 's'}`);
+      toast.success(`Deleted ${res.deleted} photo${res.deleted === 1 ? '' : 's'}`);
     },
     onError: (err: unknown) => {
       toast.error(`Delete failed, ${apiErrorMessage(err)}`);
@@ -246,14 +246,14 @@ export const BulkUploadPage: React.FC = () => {
         variant="destructive"
         // Deleting images has no way back; stopping an upload keeps what was analysed.
         focusCancel={confirm?.kind === 'delete-images'}
-        title={confirm?.kind === 'delete-images' ? 'Delete imported images?' : 'Stop this upload?'}
-        confirmLabel={confirm?.kind === 'delete-images' ? 'Delete images' : 'Stop'}
+        title={confirm?.kind === 'delete-images' ? 'Delete imported photos?' : 'Stop this upload?'}
+        confirmLabel={confirm?.kind === 'delete-images' ? 'Delete photos' : 'Stop'}
         body={
           confirm?.kind === 'delete-images' ? (
-            'This permanently deletes the images imported by this upload, with their detections and stored files. The job row stays until you remove it.'
+            'This permanently deletes the photos this upload added, with their detections and stored files. The upload stays in the list.'
           ) : (
             <>
-              Images already analysed stay in the project. The remaining images are skipped.
+              Photos already analysed stay in the project. The remaining photos are skipped.
               {confirm && confirm.job.processed_files > 0 && (
                 <label className="mt-3 flex items-center gap-2 text-foreground">
                   <input
@@ -261,7 +261,7 @@ export const BulkUploadPage: React.FC = () => {
                     checked={alsoDelete}
                     onChange={(e) => setAlsoDelete(e.target.checked)}
                   />
-                  Also delete the {confirm.job.processed_files} image
+                  Also delete the {confirm.job.processed_files} photo
                   {confirm.job.processed_files === 1 ? '' : 's'} already imported
                 </label>
               )}
@@ -391,10 +391,10 @@ const BulkUploadModal: React.FC<{
           </DialogTitle>
           <DialogDescription>
             {step === 'pick' && (
-              <>One folder per upload, all from one camera and one site. Up to {MAX_FILES_PER_JOB.toLocaleString()} images per upload.</>
+              <>One folder per upload, all from one camera and one site. Up to {MAX_FILES_PER_JOB.toLocaleString()} photos per upload.</>
             )}
             {step === 'scan' && (
-              <>Reading the date and camera details from every image.</>
+              <>Reading the date and camera details from every photo.</>
             )}
             {step === 'review' && (
               <>Check the details and start uploading.</>
@@ -506,7 +506,7 @@ const PickStep: React.FC<{
         /\.jpe?g$/i.test(f.name)
       );
       if (images.length === 0) {
-        toast.error('No JPEG images found in the folder');
+        toast.error('No JPEG photos found in the folder');
         return;
       }
       if (images.length > MAX_FILES_PER_JOB) {
@@ -609,7 +609,7 @@ const PickStep: React.FC<{
                   <div className="truncate">
                     <span className="font-medium">{job.original_filename}</span>
                     <span className="text-muted-foreground">
-                      , {job.total_files.toLocaleString()} images
+                      , {job.total_files.toLocaleString()} photos
                       {job.camera_name ? `, for ${job.camera_name}` : ''}
                     </span>
                   </div>
@@ -951,7 +951,7 @@ const ReviewStep: React.FC<{
 
   const handleConfirm = () => {
     if (validCount === 0) {
-      toast.error('No images can be uploaded from this folder');
+      toast.error('No photos can be uploaded from this folder');
       return;
     }
     // Mode A: the profile-matched camera (auto-created server-side if new).
@@ -988,8 +988,8 @@ const ReviewStep: React.FC<{
         <div className="text-sm">
           <span className="font-medium">{manifest.total_entries.toLocaleString()}</span>
           {folderCount > 1
-            ? ` images in ${folderCount.toLocaleString()} folders, `
-            : ' images in the folder, '}
+            ? ` photos in ${folderCount.toLocaleString()} folders, `
+            : ' photos in the folder, '}
           <span className="font-medium">{validCount.toLocaleString()}</span>
           {' ready to process'}
           {duplicateCount > 0 && (
@@ -1046,13 +1046,13 @@ const ReviewStep: React.FC<{
       {profileLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Checking which camera these images came from
+          Checking which camera these photos came from
         </div>
       ) : profile?.multiple_cameras ? (
         <Callout variant="warning">
           <span className="font-medium">This folder holds more than one camera.</span>
           {' '}
-          Bulk upload handles one camera per folder. Split the images per camera and
+          Bulk upload handles one camera per folder. Split the photos per camera and
           upload each set separately.
         </Callout>
       ) : profile?.mode === 'profile' ? (
@@ -1065,13 +1065,13 @@ const ReviewStep: React.FC<{
           projectId={projectId}
           value={siteId ? Number(siteId) : null}
           onChange={(id) => setSiteId(id === null ? '' : String(id))}
-          caption="The place they were taken. All images in one upload must be from a single site and a single camera."
+          caption="The place they were taken. All photos in one upload must be from a single site and a single camera."
         />
       )}
 
       {duplicatesFailed && (
         <Callout variant="error">
-          <span className="font-medium">Could not check which images are already in the project.</span>
+          <span className="font-medium">Could not check which photos are already in the project.</span>
           {' '}
           <button
             type="button"
@@ -1088,7 +1088,7 @@ const ReviewStep: React.FC<{
           {unreadableCount > 0 && (
             <>
               <span className="font-medium">
-                {unreadableCount.toLocaleString()} image{unreadableCount === 1 ? '' : 's'} cannot be opened and will not be uploaded.
+                {unreadableCount.toLocaleString()} photo{unreadableCount === 1 ? '' : 's'} cannot be opened and will not be uploaded.
               </span>
               {' '}Copy the folder to this computer and pick that copy. The browser cannot
               {' '}read files that are only online in OneDrive, iCloud or Google Drive, or
@@ -1120,14 +1120,14 @@ const ReviewStep: React.FC<{
           ) : undatedCount > 0 && (
             <>
               <span className="font-medium">
-                {undatedCount.toLocaleString()} image{undatedCount === 1 ? ' has' : 's have'} no date and will not be uploaded.
+                {undatedCount.toLocaleString()} photo{undatedCount === 1 ? ' has' : 's have'} no date and will not be uploaded.
               </span>
               {' '}
             </>
           )}
           {noLocationCount > 0 && (
             <span className="font-medium">
-              {noLocationCount.toLocaleString()} image{noLocationCount === 1 ? ' has' : 's have'} no location. {noLocationCount === 1 ? 'It gets' : 'They get'} the site the camera has on {noLocationCount === 1 ? 'that day' : 'those days'}. If it has none, set the site on the camera afterwards.
+              {noLocationCount.toLocaleString()} photo{noLocationCount === 1 ? ' has' : 's have'} no location. {noLocationCount === 1 ? 'It gets' : 'They get'} the site the camera has on {noLocationCount === 1 ? 'that day' : 'those days'}. If it has none, set the site on the camera afterwards.
             </span>
           )}
         </Callout>
@@ -1160,7 +1160,7 @@ const ReviewStep: React.FC<{
           onClick={handleConfirm}
         >
           <Upload className="h-4 w-4 mr-1" />
-          Upload {validCount.toLocaleString()} image{validCount === 1 ? '' : 's'}
+          Upload {validCount.toLocaleString()} photo{validCount === 1 ? '' : 's'}
         </Button>
       </div>
 
