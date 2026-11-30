@@ -227,8 +227,8 @@ export const BulkUploadPage: React.FC = () => {
           variant="error"
           action={<Button size="sm" variant="outline" onClick={continueLine}>Continue</Button>}
         >
-          {queuedSummary(waiting[0]).folder} could not start. {blocked} The folders after it wait.
-          Continue tries again, or remove it from the list.
+          {queuedSummary(waiting[0]).folder} could not start. {blocked.replace(/\.?$/, '.')} The
+          uploads after it wait until you click Continue.
         </Callout>
       )}
 

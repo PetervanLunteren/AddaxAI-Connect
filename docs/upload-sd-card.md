@@ -9,7 +9,17 @@ Photos from an SD card go through the same analysis as the photos a camera sends
 3. Check the numbers and the sample photos. A camera the app knows is found from its photos. For any other camera, pick the site where the photos were taken.
 4. Click Upload and keep the tab open until the upload is done. You stay logged in while it runs.
 
-Then the analysis runs on the server and you can close the tab. When the job is done, click "Review in curation" to check the results. An upload takes JPEG photos of up to 50 MB each, up to 20,000 at a time.
+Then the analysis runs on the server and you can close the tab. When the job is done, choose Review in curation in its menu to check the results. An upload takes JPEG photos of up to 50 MB each, up to 20,000 at a time.
+
+## Several cards
+
+You don't have to wait for one upload before you add the next. A folder you add while another one uploads waits in line, and the uploads go up one at a time in the order you added them. Remove in its menu takes a folder out of the line before it starts.
+
+- Keep the tab open until the last upload is done. Closing it drops the folders that still wait.
+- Keep each card in the reader until its upload is done, or copy the cards to your computer first.
+- A login lasts a day. Log in again before you start a long line.
+
+When the server can't start an upload, for example because its disk is full, the line stops and the page says why. Continue tries again. A project holds up to 50 uploads waiting for analysis, and the analysis of many full cards takes days.
 
 ## Already in the project
 
@@ -21,4 +31,4 @@ Before the upload, the Review upload step warns about photos without a date or t
 
 ## When an upload stops
 
-When files don't arrive, for example because the connection drops, the upload pauses and the job says "Paused. Resume to send the rest of the folder." Click Resume and pick the same folder again, and only the missing files go up. A paused upload waits 7 days, then it is cancelled. Stop ends a job at any time, and photos that were already analysed stay in the project.
+When files don't arrive, for example because the connection drops, the upload pauses and the next one in line starts. Choose Resume in the paused job's menu and pick the same folder again, and only the missing files go up. A paused upload waits 7 days, then it fails. Stop ends a job at any time, and photos that were already analysed stay in the project.

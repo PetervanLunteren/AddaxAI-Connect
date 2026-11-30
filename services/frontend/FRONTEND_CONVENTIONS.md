@@ -52,6 +52,9 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | A status label in a table or settings row | `StatusPill` | a label that is true for every row |
 | Actions of one table row | `RowActionsMenu` | a row of bare icon buttons |
 | Selecting rows in a table | `BulkActionBar` with `useBulkSelection`, `SelectAllCheckbox` and `SortableHeader` | |
+| Sorting a table in the browser | `SortableHeader` with `nextSort` and `compareValues` (`lib/table-sort.ts`) | a sort toggle of your own |
+| Filters of one value each, remembered per page | `useStringFilters` (`lib/use-persisted-filter-params.ts`) with `FilterBar` | |
+| Long text in a table with a fixed layout | `Clip` | `truncate` and `title` by hand |
 | Tabs on a page or in a slide-out | `TabStrip`, and `tabClass` for tabs that are links | |
 | A deployment shown as a card | `DeploymentCards`, or `DeploymentJourney` for the card alone | drawing a deployment by hand |
 | A deployment in a table | a row of `deploymentRows` with its `DeploymentStatus` pill | |

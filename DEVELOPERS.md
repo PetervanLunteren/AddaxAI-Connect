@@ -1288,6 +1288,32 @@ the table; nothing scans the filesystem at read time.
   `cleanup_old_rejected_files` (`services/ingestion/main.py`). Every count
   is therefore "within the last 30 days" without a parameter.
 
+## The bulk upload line
+
+A browser tab sends one bulk upload at a time. Folders confirmed while one
+uploads wait in the tab's line (`services/frontend/src/lib/bulkUploadStore.ts`)
+and go up in the order they were added. One runner, `drain`, starts every
+upload. The rule:
+
+- An upload that started and ended, as done, paused or stopped, lets the
+  next one start.
+- An upload that could not start (the job was refused, no connection) goes
+  back to the front, and the line stops with the reason until the user
+  clicks Continue.
+
+A new folder gets its server job only when its turn comes, so the disk check
+and `MAX_CONCURRENT_JOBS_PER_PROJECT` (50) in `routers/bulk_upload.py` see
+the state of that moment. The line lives in the tab only: closing the tab
+asks first, and the folders that still wait are lost.
+
+The table (`components/bulk-upload/`) shows waiting folders as rows next to
+the server's jobs. `uploadStatus` in `upload-rows.ts` is the one place that
+decides what a row's status says.
+
+With many jobs waiting, the bulk worker skips a message for a job that is
+no longer `processing` (stopped while it waited) and for a job with nothing
+staged (a second message after a restart). `tests/db_ingestion/test_bulk_worker_guards.py`.
+
 ## Broken uploads that the camera sends again
 
 Measured on lab, Namibia, Nov 2026, one Willfine 4.0T CG on a weak link:
