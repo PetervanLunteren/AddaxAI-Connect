@@ -43,6 +43,12 @@ export interface UploadRow {
   photos: number;
   startedAt: string | null;
   startedBy: string | null;
+  /** The site the user chose for the whole upload, or null when the photos find their own by GPS. */
+  siteId: number | null;
+  /** The first and last capture time of the photos, after the clock correction. */
+  dateRange: BulkUploadManifest['date_range'] | null;
+  /** The camera clock correction, in seconds. */
+  timeOffsetSeconds: number;
   status: UploadStatus;
   /** What came of it, or what to do next. Empty while it runs. */
   result: string;
@@ -76,13 +82,16 @@ export function uploadRows(
       photos: job.total_files,
       startedAt: job.created_at,
       startedBy: job.created_by_email,
+      siteId: job.manifest?.site_id ?? null,
+      dateRange: job.manifest?.date_range ?? null,
+      timeOffsetSeconds: job.time_offset_seconds,
       status: queued ?? uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
       result: queued ? '' : resultText(job, live !== null),
     };
   });
 
   const newRows = waiting
-    .filter((q) => q.kind === 'new' && q.args.projectId === projectId)
+    .filter((q): q is Extract<Queued, { kind: 'new' }> => q.kind === 'new' && q.args.projectId === projectId)
     .map((q): UploadRow => {
       const summary = queuedSummary(q);
       return {
@@ -95,6 +104,9 @@ export function uploadRows(
         photos: summary.photos,
         startedAt: null,
         startedBy: null,
+        siteId: q.args.siteId ?? null,
+        dateRange: q.args.manifest.date_range,
+        timeOffsetSeconds: q.args.timeOffsetSeconds,
         status: waitingStatusOf(q.id)!,
         result: '',
       };
@@ -166,6 +178,18 @@ function resultText(job: BulkUploadJob, live: boolean): string {
   if (TERMINAL_STATUSES.has(job.status)) return jobSummaryText(job);
   if (job.status === 'uploading' && !live) return 'Resume to send the rest of the folder';
   return '';
+}
+
+/** "3 Jun 2026", or "3 Jun 2026 to 9 Jun 2026", in the browser's locale. */
+export function formatDateRange(start: string | null, end: string | null): string {
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString(undefined, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  if (start && end && start.slice(0, 10) === end.slice(0, 10)) return fmt(start);
+  return `${start ? fmt(start) : '?'} to ${end ? fmt(end) : '?'}`;
 }
 
 export function buildCurationHref(projectId: number, job: BulkUploadJob): string | null {

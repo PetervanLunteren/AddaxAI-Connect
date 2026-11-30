@@ -33,7 +33,7 @@ import { apiErrorMessage } from '../../api/client';
 import { SiteField } from '../../components/sites/SiteField';
 import { ClockOffsetDialog } from '../../components/ClockOffsetDialog';
 import { UploadsTable } from '../../components/bulk-upload/UploadsTable';
-import { TERMINAL_STATUSES } from '../../components/bulk-upload/upload-rows';
+import { TERMINAL_STATUSES, formatDateRange } from '../../components/bulk-upload/upload-rows';
 import { formatOffset, shiftEntries } from '../../utils/clock-offset';
 import {
   bulkUploadApi,
@@ -45,18 +45,6 @@ import {
 } from '../../api/bulkUpload';
 import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
 import { queuedSummary, useBulkUploadStore } from '../../lib/bulkUploadStore';
-
-function formatDateRange(start: string | null, end: string | null): string {
-  // Unambiguous day-month-year using the browser locale, e.g. "3 Jun 2026".
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  if (start && end && start.slice(0, 10) === end.slice(0, 10)) return fmt(start);
-  return `${start ? fmt(start) : '?'} to ${end ? fmt(end) : '?'}`;
-}
 
 const MAX_FILES_PER_JOB = 20000;
 const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;

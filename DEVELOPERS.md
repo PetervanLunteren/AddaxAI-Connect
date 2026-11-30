@@ -1307,8 +1307,9 @@ the state of that moment. The line lives in the tab only: closing the tab
 asks first, and the folders that still wait are lost.
 
 The table (`components/bulk-upload/`) shows waiting folders as rows next to
-the server's jobs. `uploadStatus` in `upload-rows.ts` is the one place that
-decides what a row's status says.
+the server's jobs, and a row click opens the upload's panel (`UploadSheet`)
+with its details and actions. `uploadStatus` in `upload-rows.ts` is the one
+place that decides what a row's status says.
 
 With many jobs waiting, the bulk worker skips a message for a job that is
 no longer `processing` (stopped while it waited) and for a job with nothing

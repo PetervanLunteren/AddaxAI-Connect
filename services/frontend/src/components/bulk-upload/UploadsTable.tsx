@@ -2,37 +2,31 @@
  * The uploads of a project as a table, with a filter bar, like Deployments.
  *
  * One row per upload. The rows and their status come from upload-rows.ts;
- * this file draws them and offers the actions of a row. The actions that
- * need a confirmation (Stop, Delete images) and Resume, which opens the
- * upload dialog, are handed back to the page. A folder that waits in this
- * tab's upload line is a row too, with Remove as its one action.
+ * this file draws them. A row click opens the upload's panel (UploadSheet),
+ * as on the other tables of a project, with its details and its actions.
+ * A folder that waits in this tab's upload line is a row too.
  *
  * Opens with what runs on top, then newest first. A header sorts.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { CircleStop, FileDown, Images, Loader2, RotateCw, Trash2, X } from 'lucide-react';
 
-import { bulkUploadApi, type BulkUploadJob } from '../../api/bulkUpload';
-import { apiErrorMessage } from '../../api/client';
+import type { BulkUploadJob } from '../../api/bulkUpload';
+import { sitesApi } from '../../api/sites';
 import { useBulkUploadStore, type ActiveUpload } from '../../lib/bulkUploadStore';
 import type { FilterSchema } from '../../lib/filter-url';
 import { compareValues, nextSort } from '../../lib/table-sort';
 import { useStringFilters } from '../../lib/use-persisted-filter-params';
-import { downloadBlob } from '../../utils/download';
 import { formatDateTime, formatRelative } from '../../utils/datetime';
 import { Card, CardContent } from '../ui/Card';
 import { Clip } from '../ui/Clip';
 import { FilterBar, type FilterFieldDef } from '../ui/FilterBar';
-import { RowActionsMenu, type RowAction } from '../ui/RowActionsMenu';
 import { SortableHeader, type SortState } from '../ui/SortableHeader';
-import { StatusPill } from '../ui/StatusPill';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/Table';
-import { useToast } from '../ui/Toaster';
-import {
-  buildCurationHref, computeUploadEta, uploadRows, type StatusGroup, type UploadRow,
-} from './upload-rows';
+import { UploadSheet } from './UploadSheet';
+import { UploadStatusLabel } from './UploadStatusLabel';
+import { computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
 type Column = 'folder' | 'camera' | 'photos' | 'status' | 'started';
 
@@ -59,7 +53,7 @@ const startDay = (row: UploadRow) => (row.startedAt ? format(new Date(row.starte
 
 // Folder, camera and result share the width that is left; the rest is fixed.
 // Below the minimum width the table scrolls sideways.
-const COLUMN_WIDTHS = [undefined, '10rem', '6rem', '11rem', undefined, '8rem', '3rem'];
+const COLUMN_WIDTHS = [undefined, '10rem', '6rem', '11rem', undefined, '8rem'];
 
 interface UploadsTableProps {
   projectId: number;
@@ -72,20 +66,27 @@ interface UploadsTableProps {
 export const UploadsTable: React.FC<UploadsTableProps> = ({
   projectId, jobs, onResume, onStop, onDeleteImages,
 }) => {
-  const navigate = useNavigate();
-  const toast = useToast();
   const { filters: f, values, write } = useStringFilters('bulk-upload', FILTER_SCHEMA);
   const [sort, setSort] = useState<SortState<Column>>({ column: 'status', direction: 'asc' });
 
   const active = useBulkUploadStore((s) => s.active);
   const waiting = useBulkUploadStore((s) => s.waiting);
   const blocked = useBulkUploadStore((s) => s.blocked !== null);
-  const removeWaiting = useBulkUploadStore((s) => s.removeWaiting);
   const uploadEta = useThrottledUploadEta(active);
   const rows = useMemo(
     () => uploadRows(projectId, jobs ?? [], active, uploadEta, waiting, blocked),
     [projectId, jobs, active, uploadEta, waiting, blocked],
   );
+
+  // The key of the row whose panel is open. The row itself is read from the
+  // fresh rows, so the panel follows the upload's progress. A folder that
+  // leaves the line becomes a job with another key, and its panel closes.
+  const [opened, setOpened] = useState<string | null>(null);
+  const openedRow = rows.find((r) => r.key === opened);
+  const { data: sites } = useQuery({
+    queryKey: ['sites', projectId],
+    queryFn: () => sitesApi.list(projectId),
+  });
 
   const cameraOptions = useMemo(
     () => [...new Set(rows.map((r) => r.camera).filter((c): c is string => !!c))]
@@ -114,36 +115,6 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
       sign * compareValues(value(a), value(b)) || (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
   }, [rows, f.status, f.camera, f.from, f.to, sort]);
   const isFiltered = Object.values(f).some(Boolean);
-
-  const downloadLog = async (job: BulkUploadJob) => {
-    try {
-      const { blob, filename } = await bulkUploadApi.downloadLog(projectId, job.uuid);
-      downloadBlob(blob, filename);
-    } catch (err) {
-      toast.error(`Log download failed, ${apiErrorMessage(err)}`);
-    }
-  };
-
-  // What a row offers follows its status. Stop and Delete images ask first,
-  // on the page.
-  const actionsOf = (row: UploadRow): RowAction[] => {
-    const { job, queuedId } = row;
-    if (queuedId !== null || job === null) {
-      return [{ label: 'Remove', icon: X, onClick: () => removeWaiting(queuedId ?? row.key) }];
-    }
-    const curationHref = buildCurationHref(projectId, job);
-    const paused = job.status === 'uploading' && !row.live;
-    const running = row.live || job.status === 'uploading' || job.status === 'processing';
-    return [
-      ...(paused ? [{ label: 'Resume', icon: RotateCw, onClick: () => onResume(job) }] : []),
-      ...(curationHref ? [{ label: 'Review in curation', icon: Images, onClick: () => navigate(curationHref) }] : []),
-      ...(!running ? [{ label: 'Log', icon: FileDown, onClick: () => downloadLog(job) }] : []),
-      ...(running ? [{ label: 'Stop', icon: CircleStop, onClick: () => onStop(job), destructive: true }] : []),
-      ...(job.status === 'cancelled'
-        ? [{ label: 'Delete images', icon: Trash2, onClick: () => onDeleteImages(job), destructive: true }]
-        : []),
-    ];
-  };
 
   const onSort = (column: Column) => setSort((p) => nextSort(p, column));
   const header = (label: string, column: Column, align: 'left' | 'right' = 'left') => (
@@ -186,23 +157,22 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                     {header('Status', 'status')}
                     <TableHead>Result</TableHead>
                     {header('Started', 'started')}
-                    <TableHead><span className="sr-only">Actions</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                         No uploads match your filters.
                       </TableCell>
                     </TableRow>
                   )}
                   {shown.map((row) => (
-                    <TableRow key={row.key}>
+                    <TableRow key={row.key} className="cursor-pointer" onClick={() => setOpened(row.key)}>
                       <TableCell className="font-medium"><Clip text={row.folder} /></TableCell>
                       <TableCell>{row.camera ? <Clip text={row.camera} /> : '-'}</TableCell>
                       <TableCell className="text-right tabular-nums">{row.photos.toLocaleString()}</TableCell>
-                      <TableCell><StatusCell row={row} /></TableCell>
+                      <TableCell><UploadStatusLabel status={row.status} /></TableCell>
                       <TableCell className="text-muted-foreground"><Clip text={row.result} /></TableCell>
                       <TableCell className="whitespace-nowrap">
                         {row.startedAt ? (
@@ -215,9 +185,6 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                           <span className="text-muted-foreground">-</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <RowActionsMenu actions={actionsOf(row)} rowLabel={row.folder} />
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -226,23 +193,18 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
           </CardContent>
         </Card>
       )}
-    </div>
-  );
-};
 
-const StatusCell: React.FC<{ row: UploadRow }> = ({ row }) => {
-  const { label, detail, tone, spinner, group } = row.status;
-  return (
-    <div className="min-w-0">
-      {tone ? (
-        <StatusPill tone={tone} className="gap-1.5">
-          {spinner && <Loader2 className="h-3 w-3 animate-spin" />}
-          {label}
-        </StatusPill>
-      ) : (
-        <span className={group === 'stopped' ? 'text-muted-foreground' : undefined}>{label}</span>
+      {openedRow && (
+        <UploadSheet
+          projectId={projectId}
+          row={openedRow}
+          sites={sites ?? []}
+          onClose={() => setOpened(null)}
+          onResume={onResume}
+          onStop={onStop}
+          onDeleteImages={onDeleteImages}
+        />
       )}
-      {detail && <p className="mt-1 truncate text-xs text-muted-foreground" title={detail}>{detail}</p>}
     </div>
   );
 };

@@ -21,6 +21,9 @@ export interface BulkUploadManifest {
     start: string | null;
     end: string | null;
   };
+  // The site the user chose for the whole upload. The server adds it when
+  // the job is created; absent when the photos find their own site by GPS.
+  site_id?: number;
   // Added by the worker once the process phase finishes. Lets the UI
   // split duplicates out from other skips so a re-upload of an
   // already-imported SD card reads as "all duplicates" rather than
