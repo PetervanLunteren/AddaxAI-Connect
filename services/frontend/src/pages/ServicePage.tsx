@@ -42,6 +42,7 @@ import {
 import type { MaintenanceActionType } from '../api/types';
 import { ACTION_LABELS, ACTION_TYPES, formatServiceDate } from '../lib/service-actions';
 import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from '../lib/filter-url';
+import { nextSort } from '../lib/table-sort';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
 
 type Tab = 'open' | 'done';
@@ -147,8 +148,6 @@ export const ServicePage: React.FC = () => {
   const { selected, toggle, clear, setMany } = useBulkSelection();
   const [taskSort, setTaskSort] = useState<SortState<TaskColumn>>({ column: null, direction: 'asc' });
   const [visitSort, setVisitSort] = useState<SortState<VisitColumn>>({ column: null, direction: 'desc' });
-  const nextSort = <C extends string>(prev: SortState<C>, column: C): SortState<C> =>
-    prev.column === column ? { column, direction: prev.direction === 'asc' ? 'desc' : 'asc' } : { column, direction: 'asc' };
 
   // A selection belongs to one table.
   useEffect(() => clear(), [tab, clear]);

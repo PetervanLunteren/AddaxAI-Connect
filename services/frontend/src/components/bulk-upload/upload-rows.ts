@@ -1,0 +1,301 @@
+/**
+ * The rows of the bulk upload table, without React.
+ *
+ * One row per upload. `uploadStatus` is the one place that decides what a
+ * row's status says and how it looks, so the status column, the default
+ * sort and the Status filter cannot disagree.
+ *
+ * Progress comes from two places: the upload store for the folder this tab
+ * is sending right now, the server for everything else.
+ */
+import type { BulkUploadJob, BulkUploadManifest } from '../../api/bulkUpload';
+import type { ActiveUpload } from '../../lib/bulkUploadStore';
+import type { PillTone } from '../ui/StatusPill';
+
+export const TERMINAL_STATUSES = new Set<BulkUploadJob['status']>(['done', 'failed', 'cancelled']);
+
+/** The Status filter's groups. Active is everything that is not finished. */
+export type StatusGroup = 'active' | 'done' | 'failed' | 'stopped';
+
+export interface UploadStatus {
+  label: string;
+  /** A second, muted line: time left, uploads ahead. */
+  detail: string | null;
+  /** A pill for what runs or needs attention, plain text for the rest. */
+  tone: PillTone | null;
+  spinner: boolean;
+  group: StatusGroup;
+  /** The default sort: running first, finished last. */
+  order: number;
+}
+
+export interface UploadRow {
+  key: string;
+  job: BulkUploadJob;
+  /** This tab is sending the job's files right now. */
+  live: boolean;
+  folder: string;
+  camera: string | null;
+  photos: number;
+  startedAt: string;
+  startedBy: string | null;
+  status: UploadStatus;
+  /** What came of it, or what to do next. Empty while it runs. */
+  result: string;
+}
+
+export function uploadRows(
+  jobs: BulkUploadJob[],
+  active: ActiveUpload | null,
+  uploadEta: string | null,
+): UploadRow[] {
+  return jobs.map((job) => {
+    const live = active !== null && active.jobUuid === job.uuid && !active.done ? active : null;
+    return {
+      key: job.uuid,
+      job,
+      live: live !== null,
+      folder: job.original_filename,
+      camera: job.camera_name,
+      photos: job.total_files,
+      startedAt: job.created_at,
+      startedBy: job.created_by_email,
+      status: uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
+      result: resultText(job, live !== null),
+    };
+  });
+}
+
+export function uploadStatus(
+  job: BulkUploadJob,
+  live: ActiveUpload | null,
+  uploadEta: string | null,
+  processEta: string | null,
+): UploadStatus {
+  const counts = deriveRowCounts(job, live);
+  if (live) {
+    const parts = [
+      uploadEta ? `${uploadEta} left` : null,
+      live.failed > 0 ? `${live.failed.toLocaleString()} failed` : null,
+    ].filter(Boolean);
+    return {
+      label: `Uploading ${counts.uploadPercent} %`,
+      detail: parts.length ? parts.join(', ') : null,
+      tone: 'neutral', spinner: true, group: 'active', order: 0,
+    };
+  }
+  switch (job.status) {
+    case 'processing': {
+      // Waiting behind other uploads with nothing analysed yet: say how many
+      // are ahead instead of a 0 % with an estimate that means nothing.
+      const ahead = job.queue_position ?? 0;
+      if (ahead > 0 && counts.processDone === 0) {
+        return {
+          label: 'Waiting for analysis',
+          detail: `${ahead} upload${ahead === 1 ? '' : 's'} ahead`,
+          tone: 'muted', spinner: false, group: 'active', order: 1,
+        };
+      }
+      return {
+        label: `Analysing ${counts.processPercent} %`,
+        detail: processEta ? `${processEta} left` : null,
+        tone: 'neutral', spinner: true, group: 'active', order: 1,
+      };
+    }
+    case 'uploading':
+      return { label: 'Paused', detail: null, tone: 'warning', spinner: false, group: 'active', order: 3 };
+    case 'failed':
+      return { label: 'Failed', detail: null, tone: 'error', spinner: false, group: 'failed', order: 4 };
+    case 'done':
+      return { label: 'Done', detail: null, tone: null, spinner: false, group: 'done', order: 5 };
+    case 'cancelled':
+      return { label: 'Stopped', detail: null, tone: null, spinner: false, group: 'stopped', order: 6 };
+  }
+}
+
+function resultText(job: BulkUploadJob, live: boolean): string {
+  if (job.status === 'failed') return job.error_message ?? jobSummaryText(job);
+  if (TERMINAL_STATUSES.has(job.status)) return jobSummaryText(job);
+  if (job.status === 'uploading' && !live) return 'Resume to send the rest of the folder';
+  return '';
+}
+
+export function buildCurationHref(projectId: number, job: BulkUploadJob): string | null {
+  // Done jobs that actually imported images. Curation shows classified images,
+  // which is the whole import for a done job. Skip when nothing was imported
+  // (all duplicates, or images later deleted) so the link never lands on an
+  // empty curation view. A cancelled job has non-classified leftovers curation
+  // cannot show, so it uses the row's "Delete images" (all statuses) instead.
+  if (job.status !== 'done' || job.processed_files <= 0) return null;
+  const params = new URLSearchParams();
+  params.set('bulk_upload_job', job.uuid);
+  return `/projects/${projectId}/manage-images?${params.toString()}`;
+}
+
+// ----- Summary of a finished job -----
+
+// Why the worker skipped a file, as the end of "N skipped ...". The keys are
+// the reasons in services/bulk-upload/worker.py. Unknown keys fall back to
+// "for another reason", so a new reason never breaks the line.
+const SKIP_REASON_LABELS: Record<string, string> = {
+  // Jobs from before photos without a usable location were kept.
+  invalid_gps: 'without location',
+  missing_gps: 'without location',
+  missing_datetime: 'without date',
+  too_large: 'as too large',
+  not_a_photo: 'as not a JPEG photo',
+  unsupported_camera: 'from an unknown camera',
+  processing_timeout: 'as unreadable',
+  unexpected_error: 'as unreadable',
+};
+
+// "2 skipped without location, 25 skipped as too large". Jobs from before
+// the worker recorded reasons only have the total.
+function skipReasonParts(summary: NonNullable<BulkUploadManifest['process_summary']>): string[] {
+  if (!summary.skip_reasons) {
+    return summary.other_skipped > 0 ? [`${summary.other_skipped} other skipped`] : [];
+  }
+  const byLabel = new Map<string, number>();
+  for (const [reason, n] of Object.entries(summary.skip_reasons)) {
+    const label = SKIP_REASON_LABELS[reason] ?? 'for another reason';
+    byLabel.set(label, (byLabel.get(label) ?? 0) + n);
+  }
+  return Array.from(byLabel, ([label, n]) => `${n} skipped ${label}`);
+}
+
+function jobSummaryText(job: BulkUploadJob): string {
+  const summary = job.manifest?.process_summary;
+  if (!summary) {
+    return `${job.processed_files} of ${job.total_files} processed`
+      + (job.skipped_files > 0 ? `, ${job.skipped_files} skipped` : '');
+  }
+  const queued = summary.queued_for_pipeline;
+  const dups = summary.duplicates;
+  const skipParts = skipReasonParts(summary);
+  if (queued === 0 && dups > 0 && skipParts.length === 0) {
+    return `All ${dups} images were already in the project, nothing new added`;
+  }
+  const parts: string[] = [];
+  if (dups > 0) parts.push(`${dups} duplicate${dups === 1 ? '' : 's'}`);
+  parts.push(...skipParts);
+  if (queued === 0 && parts.length > 0) {
+    return `No new images added, ${parts.join(', ')}`;
+  }
+  return `${job.processed_files} of ${queued} classified`
+    + (parts.length ? `, ${parts.join(', ')}` : '');
+}
+
+// ----- Progress -----
+
+interface RowCounts {
+  uploadDone: number;
+  uploadPercent: number;
+  processDone: number;
+  processPercent: number;
+}
+
+function deriveRowCounts(job: BulkUploadJob, active: ActiveUpload | null): RowCounts {
+  const total = Math.max(job.total_files, 1);
+  let uploadDone: number;
+  if (active !== null) {
+    uploadDone = active.uploaded + active.skipped;
+  } else if (job.status === 'uploading') {
+    // No live session for this job in this tab. Server doesn't track
+    // partial upload progress yet, so it's effectively unknown.
+    uploadDone = 0;
+  } else {
+    // Past the upload phase by definition.
+    uploadDone = job.total_files;
+  }
+  const processDone = job.processed_files + job.skipped_files;
+  const processPercent =
+    job.status === 'done' || job.status === 'processing'
+      ? honestPercent(processDone, total)
+      : 0;
+  return {
+    uploadDone,
+    uploadPercent: honestPercent(uploadDone, total),
+    processDone,
+    processPercent,
+  };
+}
+
+// Floor instead of round so we never claim 100 % while files are
+// still in flight. 19,345 / 19,380 is 99.81 %; rounded it would
+// show as 100 % alongside "Less than a minute left", which reads
+// contradictory. Only show 100 % when the phase is genuinely
+// complete.
+function honestPercent(done: number, total: number): number {
+  if (total <= 0) return 0;
+  if (done >= total) return 100;
+  return Math.min(99, Math.max(0, Math.floor((done / total) * 100)));
+}
+
+// ----- Time left -----
+
+// Seconds/image fallback used for the first MIN_SAMPLE files of any
+// fresh job, before it has enough signal to calibrate from its own
+// throughput. Tuned to the live detection + classification path.
+const DEFAULT_PROCESS_SECONDS_PER_IMAGE = 2;
+const MIN_SAMPLE = 20;
+
+function remainingFiles(job: BulkUploadJob): number {
+  return Math.max(0, job.total_files - job.processed_files - job.skipped_files);
+}
+
+// Per-job seconds/image, computed from THIS job's own progress when
+// there's enough signal. Skipped duplicates count toward completion
+// because each one took real wall-clock time (a DB lookup, ~20 ms)
+// and we want the ETA to track the actual mix of skips and
+// full-pipeline processing the worker is doing right now.
+function jobRate(job: BulkUploadJob): number {
+  if (job.status !== 'processing' || !job.process_started_at) {
+    return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
+  }
+  const completed = job.processed_files + job.skipped_files;
+  if (completed < MIN_SAMPLE) return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
+  const elapsedSec =
+    (Date.now() - new Date(job.process_started_at).getTime()) / 1000;
+  if (elapsedSec <= 0) return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
+  return Math.max(0.001, elapsedSec / completed);
+}
+
+function bucketEta(seconds: number): string {
+  // First-word-capitalised so the value can lead the line
+  // ("About 10 minutes left") without further fixup at the call site.
+  if (seconds < 60) return 'Less than a minute';
+  if (seconds < 5 * 60) return 'A few minutes';
+  if (seconds < 15 * 60) return 'About 10 minutes';
+  if (seconds < 30 * 60) return 'About 20 minutes';
+  if (seconds < 60 * 60) return 'About half an hour';
+  if (seconds < 2 * 3600) return 'About an hour';
+  if (seconds < 4 * 3600) return 'A few hours';
+  return 'Several hours';
+}
+
+// Time left for a job in analysis: its own remaining files plus those of
+// every job the worker runs before it, each at its own measured rate. Mixed
+// queues (one job mostly duplicates, another all new images) get sane
+// combined estimates without lumping every job onto one global rate.
+function computeEta(job: BulkUploadJob, allJobs: BulkUploadJob[]): string | null {
+  if (job.status !== 'processing') return null;
+  const inFlight = allJobs
+    .filter((j) => j.status === 'processing')
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const myIndex = inFlight.findIndex((j) => j.uuid === job.uuid);
+  if (myIndex < 0) return null;
+  const totalSeconds = inFlight
+    .slice(0, myIndex + 1)
+    .reduce((sum, j) => sum + remainingFiles(j) * jobRate(j), 0);
+  return bucketEta(totalSeconds);
+}
+
+/** Time left for the folder this tab is sending, from its rate so far. */
+export function computeUploadEta(active: ActiveUpload): string | null {
+  const elapsedSeconds = (Date.now() - active.startedAt) / 1000;
+  const remaining = Math.max(0, active.total - (active.uploaded + active.skipped));
+  if (active.uploaded < 5 || elapsedSeconds <= 0 || remaining === 0) return null;
+  const rate = active.uploaded / elapsedSeconds;
+  if (rate <= 0) return null;
+  return bucketEta(remaining / rate);
+}

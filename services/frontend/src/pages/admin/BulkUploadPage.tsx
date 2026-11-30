@@ -2,30 +2,22 @@
  * Bulk image upload page (project admin only)
  *
  * Header has a single "+ Bulk upload" button that opens a modal. The
- * modal runs a four-step flow: pick a folder, scan EXIF locally,
- * review the preview and pick a camera, then upload file by file.
- * Body of the page is a live job list that polls every 5 s while any
- * row is non-terminal.
+ * modal runs a three-step flow: pick a folder, scan EXIF locally, then
+ * review the preview and pick a camera. Upload hands the folder to the
+ * upload store, which sends it file by file. Body of the page is the
+ * uploads table, which polls every 5 s while any upload is not finished.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
   Upload,
   Plus,
   FolderOpen,
-  Check,
-  AlertTriangle,
-  Trash2,
-  Images,
   RotateCw,
-  FileDown,
-  CircleStop,
 } from 'lucide-react';
 
 import { Button } from '../../components/ui/Button';
-import { Card, CardContent } from '../../components/ui/Card';
 import { Callout } from '../../components/ui/Callout';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import {
@@ -40,6 +32,8 @@ import { useToast } from '../../components/ui/Toaster';
 import { apiErrorMessage } from '../../api/client';
 import { SiteField } from '../../components/sites/SiteField';
 import { ClockOffsetDialog } from '../../components/ClockOffsetDialog';
+import { UploadsTable } from '../../components/bulk-upload/UploadsTable';
+import { TERMINAL_STATUSES } from '../../components/bulk-upload/upload-rows';
 import { formatOffset, shiftEntries } from '../../utils/clock-offset';
 import {
   bulkUploadApi,
@@ -49,63 +43,7 @@ import {
   type ScanProfileEntry,
 } from '../../api/bulkUpload';
 import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
-import {
-  useBulkUploadStore,
-  type ActiveUpload,
-} from '../../lib/bulkUploadStore';
-import { downloadBlob } from '../../utils/download';
-import { ALERT_COLOR } from '../../components/map/marker-style';
-
-const TERMINAL_STATUSES = new Set<BulkUploadJob['status']>(['done', 'failed', 'cancelled']);
-
-// Save a fetched blob to disk via a temporary anchor.
-function statusLabel(status: BulkUploadJob['status']): string {
-  // Collapse every in-flight server status to "Active" so the
-  // badge matches the filter chips above. The per-row caption and
-  // progress bar already tell the user which phase of "Active" the
-  // row is in, so distinguishing them on the badge is redundant.
-  switch (status) {
-    case 'done':
-      return 'Done';
-    case 'failed':
-      return 'Failed';
-    case 'cancelled':
-      return 'Cancelled';
-    default:
-      return 'Active';
-  }
-}
-
-// Status badges use the project palette (FRONTEND_CONVENTIONS.md):
-// good=#0f6064, middle=#71b7ba, bad=ALERT_COLOR. Done is the only
-// success terminal state, failed is the only failure state, everything
-// else is in-flight/pending and shares the middle colour.
-function statusBadgeStyle(status: BulkUploadJob['status']): React.CSSProperties {
-  switch (status) {
-    case 'done':
-      return { backgroundColor: '#0f6064', color: 'white' };
-    case 'failed':
-      return { backgroundColor: ALERT_COLOR, color: 'white' };
-    case 'cancelled':
-      // Stopped on purpose, not an error: muted grey rather than the bad colour.
-      return { backgroundColor: '#6b7280', color: 'white' };
-    default:
-      return { backgroundColor: '#71b7ba', color: 'white' };
-  }
-}
-
-function formatRelative(iso: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const ms = Date.now() - d.getTime();
-  const min = Math.floor(ms / 60000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr} h ago`;
-  const day = Math.floor(hr / 24);
-  return `${day} d ago`;
-}
+import { useBulkUploadStore } from '../../lib/bulkUploadStore';
 
 function formatDateRange(start: string | null, end: string | null): string {
   // Unambiguous day-month-year using the browser locale, e.g. "3 Jun 2026".
@@ -119,93 +57,17 @@ function formatDateRange(start: string | null, end: string | null): string {
   return `${start ? fmt(start) : '?'} to ${end ? fmt(end) : '?'}`;
 }
 
-// Seconds/image fallback used for the first MIN_SAMPLE files of any
-// fresh job, before it has enough signal to calibrate from its own
-// throughput. Tuned to the live detection + classification path.
-const DEFAULT_PROCESS_SECONDS_PER_IMAGE = 2;
-const MIN_SAMPLE = 20;
-const ETA_STATES = new Set<BulkUploadJob['status']>(['processing']);
-
-function remainingFiles(job: BulkUploadJob): number {
-  return Math.max(0, job.total_files - job.processed_files - job.skipped_files);
-}
-
-// Per-job seconds/image, computed from THIS job's own progress when
-// there's enough signal. Skipped duplicates count toward completion
-// because each one took real wall-clock time (a DB lookup, ~20 ms)
-// and we want the ETA to track the actual mix of skips and
-// full-pipeline processing the worker is doing right now.
-function jobRate(job: BulkUploadJob): number {
-  if (job.status !== 'processing' || !job.process_started_at) {
-    return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
-  }
-  const completed = job.processed_files + job.skipped_files;
-  if (completed < MIN_SAMPLE) return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
-  const elapsedSec =
-    (Date.now() - new Date(job.process_started_at).getTime()) / 1000;
-  if (elapsedSec <= 0) return DEFAULT_PROCESS_SECONDS_PER_IMAGE;
-  return Math.max(0.001, elapsedSec / completed);
-}
-
-function bucketEta(seconds: number): string {
-  // First-word-capitalised so the value can lead a dot-separated
-  // segment ("About 10 minutes left") without further fixup at the
-  // call site.
-  if (seconds < 60) return 'Less than a minute';
-  if (seconds < 5 * 60) return 'A few minutes';
-  if (seconds < 15 * 60) return 'About 10 minutes';
-  if (seconds < 30 * 60) return 'About 20 minutes';
-  if (seconds < 60 * 60) return 'About half an hour';
-  if (seconds < 2 * 3600) return 'About an hour';
-  if (seconds < 4 * 3600) return 'A few hours';
-  return 'Several hours';
-}
-
-function computeEta(
-  job: BulkUploadJob,
-  allJobs: BulkUploadJob[],
-): string | null {
-  if (!ETA_STATES.has(job.status)) return null;
-  const inFlight = allJobs
-    .filter((j) => ETA_STATES.has(j.status))
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const myIndex = inFlight.findIndex((j) => j.uuid === job.uuid);
-  if (myIndex < 0) return null;
-  // Each in-flight job ahead of (and including) this one contributes
-  // its OWN measured rate when available. Mixed queues (one job mostly
-  // duplicates, another all new images) get sane combined ETAs
-  // without lumping every job onto a single global rate.
-  const totalSeconds = inFlight
-    .slice(0, myIndex + 1)
-    .reduce((sum, j) => sum + remainingFiles(j) * jobRate(j), 0);
-  return bucketEta(totalSeconds);
-}
-
 const MAX_FILES_PER_JOB = 20000;
 const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;
 // Same value as BULK_MAX_FILE_MB in shared/shared/bulk_jobs.py.
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 
-type FilterKey = 'active' | 'done' | 'failed';
-
-const FILTER_DEFS: { key: FilterKey; label: string; matches: (s: BulkUploadJob['status']) => boolean }[] = [
-  {
-    key: 'active',
-    label: 'Active',
-    matches: (s) => s === 'uploading' || s === 'processing',
-  },
-  { key: 'done', label: 'Done', matches: (s) => s === 'done' },
-  { key: 'failed', label: 'Failed', matches: (s) => s === 'failed' },
-];
-
 export const BulkUploadPage: React.FC = () => {
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
   const [modalOpen, setModalOpen] = useState(false);
-  const [filter, setFilter] = useState<FilterKey>('active');
   const queryClient = useQueryClient();
   const toast = useToast();
-
 
   const { data: jobs } = useQuery({
     queryKey: ['bulk-upload-jobs', projectId],
@@ -218,21 +80,6 @@ export const BulkUploadPage: React.FC = () => {
       return anyOpen ? 5000 : false;
     },
   });
-
-  const counts = useMemo(() => {
-    const c: Record<FilterKey, number> = { active: 0, done: 0, failed: 0 };
-    (jobs ?? []).forEach((j) => {
-      for (const def of FILTER_DEFS) {
-        if (def.matches(j.status)) c[def.key] += 1;
-      }
-    });
-    return c;
-  }, [jobs]);
-
-  const filteredJobs = useMemo(() => {
-    const def = FILTER_DEFS.find((f) => f.key === filter)!;
-    return (jobs ?? []).filter((j) => def.matches(j.status));
-  }, [jobs, filter]);
 
   const cancelActiveUpload = useBulkUploadStore((s) => s.cancelActive);
   const activeUploadUuid = useBulkUploadStore((s) =>
@@ -359,94 +206,24 @@ export const BulkUploadPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Bulk upload</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Upload images from one camera as a folder. The pipeline runs
-            the same detection and classification as live cameras,
-            without firing species notifications and without delaying
-            live alerts.
-          </p>
+          <h1 className="text-2xl font-bold mb-0">Bulk upload</h1>
+          <p className="text-sm text-gray-600 mt-1">Upload photos from SD cards and follow their analysis</p>
         </div>
-        <Button onClick={openModal} className="whitespace-nowrap">
+        <Button onClick={openModal} className="whitespace-nowrap self-start sm:self-auto">
           <Plus className="h-4 w-4 mr-2" />
           Bulk upload
         </Button>
       </div>
 
-      <Card>
-        <CardContent className="p-6 space-y-3">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h2 className="text-lg font-semibold">Upload jobs</h2>
-            <div className="flex items-center gap-1">
-              {FILTER_DEFS.map((def) => {
-                const active = filter === def.key;
-                return (
-                  <button
-                    key={def.key}
-                    type="button"
-                    onClick={() => setFilter(def.key)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                      active
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background text-muted-foreground border-input hover:text-foreground'
-                    }`}
-                  >
-                    {def.label}
-                    <span className={`ml-1 ${active ? 'opacity-80' : 'opacity-60'}`}>
-                      {counts[def.key]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {filteredJobs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {(!jobs || jobs.length === 0)
-                ? 'No uploads yet for this project.'
-                : `No ${filter} jobs.`}
-            </p>
-          ) : (
-            <div>
-              {filteredJobs.map((job, i) => (
-                <React.Fragment key={job.uuid}>
-                  {i > 0 && <div className="border-t my-6" />}
-                  <JobRow
-                    job={job}
-                    projectId={projectId!}
-                    etaText={computeEta(job, jobs ?? [])}
-                    onResume={
-                      // Paused upload, no live session for this job in this tab.
-                      job.status === 'uploading' && job.uuid !== activeUploadUuid
-                        ? () => handleResume(job)
-                        : undefined
-                    }
-                    onStop={
-                      // In-flight (uploading or analysing) can be stopped.
-                      job.status === 'uploading' || job.status === 'processing'
-                        ? () => setConfirm({ kind: 'stop', job })
-                        : undefined
-                    }
-                    onDeleteImages={
-                      // Cleanup is for stopped imports only. A finished (done)
-                      // import is kept; delete its images via curation if needed.
-                      job.status === 'cancelled'
-                        ? () => setConfirm({ kind: 'delete-images', job })
-                        : undefined
-                    }
-                    isStopping={cancelMutation.isPending && cancelMutation.variables === job.uuid}
-                    isDeletingImages={
-                      deleteImagesMutation.isPending && deleteImagesMutation.variables === job.uuid
-                    }
-                  />
-                </React.Fragment>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <UploadsTable
+        projectId={projectId!}
+        jobs={jobs}
+        onResume={handleResume}
+        onStop={(job) => setConfirm({ kind: 'stop', job })}
+        onDeleteImages={(job) => setConfirm({ kind: 'delete-images', job })}
+      />
 
       <BulkUploadModal
         open={modalOpen}
@@ -1389,418 +1166,3 @@ const ReviewStep: React.FC<{
     </div>
   );
 };
-
-
-// ----- JobRow -----
-
-// Why the worker skipped a file, as the end of "N skipped ...". The keys are
-// the reasons in services/bulk-upload/worker.py. Unknown keys fall back to
-// "for another reason", so a new reason never breaks the line.
-const SKIP_REASON_LABELS: Record<string, string> = {
-  // Jobs from before photos without a usable location were kept.
-  invalid_gps: 'without location',
-  missing_gps: 'without location',
-  missing_datetime: 'without date',
-  too_large: 'as too large',
-  not_a_photo: 'as not a JPEG photo',
-  unsupported_camera: 'from an unknown camera',
-  processing_timeout: 'as unreadable',
-  unexpected_error: 'as unreadable',
-};
-
-// "2 skipped without location, 25 skipped as too large". Jobs from before
-// the worker recorded reasons only have the total.
-function skipReasonParts(summary: NonNullable<BulkUploadManifest['process_summary']>): string[] {
-  if (!summary.skip_reasons) {
-    return summary.other_skipped > 0 ? [`${summary.other_skipped} other skipped`] : [];
-  }
-  const byLabel = new Map<string, number>();
-  for (const [reason, n] of Object.entries(summary.skip_reasons)) {
-    const label = SKIP_REASON_LABELS[reason] ?? 'for another reason';
-    byLabel.set(label, (byLabel.get(label) ?? 0) + n);
-  }
-  return Array.from(byLabel, ([label, n]) => `${n} skipped ${label}`);
-}
-
-function jobSummaryText(job: BulkUploadJob): string {
-  const summary = job.manifest?.process_summary;
-  if (!summary) {
-    return `${job.processed_files} of ${job.total_files} processed`
-      + (job.skipped_files > 0 ? `, ${job.skipped_files} skipped` : '');
-  }
-  const queued = summary.queued_for_pipeline;
-  const dups = summary.duplicates;
-  const skipParts = skipReasonParts(summary);
-  if (queued === 0 && dups > 0 && skipParts.length === 0) {
-    return `All ${dups} images were already in the project, nothing new added`;
-  }
-  const parts: string[] = [];
-  if (dups > 0) parts.push(`${dups} duplicate${dups === 1 ? '' : 's'}`);
-  parts.push(...skipParts);
-  if (queued === 0 && parts.length > 0) {
-    return `No new images added, ${parts.join(', ')}`;
-  }
-  return `${job.processed_files} of ${queued} classified`
-    + (parts.length ? `, ${parts.join(', ')}` : '');
-}
-
-function buildCurationHref(projectId: number, job: BulkUploadJob): string | null {
-  // Done jobs that actually imported images. Curation shows classified images,
-  // which is the whole import for a done job. Skip when nothing was imported
-  // (all duplicates, or images later deleted) so the link never lands on an
-  // empty curation view. A cancelled job has non-classified leftovers curation
-  // cannot show, so it uses the row's "Delete images" (all statuses) instead.
-  if (job.status !== 'done' || job.processed_files <= 0) return null;
-  const params = new URLSearchParams();
-  params.set('bulk_upload_job', job.uuid);
-  return `/projects/${projectId}/manage-images?${params.toString()}`;
-}
-
-const JobRow: React.FC<{
-  job: BulkUploadJob;
-  projectId: number;
-  etaText: string | null;
-  onResume?: () => void;
-  onStop?: () => void;
-  onDeleteImages?: () => void;
-  isStopping?: boolean;
-  isDeletingImages?: boolean;
-}> = ({
-  job,
-  projectId,
-  etaText,
-  onResume,
-  onStop,
-  onDeleteImages,
-  isStopping,
-  isDeletingImages,
-}) => {
-  const toast = useToast();
-  // Subscribe to the active client-side upload session. If this row
-  // is the one currently uploading from THIS browser, the store has
-  // live counts; otherwise we fall back to the server-recorded state.
-  const active = useBulkUploadStore((s) => s.active);
-  const isActiveUpload =
-    active !== null && active.jobUuid === job.uuid && !active.done;
-  const uploadEta = useThrottledUploadEta(isActiveUpload ? active : null);
-
-  const isTerminal = TERMINAL_STATUSES.has(job.status);
-  const curationHref = buildCurationHref(projectId, job);
-
-  const counts = deriveRowCounts(job, isActiveUpload ? active : null);
-
-  // No per-phase "took X" durations: a bulk job's images wait in the shared
-  // detection/classification queues behind other work, so the wall-clock is
-  // mostly queue time, not analysis. The "Started X ago" line still gives the
-  // timeline, and a waiting job shows its queue position instead.
-  const uploadCaption = renderUploadCaption({
-    job, counts, isActiveUpload, uploadEta, failed: active?.failed ?? 0,
-  });
-  const processCaption = renderProcessCaption({
-    job, counts, etaText,
-  });
-
-  return (
-    <div>
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-medium truncate">{job.original_filename}</span>
-            <span
-              className="px-2 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1"
-              style={statusBadgeStyle(job.status)}
-            >
-              {job.status === 'done' && <Check className="h-3 w-3" />}
-              {job.status === 'failed' && <AlertTriangle className="h-3 w-3" />}
-              {statusLabel(job.status)}
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-1.5">
-            {job.camera_name && (
-              <>
-                For{' '}
-                <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">
-                  {job.camera_name}
-                </code>
-                {' · '}
-              </>
-            )}
-            Started {formatRelative(job.created_at)}
-            {job.created_by_email ? ` · By ${job.created_by_email}` : ''}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {onResume && (
-            <Button size="sm" variant="outline" onClick={onResume}>
-              <RotateCw className="h-4 w-4 mr-1" />
-              Resume
-            </Button>
-          )}
-          {onStop && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onStop}
-              disabled={isStopping}
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-            >
-              {isStopping ? (
-                <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-              ) : (
-                <CircleStop className="h-4 w-4 mr-1" />
-              )}
-              Stop
-            </Button>
-          )}
-          {isTerminal && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={async () => {
-                try {
-                  const { blob, filename } = await bulkUploadApi.downloadLog(projectId, job.uuid);
-                  downloadBlob(blob, filename);
-                } catch (err) {
-                  toast.error(`Log download failed, ${apiErrorMessage(err)}`);
-                }
-              }}
-            >
-              <FileDown className="h-4 w-4 mr-1" />
-              Log
-            </Button>
-          )}
-          {curationHref && (
-            <Link to={curationHref}>
-              <Button size="sm" variant="outline">
-                <Images className="h-4 w-4 mr-1" />
-                Review in curation
-              </Button>
-            </Link>
-          )}
-          {onDeleteImages && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onDeleteImages}
-              disabled={isDeletingImages}
-              title="Permanently deletes the images this upload added. The job stays in the list."
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-            >
-              {isDeletingImages ? (
-                <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-              ) : (
-                <Trash2 className="h-4 w-4 mr-1" />
-              )}
-              Delete images
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-2 mt-3 text-xs">
-        <PhaseRow
-          label="Upload"
-          percent={counts.uploadPercent}
-          caption={isTerminal ? undefined : uploadCaption}
-        />
-        <PhaseRow
-          label="Analyse"
-          percent={counts.processPercent}
-          caption={isTerminal ? undefined : processCaption}
-          dim={job.status === 'uploading' || isActiveUpload}
-        />
-      </div>
-
-      {isTerminal && (
-        <p className="text-xs text-muted-foreground mt-2">
-          {jobSummaryText(job)}
-        </p>
-      )}
-      {job.error_message && (
-        <div className="text-xs text-red-600 mt-2">{job.error_message}</div>
-      )}
-    </div>
-  );
-};
-
-interface RowCounts {
-  total: number;
-  uploadDone: number;
-  uploadPercent: number;
-  processDone: number;
-  processPercent: number;
-}
-
-function deriveRowCounts(job: BulkUploadJob, active: ActiveUpload | null): RowCounts {
-  const total = Math.max(job.total_files, 1);
-  let uploadDone: number;
-  if (active !== null) {
-    uploadDone = active.uploaded + active.skipped;
-  } else if (job.status === 'uploading') {
-    // No live session for this job in this tab. Server doesn't track
-    // partial upload progress yet, so it's effectively unknown.
-    uploadDone = 0;
-  } else {
-    // Past the upload phase by definition.
-    uploadDone = job.total_files;
-  }
-  const uploadPercent = honestPercent(uploadDone, total);
-  const processDone = job.processed_files + job.skipped_files;
-  const processPercent =
-    job.status === 'done' || job.status === 'processing'
-      ? honestPercent(processDone, total)
-      : 0;
-  return {
-    total: job.total_files,
-    uploadDone,
-    uploadPercent,
-    processDone,
-    processPercent,
-  };
-}
-
-// Floor instead of round so we never claim 100 % while files are
-// still in flight. 19,345 / 19,380 is 99.81 %; rounded it would
-// show as 100 % alongside "Less than a minute left", which reads
-// contradictory. Only show 100 % when the phase is genuinely
-// complete.
-function honestPercent(done: number, total: number): number {
-  if (total <= 0) return 0;
-  if (done >= total) return 100;
-  return Math.min(99, Math.max(0, Math.floor((done / total) * 100)));
-}
-
-function renderUploadCaption({
-  job, counts, isActiveUpload, uploadEta, failed,
-}: {
-  job: BulkUploadJob;
-  counts: RowCounts;
-  isActiveUpload: boolean;
-  uploadEta: string | null;
-  failed: number;
-}): string {
-  if (isActiveUpload) {
-    let s = `${counts.uploadDone.toLocaleString()} / ${counts.total.toLocaleString()} · ${counts.uploadPercent} %`;
-    if (uploadEta) s += ` · ${uploadEta} left`;
-    if (failed > 0) s += ` · ${failed.toLocaleString()} failed`;
-    return s;
-  }
-  if (counts.uploadPercent === 100) return 'Uploaded';
-  if (job.status === 'failed') return 'Incomplete';
-  if (job.status === 'uploading') return 'Paused. Resume to send the rest of the folder.';
-  return '—';
-}
-
-function renderProcessCaption({
-  job, counts, etaText,
-}: {
-  job: BulkUploadJob;
-  counts: RowCounts;
-  etaText: string | null;
-}): string {
-  if (job.status === 'processing') {
-    // Waiting behind other uploads with nothing analysed yet: show the queue
-    // position instead of a 0% bar with a misleading ETA. The job's images sit
-    // in the shared detection/classification queues until the ones ahead clear.
-    const ahead = job.queue_position ?? 0;
-    if (ahead > 0 && counts.processDone === 0) {
-      return `In queue · ${ahead} upload${ahead === 1 ? '' : 's'} ahead`;
-    }
-    let s = `${counts.processDone.toLocaleString()} / ${counts.total.toLocaleString()} · ${counts.processPercent} %`;
-    if (etaText) s += ` · ${etaText} left`;
-    return s;
-  }
-  if (job.status === 'done') {
-    return `${counts.processDone.toLocaleString()} / ${counts.total.toLocaleString()} · 100 %`;
-  }
-  if (counts.uploadPercent === 100) return 'Pending';
-  return 'Waiting on upload';
-}
-
-function PhaseBar({ percent, dim }: { percent: number; dim?: boolean }) {
-  return (
-    <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-      <div
-        className="h-full transition-all"
-        style={{
-          width: `${Math.min(100, Math.max(0, percent))}%`,
-          backgroundColor: dim ? '#71b7ba' : '#0f6064',
-        }}
-      />
-    </div>
-  );
-}
-
-// Label + bar on one line, caption stacked below. Stacking keeps
-// the bar at full row width regardless of caption length, so bars
-// in different job rows are visually comparable to each other.
-function PhaseRow({
-  label, percent, caption, dim,
-}: {
-  label: string;
-  percent: number;
-  // Omitted on finished rows: the single summary line below states the
-  // outcome, so a per-phase caption there would just repeat it.
-  caption?: string;
-  dim?: boolean;
-}) {
-  return (
-    <div>
-      <div className="flex items-center gap-3">
-        <span className="text-muted-foreground w-20 shrink-0">{label}</span>
-        <div className="flex-1 min-w-0">
-          <PhaseBar percent={percent} dim={dim} />
-        </div>
-      </div>
-      {caption && (
-        <p className="text-muted-foreground tabular-nums pl-[calc(5rem+0.75rem)] mt-0.5">
-          {caption}
-        </p>
-      )}
-    </div>
-  );
-}
-
-// Re-evaluate the upload ETA at most every THROTTLE_MS. The bucket
-// labels are coarse step values, so without this they flicker
-// between two neighbouring buckets as the since-start rate drifts.
-// 5 s is fast enough that the displayed estimate keeps up with
-// real changes in throughput, slow enough that boundary jitter
-// disappears.
-const ETA_THROTTLE_MS = 5000;
-
-function useThrottledUploadEta(active: ActiveUpload | null): string | null {
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    if (!active) {
-      setText(null);
-      return;
-    }
-    // Refresh immediately on mount so the first display isn't blank
-    // for 5 s, then on a fixed cadence. Each tick reads the latest
-    // active from the store rather than the closure-captured copy
-    // so we always compute against fresh counts.
-    const refresh = () => {
-      const cur = useBulkUploadStore.getState().active;
-      if (cur && cur.jobUuid === active.jobUuid && !cur.done) {
-        setText(computeUploadEta(cur));
-      }
-    };
-    refresh();
-    const id = window.setInterval(refresh, ETA_THROTTLE_MS);
-    return () => {
-      window.clearInterval(id);
-    };
-  }, [active?.jobUuid, active === null]);
-  return text;
-}
-
-function computeUploadEta(active: ActiveUpload): string | null {
-  const elapsedSeconds = (Date.now() - active.startedAt) / 1000;
-  const remaining = Math.max(0, active.total - (active.uploaded + active.skipped));
-  if (active.uploaded < 5 || elapsedSeconds <= 0 || remaining === 0) return null;
-  const rate = active.uploaded / elapsedSeconds;
-  if (rate <= 0) return null;
-  return bucketEta(remaining / rate);
-}

@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import type { FilterSchema } from './filter-url';
+import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from './filter-url';
 
 type ParamsInit = URLSearchParams | ((prev: URLSearchParams) => URLSearchParams);
 type SetParams = (init: ParamsInit, opts?: { replace?: boolean }) => void;
@@ -100,4 +100,28 @@ export function usePersistedFilterParams(
   );
 
   return [restored ?? searchParams, setParams];
+}
+
+/**
+ * The remembered filters of a page whose fields each hold one value.
+ *
+ * `filters` has every schema key, empty when not set, for the page's own
+ * matching. `values` has only the set keys, for the FilterBar. `write`
+ * replaces the filters, as the bar's changes and Clear all do.
+ */
+export function useStringFilters(page: string, schema: FilterSchema) {
+  const [searchParams, setSearchParams] = usePersistedFilterParams(page, schema);
+  const parsed = filtersFromSearchParams(searchParams, schema);
+  const filters: Record<string, string> = Object.fromEntries(
+    Object.keys(schema).map((key) => {
+      const v = parsed[key];
+      return [key, typeof v === 'string' ? v : ''];
+    }),
+  );
+  const values: Record<string, string | undefined> = Object.fromEntries(
+    Object.entries(filters).map(([key, v]) => [key, v || undefined]),
+  );
+  const write = (next: Record<string, string | string[] | undefined>) =>
+    setSearchParams(filtersToSearchParams(next, schema), { replace: true });
+  return { filters, values, write, searchParams, setSearchParams };
 }

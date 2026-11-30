@@ -29,14 +29,16 @@ import { cameraLabel, dayLabel, daysOverlap, siteLabel } from '../components/dep
 import { deploymentRows, type DeploymentRow } from '../components/deployments/rows';
 import { UnnamedSiteChip } from '../components/sites/UnnamedSiteChip';
 import { Card, CardContent } from '../components/ui/Card';
-import { FilterBar, type FilterFieldDef, type FilterValue } from '../components/ui/FilterBar';
+import { Clip } from '../components/ui/Clip';
+import { FilterBar, type FilterFieldDef } from '../components/ui/FilterBar';
 import { SortableHeader, type SortState } from '../components/ui/SortableHeader';
 import { useToast } from '../components/ui/Toaster';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/Table';
 import { useProject } from '../contexts/ProjectContext';
-import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from '../lib/filter-url';
+import type { FilterSchema } from '../lib/filter-url';
 import { DEPLOYMENT_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
-import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
+import { compareValues, nextSort } from '../lib/table-sort';
+import { useStringFilters } from '../lib/use-persisted-filter-params';
 
 type Column = 'site' | 'camera' | 'first' | 'last' | 'days' | 'photos' | 'status';
 
@@ -48,8 +50,6 @@ const FILTER_SCHEMA: FilterSchema = {
   from: 'date',
   to: 'date',
 };
-
-const asString = (v: FilterValue): string => (typeof v === 'string' ? v : '');
 
 const STATUS_OPTIONS = [
   { value: 'suspicious', label: 'Suspicious' },
@@ -75,11 +75,6 @@ const SORT: Record<Column, (row: DeploymentRow) => string | number> = {
 
 const cameraOf = (row: DeploymentRow) => cameraLabel(row.deployment.camera_label, row.deployment.camera_id);
 
-/** One line of text, cut with "…" at the column's width, the whole text on hover. */
-const Clip: React.FC<{ text: string }> = ({ text }) => (
-  <span className="block truncate" title={text}>{text}</span>
-);
-
 // A site in a cell: its name, cut to fit, and the Unnamed marker of the
 // Sites page while it still has its automatic name.
 const SiteCell: React.FC<{ name: string | null }> = ({ name }) =>
@@ -102,14 +97,9 @@ export const DeploymentsPage: React.FC = () => {
   const { selectedProject, canAdminCurrentProject: canAdmin } = useProject();
   const projectId = selectedProject?.id ?? 0;
 
-  const [searchParams, setSearchParams] = usePersistedFilterParams('deployments', FILTER_SCHEMA);
-  const parsed = filtersFromSearchParams(searchParams, FILTER_SCHEMA);
-  const filterValues: Record<string, FilterValue> = Object.fromEntries(
-    Object.keys(FILTER_SCHEMA).map((key) => [key, asString(parsed[key]) || undefined]),
-  );
-  const f = Object.fromEntries(Object.keys(FILTER_SCHEMA).map((key) => [key, asString(parsed[key])]));
-  const write = (values: Record<string, FilterValue>) =>
-    setSearchParams(filtersToSearchParams(values, FILTER_SCHEMA), { replace: true });
+  const {
+    filters: f, values: filterValues, write, searchParams, setSearchParams,
+  } = useStringFilters('deployments', FILTER_SCHEMA);
 
   const enabled = projectId > 0 && canAdmin;
   const { data: deployments, isLoading } = useQuery({
@@ -181,14 +171,10 @@ export const DeploymentsPage: React.FC = () => {
         daysOverlap(d.start_date, d.end_date, f.from || '0000-01-01', f.to || null)));
     const value = SORT[sort.column ?? 'first'];
     const sign = sort.direction === 'asc' ? 1 : -1;
-    const compare = (va: string | number, vb: string | number) => {
-      if (typeof va === 'number' && typeof vb === 'number') return sign * (va - vb);
-      return sign * String(va).localeCompare(String(vb), undefined, { sensitivity: 'base' });
-    };
     // Ties go by camera, then by key, so equal rows never swap places when
     // the list reloads after an answer.
     return [...matches].sort((a, b) =>
-      compare(value(a), value(b)) || cameraOf(a).localeCompare(cameraOf(b)) || a.key.localeCompare(b.key));
+      sign * compareValues(value(a), value(b)) || cameraOf(a).localeCompare(cameraOf(b)) || a.key.localeCompare(b.key));
   }, [rows, f.camera, f.site, f.status, f.moved, f.from, f.to, sort]);
   const isFiltered = Object.values(f).some(Boolean);
 
@@ -205,8 +191,7 @@ export const DeploymentsPage: React.FC = () => {
     return <p className="py-8 text-center text-muted-foreground">Deployments are for project admins.</p>;
   }
 
-  const onSort = (column: Column) =>
-    setSort((p) => (p.column === column ? { column, direction: p.direction === 'asc' ? 'desc' : 'asc' } : { column, direction: 'asc' }));
+  const onSort = (column: Column) => setSort((p) => nextSort(p, column));
   const header = (label: string, column: Column, className = '') => (
     <TableHead className={`whitespace-nowrap ${className}`}>
       <SortableHeader label={label} column={column} sort={sort} onSort={onSort} />
@@ -226,9 +211,6 @@ export const DeploymentsPage: React.FC = () => {
           values={filterValues}
           onChange={(patch) => write({ ...filterValues, ...patch })}
           onClearAll={() => write({})}
-          displayControls={[]}
-          displayValues={{}}
-          onDisplayChange={() => {}}
         />
         {isFiltered && rows.length > 0 && (
           <p className="text-sm text-muted-foreground">{shown.length} of {rows.length} deployments</p>
