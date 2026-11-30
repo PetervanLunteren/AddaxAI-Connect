@@ -22,6 +22,7 @@ Your own idea is welcome too. Open an issue first, so we agree on it before you 
 - [README.md](README.md): what the project is.
 - [DEVELOPERS.md](DEVELOPERS.md): setup, running, tests, linting and how the code works.
 - [CONVENTIONS.md](CONVENTIONS.md): the rules all code and text follow.
+- [FRONTEND_CONVENTIONS.md](services/frontend/FRONTEND_CONVENTIONS.md): the rules for the front end.
 
 ## Send a pull request
 
