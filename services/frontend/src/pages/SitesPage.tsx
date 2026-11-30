@@ -123,7 +123,6 @@ const asString = (v: string | string[] | undefined): string =>
   typeof v === 'string' ? v : '';
 
 // Columns whose numbers read better right-aligned.
-const RIGHT_ALIGNED = new Set<SiteColumnId>(['cameras', 'deployments', 'images']);
 
 function siteSortValue(site: SiteListItem, column: SiteColumnId): string | number | null {
   switch (column) {
@@ -773,15 +772,11 @@ export const SitesPage: React.FC = () => {
                       </TableHead>
                     )}
                     {visibleColumnDefs.map((col) => (
-                      <TableHead
-                        key={col.id}
-                        className={RIGHT_ALIGNED.has(col.id) ? 'text-right' : undefined}
-                      >
+                      <TableHead key={col.id}>
                         {col.sortable ? (
                           <SortableHeader
                             label={col.label}
                             column={col.id}
-                            align={RIGHT_ALIGNED.has(col.id) ? 'right' : undefined}
                             sort={sort}
                             onSort={handleSort}
                           />
@@ -823,10 +818,7 @@ export const SitesPage: React.FC = () => {
                       {visibleColumnDefs.map((col) => (
                         <TableCell
                           key={col.id}
-                          className={cn(
-                            col.id === 'name' ? 'font-medium' : undefined,
-                            RIGHT_ALIGNED.has(col.id) ? 'text-right' : undefined,
-                          )}
+                          className={col.id === 'name' ? 'font-medium' : undefined}
                         >
                           {renderSiteCell(col.id, site)}
                         </TableCell>

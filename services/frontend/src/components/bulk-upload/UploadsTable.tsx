@@ -10,9 +10,9 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
 
 import type { BulkUploadJob } from '../../api/bulkUpload';
+import { daysOverlap } from '../deployments/format';
 import { sitesApi } from '../../api/sites';
 import { useBulkUploadStore, type ActiveUpload } from '../../lib/bulkUploadStore';
 import type { FilterSchema } from '../../lib/filter-url';
@@ -28,7 +28,7 @@ import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
 import { BY_GPS, DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
-type Column = 'id' | 'uploaded' | 'site' | 'photos' | 'status';
+type Column = 'id' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
 const FILTER_SCHEMA: FilterSchema = { status: 'string', site: 'string', from: 'date', to: 'date' };
 
@@ -45,17 +45,25 @@ const SORT: Record<Column, (row: UploadRow) => string | number> = {
   id: (row) => row.id ?? Number.MAX_SAFE_INTEGER,
   uploaded: (row) => row.startedAt ?? '9999',
   site: (row) => row.site,
+  first: (row) => firstPhotoDay(row) ?? '9999',
+  last: (row) => lastPhotoDay(row) ?? '9999',
   photos: (row) => row.photos,
   status: (row) => row.status.order,
 };
 
-// The day of the bulk upload, in the browser's time, for the Date filter.
-// Empty for a folder that has not gone up yet.
-const uploadDay = (row: UploadRow) => (row.startedAt ? format(new Date(row.startedAt), 'yyyy-MM-dd') : '');
+// The day of the first and the last photo, "2026-09-02". The photo times
+// are the camera's clock reading after the correction, without a time zone.
+const firstPhotoDay = (row: UploadRow) => row.dateRange?.start?.slice(0, 10) ?? null;
+const lastPhotoDay = (row: UploadRow) => row.dateRange?.end?.slice(0, 10) ?? null;
+
+/** A day as "2 Sept 2026", or "-" when there is none. */
+const DayCell: React.FC<{ value: string | null; title?: string }> = ({ value, title }) => (
+  value ? <span title={title}>{formatDate(value)}</span> : <span className="text-muted-foreground">-</span>
+);
 
 // The site takes the width that is left; the rest is fixed. Below the
-// minimum width the table scrolls sideways.
-const COLUMN_WIDTHS = ['8rem', '9rem', undefined, '6rem', '12rem'];
+// minimum width the table scrolls sideways. Every row is one line.
+const COLUMN_WIDTHS = ['7.5rem', '8.5rem', undefined, '8.5rem', '8.5rem', '5.5rem', '12rem'];
 
 interface UploadsTableProps {
   projectId: number;
@@ -101,15 +109,17 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const fields: FilterFieldDef[] = [
     { kind: 'select', key: 'status', label: 'Status', options: STATUS_OPTIONS },
     { kind: 'select', key: 'site', label: 'Site', options: siteOptions },
-    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Date' },
+    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Photo dates' },
   ];
 
   const shown = useMemo(() => {
     const matches = rows.filter((row) =>
       (!f.status || row.status.group === f.status) &&
       (!f.site || row.site === f.site) &&
-      (!f.from || (uploadDay(row) !== '' && uploadDay(row) >= f.from)) &&
-      (!f.to || (uploadDay(row) !== '' && uploadDay(row) <= f.to)));
+      // Photo dates: the photos of the upload overlap the chosen days, as
+      // the Date filter on Deployments.
+      ((!f.from && !f.to) ||
+        daysOverlap(firstPhotoDay(row), lastPhotoDay(row), f.from || '0000-01-01', f.to || null)));
     const value = SORT[sort.column ?? 'status'];
     const sign = sort.direction === 'asc' ? 1 : -1;
     // Ties: what is not finished goes oldest first, the order it runs in;
@@ -124,9 +134,9 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const isFiltered = Object.values(f).some(Boolean);
 
   const onSort = (column: Column) => setSort((p) => nextSort(p, column));
-  const header = (label: string, column: Column, align: 'left' | 'right' = 'left') => (
+  const header = (label: string, column: Column) => (
     <TableHead className="whitespace-nowrap">
-      <SortableHeader label={label} column={column} sort={sort} onSort={onSort} align={align} />
+      <SortableHeader label={label} column={column} sort={sort} onSort={onSort} />
     </TableHead>
   );
 
@@ -152,7 +162,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[44rem]">
+              <Table className="table-fixed min-w-[64rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
@@ -161,6 +171,8 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                     {header('Upload', 'id')}
                     {header('Bulk uploaded', 'uploaded')}
                     {header('Site', 'site')}
+                    {header('First photo', 'first')}
+                    {header('Last photo', 'last')}
                     {header('Photos', 'photos')}
                     {header('Status', 'status')}
                   </TableRow>
@@ -168,7 +180,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                         No uploads match your filters.
                       </TableCell>
                     </TableRow>
@@ -179,15 +191,15 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                         {row.id !== null ? `Upload ${row.id}` : <span className="text-muted-foreground">-</span>}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {row.startedAt
-                          ? <span title={formatDateTime(row.startedAt)}>{formatDate(row.startedAt)}</span>
-                          : <span className="text-muted-foreground">-</span>}
+                        <DayCell value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
                       </TableCell>
                       <TableCell className={row.site === BY_GPS || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
                         <Clip text={row.site} />
                       </TableCell>
+                      <TableCell className="whitespace-nowrap"><DayCell value={firstPhotoDay(row)} /></TableCell>
+                      <TableCell className="whitespace-nowrap"><DayCell value={lastPhotoDay(row)} /></TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">{row.photos.toLocaleString()}</TableCell>
-                      <TableCell><UploadStatusLabel status={row.status} /></TableCell>
+                      <TableCell><UploadStatusLabel status={row.status} oneLine /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

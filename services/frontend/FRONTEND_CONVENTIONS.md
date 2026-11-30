@@ -65,6 +65,8 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 - **Deployment wording** (days, spans, distances, the name of a site or camera) comes from `components/deployments/format.ts`, never formatted per file.
 - **After any change to a deployment**, call `invalidateDeployments` (`api/deployments.ts`) and build query keys with `deploymentKeys`, so a new screen refreshes without being listed anywhere.
 - **Photos without a site.** A view that leaves them out says so as one part of its card's info line (`useNoSiteText`), never as a callout. Exports ask once, at the download that leaves them out.
+- **Numbers in a table of records are left-aligned**, like the text beside them. Only a table of figures to compare, like per-class performance, right-aligns them.
+- **A table row is one line.** A second fact (time left, uploads ahead) goes in a hover text and in the row's panel.
 - **A yes or no fact** gets its own table column with plain text. A pill is only for something that still needs attention.
 - **Icons** are Lucide: `h-4 w-4` in buttons, `h-6 w-6` in headers.
 

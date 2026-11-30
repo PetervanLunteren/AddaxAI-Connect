@@ -4,8 +4,7 @@
  * - its number and its status, the same as in the table;
  * - what can be done with it now, as buttons;
  * - what came of it;
- * - the facts of the upload: folder, site, photos, their dates, a clock
- *   correction, when it was bulk uploaded and by whom. The camera only for
+ * - the facts of the upload: folder, site, photos, a clock correction, when it was bulk uploaded and by whom. The camera only for
  *   an upload whose photos find their site by GPS: an upload to a chosen
  *   site has a made-up camera that means nothing to anyone.
  *
@@ -30,7 +29,7 @@ import { DetailRow } from '../ui/DetailRow';
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '../ui/Sheet';
 import { useToast } from '../ui/Toaster';
 import { UploadStatusLabel } from './UploadStatusLabel';
-import { buildCurationHref, formatDateRange, type UploadRow } from './upload-rows';
+import { buildCurationHref, type UploadRow } from './upload-rows';
 
 interface Action {
   label: string;
@@ -95,10 +94,6 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
     ];
   })();
 
-  const dates = row.dateRange && (row.dateRange.start || row.dateRange.end)
-    ? formatDateRange(row.dateRange.start, row.dateRange.end)
-    : null;
-
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent onClose={onClose}>
@@ -135,7 +130,6 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             <DetailRow label="Site">{row.site}</DetailRow>
             <DetailRow label="Camera">{row.siteId === null && row.camera}</DetailRow>
             <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>
-            <DetailRow label="Photo dates">{dates}</DetailRow>
             <DetailRow label="Clock correction">
               {row.timeOffsetSeconds !== 0 && formatOffset(row.timeOffsetSeconds)}
             </DetailRow>
