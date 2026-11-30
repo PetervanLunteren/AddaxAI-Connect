@@ -161,7 +161,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                     {header('Upload', 'id')}
                     {header('Bulk uploaded', 'uploaded')}
                     {header('Site', 'site')}
-                    {header('Photos', 'photos', 'right')}
+                    {header('Photos', 'photos')}
                     {header('Status', 'status')}
                   </TableRow>
                 </TableHeader>
@@ -186,7 +186,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       <TableCell className={row.site === BY_GPS || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
                         <Clip text={row.site} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{row.photos.toLocaleString()}</TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">{row.photos.toLocaleString()}</TableCell>
                       <TableCell><UploadStatusLabel status={row.status} /></TableCell>
                     </TableRow>
                   ))}
