@@ -109,10 +109,14 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
       (!f.to || (startDay(row) !== '' && startDay(row) <= f.to)));
     const value = SORT[sort.column ?? 'status'];
     const sign = sort.direction === 'asc' ? 1 : -1;
-    // Ties go newest first, so rows of one status read as a timeline.
-    // Folders still waiting have no start and keep the order of the line.
-    return [...matches].sort((a, b) =>
-      sign * compareValues(value(a), value(b)) || (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+    // Ties: what is not finished goes oldest first, the order it runs in;
+    // what is finished goes newest first. Folders still waiting to upload
+    // have no start and keep the order of the line.
+    const byStart = (a: UploadRow, b: UploadRow) => {
+      const older = (a.startedAt ?? '').localeCompare(b.startedAt ?? '');
+      return a.status.group === 'active' ? older : -older;
+    };
+    return [...matches].sort((a, b) => sign * compareValues(value(a), value(b)) || byStart(a, b));
   }, [rows, f.status, f.camera, f.from, f.to, sort]);
   const isFiltered = Object.values(f).some(Boolean);
 

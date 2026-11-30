@@ -26,7 +26,7 @@ export interface UploadStatus {
   tone: PillTone | null;
   spinner: boolean;
   group: StatusGroup;
-  /** The default sort: running first, finished last. */
+  /** The default sort: the order the uploads run in, finished last. */
   order: number;
 }
 
@@ -117,12 +117,12 @@ export function uploadRows(
 
 function waitingStatus(ahead: number, blocked: boolean): UploadStatus {
   if (blocked) {
-    return { label: 'Could not start', detail: null, tone: 'error', spinner: false, group: 'active', order: 2 };
+    return { label: 'Could not start', detail: null, tone: 'error', spinner: false, group: 'active', order: 3 };
   }
   return {
     label: 'Waiting to upload',
     detail: ahead > 0 ? `${ahead} upload${ahead === 1 ? '' : 's'} ahead` : null,
-    tone: 'muted', spinner: false, group: 'active', order: 2,
+    tone: 'muted', spinner: false, group: 'active', order: 3,
   };
 }
 
@@ -153,7 +153,7 @@ export function uploadStatus(
         return {
           label: 'Waiting for analysis',
           detail: `${ahead} upload${ahead === 1 ? '' : 's'} ahead`,
-          tone: 'muted', spinner: false, group: 'active', order: 1,
+          tone: 'muted', spinner: false, group: 'active', order: 2,
         };
       }
       return {
@@ -163,13 +163,13 @@ export function uploadStatus(
       };
     }
     case 'uploading':
-      return { label: 'Paused', detail: null, tone: 'warning', spinner: false, group: 'active', order: 3 };
+      return { label: 'Paused', detail: null, tone: 'warning', spinner: false, group: 'active', order: 4 };
     case 'failed':
-      return { label: 'Failed', detail: null, tone: 'error', spinner: false, group: 'failed', order: 4 };
+      return { label: 'Failed', detail: null, tone: 'error', spinner: false, group: 'failed', order: 5 };
     case 'done':
-      return { label: 'Done', detail: null, tone: null, spinner: false, group: 'done', order: 5 };
+      return { label: 'Done', detail: null, tone: null, spinner: false, group: 'done', order: 6 };
     case 'cancelled':
-      return { label: 'Stopped', detail: null, tone: null, spinner: false, group: 'stopped', order: 6 };
+      return { label: 'Stopped', detail: null, tone: null, spinner: false, group: 'stopped', order: 7 };
   }
 }
 
