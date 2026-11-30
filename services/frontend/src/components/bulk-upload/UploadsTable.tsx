@@ -29,7 +29,7 @@ import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
 import { BY_GPS, DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
-type Column = 'number' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
+type Column = 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
 const FILTER_SCHEMA: FilterSchema = { status: 'string', site: 'string', from: 'date', to: 'date' };
 
@@ -40,10 +40,9 @@ const STATUS_OPTIONS: { value: StatusGroup; label: string }[] = [
   { value: 'stopped', label: 'Stopped' },
 ];
 
-// A folder still waiting in the line has no number and no upload day yet,
-// so it sorts after the uploads that have them.
+// A folder still waiting in the line has no upload day yet, so it sorts
+// after the uploads that have one.
 const SORT: Record<Column, (row: UploadRow) => string | number> = {
-  number: (row) => row.number ?? Number.MAX_SAFE_INTEGER,
   uploaded: (row) => row.startedAt ?? '9999',
   site: (row) => row.site,
   first: (row) => row.firstPhoto ?? '9999',
@@ -54,7 +53,7 @@ const SORT: Record<Column, (row: UploadRow) => string | number> = {
 
 // The site takes the width that is left; the rest is fixed. Below the
 // minimum width the table scrolls sideways. Every row is one line.
-const COLUMN_WIDTHS = ['5rem', '8.5rem', undefined, '8.5rem', '8.5rem', '5.5rem', '12rem'];
+const COLUMN_WIDTHS = ['8.5rem', undefined, '8.5rem', '8.5rem', '5.5rem', '12rem'];
 
 interface UploadsTableProps {
   projectId: number;
@@ -153,13 +152,12 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
         <Card>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <Table className="table-fixed min-w-[62rem]">
+              <Table className="table-fixed min-w-[57rem]">
                 <colgroup>
                   {COLUMN_WIDTHS.map((w, i) => <col key={i} style={w ? { width: w } : undefined} />)}
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('ID', 'number')}
                     {header('Uploaded', 'uploaded')}
                     {header('Site', 'site')}
                     {header('First photo', 'first')}
@@ -171,16 +169,13 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                         No uploads match your filters.
                       </TableCell>
                     </TableRow>
                   )}
                   {shown.map((row) => (
                     <TableRow key={row.key} className="cursor-pointer" onClick={() => setOpened(row.key)}>
-                      <TableCell className="font-medium whitespace-nowrap">
-                        {row.number ?? <span className="text-muted-foreground">-</span>}
-                      </TableCell>
                       <TableCell className="whitespace-nowrap">
                         <DayText value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
                       </TableCell>
@@ -190,7 +185,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       <TableCell className="whitespace-nowrap"><DayText value={row.firstPhoto} /></TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.lastPhoto} /></TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">{row.photos.toLocaleString()}</TableCell>
-                      <TableCell><UploadStatusLabel status={row.status} oneLine /></TableCell>
+                      <TableCell title={row.status.detail ?? undefined}><UploadStatusLabel status={row.status} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

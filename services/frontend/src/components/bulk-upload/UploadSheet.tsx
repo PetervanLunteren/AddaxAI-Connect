@@ -2,9 +2,10 @@
  * One upload, in a slide-out like a deployment's, a site's and a camera's.
  * It opens on a row of the bulk upload table and holds the whole upload,
  * top to bottom:
- * - its number and its status with the time left or the uploads ahead;
+ * - its number, which people use to refer to it ("Upload 12");
  * - what can be done with it now, as buttons;
- * - everything the table shows, and more: when, site, photo days, photos,
+ * - everything the table shows, and more: status with its progress (time
+ *   left, uploads ahead), when, site, photo days, photos,
  *   folder, clock correction, who. The camera only for an upload whose
  *   photos find their site by GPS: an upload to a chosen site has a made-up
  *   camera that means nothing to anyone;
@@ -108,7 +109,6 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
           <SheetTitle className="pr-8 break-words">
             {row.number !== null ? `Upload ${row.number}` : row.folder}
           </SheetTitle>
-          <UploadStatusLabel status={row.status} />
         </SheetHeader>
 
         <SheetBody className="space-y-6">
@@ -134,6 +134,8 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
           {paused && <p className="text-sm">Resume to send the rest of the folder.</p>}
 
           <div className="rounded-lg border p-4 space-y-3 text-sm">
+            <DetailRow label="Status"><UploadStatusLabel status={row.status} /></DetailRow>
+            <DetailRow label="Progress">{row.status.detail}</DetailRow>
             <DetailRow label="Uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
             <DetailRow label="Site">{row.site}</DetailRow>
             <DetailRow label="First photo"><DayText value={row.firstPhoto} /></DetailRow>
