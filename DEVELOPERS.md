@@ -367,6 +367,7 @@ addaxai-connect/
 │   ├── dev_deployment_scenarios.py    # Dev only: a project of cameras that each tell one deployment story
 │   ├── dev_busy_project.py            # Dev only: a large project, for speed checks
 │   ├── remove_live_twins.py           # Remove bulk copies of photos already sent over 4G (dry run first)
+│   ├── flag_copied_verifications.py   # Tag verifications that may be copied from the photo before (dry run first)
 │   ├── regenerate_thumbnails.py       # Rebuild image thumbnails
 │   ├── rehydrate_cold_to_hot.py       # Pull cold-tier objects back to local storage
 │   ├── cold_tier_orphan_check.sh      # Find cold-tier objects with no DB record
@@ -1325,6 +1326,17 @@ a broken upload, which the verbose FTP log (`ftps_verbose_log`) shows. With
 `REST` Pure-FTPd can join by offset itself, if the hold leaves the first
 piece in place; with `APPE` or a plain `STOR` only our own join works.
 `scripts/remove_resent_copies.py` removes the doubles stored before this.
+
+## Verifications copied onto the next photo
+
+Until v0.24.1 the photo window kept the previous photo and its form on
+screen while the next one loaded, and a quick second Enter or 0 saved the old
+rows onto a photo nobody had seen (SPW, November 2026). The rule that stops
+it is in `FRONTEND_CONVENTIONS.md`, "A form saves the record it shows".
+`scripts/flag_copied_verifications.py` finds the old cases and gives them the
+image tag "check verification", without changing the verification itself.
+Its docstring has the rule, which is a guess with false positives and misses.
+Dry run first, `--remove` takes the tag off again.
 
 ## Service tasks and visits
 
