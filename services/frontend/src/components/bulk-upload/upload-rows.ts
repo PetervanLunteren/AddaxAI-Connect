@@ -32,6 +32,8 @@ export interface UploadStatus {
 
 /** The Site column of an upload whose photos each find their site by GPS. */
 export const BY_GPS = 'By GPS';
+/** The Site column of an upload whose chosen site has been deleted since. */
+export const DELETED_SITE = 'Deleted site';
 
 export interface UploadRow {
   key: string;
@@ -50,7 +52,7 @@ export interface UploadRow {
   startedBy: string | null;
   /** The site the user chose for the whole upload, or null when the photos find their own by GPS. */
   siteId: number | null;
-  /** The chosen site's name, or BY_GPS. */
+  /** The chosen site's name, DELETED_SITE or BY_GPS. */
   site: string;
   /** The first and last capture time of the photos, after the clock correction. */
   dateRange: BulkUploadManifest['date_range'] | null;
@@ -68,10 +70,14 @@ export function uploadRows(
   uploadEta: string | null,
   waiting: Queued[],
   blocked: boolean,
-  siteNames: Map<number, string>,
+  /** The project's site names, or null while they load. */
+  siteNames: Map<number, string> | null,
 ): UploadRow[] {
-  // A site deleted since the upload has no name any more.
-  const siteOf = (siteId: number | null) => (siteId === null ? BY_GPS : siteNames.get(siteId) ?? '');
+  const siteOf = (siteId: number | null) => {
+    if (siteId === null) return BY_GPS;
+    if (siteNames === null) return '';
+    return siteNames.get(siteId) ?? DELETED_SITE;
+  };
 
   // The line is the tab's, over all projects: what is ahead counts in full.
   const ahead = (index: number) => index + (active ? 1 : 0);

@@ -26,7 +26,7 @@ import { SortableHeader, type SortState } from '../ui/SortableHeader';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/Table';
 import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
-import { BY_GPS, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
+import { BY_GPS, DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
 type Column = 'id' | 'uploaded' | 'site' | 'photos' | 'status';
 
@@ -79,7 +79,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
     queryKey: ['sites', projectId],
     queryFn: () => sitesApi.list(projectId),
   });
-  const siteNames = useMemo(() => new Map((sites ?? []).map((s) => [s.id, s.name])), [sites]);
+  const siteNames = useMemo(() => (sites ? new Map(sites.map((s) => [s.id, s.name])) : null), [sites]);
   const rows = useMemo(
     () => uploadRows(projectId, jobs ?? [], active, uploadEta, waiting, blocked, siteNames),
     [projectId, jobs, active, uploadEta, waiting, blocked, siteNames],
@@ -183,7 +183,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                           ? <span title={formatDateTime(row.startedAt)}>{formatDate(row.startedAt)}</span>
                           : <span className="text-muted-foreground">-</span>}
                       </TableCell>
-                      <TableCell className={row.site === BY_GPS ? 'text-muted-foreground' : undefined}>
+                      <TableCell className={row.site === BY_GPS || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
                         <Clip text={row.site} />
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{row.photos.toLocaleString()}</TableCell>
