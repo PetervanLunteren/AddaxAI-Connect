@@ -5,7 +5,7 @@ Photos from an SD card go through the same analysis as the photos a camera sends
 ## Upload a folder
 
 1. Click Bulk upload.
-2. Drop the folder from the SD card in the window, or click to pick it. One folder holds the photos of one camera.
+2. Drop the folder from the SD card in the window, or click to pick it. One upload holds the photos of one camera. A card with several folders goes up in one go when you drop the folder that holds them, or all of them together.
 3. Check the numbers and the sample photos. A camera the app knows is found from its photos. For any other camera, pick the site where the photos were taken.
 4. Click Upload and keep the tab open until the upload is done. You stay logged in while it runs.
 

@@ -755,30 +755,33 @@ const PickStep: React.FC<{
       setDragOver(false);
       setPending(true);
       try {
-        const items = Array.from(event.dataTransfer.items);
-        const collected: File[] = [];
-        let topLevelName: string | null = null;
-        for (const item of items) {
-          // webkitGetAsEntry is the right cross-browser path for
-          // drag-dropped folders. The user can drag the SD-card folder
-          // straight into the modal and we walk it recursively.
-          const entry = (item as any).webkitGetAsEntry?.() as
+        // Read every dropped item before the first await. The browser keeps
+        // the items readable only while the drop event runs, so after one
+        // await the rest give nothing, and of several dropped folders only
+        // the first went up.
+        // webkitGetAsEntry is the right cross-browser path for drag-dropped
+        // folders. The user can drag the SD-card folders straight into the
+        // modal and we walk them recursively.
+        const dropped = Array.from(event.dataTransfer.items).map((item) => ({
+          entry: ((item as any).webkitGetAsEntry?.() ?? null) as
             | (FileSystemDirectoryEntry | FileSystemFileEntry)
-            | null;
+            | null,
+          file: item.getAsFile(),
+        }));
+        const collected: File[] = [];
+        const folderNames: string[] = [];
+        for (const { entry, file } of dropped) {
           if (!entry) {
-            const file = item.getAsFile();
             if (file) collected.push(file);
-            continue;
-          }
-          if (entry.isDirectory) {
-            if (!topLevelName) topLevelName = entry.name;
+          } else if (entry.isDirectory) {
+            folderNames.push(entry.name);
             await readDirectoryEntries(entry as FileSystemDirectoryEntry, collected);
           } else {
-            const file = await getFileFromEntry(entry as FileSystemFileEntry);
-            if (file) collected.push(file);
+            const entryFile = await getFileFromEntry(entry as FileSystemFileEntry);
+            if (entryFile) collected.push(entryFile);
           }
         }
-        accept(collected, topLevelName || 'folder');
+        accept(collected, folderNames.join(', ') || 'folder');
       } finally {
         setPending(false);
       }
