@@ -82,6 +82,9 @@ export interface ScanProfileResponse {
   device_ids: string[];
 }
 
+/** The query key of a project's upload list, for the page and the upload store. */
+export const bulkUploadJobsKey = (projectId: number) => ['bulk-upload-jobs', projectId] as const;
+
 export const bulkUploadApi = {
   /**
    * Run the same camera-profile hunt as live ingestion against the EXIF read

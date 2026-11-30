@@ -6,10 +6,11 @@
  * sort and the Status filter cannot disagree.
  *
  * Progress comes from two places: the upload store for the folder this tab
- * is sending right now, the server for everything else.
+ * is sending and the folders waiting in its line, the server for everything
+ * else. A resume that waits is its job's row, so an upload never shows twice.
  */
 import type { BulkUploadJob, BulkUploadManifest } from '../../api/bulkUpload';
-import type { ActiveUpload } from '../../lib/bulkUploadStore';
+import { queuedSummary, type ActiveUpload, type Queued } from '../../lib/bulkUploadStore';
 import type { PillTone } from '../ui/StatusPill';
 
 export const TERMINAL_STATUSES = new Set<BulkUploadJob['status']>(['done', 'failed', 'cancelled']);
@@ -31,13 +32,16 @@ export interface UploadStatus {
 
 export interface UploadRow {
   key: string;
-  job: BulkUploadJob;
+  /** Null for a new folder that waits in this tab's line: no job yet. */
+  job: BulkUploadJob | null;
+  /** Its id in this tab's upload line while it waits there. */
+  queuedId: string | null;
   /** This tab is sending the job's files right now. */
   live: boolean;
   folder: string;
   camera: string | null;
   photos: number;
-  startedAt: string;
+  startedAt: string | null;
   startedBy: string | null;
   status: UploadStatus;
   /** What came of it, or what to do next. Empty while it runs. */
@@ -45,25 +49,69 @@ export interface UploadRow {
 }
 
 export function uploadRows(
+  projectId: number,
   jobs: BulkUploadJob[],
   active: ActiveUpload | null,
   uploadEta: string | null,
+  waiting: Queued[],
+  blocked: boolean,
 ): UploadRow[] {
-  return jobs.map((job) => {
-    const live = active !== null && active.jobUuid === job.uuid && !active.done ? active : null;
+  // The line is the tab's, over all projects: what is ahead counts in full.
+  const ahead = (index: number) => index + (active ? 1 : 0);
+  const waitingStatusOf = (id: string) => {
+    const index = waiting.findIndex((q) => q.id === id);
+    return index < 0 ? null : waitingStatus(ahead(index), blocked && index === 0);
+  };
+
+  const jobRows = jobs.map((job): UploadRow => {
+    const live = active !== null && active.jobUuid === job.uuid ? active : null;
+    const queued = waitingStatusOf(job.uuid);
     return {
       key: job.uuid,
       job,
+      queuedId: queued ? job.uuid : null,
       live: live !== null,
       folder: job.original_filename,
       camera: job.camera_name,
       photos: job.total_files,
       startedAt: job.created_at,
       startedBy: job.created_by_email,
-      status: uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
-      result: resultText(job, live !== null),
+      status: queued ?? uploadStatus(job, live, live ? uploadEta : null, computeEta(job, jobs)),
+      result: queued ? '' : resultText(job, live !== null),
     };
   });
+
+  const newRows = waiting
+    .filter((q) => q.kind === 'new' && q.args.projectId === projectId)
+    .map((q): UploadRow => {
+      const summary = queuedSummary(q);
+      return {
+        key: q.id,
+        job: null,
+        queuedId: q.id,
+        live: false,
+        folder: summary.folder,
+        camera: summary.camera,
+        photos: summary.photos,
+        startedAt: null,
+        startedBy: null,
+        status: waitingStatusOf(q.id)!,
+        result: '',
+      };
+    });
+
+  return [...jobRows, ...newRows];
+}
+
+function waitingStatus(ahead: number, blocked: boolean): UploadStatus {
+  if (blocked) {
+    return { label: 'Could not start', detail: null, tone: 'error', spinner: false, group: 'active', order: 2 };
+  }
+  return {
+    label: 'Waiting to upload',
+    detail: ahead > 0 ? `${ahead} upload${ahead === 1 ? '' : 's'} ahead` : null,
+    tone: 'muted', spinner: false, group: 'active', order: 2,
+  };
 }
 
 export function uploadStatus(

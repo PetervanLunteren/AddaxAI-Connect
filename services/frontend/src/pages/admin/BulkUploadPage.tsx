@@ -37,13 +37,14 @@ import { TERMINAL_STATUSES } from '../../components/bulk-upload/upload-rows';
 import { formatOffset, shiftEntries } from '../../utils/clock-offset';
 import {
   bulkUploadApi,
+  bulkUploadJobsKey,
   type BulkUploadJob,
   type BulkUploadManifest,
   type DuplicateTarget,
   type ScanProfileEntry,
 } from '../../api/bulkUpload';
 import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
-import { useBulkUploadStore } from '../../lib/bulkUploadStore';
+import { queuedSummary, useBulkUploadStore } from '../../lib/bulkUploadStore';
 
 function formatDateRange(start: string | null, end: string | null): string {
   // Unambiguous day-month-year using the browser locale, e.g. "3 Jun 2026".
@@ -70,7 +71,7 @@ export const BulkUploadPage: React.FC = () => {
   const toast = useToast();
 
   const { data: jobs } = useQuery({
-    queryKey: ['bulk-upload-jobs', projectId],
+    queryKey: bulkUploadJobsKey(projectId!),
     queryFn: () => bulkUploadApi.list(projectId!),
     enabled: projectId !== undefined,
     refetchInterval: (query) => {
@@ -82,14 +83,18 @@ export const BulkUploadPage: React.FC = () => {
   });
 
   const cancelActiveUpload = useBulkUploadStore((s) => s.cancelActive);
-  const activeUploadUuid = useBulkUploadStore((s) =>
-    s.active && !s.active.done ? s.active.jobUuid : null,
-  );
+  const activeUploadUuid = useBulkUploadStore((s) => s.active?.jobUuid ?? null);
+  const waiting = useBulkUploadStore((s) => s.waiting);
+  const blocked = useBulkUploadStore((s) => s.blocked);
+  const continueLine = useBulkUploadStore((s) => s.continueLine);
+  // A paused upload that runs or waits in this tab's line cannot be resumed
+  // a second time.
+  const inLine = new Set([activeUploadUuid, ...waiting.map((q) => q.id)]);
 
   const cancelMutation = useMutation({
     mutationFn: (uuid: string) => bulkUploadApi.cancel(projectId!, uuid),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bulk-upload-jobs', projectId] });
+      queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId!) });
       toast.success('Upload stopped');
     },
     onError: (err: unknown) => {
@@ -100,7 +105,7 @@ export const BulkUploadPage: React.FC = () => {
   const deleteImagesMutation = useMutation({
     mutationFn: (uuid: string) => bulkUploadApi.deleteImages(projectId!, uuid),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['bulk-upload-jobs', projectId] });
+      queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId!) });
       toast.success(`Deleted ${res.deleted} image${res.deleted === 1 ? '' : 's'}`);
     },
     onError: (err: unknown) => {
@@ -217,6 +222,16 @@ export const BulkUploadPage: React.FC = () => {
         </Button>
       </div>
 
+      {blocked !== null && waiting[0] && (
+        <Callout
+          variant="error"
+          action={<Button size="sm" variant="outline" onClick={continueLine}>Continue</Button>}
+        >
+          {queuedSummary(waiting[0]).folder} could not start. {blocked} The folders after it wait.
+          Continue tries again, or remove it from the list.
+        </Callout>
+      )}
+
       <UploadsTable
         projectId={projectId!}
         jobs={jobs}
@@ -232,7 +247,7 @@ export const BulkUploadPage: React.FC = () => {
           setResumeIntent(null);
         }}
         projectId={projectId!}
-        resumableJobs={(jobs ?? []).filter((j) => j.status === 'uploading')}
+        resumableJobs={(jobs ?? []).filter((j) => j.status === 'uploading' && !inLine.has(j.uuid))}
         initialResumeJob={resumeIntent}
       />
 
@@ -337,7 +352,6 @@ const BulkUploadModal: React.FC<{
   initialResumeJob?: BulkUploadJob | null;
 }> = ({ open, onClose, projectId, resumableJobs, initialResumeJob }) => {
   const toast = useToast();
-  const queryClient = useQueryClient();
 
   const [step, setStep] = useState<Step>('pick');
   const [scanned, setScanned] = useState<ScannedFolder | null>(null);
@@ -365,9 +379,10 @@ const BulkUploadModal: React.FC<{
     onClose();
   };
 
-  const invalidateJobs = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['bulk-upload-jobs', projectId] });
-  }, [queryClient, projectId]);
+  // Shown when the folder waits behind another upload in this tab's line.
+  const sayQueued = (waits: boolean) => {
+    if (waits) toast.success('Added to the upload line');
+  };
 
   return (
     <Dialog
@@ -435,15 +450,14 @@ const BulkUploadModal: React.FC<{
                   }
                   // Hand off to the store and close. Progress shows
                   // on the row from here on.
-                  beginResume({
+                  sayQueued(beginResume({
                     projectId,
                     resumeJob,
                     files: scanned.files,
                     entries: corrected,
                     onError: (msg) => toast.error(msg),
-                    onSuccess: () => toast.success('Processing started'),
-                    onCacheInvalidate: invalidateJobs,
-                  });
+                    onSuccess: () => toast.success(`${resumeJob.original_filename}, processing started`),
+                  }));
                   closeModal();
                 } else {
                   setStep('review');
@@ -461,7 +475,7 @@ const BulkUploadModal: React.FC<{
               onBack={() => setStep('pick')}
               onCancel={closeModal}
               onConfirm={(ctx) => {
-                beginNew({
+                sayQueued(beginNew({
                   projectId,
                   folderName: ctx.folder_name,
                   deviceId: ctx.device_id,
@@ -472,9 +486,8 @@ const BulkUploadModal: React.FC<{
                   files: scanned.files,
                   entries: ctx.entries,
                   onError: (msg) => toast.error(msg),
-                  onSuccess: () => toast.success('Processing started'),
-                  onCacheInvalidate: invalidateJobs,
-                });
+                  onSuccess: () => toast.success(`${ctx.folder_name}, processing started`),
+                }));
                 closeModal();
               }}
             />

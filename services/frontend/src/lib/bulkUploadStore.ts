@@ -1,28 +1,34 @@
 /**
- * Bulk-upload runtime store
+ * Bulk-upload runtime store: the upload line of this browser tab.
  *
- * One active client-side upload session per project. The store owns
- * both the live state (counts, started-at, cancellation flag) and
- * the actual upload loop, so the modal can close right after the
- * user clicks Upload without losing progress. The job row in the
- * list page subscribes to this store to render live counts; once
- * the upload finishes and the worker takes over, the row falls
- * back to the server-recorded `processed_files`.
+ * Folders the user confirms wait in `waiting` and go up one at a time, in
+ * the order they were added. The store owns the line and the upload loop,
+ * so the dialog can close right after Upload and the line survives moving
+ * to another page. Module-level (Zustand outside React) because the loop
+ * must outlive every component.
  *
- * Why module-level: the upload loop must survive React unmounts
- * (modal close, navigation away from the bulk-upload page). React
- * state can't do that, refs go with the component. Zustand outside
- * React gives us a singleton that lives for the lifetime of the
- * page.
+ * The rule of the line:
+ * - An upload that started and ended (done, paused because files did not
+ *   arrive, or stopped by the user) lets the next one start.
+ * - An upload that could not start at all (the server refused the job,
+ *   no connection) goes back to the front of the line, and the line stops
+ *   with the reason in `blocked` until the user clicks Continue.
+ *
+ * A new folder gets its server job only when its turn comes, so the
+ * server's disk check and job limit see the state of that moment.
+ *
+ * One runner, `drain`, is the only thing that starts an upload.
  */
 import { create } from 'zustand';
 import {
   bulkUploadApi,
+  bulkUploadJobsKey,
   type BulkUploadJob,
   type BulkUploadManifest,
 } from '../api/bulkUpload';
 import { apiErrorMessage } from '../api/client';
 import type { ScanEntry } from '../workers/bulkScanWorker';
+import { queryClient } from './query-client';
 
 const UPLOAD_CONCURRENCY = 4;
 const UPLOAD_RETRIES = 3;
@@ -41,19 +47,19 @@ export interface ActiveUpload {
   skipped: number;
   failed: number;
   startedAt: number;
-  // Set when the upload loop has finished sending everything and
-  // called finalize. The store keeps the row "live" for a beat
-  // afterwards so the UI shows the success state before going
-  // back to server-recorded progress.
-  done: boolean;
   // Set by cancelActive(). The loop reads it on each iteration
-  // and exits cleanly without calling finalize. The discard call
+  // and exits cleanly without calling finalize. The cancel call
   // happens once the loop has actually stopped, so MinIO doesn't
   // see partial-state races.
   cancelled: boolean;
 }
 
-interface BeginNewArgs {
+interface Callbacks {
+  onError: (msg: string) => void;
+  onSuccess: () => void;
+}
+
+interface BeginNewArgs extends Callbacks {
   projectId: number;
   folderName: string;
   // Exactly one of deviceId (Mode A, profile-matched camera) or siteId
@@ -67,55 +73,118 @@ interface BeginNewArgs {
   timeOffsetSeconds: number;
   files: File[];
   entries: ScanEntry[];
-  onError: (msg: string) => void;
-  onSuccess: () => void;
-  onCacheInvalidate: () => void;
 }
 
-interface BeginResumeArgs {
+interface BeginResumeArgs extends Callbacks {
   projectId: number;
   resumeJob: BulkUploadJob;
   files: File[];
   entries: ScanEntry[];
-  onError: (msg: string) => void;
-  onSuccess: () => void;
-  onCacheInvalidate: () => void;
 }
+
+/** An upload in the line. A resume's id is its job's uuid. */
+export type Queued =
+  | { id: string; kind: 'new'; args: BeginNewArgs }
+  | { id: string; kind: 'resume'; args: BeginResumeArgs };
 
 interface State {
   active: ActiveUpload | null;
+  waiting: Queued[];
+  /** Why the first upload in the line could not start. The line waits. */
+  blocked: string | null;
 }
 
 interface Actions {
-  beginNew: (args: BeginNewArgs) => void;
-  beginResume: (args: BeginResumeArgs) => void;
+  /** Add a folder to the line. True when it waits behind another upload. */
+  beginNew: (args: BeginNewArgs) => boolean;
+  beginResume: (args: BeginResumeArgs) => boolean;
   cancelActive: () => void;
-  clear: () => void;
+  removeWaiting: (id: string) => void;
+  continueLine: () => void;
 }
 
 export const useBulkUploadStore = create<State & Actions>((set, get) => ({
   active: null,
-  beginNew: (args) => {
-    if (get().active && !get().active!.done && !get().active!.cancelled) {
-      args.onError('An upload is already in progress, wait for it to finish.');
-      return;
-    }
-    void runNewUpload(args, set, get);
-  },
-  beginResume: (args) => {
-    if (get().active && !get().active!.done && !get().active!.cancelled) {
-      args.onError('An upload is already in progress, wait for it to finish.');
-      return;
-    }
-    void runResumeUpload(args, set, get);
-  },
+  waiting: [],
+  blocked: null,
+  beginNew: (args) => enqueue({ id: crypto.randomUUID(), kind: 'new', args }),
+  beginResume: (args) => enqueue({ id: args.resumeJob.uuid, kind: 'resume', args }),
   cancelActive: () => {
     const active = get().active;
-    if (!active || active.done) return;
-    set({ active: { ...active, cancelled: true } });
+    if (active) set({ active: { ...active, cancelled: true } });
   },
-  clear: () => set({ active: null }),
+  removeWaiting: (id) => {
+    const { waiting, blocked } = get();
+    // Removing the upload that blocks the line lets the rest go on.
+    const wasBlockedHead = blocked !== null && waiting[0]?.id === id;
+    set({
+      waiting: waiting.filter((q) => q.id !== id),
+      blocked: wasBlockedHead ? null : blocked,
+    });
+    if (wasBlockedHead) void drain();
+  },
+  continueLine: () => {
+    set({ blocked: null });
+    void drain();
+  },
 }));
+
+const getState = () => useBulkUploadStore.getState();
+const setState = (partial: Partial<State>) => useBulkUploadStore.setState(partial);
+
+// True while drain runs. The one fact `active` cannot express: between two
+// uploads, and while a job is being created, nothing is active yet.
+let draining = false;
+
+/** True while an upload runs or waits in this tab. */
+export function lineIsBusy(): boolean {
+  const { active, waiting } = getState();
+  return draining || active !== null || waiting.length > 0;
+}
+
+function enqueue(item: Queued): boolean {
+  const waits = lineIsBusy();
+  setState({ waiting: [...getState().waiting, item] });
+  void drain();
+  return waits;
+}
+
+async function drain(): Promise<void> {
+  if (draining) return;
+  draining = true;
+  try {
+    for (;;) {
+      const { waiting, blocked } = getState();
+      const next = waiting[0];
+      if (blocked !== null || !next) return;
+      setState({ waiting: waiting.slice(1) });
+      const refusal = next.kind === 'new'
+        ? await runNewUpload(next.args)
+        : await runResumeUpload(next.args);
+      if (refusal !== null) {
+        setState({ waiting: [next, ...getState().waiting], blocked: refusal });
+        return;
+      }
+    }
+  } finally {
+    draining = false;
+  }
+}
+
+/** What the table shows of an upload that waits: its folder, camera and size. */
+export function queuedSummary(item: Queued) {
+  if (item.kind === 'resume') {
+    const job = item.args.resumeJob;
+    return { projectId: item.args.projectId, folder: job.original_filename, camera: job.camera_name, photos: job.total_files };
+  }
+  const { args } = item;
+  return {
+    projectId: args.projectId,
+    folder: args.folderName,
+    camera: args.deviceId ?? null,
+    photos: planUpload(args.entries, args.excludedPaths).length,
+  };
+}
 
 /**
  * The upload plan for a scanned folder.
@@ -136,11 +205,10 @@ function planUpload(entries: ScanEntry[], excludedPaths: string[]) {
 
 type PlannedFile = ReturnType<typeof planUpload>[number];
 
-async function runNewUpload(
-  args: BeginNewArgs,
-  set: (partial: Partial<State>) => void,
-  get: () => State & Actions,
-) {
+// Each returns null once the upload started and ended, however it ended,
+// or the reason it could not start.
+
+async function runNewUpload(args: BeginNewArgs): Promise<string | null> {
   const toSend = planUpload(args.entries, args.excludedPaths);
   const totalBytes = toSend.reduce((sum, f) => sum + f.entry.size, 0);
 
@@ -156,20 +224,14 @@ async function runNewUpload(
       time_offset_seconds: args.timeOffsetSeconds,
     });
   } catch (err) {
-    args.onError(
-      `Failed to create job, ${apiErrorMessage(err)}`,
-    );
-    return;
+    return apiErrorMessage(err);
   }
 
-  await runSession(args, job.uuid, toSend, new Set(), set, get);
+  await runSession(args, job.uuid, toSend, new Set());
+  return null;
 }
 
-async function runResumeUpload(
-  args: BeginResumeArgs,
-  set: (partial: Partial<State>) => void,
-  get: () => State & Actions,
-) {
+async function runResumeUpload(args: BeginResumeArgs): Promise<string | null> {
   const job = args.resumeJob;
   // Ask the server again which files are already in the project, so the
   // plan, and with it every file's index, matches the first session.
@@ -181,14 +243,12 @@ async function runResumeUpload(
       : [];
     alreadyUploaded = new Set(await bulkUploadApi.uploadedIndexes(args.projectId, job.uuid));
   } catch (err) {
-    args.onError(
-      `Failed to read upload progress, ${apiErrorMessage(err)}`,
-    );
-    return;
+    return apiErrorMessage(err);
   }
 
   const toSend = planUpload(args.entries, excludedPaths);
-  await runSession(args, job.uuid, toSend, alreadyUploaded, set, get);
+  await runSession(args, job.uuid, toSend, alreadyUploaded);
+  return null;
 }
 
 /**
@@ -196,15 +256,13 @@ async function runResumeUpload(
  * Shared by a new upload and a resume.
  */
 async function runSession(
-  args: Pick<BeginNewArgs, 'projectId' | 'files' | 'onError' | 'onSuccess' | 'onCacheInvalidate'>,
+  args: Pick<BeginNewArgs, 'projectId' | 'files' | 'onError' | 'onSuccess'>,
   jobUuid: string,
   toSend: PlannedFile[],
   alreadyUploaded: Set<number>,
-  set: (partial: Partial<State>) => void,
-  get: () => State & Actions,
 ) {
   const queue = toSend.filter((f) => !alreadyUploaded.has(f.index));
-  set({
+  setState({
     active: {
       jobUuid,
       projectId: args.projectId,
@@ -213,72 +271,48 @@ async function runSession(
       skipped: toSend.length - queue.length,
       failed: 0,
       startedAt: Date.now(),
-      done: false,
       cancelled: false,
     },
   });
-  args.onCacheInvalidate();
+  void refreshJobs(args.projectId);
 
-  await runUploadLoop(args.projectId, jobUuid, args.files, queue, set, get);
+  await runUploadLoop(args.projectId, jobUuid, args.files, queue);
 
-  if (get().active?.cancelled) {
+  if (getState().active?.cancelled) {
     try {
-      // Mark the job cancelled (keeps the row as "Cancelled", clears staging)
+      // Mark the job cancelled (keeps the row as "Stopped", clears staging)
       // rather than removing it, so a stopped upload behaves like a stopped
-      // processing job. The user can remove the row separately.
+      // processing job.
       await bulkUploadApi.cancel(args.projectId, jobUuid);
     } catch {
       // The row may already be gone, or the worker may have flipped
       // state. Either way the user asked to stop, do not block.
     }
-    endSession(jobUuid, set, get, args.onCacheInvalidate);
-    return;
-  }
-
-  // Never start an incomplete job. The job stays paused and the row offers
-  // Resume, which sends only the files that are missing.
-  const failed = get().active?.failed ?? 0;
-  if (failed > 0) {
+  } else if ((getState().active?.failed ?? 0) > 0) {
+    // Never start an incomplete job. The job stays paused and the row offers
+    // Resume, which sends only the files that are missing.
+    const failed = getState().active!.failed;
     args.onError(
       `${failed.toLocaleString()} file${failed === 1 ? '' : 's'} did not upload. `
       + 'Check the connection and resume the upload.',
     );
-    endSession(jobUuid, set, get, args.onCacheInvalidate);
-    return;
+  } else {
+    try {
+      await bulkUploadApi.finalize(args.projectId, jobUuid, toSend.length);
+      args.onSuccess();
+    } catch (err) {
+      args.onError(`Failed to start processing, ${apiErrorMessage(err)}`);
+    }
   }
 
-  try {
-    await bulkUploadApi.finalize(args.projectId, jobUuid, toSend.length);
-  } catch (err) {
-    args.onError(
-      `Failed to start processing, ${apiErrorMessage(err)}`,
-    );
-    endSession(jobUuid, set, get, args.onCacheInvalidate);
-    return;
-  }
-  const a = get().active;
-  if (a && a.jobUuid === jobUuid) set({ active: { ...a, done: true } });
-  args.onSuccess();
-  args.onCacheInvalidate();
-  // Hold the "done" state for a beat so the row shows the success before
-  // falling back to server-recorded progress, then clear so a follow-up
-  // upload can start.
-  setTimeout(() => {
-    const cur = get().active;
-    if (cur && cur.jobUuid === jobUuid) set({ active: null });
-  }, 3000);
+  // Load the job's new state before letting go of the live row, so the row
+  // goes straight from the live progress to the server's state.
+  await refreshJobs(args.projectId);
+  setState({ active: null });
 }
 
-// Drop the live session, so the row shows the server state again (and the
-// Resume button for a paused upload).
-function endSession(
-  jobUuid: string,
-  set: (partial: Partial<State>) => void,
-  get: () => State & Actions,
-  onCacheInvalidate: () => void,
-) {
-  if (get().active?.jobUuid === jobUuid) set({ active: null });
-  onCacheInvalidate();
+function refreshJobs(projectId: number): Promise<void> {
+  return queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId) });
 }
 
 async function runUploadLoop(
@@ -286,19 +320,13 @@ async function runUploadLoop(
   jobUuid: string,
   files: File[],
   queue: PlannedFile[],
-  set: (partial: Partial<State>) => void,
-  get: () => State & Actions,
 ) {
   let cursor = 0;
 
-  const isCancelled = () => Boolean(get().active?.cancelled);
-  const incUploaded = () => {
-    const a = get().active;
-    if (a) set({ active: { ...a, uploaded: a.uploaded + 1 } });
-  };
-  const incFailed = () => {
-    const a = get().active;
-    if (a) set({ active: { ...a, failed: a.failed + 1 } });
+  const isCancelled = () => Boolean(getState().active?.cancelled);
+  const bump = (field: 'uploaded' | 'failed') => {
+    const a = getState().active;
+    if (a) setState({ active: { ...a, [field]: a[field] + 1 } });
   };
 
   const worker = async () => {
@@ -312,12 +340,12 @@ async function runUploadLoop(
       while (attempt < UPLOAD_RETRIES) {
         try {
           await bulkUploadApi.uploadFile(projectId, jobUuid, index, files[entry.index]);
-          incUploaded();
+          bump('uploaded');
           break;
         } catch {
           attempt += 1;
           if (attempt >= UPLOAD_RETRIES) {
-            incFailed();
+            bump('failed');
           } else {
             await new Promise((r) => setTimeout(r, 500 * attempt));
           }
@@ -330,3 +358,11 @@ async function runUploadLoop(
     Array.from({ length: UPLOAD_CONCURRENCY }, () => worker()),
   );
 }
+
+// Closing the tab drops the line and stops the upload that runs. Ask first.
+window.addEventListener('beforeunload', (event) => {
+  if (!lineIsBusy()) return;
+  event.preventDefault();
+  // Older browsers only show the prompt when returnValue is set.
+  event.returnValue = '';
+});

@@ -66,11 +66,13 @@ ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/jpg"}
 # abandoned job can hold.
 UPLOAD_TTL = timedelta(days=7)
 
-# Cap on jobs per project waiting in or running through the worker.
-# Prevents one project from filling the worker queue for everyone else.
-# Paused uploads do not count: they hold no worker time, can wait a week
-# for a resume, and the disk check limits what they store.
-MAX_CONCURRENT_JOBS_PER_PROJECT = 3
+# Cap on jobs per project waiting in or running through the worker. High
+# enough for the SD cards of one field trip, sent one after another from the
+# browser's upload line. The worker runs jobs in the order they arrive, so a
+# full line delays the bulk uploads of other projects; live cameras keep
+# their priority. Paused uploads do not count: they hold no worker time, can
+# wait a week for a resume, and the disk check limits what they store.
+MAX_CONCURRENT_JOBS_PER_PROJECT = 50
 
 # A bulk import lands its full size on the local data disk (first in the
 # staging bucket, then in raw-images) before the cold tier can drain it.

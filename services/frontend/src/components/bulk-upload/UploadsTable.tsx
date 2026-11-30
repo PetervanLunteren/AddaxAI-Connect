@@ -4,14 +4,15 @@
  * One row per upload. The rows and their status come from upload-rows.ts;
  * this file draws them and offers the actions of a row. The actions that
  * need a confirmation (Stop, Delete images) and Resume, which opens the
- * upload dialog, are handed back to the page.
+ * upload dialog, are handed back to the page. A folder that waits in this
+ * tab's upload line is a row too, with Remove as its one action.
  *
  * Opens with what runs on top, then newest first. A header sorts.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { CircleStop, FileDown, Images, Loader2, RotateCw, Trash2 } from 'lucide-react';
+import { CircleStop, FileDown, Images, Loader2, RotateCw, Trash2, X } from 'lucide-react';
 
 import { bulkUploadApi, type BulkUploadJob } from '../../api/bulkUpload';
 import { apiErrorMessage } from '../../api/client';
@@ -49,11 +50,12 @@ const SORT: Record<Column, (row: UploadRow) => string | number> = {
   camera: (row) => row.camera ?? '',
   photos: (row) => row.photos,
   status: (row) => row.status.order,
-  started: (row) => row.startedAt,
+  started: (row) => row.startedAt ?? '',
 };
 
 // The day an upload started, in the browser's time, for the Date filter.
-const startDay = (row: UploadRow) => format(new Date(row.startedAt), 'yyyy-MM-dd');
+// Empty for a folder that has not started yet.
+const startDay = (row: UploadRow) => (row.startedAt ? format(new Date(row.startedAt), 'yyyy-MM-dd') : '');
 
 // Folder, camera and result share the width that is left; the rest is fixed.
 // Below the minimum width the table scrolls sideways.
@@ -76,8 +78,14 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const [sort, setSort] = useState<SortState<Column>>({ column: 'status', direction: 'asc' });
 
   const active = useBulkUploadStore((s) => s.active);
-  const uploadEta = useThrottledUploadEta(active && !active.done ? active : null);
-  const rows = useMemo(() => uploadRows(jobs ?? [], active, uploadEta), [jobs, active, uploadEta]);
+  const waiting = useBulkUploadStore((s) => s.waiting);
+  const blocked = useBulkUploadStore((s) => s.blocked !== null);
+  const removeWaiting = useBulkUploadStore((s) => s.removeWaiting);
+  const uploadEta = useThrottledUploadEta(active);
+  const rows = useMemo(
+    () => uploadRows(projectId, jobs ?? [], active, uploadEta, waiting, blocked),
+    [projectId, jobs, active, uploadEta, waiting, blocked],
+  );
 
   const cameraOptions = useMemo(
     () => [...new Set(rows.map((r) => r.camera).filter((c): c is string => !!c))]
@@ -96,13 +104,14 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
     const matches = rows.filter((row) =>
       (!f.status || row.status.group === f.status) &&
       (!f.camera || row.camera === f.camera) &&
-      (!f.from || startDay(row) >= f.from) &&
-      (!f.to || startDay(row) <= f.to));
+      (!f.from || (startDay(row) !== '' && startDay(row) >= f.from)) &&
+      (!f.to || (startDay(row) !== '' && startDay(row) <= f.to)));
     const value = SORT[sort.column ?? 'status'];
     const sign = sort.direction === 'asc' ? 1 : -1;
     // Ties go newest first, so rows of one status read as a timeline.
+    // Folders still waiting have no start and keep the order of the line.
     return [...matches].sort((a, b) =>
-      sign * compareValues(value(a), value(b)) || b.startedAt.localeCompare(a.startedAt));
+      sign * compareValues(value(a), value(b)) || (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
   }, [rows, f.status, f.camera, f.from, f.to, sort]);
   const isFiltered = Object.values(f).some(Boolean);
 
@@ -118,7 +127,10 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   // What a row offers follows its status. Stop and Delete images ask first,
   // on the page.
   const actionsOf = (row: UploadRow): RowAction[] => {
-    const { job } = row;
+    const { job, queuedId } = row;
+    if (queuedId !== null || job === null) {
+      return [{ label: 'Remove', icon: X, onClick: () => removeWaiting(queuedId ?? row.key) }];
+    }
     const curationHref = buildCurationHref(projectId, job);
     const paused = job.status === 'uploading' && !row.live;
     const running = row.live || job.status === 'uploading' || job.status === 'processing';
@@ -193,11 +205,15 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       <TableCell><StatusCell row={row} /></TableCell>
                       <TableCell className="text-muted-foreground"><Clip text={row.result} /></TableCell>
                       <TableCell className="whitespace-nowrap">
-                        <span
-                          title={`${formatDateTime(row.startedAt)}${row.startedBy ? `, by ${row.startedBy}` : ''}`}
-                        >
-                          {formatRelative(row.startedAt)}
-                        </span>
+                        {row.startedAt ? (
+                          <span
+                            title={`${formatDateTime(row.startedAt)}${row.startedBy ? `, by ${row.startedBy}` : ''}`}
+                          >
+                            {formatRelative(row.startedAt)}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         <RowActionsMenu actions={actionsOf(row)} rowLabel={row.folder} />
@@ -252,7 +268,7 @@ function useThrottledUploadEta(active: ActiveUpload | null): string | null {
     // so we always compute against fresh counts.
     const refresh = () => {
       const cur = useBulkUploadStore.getState().active;
-      if (cur && cur.jobUuid === active.jobUuid && !cur.done) {
+      if (cur && cur.jobUuid === active.jobUuid) {
         setText(computeUploadEta(cur));
       }
     };

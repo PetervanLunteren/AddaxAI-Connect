@@ -301,14 +301,13 @@ def _process_prefix_job(
     job_id: int,
     camera_id: int,
     camera_storage_id: str,
-    staged_prefix: str,
+    object_keys: list,
     use_profile: bool = False,
     time_offset_seconds: int = 0,
 ) -> None:
     """
-    Process a new-style per-file bulk-upload job. Lists MinIO under
-    the job's staging prefix, downloads each file, runs the usual
-    pipeline, deletes the staging.
+    Process a new-style per-file bulk-upload job: download each staged
+    file, run the usual pipeline, delete the staging.
     """
     storage = StorageClient()
     bulk_queue = RedisQueue(QUEUE_IMAGE_INGESTED_BULK)
@@ -318,12 +317,10 @@ def _process_prefix_job(
     skip_reasons: Counter = Counter()
     file_log: list = []
 
-    object_keys = sorted(storage.list_objects(BUCKET_BULK_UPLOAD_STAGING, staged_prefix))
     actual_count = len(object_keys)
     logger.info(
         "Processing bulk upload prefix",
         job_uuid=job_uuid,
-        staged_prefix=staged_prefix,
         object_count=actual_count,
     )
 
@@ -459,6 +456,25 @@ def _process_job(job_uuid: str) -> None:
         if not job:
             logger.error("Bulk upload job not found", job_uuid=job_uuid)
             return
+        # A job runs only while it is 'processing', the status finalize gives
+        # it. A job stopped while it waited in the queue stays stopped.
+        if job.status != "processing":
+            logger.info(
+                "Bulk upload job is no longer processing, skipping",
+                job_uuid=job_uuid,
+                status=job.status,
+            )
+            return
+        # A second message for a job that already ran (the recovery after a
+        # restart publishes one for every job still waiting) finds nothing
+        # staged. Running it again would overwrite the job's totals, summary
+        # and log with zeros.
+        object_keys = sorted(
+            StorageClient().list_objects(BUCKET_BULK_UPLOAD_STAGING, job.staged_object_key)
+        )
+        if not object_keys:
+            logger.info("Bulk upload job has nothing staged, skipping", job_uuid=job_uuid)
+            return
         camera = session.get(Camera, job.camera_id) if job.camera_id else None
         if not camera:
             job.status = "failed"
@@ -468,7 +484,6 @@ def _process_job(job_uuid: str) -> None:
         job_id = job.id
         camera_id = camera.id
         camera_storage_id = _camera_storage_id(camera)
-        staged_object_key = job.staged_object_key
         manifest = job.manifest or {}
         time_offset_seconds = job.time_offset_seconds
 
@@ -477,17 +492,14 @@ def _process_job(job_uuid: str) -> None:
         # Mode B (chosen site): the job states where the camera stood.
         use_profile = not manifest.get("site_id")
 
-        # The API flips status to 'processing' at finalize so users see
-        # the right state during the brief queue hop; we still own
-        # process_started_at since that drives the self-calibrating ETA.
-        job.status = "processing"
+        # The API sets the status at finalize. The worker owns
+        # process_started_at, which drives the self-calibrating ETA.
         job.process_started_at = datetime.now(timezone.utc)
 
     logger.info(
         "Processing bulk upload",
         job_uuid=job_uuid,
         camera_id=camera_id,
-        staged_object_key=staged_object_key,
         use_profile=use_profile,
         time_offset_seconds=time_offset_seconds,
     )
@@ -496,7 +508,7 @@ def _process_job(job_uuid: str) -> None:
         try:
             _process_prefix_job(
                 job_uuid, job_id, camera_id, camera_storage_id,
-                staged_object_key, use_profile, time_offset_seconds,
+                object_keys, use_profile, time_offset_seconds,
             )
         finally:
             # Once per job and not per photo, also when the job broke off
