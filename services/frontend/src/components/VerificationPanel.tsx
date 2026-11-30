@@ -5,8 +5,14 @@
  * The keyboard shortcuts live in ImageDetailModal and reach this panel
  * through its ref: focus moves between rows, digits type the count, species
  * slots, attribute keys, and "same as last" copy the previous verification.
+ *
+ * One panel belongs to one image: the modal mounts it with key={uuid}, and
+ * every save takes the uuid of imageDetail, so a form can never be saved
+ * onto another photo. A save gets its uuid and payload as mutation
+ * variables and reads them back from there, because TanStack Query hands a
+ * running mutation the callbacks of the newest render.
  */
-import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Minus, X, Loader2, Check, Copy, ChevronDown } from 'lucide-react';
 import { Button } from './ui/Button';
@@ -21,13 +27,24 @@ import type { ImageDetail, HumanObservationInput, SaveVerificationRequest } from
 import { Select } from './ui/Select';
 
 interface VerificationPanelProps {
-  imageUuid: string;
   imageDetail: ImageDetail;
   /** Called after a verification is stored, with what was sent, so the
    *  parent can offer to undo it. */
   onVerificationSaved?: (uuid: string, payload: SaveVerificationRequest) => void;
+  /** The rows of the last non-empty verification saved this session, for
+   *  "Same as last". Kept by the modal, which outlives the panel. */
+  lastSaved: HumanObservationInput[] | null;
   highlightedSpecies?: string | null;
 }
+
+/** What one save sends, passed as mutation variables. */
+interface VerificationSave {
+  uuid: string;
+  payload: SaveVerificationRequest;
+}
+
+const sendVerification = ({ uuid, payload }: VerificationSave) =>
+  imagesApi.saveVerification(uuid, payload);
 
 interface ObservationRow {
   id: string;
@@ -138,19 +155,20 @@ export interface VerificationPanelRef {
 }
 
 export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPanelProps>(({
-  imageUuid,
   imageDetail,
   onVerificationSaved,
+  lastSaved,
   highlightedSpecies,
 }, ref) => {
   const queryClient = useQueryClient();
   const { selectedProject } = useProject();
+  const imageUuid = imageDetail.uuid;
 
-  // Invalidate every cache that depends on this image's verification state.
-  // Called from all four save/verify/unverify/notes mutations so the grid
-  // chips, the species dropdown, and the dashboard all refresh together.
-  const invalidateAfterVerification = () => {
-    queryClient.invalidateQueries({ queryKey: ['image', imageUuid] });
+  // Invalidate every cache that depends on an image's verification state.
+  // Called from all three mutations so the grid chips, the species
+  // dropdown, and the dashboard all refresh together.
+  const invalidateAfterVerification = (uuid: string) => {
+    queryClient.invalidateQueries({ queryKey: ['image', uuid] });
     queryClient.invalidateQueries({ queryKey: ['images'] });
     queryClient.invalidateQueries({ queryKey: ['species'] });
     queryClient.invalidateQueries({ queryKey: ['statistics'] });
@@ -166,14 +184,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
   const [expandedDetails, setExpandedDetails] = useState<Set<string>>(new Set());
   const [isEditing, setIsEditing] = useState(!imageDetail.verification.is_verified);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
-  // The observations of the last non-empty verification saved while this
-  // panel was mounted, whatever image or camera it was. A group that stays
-  // in front of a camera for forty photos is entered once and copied with
-  // C. Deliberately not tied to the camera or the time: one rule is easier
-  // to hold in the head than a rule with exceptions.
-  const [lastSaved, setLastSaved] = useState<HumanObservationInput[] | null>(null);
-  // What the mutation in flight sent, so onSuccess can hand it to the parent.
-  const lastPayloadRef = useRef<SaveVerificationRequest | null>(null);
 
   // Source 1: historical species observed in this project's database, so a
   // label like "bear" stays pickable even if it has been removed from the
@@ -267,12 +277,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
     }
   }, [imageDetail, aiPredictions]);
 
-  // Reset editing state and focus when image changes
-  useEffect(() => {
-    setIsEditing(!imageDetail.verification.is_verified);
-    setFocusedIndex(0);
-  }, [imageDetail.uuid]);
-
   // Handle highlighting from bbox clicks
   useEffect(() => {
     if (highlightedSpecies) {
@@ -287,8 +291,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
 
   // Round-trip the saved observations unchanged. Every save replaces all
   // observations of the image, so a payload that drops sex / life_stage /
-  // behavior erases them. Both the unverify and the notes mutation resend
-  // the stored rows as-is, so they must map every field.
+  // behavior erases them. Edit (unverify) and the notes save resend the
+  // stored rows as-is, so they must map every field.
   const savedObservationsAsInput = (): HumanObservationInput[] =>
     imageDetail.human_observations.map(obs => ({
       species: obs.species,
@@ -298,128 +302,73 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
       behavior: obs.behavior || 'unknown',
     }));
 
-  // Save mutation - always marks as verified
-  const saveMutation = useMutation({
-    mutationFn: () => {
-      const validObservations: HumanObservationInput[] = observations
-        .filter(obs => obs.species !== null && obs.count > 0)
-        .map(obs => ({
-          species: obs.species!.value,
-          count: obs.count,
-          sex: obs.sex,
-          life_stage: obs.life_stage,
-          behavior: obs.behavior,
-        }));
-
-      const payload: SaveVerificationRequest = {
-        is_verified: true,
-        notes: notes || null,
-        observations: validObservations,
-      };
-      lastPayloadRef.current = payload;
-      return imagesApi.saveVerification(imageUuid, payload);
-    },
-    onSuccess: () => {
-      invalidateAfterVerification();
+  // Verify, with the rows of the form or with none ("no animals"). One
+  // mutation for both, so a save of either kind blocks the other.
+  const verifyMutation = useMutation({
+    mutationFn: sendVerification,
+    onSuccess: (_data, { uuid, payload }) => {
+      invalidateAfterVerification(uuid);
       setError(null);
       setIsEditing(false);
-      const payload = lastPayloadRef.current!;
-      if (payload.observations.length > 0) setLastSaved(payload.observations);
-      onVerificationSaved?.(imageUuid, payload);
+      onVerificationSaved?.(uuid, payload);
     },
     onError: (err: any) => {
       setError(err.response?.data?.detail || err.message || 'Failed to save verification');
     },
   });
 
-  // "No animals" mutation - one-click save as empty
-  const noAnimalsMutation = useMutation({
-    mutationFn: () => {
-      const payload: SaveVerificationRequest = {
-        is_verified: true,
-        notes: notes || null,
-        observations: [],
-      };
-      lastPayloadRef.current = payload;
-      return imagesApi.saveVerification(imageUuid, payload);
-    },
-    onSuccess: () => {
-      invalidateAfterVerification();
-      setObservations([]);
-      setError(null);
-      setIsEditing(false);
-      onVerificationSaved?.(imageUuid, lastPayloadRef.current!);
-    },
-    onError: (err: any) => {
-      setError(err.response?.data?.detail || err.message || 'Failed to save');
-    },
+  // Unverify (Edit on a verified image) and notes. Both resend the stored
+  // rows as they are.
+  const resaveMutation = useMutation({
+    mutationFn: sendVerification,
+    onSuccess: (_data, { uuid }) => invalidateAfterVerification(uuid),
   });
 
-  // "Unverify" mutation - called when clicking Edit on verified image
-  const unverifyMutation = useMutation({
-    mutationFn: () =>
-      imagesApi.saveVerification(imageUuid, {
-        is_verified: false,
-        notes: imageDetail.verification.notes || null,
-        observations: savedObservationsAsInput(),
-      }),
-    onSuccess: () => {
-      invalidateAfterVerification();
-    },
-  });
+  // Start a verify, unless one is still running. onSaved runs only after a
+  // successful save: on an error the user stays here and sees it.
+  const verify = (rows: HumanObservationInput[], onSaved?: () => void) => {
+    if (verifyMutation.isPending) return;
+    verifyMutation.mutate(
+      { uuid: imageUuid, payload: { is_verified: true, notes: notes || null, observations: rows } },
+      { onSuccess: () => onSaved?.() },
+    );
+  };
 
-  // Save notes mutation - preserves current verification state
-  const saveNotesMutation = useMutation({
-    mutationFn: () =>
-      imagesApi.saveVerification(imageUuid, {
-        is_verified: imageDetail.verification.is_verified,
-        notes: notes || null,
-        observations: savedObservationsAsInput(),
-      }),
-    onSuccess: () => {
-      invalidateAfterVerification();
-    },
-  });
+  // The form rows that can be saved
+  const formRowsAsInput = (): HumanObservationInput[] =>
+    observations
+      .filter(obs => obs.species !== null && obs.count > 0)
+      .map(obs => ({
+        species: obs.species!.value,
+        count: obs.count,
+        sex: obs.sex,
+        life_stage: obs.life_stage,
+        behavior: obs.behavior,
+      }));
 
   // Expose methods for parent components
   useImperativeHandle(ref, () => ({
-    save: (onComplete?: () => void) => {
-      if (canSave && !saveMutation.isPending) {
-        saveMutation.mutate(undefined, {
-          onSuccess: () => {
-            if (onComplete) onComplete();
-          },
-          onError: () => {
-            // Still proceed to next on error to avoid getting stuck
-            if (onComplete) onComplete();
-          }
-        });
-      } else {
-        // Nothing to save (or already saving), but still proceed with callback
-        if (onComplete) onComplete();
+    save: (onSaved?: () => void) => {
+      if (canSave) {
+        verify(formRowsAsInput(), onSaved);
+      } else if (!verifyMutation.isPending) {
+        // Nothing changed on a verified image, just move on
+        onSaved?.();
       }
     },
     saveNotes: () => {
-      if (!saveNotesMutation.isPending) {
-        saveNotesMutation.mutate();
-      }
-    },
-    noAnimals: (onComplete?: () => void) => {
-      if (!noAnimalsMutation.isPending) {
-        noAnimalsMutation.mutate(undefined, {
-          onSuccess: () => {
-            if (onComplete) onComplete();
+      if (!resaveMutation.isPending) {
+        resaveMutation.mutate({
+          uuid: imageUuid,
+          payload: {
+            is_verified: imageDetail.verification.is_verified,
+            notes: notes || null,
+            observations: savedObservationsAsInput(),
           },
-          onError: () => {
-            // Still proceed to next on error to avoid getting stuck
-            if (onComplete) onComplete();
-          }
         });
-      } else {
-        // Already saving, still proceed with callback
-        if (onComplete) onComplete();
       }
     },
+    noAnimals: (onSaved?: () => void) => verify([], onSaved),
     highlightSpecies: (species: string) => {
       const row = observations.find(obs => obs.species?.value === species);
       if (row) {
@@ -634,7 +583,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
     );
   }, [observations, notes, imageDetail]);
 
-  const isSaving = saveMutation.isPending || noAnimalsMutation.isPending;
 
   // Read-only view for verified images
   if (imageDetail.verification.is_verified && !isEditing) {
@@ -693,13 +641,20 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
               variant="outline"
               size="sm"
               onClick={() => {
-                unverifyMutation.mutate();
+                resaveMutation.mutate({
+                  uuid: imageUuid,
+                  payload: {
+                    is_verified: false,
+                    notes: imageDetail.verification.notes || null,
+                    observations: savedObservationsAsInput(),
+                  },
+                });
                 setIsEditing(true);
               }}
-              disabled={unverifyMutation.isPending}
+              disabled={resaveMutation.isPending}
               className="w-full mt-3"
             >
-              {unverifyMutation.isPending ? (
+              {resaveMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Loading...
@@ -894,10 +849,10 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         {/* Save button */}
         <Button
           className="w-full mt-4"
-          onClick={() => saveMutation.mutate()}
-          disabled={isSaving || !canSave}
+          onClick={() => verify(formRowsAsInput())}
+          disabled={verifyMutation.isPending || !canSave}
         >
-          {saveMutation.isPending ? (
+          {verifyMutation.isPending ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               Verifying...

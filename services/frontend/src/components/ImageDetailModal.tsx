@@ -1,8 +1,15 @@
 /**
  * Image detail modal with bounding boxes
  *
+ * The modal only ever shows the image in imageUuid. While its details load
+ * it shows a spinner, never the previous image, because a form left on
+ * screen under the next image's id is how a verification ended up on a
+ * photo nobody had seen (SPW, Nov 2026). The neighbours' details are
+ * loaded ahead, so stepping through a page stays instant.
+ *
  * Keyboard shortcuts:
- * - Enter: Verify and go to next
+ * - Enter: Verify and go to next. One press saves one image: a held key and
+ *   a press while a save runs do nothing, and a failed save stays put
  * - Escape: Close modal
  * - Left/Right arrows: Navigate images
  * - B: Toggle bounding boxes
@@ -23,7 +30,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, Download, Share2, ChevronLeft, ChevronRight, Eye, EyeOff, Heart, Flag, Loader2, MapPin, ExternalLink, Sparkles, Sun, Contrast, RotateCcw, Plus, Minus, Maximize2, Shield, ShieldOff, Clock, Undo2 } from 'lucide-react';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { useNavigate } from 'react-router-dom';
-import type { SaveVerificationRequest } from '../api/types';
+import type { HumanObservationInput, SaveVerificationRequest } from '../api/types';
 
 type SlotKey = 'q' | 'w' | 'e';
 const SLOT_KEYS: SlotKey[] = ['q', 'w', 'e'];
@@ -39,6 +46,13 @@ const ATTRIBUTE_KEYS: Record<string, { field: 'sex' | 'life_stage'; value: strin
 // Fast typing of e.g. 1 then 2 sets the count to 12; after this pause the
 // next digit starts a fresh number. Mirrors AddaxAI's event count panel.
 const DIGIT_WINDOW_MS = 700;
+
+// The details of one image. One definition for the modal's own query and
+// for loading the neighbours ahead.
+const imageDetailQuery = (uuid: string) => ({
+  queryKey: ['image', uuid],
+  queryFn: () => imagesApi.getByUuid(uuid),
+});
 import { Dialog } from './ui/Dialog';
 import { Button } from './ui/Button';
 import { useToast } from './ui/Toaster';
@@ -115,6 +129,16 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   // Unverified filter saves and jumps, and the saved image drops out of the
   // list, so without this there was no way back to a mistake.
   const [lastVerified, setLastVerified] = useState<{ uuid: string; payload: SaveVerificationRequest } | null>(null);
+  // The rows of the last non-empty verification saved while the modal was
+  // open, whatever image or camera it was. A group that stays in front of a
+  // camera for forty photos is entered once and copied with C. Deliberately
+  // not tied to the camera or the time: one rule is easier to hold in the
+  // head than a rule with exceptions. Kept here because the panel is
+  // remounted for every image.
+  const [lastSavedRows, setLastSavedRows] = useState<HumanObservationInput[] | null>(null);
+  // The image on screen, read by save callbacks that finish later
+  const imageUuidRef = useRef(imageUuid);
+  imageUuidRef.current = imageUuid;
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageBlobUrl, setImageBlobUrl] = useState<string | null>(null);
   const [showBboxes, setShowBboxes] = useState(true);
@@ -149,11 +173,8 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   const queryClient = useQueryClient();
 
   const { data: imageDetail, isLoading } = useQuery({
-    queryKey: ['image', imageUuid],
-    queryFn: () => imagesApi.getByUuid(imageUuid),
+    ...imageDetailQuery(imageUuid),
     enabled: isOpen && !!imageUuid,
-    // Keep showing previous image while loading new one (no loader flash)
-    placeholderData: (previousData) => previousData,
   });
 
   const likeMutation = useMutation({
@@ -230,20 +251,31 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   }, [imageUuid]);
 
   useEffect(() => {
-    if (!isOpen) setLastVerified(null);
+    if (!isOpen) {
+      setLastVerified(null);
+      setLastSavedRows(null);
+    }
   }, [isOpen]);
+
+  // Step to the next image after a save of image uuid, but only while that
+  // image is still the one on screen. Otherwise the user already moved on
+  // with an arrow, and stepping again would skip an image.
+  const advanceFrom = (uuid: string) => {
+    if (imageUuidRef.current === uuid && hasNext && onNext) onNext();
+  };
+
+  const handleVerificationSaved = (uuid: string, payload: SaveVerificationRequest) => {
+    setLastVerified({ uuid, payload });
+    if (payload.observations.length > 0) setLastSavedRows(payload.observations);
+  };
 
   // Undo resends the saved rows with is_verified false, the same call the
   // Edit button makes, then reopens the image. It is unverified again, so
   // it is back in the Unverified list and the arrows work from there.
   const undoMutation = useMutation({
-    mutationFn: async () => {
-      if (!lastVerified) return null;
-      await imagesApi.saveVerification(lastVerified.uuid, { ...lastVerified.payload, is_verified: false });
-      return lastVerified.uuid;
-    },
-    onSuccess: (uuid) => {
-      if (!uuid) return;
+    mutationFn: (target: { uuid: string; payload: SaveVerificationRequest }) =>
+      imagesApi.saveVerification(target.uuid, { ...target.payload, is_verified: false }),
+    onSuccess: (_data, { uuid }) => {
       setLastVerified(null);
       queryClient.invalidateQueries({ queryKey: ['image', uuid] });
       queryClient.invalidateQueries({ queryKey: ['images'] });
@@ -255,7 +287,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     },
   });
   const runUndo = () => {
-    if (lastVerified && !undoMutation.isPending) undoMutation.mutate();
+    if (lastVerified && !undoMutation.isPending) undoMutation.mutate(lastVerified);
   };
 
   // Load the species slots for the current project
@@ -360,29 +392,25 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     };
   }, [isOpen, imageUuid, fullImageUrl, getImageBlobUrl, getOrFetchImage]);
 
-  // Prefetch adjacent images for smooth navigation
+  // Load the previous and next image ahead, the photo and its details, so
+  // stepping shows them at once. At a page boundary the neighbour is on the
+  // adjacent page.
   useEffect(() => {
     if (!isOpen || !imageUuid || !allImageUuids) return;
 
     const currentIndex = allImageUuids.indexOf(imageUuid);
     if (currentIndex === -1) return;
 
-    // Same-page prefetching
-    if (currentIndex > 0) {
-      prefetchImage(`/api/images/${allImageUuids[currentIndex - 1]}/full`);
+    const neighbours = [
+      currentIndex > 0 ? allImageUuids[currentIndex - 1] : prevPageLastUuid,
+      currentIndex < allImageUuids.length - 1 ? allImageUuids[currentIndex + 1] : nextPageFirstUuid,
+    ];
+    for (const uuid of neighbours) {
+      if (!uuid) continue;
+      prefetchImage(`/api/images/${uuid}/full`);
+      queryClient.prefetchQuery(imageDetailQuery(uuid));
     }
-    if (currentIndex < allImageUuids.length - 1) {
-      prefetchImage(`/api/images/${allImageUuids[currentIndex + 1]}/full`);
-    }
-
-    // Cross-page prefetching: when at page boundary, prefetch adjacent page's image
-    if (currentIndex === allImageUuids.length - 1 && nextPageFirstUuid) {
-      prefetchImage(`/api/images/${nextPageFirstUuid}/full`);
-    }
-    if (currentIndex === 0 && prevPageLastUuid) {
-      prefetchImage(`/api/images/${prevPageLastUuid}/full`);
-    }
-  }, [isOpen, imageUuid, allImageUuids, nextPageFirstUuid, prevPageLastUuid, prefetchImage]);
+  }, [isOpen, imageUuid, allImageUuids, nextPageFirstUuid, prevPageLastUuid, prefetchImage, queryClient]);
 
   // Draw bounding boxes on canvas
   useEffect(() => {
@@ -436,6 +464,9 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // The image whose form is on screen, for the save callbacks below
+      const uuid = imageUuid;
+
       // Don't trigger shortcuts when typing in inputs
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable) {
@@ -490,11 +521,8 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
         const bufferOpen = digitBufferRef.current.length > 0;
         if (e.key === '0' && !bufferOpen && !hasRows) {
           e.preventDefault();
-          verificationPanelRef.current?.noAnimals(() => {
-            if (hasNext && onNext) {
-              onNext();
-            }
-          });
+          if (e.repeat) return;
+          verificationPanelRef.current?.noAnimals(() => advanceFrom(uuid));
           return;
         }
         if (hasRows) {
@@ -516,22 +544,14 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
         case 'Enter':
           // Enter: Verify and go to next (or just go to next if already verified)
           e.preventDefault();
-          if (!imageDetail) {
-            // Image not loaded yet, skip
-            return;
-          }
+          // A held key would verify every image it reaches unseen
+          if (e.repeat || !imageDetail) return;
           if (imageDetail.verification.is_verified) {
-            // Already verified - just go to next
-            if (hasNext && onNext) {
-              onNext();
-            }
+            // Already verified, just go to next
+            advanceFrom(uuid);
           } else {
-            // Not verified - save and go to next after save completes
-            verificationPanelRef.current?.save(() => {
-              if (hasNext && onNext) {
-                onNext();
-              }
-            });
+            // Save, and go to next once it is stored
+            verificationPanelRef.current?.save(() => advanceFrom(uuid));
           }
           break;
         case 'Escape':
@@ -1101,12 +1121,16 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
             </div>
 
             {/* Verification Panel */}
+            {/* One panel per image: the key gives a new image a fresh form,
+                and a save still running for the previous image cannot touch
+                it. */}
             <VerificationPanel
+              key={imageDetail.uuid}
               ref={verificationPanelRef}
-              imageUuid={imageUuid}
               imageDetail={imageDetail}
+              lastSaved={lastSavedRows}
               highlightedSpecies={highlightedSpecies}
-              onVerificationSaved={(uuid, payload) => setLastVerified({ uuid, payload })}
+              onVerificationSaved={handleVerificationSaved}
             />
 
             {/* Collapsible Notes Section */}

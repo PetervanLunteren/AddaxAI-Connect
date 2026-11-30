@@ -233,6 +233,23 @@ const mutation = useMutation({
 });
 ```
 
+### A form saves the record it shows
+
+- Never show one record's data under another record's id. No
+  `placeholderData` from the previous record on a screen with a form that
+  saves: show the loader, and load the neighbours ahead with
+  `prefetchQuery` so stepping stays instant.
+- Give a form a `key` with its record's id, so the next record starts with
+  a fresh form.
+- A mutation gets what it saves as variables, `mutate({ uuid, payload })`,
+  and its `onSuccess` reads them back from there. Never read the id from
+  props or state, because TanStack Query hands a running mutation the
+  callbacks of the newest render.
+
+Why: the photo modal kept the previous photo's form on screen while the
+next one loaded, and a second Enter saved it onto a photo nobody had seen
+(SPW, November 2026).
+
 ## File Structure
 
 ```
