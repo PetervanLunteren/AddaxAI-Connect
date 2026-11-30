@@ -1044,6 +1044,13 @@ const ReviewStep: React.FC<{
     [rawEntries, files],
   );
 
+  // Folders that hold photos, from the paths, so dropping three folders and
+  // dropping their parent give the same number.
+  const folderCount = useMemo(
+    () => new Set(rawEntries.map((e) => e.relative_path.replace(/[^/]*$/, ''))).size,
+    [rawEntries],
+  );
+
   // Everything below reads the corrected times: the date range, the Mode B
   // deployment dates in the manifest, the duplicate pre-check and the skip
   // list. One shift in one place, so they cannot disagree.
@@ -1202,7 +1209,9 @@ const ReviewStep: React.FC<{
       <div className="border rounded-md p-3 space-y-2 bg-muted/30">
         <div className="text-sm">
           <span className="font-medium">{manifest.total_entries.toLocaleString()}</span>
-          {' images in the folder, '}
+          {folderCount > 1
+            ? ` images in ${folderCount.toLocaleString()} folders, `
+            : ' images in the folder, '}
           <span className="font-medium">{validCount.toLocaleString()}</span>
           {' ready to process'}
           {duplicateCount > 0 && (
