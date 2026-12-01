@@ -562,10 +562,13 @@ def _recover_stuck_jobs() -> None:
     - Staging still has objects under the job's prefix. Re-publish a
       'process' message so the next BLPOP picks the job back up. The
       per-image duplicate check makes re-runs idempotent.
-    - Staging is empty (worker finished iterating but never wrote the
-      end-of-pass summary, or staging was cleaned up out of band).
-      Align total_files with what actually classified so the lazy
-      auto-finalise in the API flips the row to 'done'.
+    - Staging is empty: the worker handed every file to the pipeline.
+      Align total_files with the photos the job created, so the lazy
+      auto-finalise in the API flips the row to 'done' once they are all
+      analysed. Every photo counts, analysed or not: a job that only waits
+      for its analysis is in this case too, after every restart, and
+      counting the analysed ones alone closed it early with a total that
+      was too low (0 photos for an upload of 7,389).
     """
     storage = StorageClient()
     with get_db_session() as session:
@@ -591,24 +594,21 @@ def _recover_stuck_jobs() -> None:
             queue.publish({"job_uuid": job_uuid})
             continue
 
-        # Nothing left to process. Align total_files with what made
+        # Nothing left to hand over. Align total_files with what made
         # it into the Image table so the API auto-finalises the row.
         with get_db_session() as session:
-            classified_count = session.execute(
-                select(func.count(Image.id)).where(
-                    Image.bulk_upload_job_id == job_id,
-                    Image.status.in_(("classified", "failed")),
-                )
+            photo_count = session.execute(
+                select(func.count(Image.id)).where(Image.bulk_upload_job_id == job_id)
             ).scalar_one()
             row = session.execute(
                 select(BulkUploadJob).where(BulkUploadJob.uuid == job_uuid)
             ).scalar_one()
-            row.total_files = skipped + classified_count
+            row.total_files = skipped + photo_count
         logger.info(
             "Recovered stuck bulk-upload job, total_files aligned for finalise",
             job_uuid=job_uuid,
             skipped=skipped,
-            classified=classified_count,
+            photos=photo_count,
         )
 
 

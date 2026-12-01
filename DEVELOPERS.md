@@ -1320,7 +1320,10 @@ upload runs.
 
 With many jobs waiting, the bulk worker skips a message for a job that is
 no longer `processing` (stopped while it waited) and for a job with nothing
-staged (a second message after a restart). `tests/db_ingestion/test_bulk_worker_guards.py`.
+staged (a second message after a restart). After a restart it also meets
+every job that only waits for its analysis: such a job keeps its total, the
+photos it created plus the skipped ones, and is closed by the list once they
+are all analysed. `tests/db_ingestion/test_bulk_worker_guards.py`.
 
 ## Broken uploads that the camera sends again
 
