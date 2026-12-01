@@ -1138,8 +1138,9 @@ to end test in the browser, see "Deploy to dev".
   deployment.
 - The made-up camera `bulk-cam-<site>` stays only for "unknown camera".
 - An "Upload images" button on a site, as in the Écrins fork.
-- Check with Théo Lechémia (issue #81) before building. He offered pull
-  requests for the same three changes.
+- The "Upload images" button is built from Théo Lechémia's PR #101, with him
+  as co-author. The camera choice waits for his answer there on what he uses
+  it for.
 
 Ends with a deploy to dev and an end to end test with a real SD card upload,
 see "Deploy to dev".
