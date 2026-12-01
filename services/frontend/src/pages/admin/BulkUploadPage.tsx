@@ -149,8 +149,8 @@ export const BulkUploadPage: React.FC = () => {
       if (becameTerminal) {
         const happy = job.status === 'done';
         const body = happy
-          ? `${job.original_filename} processed.`
-          : `${job.original_filename} failed.`;
+          ? `Upload ${job.number} is done`
+          : `Upload ${job.number} failed`;
         if (happy) toast.success(body);
         else toast.error(body);
         // Fire a desktop notification only when the user has already
@@ -391,7 +391,7 @@ const BulkUploadModal: React.FC<{
           </DialogTitle>
           <DialogDescription>
             {step === 'pick' && (
-              <>One folder per upload, all from one camera and one site. Up to {MAX_FILES_PER_JOB.toLocaleString()} photos per upload.</>
+              <>One camera and one site per upload. Up to {MAX_FILES_PER_JOB.toLocaleString()} photos per upload.</>
             )}
             {step === 'scan' && (
               <>Reading the date and camera details from every photo.</>
@@ -585,8 +585,8 @@ const PickStep: React.FC<{
       {resumeJob ? (
         <div className="border rounded-md p-3 bg-primary/5 text-sm flex items-center justify-between gap-3">
           <div>
-            Resuming upload of <span className="font-medium">{resumeJob.original_filename}</span>.
-            Pick the same folder again to continue.
+            Resuming upload {resumeJob.number}. Pick the folder{' '}
+            <span className="font-medium">{resumeJob.original_filename}</span> again to continue.
           </div>
           <button
             type="button"

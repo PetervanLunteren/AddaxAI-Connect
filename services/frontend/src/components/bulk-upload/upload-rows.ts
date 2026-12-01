@@ -268,15 +268,19 @@ export function resultLines(job: BulkUploadJob): ResultLine[] {
     // Jobs from before the worker recorded reasons only have the total.
     skipped.set('Skipped', summary.other_skipped);
   }
-  // New photos shows also at 0: it explains an upload without a Curation
-  // button, because nothing of it is new. The other lines only when they count.
+  // Two lines show also at 0, because the 0 is the answer. New photos: it
+  // explains an upload without a Curation button. And for a stopped upload,
+  // how many of its new photos are analysed and in the project: without it
+  // "New photos 300" reads as if all 300 came in. The count drops when
+  // photos are deleted, so the label says what is there now.
   return [
     { label: 'New photos', value: summary.queued_for_pipeline },
+    ...(job.status === 'cancelled'
+      ? [{ label: 'Analysed photos in the project', value: job.processed_files }]
+      : []),
     ...[
       { label: 'Already in the project', value: summary.duplicates },
       ...Array.from(skipped, ([label, value]) => ({ label, value })),
-      // A stopped upload ends before all its new photos are analysed.
-      ...(job.status === 'cancelled' ? [{ label: 'Analysed before the stop', value: job.processed_files }] : []),
     ].filter((line) => line.value > 0),
   ];
 }

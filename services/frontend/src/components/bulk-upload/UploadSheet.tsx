@@ -96,7 +96,9 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
         : []),
       ...(!running ? [{ label: 'Log', icon: FileDown, onClick: () => downloadLog(job) }] : []),
       ...(running ? [{ label: 'Stop', icon: CircleStop, onClick: closeThen(() => onStop(job)), destructive: true }] : []),
-      ...(job.status === 'cancelled'
+      // The worker stamps process_started_at before it imports the first
+      // photo. Without it the upload brought nothing in to delete.
+      ...(job.status === 'cancelled' && job.process_started_at
         ? [{ label: 'Delete photos', icon: Trash2, onClick: closeThen(() => onDeleteImages(job)), destructive: true }]
         : []),
     ];
