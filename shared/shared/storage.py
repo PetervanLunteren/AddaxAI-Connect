@@ -145,6 +145,20 @@ class StorageClient:
             raise
         return response['Body'].read()
 
+    def object_size(self, bucket: str, object_name: str) -> int:
+        """
+        Size of an object in bytes, without downloading it.
+
+        Raises:
+            StorageObjectNotFound: the object is not in the bucket
+        """
+        try:
+            response = self.client.head_object(Bucket=bucket, Key=object_name)
+        except ClientError as e:
+            _raise_if_missing(e, bucket, object_name)
+            raise
+        return response['ContentLength']
+
     async def download_fileobj_async(self, bucket: str, object_name: str) -> bytes:
         """
         download_fileobj for an async caller, off the event loop.

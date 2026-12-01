@@ -14,6 +14,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Callout } from '../../components/ui/Callout';
 import { useToast } from '../../components/ui/Toaster';
+import { formatFileSize } from '../../utils/file-size';
 import {
   FilterBar,
   type FilterFieldDef,
@@ -216,9 +217,10 @@ export const ManageImagesPage: React.FC = () => {
   // Sites the last delete left empty; non-empty opens the delete-site offer.
   const [emptiedSites, setEmptiedSites] = useState<EmptiedSite[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  // The zip that was just asked for. Its address stays on screen as a link
-  // for as long as it is valid, see downloadMutation.
-  const [startedDownload, setStartedDownload] = useState<{ url: string; count: number } | null>(null);
+  // A zip the server has a ticket for, waiting for the user to confirm.
+  const [readyDownload, setReadyDownload] = useState<
+    { url: string; count: number; estimatedBytes: number | null } | null
+  >(null);
 
   const limit = 50;
 
@@ -466,25 +468,28 @@ export const ManageImagesPage: React.FC = () => {
 
   const downloadMutation = useMutation({
     mutationFn: (target: BulkActionTarget) => imageAdminApi.downloadTicket(projectId!, target),
-    onSuccess: ({ url, count }) => {
-      // The browser downloads the zip itself. `download` keeps this page in
-      // place also when the server answers with an error.
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      // Chrome can hold a download that the page starts after a request,
-      // with only a small icon in the address bar. A click on the link is
-      // the user's own and always goes through. The address is unused then,
-      // so it still works; it is valid for 60 seconds (DOWNLOAD_TICKET_SECONDS
-      // in routers/image_admin.py).
-      setStartedDownload({ url, count });
-      setTimeout(() => setStartedDownload((d) => (d?.url === url ? null : d)), 60_000);
-    },
+    // Ask first: how many photos and about how large. The download then
+    // starts in the user's own click on Download, startReadyDownload.
+    onSuccess: (ready) => setReadyDownload(ready),
     onError: reportActionError('download'),
   });
+
+  // Runs inside the click on Download, so Chrome counts it as the user's own
+  // download. A download a page starts by itself after a request, Chrome can
+  // hold behind an icon in the address bar. `download` keeps this page in
+  // place also when the server answers with an error.
+  const startReadyDownload = () => {
+    if (!readyDownload) return;
+    const a = document.createElement('a');
+    a.href = readyDownload.url;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    const { count } = readyDownload;
+    toast.success(`Download started, ${count.toLocaleString()} photo${count === 1 ? '' : 's'}`);
+    setReadyDownload(null);
+  };
 
   const isMutating =
     hideMutation.isPending
@@ -733,13 +738,7 @@ export const ManageImagesPage: React.FC = () => {
       {successMessage && (
         <Callout variant="success">{successMessage}</Callout>
       )}
-      {startedDownload && (
-        <Callout variant="success">
-          Download started, {startedDownload.count.toLocaleString()} photo{startedDownload.count === 1 ? '' : 's'}.
-          Nothing happening?{' '}
-          <a href={startedDownload.url} download className="underline underline-offset-2">Download here</a>.
-        </Callout>
-      )}
+
 
       <FilterBar
         fields={filterFields}
@@ -1080,6 +1079,22 @@ export const ManageImagesPage: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={readyDownload !== null}
+        onClose={() => setReadyDownload(null)}
+        onConfirm={startReadyDownload}
+        title={readyDownload?.count === 1 ? 'Download 1 photo?' : `Download ${readyDownload?.count.toLocaleString()} photos?`}
+        body={readyDownload && (
+          <>
+            {readyDownload.estimatedBytes !== null
+              ? `The zip will be about ${formatFileSize(readyDownload.estimatedBytes)}, with a folder per site. `
+              : 'The zip has a folder per site. '}
+            A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.
+          </>
+        )}
+        confirmLabel="Download"
+      />
 
       {/* Offer to delete sites the delete just emptied */}
       <ConfirmDialog

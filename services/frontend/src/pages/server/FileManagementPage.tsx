@@ -43,6 +43,7 @@ import {
   type RejectedFile,
   type TreeNode as TreeNodeData,
 } from '../../api/ingestion-monitoring';
+import { formatFileSize } from '../../utils/file-size';
 
 interface FileUploadStatus {
   filename: string;
@@ -78,12 +79,6 @@ function UploadTreeNode({
     return `${days}d ago`;
   };
 
-  const formatSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
   if (node.type === 'directory') {
     return (
       <>
@@ -103,7 +98,7 @@ function UploadTreeNode({
       <FileText className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
       <span className="text-foreground truncate">{node.name}</span>
       <span className="ml-auto flex items-center gap-3 text-muted-foreground text-xs shrink-0 pl-4">
-        {node.size_bytes != null && <span>{formatSize(node.size_bytes)}</span>}
+        {node.size_bytes != null && <span>{formatFileSize(node.size_bytes)}</span>}
         {node.modified_at != null && <span>{formatRelativeTime(node.modified_at)}</span>}
         <button
           onClick={() => onDelete(node.path, node.name)}
@@ -331,13 +326,6 @@ export const FileManagementPage: React.FC = () => {
 
   const handleReprocess = () => {
     reprocessMutation.mutate(Array.from(selectedFiles));
-  };
-
-  const formatFileSize = (bytes: number | null): string => {
-    if (bytes === null) return '-';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
   return (

@@ -1594,10 +1594,14 @@ download instead of fetching it through the API client.
 
 - **Two requests.** A download the browser does by itself cannot send the
   login token. `POST /download-ticket`, with the normal login, checks access
-  and the selection and stores the photo ids in Redis under a random id for
-  60 seconds. `GET /download/{ticket}` takes it with `GETDEL`, so it works
-  once. Everything that can be refused is refused on the first request,
-  where the page can still show why.
+  and the selection, stores the photo ids in Redis under a random id for ten
+  minutes, and answers with the number of photos and an estimate of the
+  zip's size (20 photos weighed, times the count). The page shows both in a
+  confirmation window. `GET /download/{ticket}` takes the ticket with
+  `GETDEL`, so it works once. Everything that can be refused is refused on
+  the first request, where the page can still show why.
+- **The download starts in the user's click** on Download in that window.
+  Chrome holds a download that a page starts by itself after a request.
 - **No session during the stream.** The download reads all it needs, as plain
   columns, inside its own `AsyncSessionLocal()` block and leaves it before
   the response starts. A session from `Depends` would stay open for the

@@ -6,6 +6,7 @@ permanently delete images and their associated data, or download them as a zip.
 """
 from typing import Iterator, List, Optional, Tuple
 from datetime import datetime, timedelta, timezone
+import asyncio
 import json
 import os
 import re
@@ -40,7 +41,11 @@ from utils.zip_stream import ZipMember, stream_zip
 DOWNLOAD_MAX_IMAGES = 20000
 
 # How long a download ticket can wait to be used, see create_download_ticket.
-DOWNLOAD_TICKET_SECONDS = 60
+# Long enough to read the confirmation window before clicking Download.
+DOWNLOAD_TICKET_SECONDS = 600
+
+# How many photos of a selection are weighed to estimate the size of its zip.
+DOWNLOAD_SIZE_SAMPLE = 20
 
 # Cap per delete request so one request always finishes inside nginx's 60 s
 # proxy window (the MinIO object deletes dominate, ~30 ms per image, so 500
@@ -918,6 +923,8 @@ class DownloadTicketResponse(BaseModel):
     ticket: str
     # How many photos the zip will hold.
     count: int
+    # About how large the zip will be, or None when no photo could be weighed.
+    estimated_bytes: Optional[int]
 
 
 def _ticket_key(ticket: str) -> str:
@@ -998,6 +1005,36 @@ def _photo_members(
     logger.info("Photo download sent", photos=len(rows), left_out=len(left_out))
 
 
+async def _estimated_zip_bytes(db: AsyncSession, image_ids: list[int]) -> Optional[int]:
+    """
+    About how large the zip of these photos will be: the average size of a
+    few photos spread over the selection, times the number of photos. The
+    database does not keep file sizes, and asking storage for all of them
+    would take as long as a small download. Blurred photos are saved again
+    and change size a little, so the zip's size is an estimate anyway.
+
+    None when none of the weighed photos is in storage.
+    """
+    step = max(1, len(image_ids) // DOWNLOAD_SIZE_SAMPLE)
+    sample = image_ids[::step][:DOWNLOAD_SIZE_SAMPLE]
+    paths = (await db.execute(select(Image.storage_path).where(Image.id.in_(sample)))).scalars().all()
+
+    def weigh() -> list[int]:
+        storage = StorageClient()
+        sizes = []
+        for path in paths:
+            try:
+                sizes.append(storage.object_size(BUCKET_RAW_IMAGES, path))
+            except StorageObjectNotFound:
+                continue
+        return sizes
+
+    sizes = await asyncio.to_thread(weigh)
+    if not sizes:
+        return None
+    return round(sum(sizes) / len(sizes) * len(image_ids))
+
+
 def _photo_zip(rows: list, blur_regions: dict, full_blur: set[int]) -> Iterator[bytes]:
     """The bytes of the zip. Runs in a worker thread while the response is sent."""
     yield from stream_zip(_photo_members(rows, blur_regions, full_blur, StorageClient()))
@@ -1013,10 +1050,12 @@ async def create_download_ticket(
     """
     Check a download and hand out a ticket for it.
 
-    The ticket is a random id that works once, within a minute, for exactly
-    the photos counted here. It is all the download request needs, so the
-    browser can fetch the zip as a normal file. Everything that can be
-    refused is refused here, where the page can still show why.
+    The ticket is a random id that works once, within ten minutes, for
+    exactly the photos counted here. It is all the download request needs,
+    so the browser can fetch the zip as a normal file. Everything that can be
+    refused is refused here, where the page can still show why. The count
+    and the estimated size go back to the page, which asks the user to
+    confirm before the download starts.
 
     Only analysed photos: a photo the detector has not seen has no detection
     rows, so the blur could not be placed on it. There is no bulk reveal: an
@@ -1055,7 +1094,9 @@ async def create_download_ticket(
     logger.info(
         "Download ticket issued", project_id=project_id, user_id=current_user.id, photos=len(image_ids),
     )
-    return DownloadTicketResponse(ticket=ticket, count=len(image_ids))
+    return DownloadTicketResponse(
+        ticket=ticket, count=len(image_ids), estimated_bytes=await _estimated_zip_bytes(db, image_ids),
+    )
 
 
 @router.get("/download/{ticket}")
@@ -1083,7 +1124,7 @@ async def download_photos(ticket: str):
     project_id = request["project_id"]
 
     async with AsyncSessionLocal() as db:
-        # The ticket was given to an admin of the project a minute ago at most.
+        # The ticket was given to an admin of the project ten minutes ago at most.
         user = await db.get(User, request["user_id"])
         if user is None or not await can_admin_project(user, project_id, db):
             raise HTTPException(status_code=403, detail="Project admin access required")
@@ -1116,10 +1157,10 @@ async def download_photos(ticket: str):
         # One query for the whole selection, not one per photo.
         blur_regions = await blur_regions_for_images(db, [row.id for row in rows], project)
         full_blur = {row.id for row in rows if needs_full_blur(row, project)}
-        project_name = project.name or f"project-{project_id}"
 
-    project_slug = re.sub(r"[^A-Za-z0-9._-]+", "-", project_name).strip("-") or f"project-{project_id}"
-    zip_filename = f"photos-{project_slug}-{datetime.utcnow():%Y-%m-%d}.zip"
+    # Named by the moment it was asked for, so the downloads of one day do not
+    # all get the same name. The sites are the folders inside.
+    zip_filename = f"photos-{datetime.now(timezone.utc):%Y-%m-%d-%H%M}.zip"
     logger.info(
         "Photo download started", project_id=project_id, user_id=request["user_id"], photos=len(rows),
     )

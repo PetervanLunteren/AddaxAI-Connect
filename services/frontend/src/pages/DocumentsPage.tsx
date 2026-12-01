@@ -31,12 +31,7 @@ import { Button } from '../components/ui/Button';
 import type { ProjectDocument } from '../api/types';
 import { formatDate } from '../utils/datetime';
 import { downloadBlob } from '../utils/download';
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+import { formatFileSize } from '../utils/file-size';
 
 export const DocumentsPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();

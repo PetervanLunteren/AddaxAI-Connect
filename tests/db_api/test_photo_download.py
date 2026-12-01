@@ -51,8 +51,15 @@ class FakeRedis:
 class FakeStorage:
     """Every photo is in the bucket, with its path as its content."""
 
+    missing: set = set()
+
     def download_fileobj(self, bucket, path):
         return path.encode()
+
+    def object_size(self, bucket, path):
+        if path in self.missing:
+            raise image_admin.StorageObjectNotFound(path)
+        return len(path.encode())
 
 
 @pytest.fixture
@@ -64,6 +71,7 @@ def redis(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def storage(monkeypatch):
+    FakeStorage.missing = set()
     monkeypatch.setattr(image_admin, "StorageClient", FakeStorage)
 
 
@@ -140,14 +148,15 @@ async def test_a_ticket_works_once(session, redis, project):
 
 
 async def test_an_unknown_or_expired_ticket_is_refused(session, redis, project):
-    # Redis drops a ticket after a minute, which leaves the same as never issued.
+    # Redis drops a ticket after ten minutes, which leaves the same as never issued.
     with pytest.raises(HTTPException) as refused:
         await download_photos("never-issued")
 
     assert refused.value.status_code == 404
 
 
-async def test_a_ticket_waits_a_minute_at_most(session, redis, project, monkeypatch):
+async def test_a_ticket_waits_ten_minutes_at_most(session, redis, project, monkeypatch):
+    # Long enough to read the confirmation window, short enough to go stale.
     kept = {}
 
     async def remember(key, value, ex=None):
@@ -156,7 +165,31 @@ async def test_a_ticket_waits_a_minute_at_most(session, redis, project, monkeypa
     monkeypatch.setattr(redis, "set", remember)
     await ticket_for(session, project, await a_user(session, project, "project-admin"))
 
-    assert kept["seconds"] == 60
+    assert kept["seconds"] == 600
+
+
+async def test_the_ticket_says_about_how_large_the_zip_is(session, redis, project):
+    # Each fake photo weighs as many bytes as its path: "photo-0" is 7.
+    ticket = await ticket_for(session, project, await a_user(session, project, "project-admin"))
+
+    assert ticket.estimated_bytes == 21
+
+
+async def test_the_estimate_weighs_a_sample_and_counts_them_all(session, redis, project, monkeypatch):
+    monkeypatch.setattr(image_admin, "DOWNLOAD_SIZE_SAMPLE", 1)
+
+    ticket = await ticket_for(session, project, await a_user(session, project, "project-admin"))
+
+    assert ticket.estimated_bytes == 21
+
+
+async def test_without_any_weighed_photo_there_is_no_estimate(session, redis, project):
+    FakeStorage.missing = {"photo-0", "photo-1", "photo-2"}
+
+    ticket = await ticket_for(session, project, await a_user(session, project, "project-admin"))
+
+    assert ticket.estimated_bytes is None
+    assert ticket.count == 3
 
 
 async def test_a_viewer_gets_no_ticket(session, redis, project):

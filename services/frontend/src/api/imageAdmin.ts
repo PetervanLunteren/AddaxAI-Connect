@@ -97,12 +97,16 @@ export const imageAdminApi = {
 
   /**
    * Ask for a download of the selection as a zip. The server checks it and
-   * returns the address of the zip, which works once, within a minute. The
+   * returns the address of the zip, which works once, within ten minutes,
+   * with the number of photos and about how large the zip will be. The
    * browser then downloads it as a normal file: the zip can be many
    * gigabytes, so it must never pass through the page's memory.
    */
-  downloadTicket: async (projectId: number, target: BulkActionTarget): Promise<{ url: string; count: number }> => {
-    const response = await apiClient.post<{ ticket: string; count: number }>(
+  downloadTicket: async (
+    projectId: number,
+    target: BulkActionTarget,
+  ): Promise<{ url: string; count: number; estimatedBytes: number | null }> => {
+    const response = await apiClient.post<{ ticket: string; count: number; estimated_bytes: number | null }>(
       '/api/admin/images/download-ticket',
       target,
       { params: { project_id: projectId } },
@@ -110,6 +114,7 @@ export const imageAdminApi = {
     return {
       url: `${apiClient.defaults.baseURL ?? ''}/api/admin/images/download/${response.data.ticket}`,
       count: response.data.count,
+      estimatedBytes: response.data.estimated_bytes,
     };
   },
 };
