@@ -6,9 +6,13 @@
  * Normalize a label by replacing underscores with spaces and capitalizing first letter
  * @param label - Raw label from backend (e.g., "red_deer", "animal", "vehicle")
  * @returns Normalized label (e.g., "Red deer", "Animal", "Vehicle")
+ *
+ * The first letter or digit is matched in Unicode. A project's own labels
+ * can be in any language, and the ASCII-only \w skipped an accented first
+ * letter: "écureuil" came out as "éCureuil".
  */
 export const normalizeLabel = (label: string): string => {
-  return label.replace(/_/g, ' ').replace(/\b\w/, l => l.toUpperCase());
+  return label.replace(/_/g, ' ').replace(/[\p{L}\p{N}]/u, l => l.toUpperCase());
 };
 
 /**
