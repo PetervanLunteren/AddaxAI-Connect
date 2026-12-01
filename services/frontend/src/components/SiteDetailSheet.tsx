@@ -25,6 +25,7 @@ import {
   MapPin,
   GitMerge,
   Images,
+  Upload,
 } from 'lucide-react';
 import {
   Sheet,
@@ -43,6 +44,7 @@ import { ServiceSummaryRows } from './service/ServiceSummaryRows';
 import { TabStrip } from './ui/TabStrip';
 import { isAutoSiteName } from '../utils/site-names';
 import { errorDetail } from '../lib/utils';
+import { bulkUploadHref } from '../lib/panel-links';
 
 type TabType = 'overview' | 'deployments';
 
@@ -252,11 +254,11 @@ export const SiteDetailSheet: React.FC<Props> = ({
               </div>
             ) : activeTab === 'overview' ? (
               <div className="space-y-6">
-                {/* Actions: Images for everyone, Merge/Delete for admins.
-                    grid-cols-3 caps each button at a third of the width. */}
+                {/* Actions: Images for everyone, Upload/Merge/Delete for
+                    admins. Two per row on a phone, four on wider screens. */}
                 <div>
                   <label className="text-xs text-muted-foreground">Actions</label>
-                  <div className="mt-1 grid grid-cols-3 gap-2">
+                  <div className="mt-1 grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {siteId != null && (
                       <Button
                         variant="outline"
@@ -264,6 +266,12 @@ export const SiteDetailSheet: React.FC<Props> = ({
                       >
                         <Images className="h-4 w-4 mr-2" />
                         Images
+                      </Button>
+                    )}
+                    {canEdit && siteId != null && (
+                      <Button variant="outline" onClick={() => navigate(bulkUploadHref(projectId, siteId))}>
+                        <Upload className="h-4 w-4 mr-2" />
+                        Upload
                       </Button>
                     )}
                     {canEdit && detail && (

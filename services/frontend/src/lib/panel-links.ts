@@ -7,7 +7,8 @@
  * A panel's parameter is read once and removed from the address: closing
  * the panel does not reopen it, back stays usable, and it is never
  * remembered as a filter (the Sites page's own `site` parameter is a
- * filter, so the site panel has its own name).
+ * filter, so the site panel has its own name). The bulk upload window
+ * opens from a link the same way, with a site already chosen.
  */
 import { useEffect } from 'react';
 
@@ -23,6 +24,11 @@ export const sitePanelHref = (projectId: number, siteId: number) =>
 
 export const deploymentPanelHref = (projectId: number, deploymentId: number) =>
   `/projects/${projectId}/deployments?${DEPLOYMENT_PANEL_PARAM}=${deploymentId}`;
+
+// The bulk upload window, opened with this site already chosen.
+export const BULK_UPLOAD_SITE_PARAM = 'site';
+export const bulkUploadHref = (projectId: number, siteId: number) =>
+  `/projects/${projectId}/bulk-upload?${BULK_UPLOAD_SITE_PARAM}=${siteId}`;
 
 /** One photo, opened in image verification on the Images page. */
 export const imageHref = (projectId: number, imageUuid: string) =>

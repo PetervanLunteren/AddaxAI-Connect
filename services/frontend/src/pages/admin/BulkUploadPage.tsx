@@ -8,6 +8,7 @@
  * uploads table, which polls every 5 s while any upload is not finished.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
@@ -45,6 +46,7 @@ import {
 } from '../../api/bulkUpload';
 import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
 import { queuedSummary, useBulkUploadStore } from '../../lib/bulkUploadStore';
+import { BULK_UPLOAD_SITE_PARAM, useOpenPanelFromLink } from '../../lib/panel-links';
 
 const MAX_FILES_PER_JOB = 20000;
 const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;
@@ -173,6 +175,10 @@ export const BulkUploadPage: React.FC = () => {
   // a resume of a specific job (resumeIntent set). The resume mode
   // skips the banner step and goes straight to "pick the folder".
   const [resumeIntent, setResumeIntent] = useState<BulkUploadJob | null>(null);
+  // The site the Upload button of a site panel came from. Only the start
+  // value of the site field, cleared when the modal closes.
+  const [presetSiteId, setPresetSiteId] = useState<number | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Permission is requested on the first click of the header button.
   // Browsers require a user gesture, and this is the natural moment
@@ -191,6 +197,11 @@ export const BulkUploadPage: React.FC = () => {
     setResumeIntent(null);
     setModalOpen(true);
   };
+
+  useOpenPanelFromLink(BULK_UPLOAD_SITE_PARAM, searchParams, setSearchParams, true, (siteId) => {
+    setPresetSiteId(siteId);
+    openModal();
+  });
 
   const handleResume = useCallback((job: BulkUploadJob) => {
     setResumeIntent(job);
@@ -233,10 +244,12 @@ export const BulkUploadPage: React.FC = () => {
         onClose={() => {
           setModalOpen(false);
           setResumeIntent(null);
+          setPresetSiteId(null);
         }}
         projectId={projectId!}
         resumableJobs={(jobs ?? []).filter((j) => j.status === 'uploading' && !inLine.has(j.uuid))}
         initialResumeJob={resumeIntent}
+        initialSiteId={presetSiteId}
       />
 
       <ConfirmDialog
@@ -338,7 +351,9 @@ const BulkUploadModal: React.FC<{
   // Skips the banner-choose-which-job step and drops the user
   // straight at the folder picker for that job.
   initialResumeJob?: BulkUploadJob | null;
-}> = ({ open, onClose, projectId, resumableJobs, initialResumeJob }) => {
+  // The site of the site panel the user came from, for the review step.
+  initialSiteId: number | null;
+}> = ({ open, onClose, projectId, resumableJobs, initialResumeJob, initialSiteId }) => {
   const toast = useToast();
 
   const [step, setStep] = useState<Step>('pick');
@@ -460,6 +475,7 @@ const BulkUploadModal: React.FC<{
               folderName={scanned.folderName}
               files={scanned.files}
               entries={scanned.entries}
+              initialSiteId={initialSiteId}
               onBack={() => setStep('pick')}
               onCancel={closeModal}
               onConfirm={(ctx) => {
@@ -803,12 +819,15 @@ const ReviewStep: React.FC<{
   folderName: string;
   files: File[];
   entries: ScanEntry[];
+  // The start value of the site field. A camera the app knows ignores it,
+  // because its photos follow the camera.
+  initialSiteId: number | null;
   onBack: () => void;
   onCancel: () => void;
   onConfirm: (ctx: UploadContext) => void;
-}> = ({ projectId, folderName, entries: rawEntries, files, onBack, onCancel, onConfirm }) => {
+}> = ({ projectId, folderName, entries: rawEntries, files, initialSiteId, onBack, onCancel, onConfirm }) => {
   const toast = useToast();
-  const [siteId, setSiteId] = useState<string>('');
+  const [siteId, setSiteId] = useState<string>(initialSiteId === null ? '' : String(initialSiteId));
   const [timeOffset, setTimeOffset] = useState(0);
   const [showClockOffset, setShowClockOffset] = useState(false);
 
@@ -1058,6 +1077,7 @@ const ReviewStep: React.FC<{
         <Callout variant="info">
           Detected camera ID <span className="font-medium">{profile.device_id}</span>.
           {!profile.camera_registered && ' This camera will be added to this project.'}
+          {initialSiteId !== null && ' These photos follow this camera, not the site you came from.'}
         </Callout>
       ) : (
         <SiteField
