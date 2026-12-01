@@ -660,7 +660,7 @@ report rows stay empty.
 
 ## Deployments, statements and the rebuild
 
-Three layers, see `DEPLOYMENTS_PLAN.md` for the model:
+Three layers:
 
 1. **Readings**: the GPS of every photo (above). Daily reports store theirs
    but are not readings: only photos make deployments.
