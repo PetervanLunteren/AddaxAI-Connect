@@ -17,16 +17,13 @@ The window is fixed, not sliding. A determined attacker can therefore send
 property: the goal is to turn millions of guesses into a few dozen, not to be
 exact at the edges.
 """
-from typing import Optional
-
-import redis.asyncio as aioredis
 from fastapi import HTTPException, Request, status
 
-from shared.config import get_settings
 from shared.logger import get_logger
+# Under this name so the tests can swap it for a fake.
+from utils.redis_client import redis_client as _client
 
 logger = get_logger("api.auth.rate_limit")
-settings = get_settings()
 
 LOGIN_MAX_ATTEMPTS = 20
 LOGIN_WINDOW_SECONDS = 300  # 5 minutes
@@ -34,17 +31,6 @@ LOGIN_WINDOW_SECONDS = 300  # 5 minutes
 # Wrong two-factor codes, per account. See the two functions at the bottom.
 TWO_FACTOR_MAX_FAILURES = 5
 TWO_FACTOR_WINDOW_SECONDS = 900  # 15 minutes
-
-_redis: Optional[aioredis.Redis] = None
-
-
-def _client() -> aioredis.Redis:
-    """One connection pool for the process, created on first use."""
-    global _redis
-    if _redis is None:
-        _redis = aioredis.from_url(settings.redis_url, decode_responses=True)
-    return _redis
-
 
 def client_ip(request: Request) -> str:
     """The address the request really came from.

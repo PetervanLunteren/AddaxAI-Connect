@@ -1584,6 +1584,35 @@ rule.
 CPU work in an `async def` handler, such as the privacy blur, also blocks the
 worker. Run it with `await asyncio.to_thread(...)`.
 
+### The photo zip
+
+The one body that is produced bit by bit is the zip of photos from Curation
+(`routers/image_admin.py`). It can be tens of gigabytes, so it is written
+while it is sent, one photo at a time (`utils/zip_stream.py`, the standard
+`zipfile` on a write-only object), and the browser saves it as a normal
+download instead of fetching it through the API client.
+
+- **Two requests.** A download the browser does by itself cannot send the
+  login token. `POST /download-ticket`, with the normal login, checks access
+  and the selection and stores the photo ids in Redis under a random id for
+  60 seconds. `GET /download/{ticket}` takes it with `GETDEL`, so it works
+  once. Everything that can be refused is refused on the first request,
+  where the page can still show why.
+- **No session during the stream.** The download reads all it needs, as plain
+  columns, inside its own `AsyncSessionLocal()` block and leaves it before
+  the response starts. A session from `Depends` would stay open for the
+  whole download, hours of an idle connection out of the pool.
+- **Fail closed, and fail loudly.** A photo that is missing or cannot be
+  blurred is left out and listed in `not-included.txt` in the zip. Any other
+  storage error breaks the stream, so the browser shows a failed download
+  and not a zip that silently lacks its photos.
+- **Limits.** 20,000 photos per zip (`DOWNLOAD_MAX_IMAGES`). The ids go to
+  the database as parameters, and the driver takes 32,767. There is no
+  resume: a dropped connection starts over. nginx cuts a stream that sends
+  nothing for 60 seconds (`proxy_read_timeout`), which one slow photo read
+  could hit; `X-Accel-Buffering: no` keeps nginx from spooling the zip to
+  disk.
+
 ## Links to the web app
 
 Every link the server sends, in emails, Telegram and the integrations, is

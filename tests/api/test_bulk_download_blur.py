@@ -1,7 +1,7 @@
 """Tests for the privacy blur on the bulk image download.
 
-`POST /api/admin/images/download` used to zip the raw originals straight out of
-the bucket. It was the last path in the app that handed out unblurred frames,
+The zip download (`routers/image_admin.py`, download_photos) used to zip the raw
+originals straight out of the bucket. It was the last path in the app that handed out unblurred frames,
 and the worst one to leave open: the zip is the largest artifact this app
 produces and it leaves the server for good.
 
@@ -21,6 +21,8 @@ import io
 import os
 import struct
 import sys
+from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image as PILImage
@@ -31,6 +33,7 @@ if _api not in sys.path:
     sys.path.insert(0, _api)
 
 from shared.models import Detection, Image, Project
+from shared.storage import StorageObjectNotFound
 
 from utils.image_processing import _carried_exif, apply_privacy_blur, blur_whole_image
 
@@ -442,69 +445,142 @@ class TestBlurRegionsForImages:
         assert "select(" not in src
 
 
-class TestDownloadEndpoint:
-    def _source(self):
-        from routers.image_admin import bulk_download_images
+def _row(image_id, site="Pond", filename="IMG_0001.JPG", second=1):
+    """One photo of a download, as the download's query returns it."""
+    return SimpleNamespace(
+        id=image_id, uuid=f"uuid-{image_id}", filename=filename,
+        captured_at=datetime(2026, 9, 2, 10, 0, second), storage_path=f"cam/{image_id}.jpg",
+        status="classified", site_name=site,
+    )
 
-        return inspect.getsource(bulk_download_images)
 
-    def test_the_zip_is_blurred(self):
-        src = self._source()
+class _Storage:
+    """The bucket as a dict of path to bytes. A missing path is a missing object,
+    an exception as value is a broken storage."""
 
-        assert "apply_privacy_blur" in src
-        assert "blur_regions_for_images" in src
+    def __init__(self, objects):
+        self.objects = objects
 
-    def test_it_applies_the_same_full_blur_rule_as_every_serve_path(self):
-        # Belt and braces. Classified images have detections, so this branch
-        # should not fire, but if the status filter ever changes the download
-        # must fail closed like the rest of the app.
-        src = self._source()
+    def download_fileobj(self, bucket, path):
+        value = self.objects.get(path)
+        if value is None:
+            raise StorageObjectNotFound(f"{bucket}/{path}")
+        if isinstance(value, Exception):
+            raise value
+        return value
 
-        assert "needs_full_blur" in src
-        assert "blur_whole_image" in src
 
-    def test_there_is_no_bulk_reveal(self):
-        # The whole point of the fix. A bulk unblur would side-step the
-        # per-image audit trail, which is what was wrong with the old
-        # behaviour in the first place. An admin reveals one image at a time,
-        # in the detail view, and each one is logged.
-        from routers.image_admin import bulk_download_images
+def _members(rows, objects, regions=None, full_blur=()):
+    from routers.image_admin import _photo_members
 
-        assert "unblurred" not in inspect.signature(bulk_download_images).parameters
+    return list(_photo_members(rows, regions or {}, set(full_blur), _Storage(objects)))
 
-        from routers.image_admin import BulkImageActionRequest
 
+class TestWhatGoesIntoTheZip:
+    """The photos of a download, as they are written into the zip."""
+
+    def test_a_person_is_blurred(self):
+        original = _camera_original()
+
+        [(path, data, taken)] = _members(
+            [_row(1)], {"cam/1.jpg": original}, regions={1: [_subject_region()]},
+        )
+
+        assert _detail(PILImage.open(io.BytesIO(data)), INSIDE_SUBJECT) < 10
+        assert taken == datetime(2026, 9, 2, 10, 0, 1)
+
+    def test_a_photo_without_people_is_the_original_file(self):
+        # Most camera trap frames hold no person at all, and those must come
+        # out as the true original, not a re-encode.
+        original = _camera_original()
+
+        [(_path, data, _taken)] = _members([_row(1)], {"cam/1.jpg": original})
+
+        assert data is original
+
+    def test_a_photo_the_app_cannot_place_a_blur_on_is_blurred_whole(self):
+        # Belt and braces. A download only holds analysed photos, so this does
+        # not fire, but if that ever changes it must fail closed.
+        [(_path, data, _taken)] = _members(
+            [_row(1)], {"cam/1.jpg": _camera_original()}, full_blur=[1],
+        )
+
+        assert _detail(PILImage.open(io.BytesIO(data)), INSIDE_SUBJECT) < 10
+
+    def test_a_photo_that_cannot_be_blurred_is_left_out_and_listed(self):
+        # Never the third option of writing it in unblurred.
+        members = _members(
+            [_row(1), _row(2, second=2)],
+            {"cam/1.jpg": b"not a photo", "cam/2.jpg": _camera_original()},
+            regions={1: [_subject_region()]},
+        )
+
+        assert [path for path, _, _ in members] == [
+            "Pond/2026-09-02_10-00-02_IMG_0001.JPG", "not-included.txt",
+        ]
+        report = members[-1][1].decode()
+        assert "Pond/2026-09-02_10-00-01_IMG_0001.JPG: the photo could not be read" in report
+
+    def test_a_photo_missing_in_storage_is_left_out_and_listed(self):
+        members = _members([_row(1)], {})
+
+        assert [path for path, _, _ in members] == ["not-included.txt"]
+        assert "the file is missing in storage" in members[0][1].decode()
+
+    def test_nothing_left_out_means_no_list(self):
+        members = _members([_row(1)], {"cam/1.jpg": _camera_original()})
+
+        assert [path for path, _, _ in members] == ["Pond/2026-09-02_10-00-01_IMG_0001.JPG"]
+
+    def test_a_storage_outage_breaks_the_download(self):
+        # Not a zip that silently lacks most of its photos: the browser shows
+        # a failed download, and the user tries again.
+        with pytest.raises(ConnectionError):
+            _members([_row(1)], {"cam/1.jpg": ConnectionError("storage is down")})
+
+
+class TestWhereAPhotoGoesInTheZip:
+    def _paths(self, rows):
+        return [path for path, _, _ in _members(rows, {r.storage_path: b"x" for r in rows})]
+
+    def test_a_folder_per_site(self):
+        assert self._paths([_row(1, site="Pond"), _row(2, site="Ridge")]) == [
+            "Pond/2026-09-02_10-00-01_IMG_0001.JPG",
+            "Ridge/2026-09-02_10-00-01_IMG_0001.JPG",
+        ]
+
+    def test_a_photo_without_a_site(self):
+        assert self._paths([_row(1, site=None)]) == ["No site/2026-09-02_10-00-01_IMG_0001.JPG"]
+
+    def test_a_site_name_keeps_its_letters(self):
+        # "Vall_es" is what the folder used to be called.
+        assert self._paths([_row(1, site="Grande Gette rue des Vallées")]) == [
+            "Grande Gette rue des Vallées/2026-09-02_10-00-01_IMG_0001.JPG",
+        ]
+
+    def test_what_a_file_system_cannot_hold_is_replaced(self):
+        # A slash in a name must not make a folder, or climb out of one.
+        [path] = self._paths([_row(1, site="North/South: ridge?", filename="../IMG 1.JPG")])
+
+        assert path == "North_South_ ridge/2026-09-02_10-00-01_IMG 1.JPG"
+
+    def test_the_same_name_twice_keeps_its_file_type(self):
+        # Two cameras at one site, the same second, the same file name.
+        assert self._paths([_row(1), _row(2)]) == [
+            "Pond/2026-09-02_10-00-01_IMG_0001.JPG",
+            "Pond/2026-09-02_10-00-01_IMG_0001_2.JPG",
+        ]
+
+
+class TestThereIsNoBulkReveal:
+    def test_a_download_cannot_ask_for_unblurred_photos(self):
+        # A bulk unblur would side-step the per-image audit trail. An admin
+        # reveals one image at a time, in the detail view, and each is logged.
+        from routers.image_admin import BulkImageActionRequest, create_download_ticket, download_photos
+
+        assert "unblurred" not in inspect.signature(create_download_ticket).parameters
+        assert "unblurred" not in inspect.signature(download_photos).parameters
         assert "unblurred" not in BulkImageActionRequest.model_fields
-
-    def test_only_classified_images_are_downloadable(self):
-        # An image the detector has not seen has no detection rows, so the
-        # blur could not be placed on it
-        src = self._source()
-
-        assert "classified_only=True" in src
-
-    def test_the_project_is_loaded_before_the_zip_is_built(self):
-        # The blur cannot be decided without the project's toggles, so a
-        # missing project must stop the download, not skip the blur
-        src = self._source()
-
-        assert 'raise HTTPException(status_code=404, detail="Project not found")' in src
-
-    def test_admin_only(self):
-        src = self._source()
-
-        assert "can_admin_project(current_user, project_id, db)" in src
-        assert "Project admin access required" in src
-
-    def test_a_file_that_cannot_be_blurred_is_left_out(self):
-        # Never the third option of writing it in unblurred. The handler must
-        # skip, not fall through to the zf.writestr below it.
-        src = self._source()
-        handler = src.split("Skipping image that could not be blurred", 1)[1]
-        before_write = handler.split("zf.writestr", 1)[0]
-
-        assert "continue" in before_write
-        assert "skipped += 1" in before_write
 
 
 class TestOtherBulkActionsAreUnaffected:

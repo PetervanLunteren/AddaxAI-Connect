@@ -1,23 +1,26 @@
 """
-Admin endpoints for image management (hide, unhide, delete).
+Admin endpoints for image management (hide, unhide, delete, download).
 
 Allows project admins to manage images: hide from analysis, restore hidden images,
-or permanently delete images and their associated data.
+permanently delete images and their associated data, or download them as a zip.
 """
-from typing import List, Optional, Tuple
+from typing import Iterator, List, Optional, Tuple
 from datetime import datetime, timedelta, timezone
-import io
+import json
+import os
 import re
-import zipfile
-from fastapi import APIRouter, Depends, HTTPException, Response, status, Query
+import secrets
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi.responses import StreamingResponse
+from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_, desc, asc, update, delete as sql_delete, cast, Float
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
 from shared.models import User, Image, Camera, Detection, Classification, Project, HumanObservation, Deployment, Site, BulkUploadJob
-from shared.database import get_async_session
-from shared.storage import StorageClient, BUCKET_RAW_IMAGES, BUCKET_CROPS, BUCKET_THUMBNAILS
+from shared.database import AsyncSessionLocal, get_async_session
+from shared.storage import StorageClient, StorageObjectNotFound, BUCKET_RAW_IMAGES, BUCKET_CROPS, BUCKET_THUMBNAILS
 from shared.privacy import replace_with_placeholder, shown_categories
 from shared.logger import get_logger
 from shared.classification_threshold import classification_passes_threshold
@@ -27,11 +30,17 @@ from routers.images import blur_regions_for_images, needs_full_blur, removed_suf
 from utils.deployment_edits import rebuild, site_is_used
 from utils.site_scope import image_site_filter
 from utils.image_processing import apply_privacy_blur, blur_whole_image
+from utils.redis_client import redis_client
+from utils.zip_stream import ZipMember, stream_zip
 
-# Caps for the bulk-download endpoint. Count is the hard ceiling so the
-# server never holds an unbounded zip in memory; the implicit byte budget
-# at ~4 MB/image puts the zip near 2 GB.
-BULK_DOWNLOAD_MAX_IMAGES = 500
+# A zip holds at most this many photos, the same number as one bulk upload.
+# The zip is written while it is sent, so memory is not what limits it. A
+# dropped connection means starting over, and the queries below pass the ids
+# as parameters, of which the database driver takes 32,767.
+DOWNLOAD_MAX_IMAGES = 20000
+
+# How long a download ticket can wait to be used, see create_download_ticket.
+DOWNLOAD_TICKET_SECONDS = 60
 
 # Cap per delete request so one request always finishes inside nginx's 60 s
 # proxy window (the MinIO object deletes dominate, ~30 ms per image, so 500
@@ -392,9 +401,13 @@ async def _resolve_target_image_ids(
     body: BulkImageActionRequest,
     *,
     classified_only: bool = False,
+    limit: Optional[int] = None,
 ) -> Tuple[List[int], List[str], List[str]]:
     """
     Resolve a BulkImageActionRequest to a concrete set of image rows.
+
+    `limit` stops reading there, for a caller that refuses a larger selection
+    anyway and must not load a whole project to find that out.
 
     Returns (image_ids, valid_uuids, errors). `errors` lists uuids that
     were sent explicitly but did not match the project. For the filter
@@ -429,6 +442,7 @@ async def _resolve_target_image_ids(
             select(Image.id, Image.uuid)
             .join(Camera, Image.camera_id == Camera.id)
             .where(*uuid_clauses)
+            .limit(limit)
         )
         rows = result.all()
         valid_uuids = {row.uuid for row in rows}
@@ -450,6 +464,7 @@ async def _resolve_target_image_ids(
         select(Image.id, Image.uuid)
         .join(Camera, Image.camera_id == Camera.id)
         .where(and_(*clauses))
+        .limit(limit)
     )
     rows = result.all()
     return [row.id for row in rows], [row.uuid for row in rows], []
@@ -886,183 +901,236 @@ async def bulk_delete_images(
     )
 
 
-def _safe_zip_member_path(camera_name: str, captured_at: Optional[datetime], filename: str) -> str:
+# ----- Download as a zip -----
+#
+# Two requests. The page asks for a ticket with its normal login, then lets
+# the browser download the zip with that ticket. A download the browser does
+# by itself cannot send the login token, and fetching the zip through the
+# API client would hold all of it in the browser's memory.
+
+NOT_INCLUDED_FILE = "not-included.txt"
+
+# What a file or folder name cannot hold, on any of the three desktop systems.
+_UNSAFE_IN_NAMES = re.compile(r'[\\/:*?"<>|\x00-\x1f]+')
+
+
+class DownloadTicketResponse(BaseModel):
+    ticket: str
+    # How many photos the zip will hold.
+    count: int
+
+
+def _ticket_key(ticket: str) -> str:
+    return f"download-ticket:{ticket}"
+
+
+def _zip_member_path(
+    site_name: Optional[str], captured_at: Optional[datetime], filename: str, used: set[str],
+) -> str:
     """
-    Build a zip member path that avoids collisions across cameras and
-    matching filenames. Camera-clock timestamp is treated as naive
-    wall-clock for the purposes of the filename only.
+    Where a photo goes in the zip: a folder per site, the file named by its
+    capture time and its own name. Site names keep their letters and
+    accents; only what a file system cannot hold is replaced. A path that is
+    taken gets a number before the extension, so the file type stays.
+
+    The camera-clock time is used as it is, it only names the file.
     """
-    def slugify(text: str) -> str:
-        slug = re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("_")
-        return slug or "unknown"
+    def clean(text: str) -> str:
+        return _UNSAFE_IN_NAMES.sub("_", text).strip(" ._") or "unknown"
 
-    cam_slug = slugify(camera_name)
-    ts_slug = captured_at.strftime("%Y-%m-%d_%H-%M-%S") if captured_at else "unknown-time"
-    file_slug = slugify(filename)
-    return f"{cam_slug}/{ts_slug}_{file_slug}"
+    folder = clean(site_name) if site_name else "No site"
+    taken = captured_at.strftime("%Y-%m-%d_%H-%M-%S") if captured_at else "unknown-time"
+    stem, extension = os.path.splitext(clean(filename))
+    path = f"{folder}/{taken}_{stem}{extension}"
+    number = 2
+    while path in used:
+        path = f"{folder}/{taken}_{stem}_{number}{extension}"
+        number += 1
+    used.add(path)
+    return path
 
 
-@router.post(
-    "/download",
-)
-async def bulk_download_images(
+def _photo_members(
+    rows: list, blur_regions: dict, full_blur: set[int], storage: StorageClient,
+) -> Iterator[ZipMember]:
+    """
+    The photos of a download, one at a time, blurred the same way the app
+    shows them.
+
+    A photo that is missing in storage, or that cannot be read to blur it, is
+    left out and listed in a text file at the end of the zip: the download is
+    already running, so there is no other way to say it. It is never written
+    in unblurred. Any other storage error is not caught. It breaks the
+    download, which the browser shows as failed, instead of handing over a
+    zip that silently lacks most of its photos.
+    """
+    used: set[str] = set()
+    left_out: list[str] = []
+    for row in rows:
+        path = _zip_member_path(row.site_name, row.captured_at, row.filename, used)
+        try:
+            data = storage.download_fileobj(BUCKET_RAW_IMAGES, row.storage_path)
+        except StorageObjectNotFound:
+            left_out.append(f"{path}: the file is missing in storage")
+            continue
+        try:
+            # Same rule as every other serve path. full_blur is empty for
+            # analysed photos, which is all a download holds, but it is asked
+            # anyway: if that ever changes, the download must fail closed.
+            if row.id in full_blur:
+                data = blur_whole_image(data)
+            elif row.id in blur_regions:
+                data = apply_privacy_blur(data, blur_regions[row.id])
+        except Exception as exc:
+            logger.warning(
+                "Leaving out a photo that could not be blurred",
+                image_uuid=row.uuid,
+                storage_path=row.storage_path,
+                error=str(exc),
+            )
+            left_out.append(f"{path}: the photo could not be read")
+            continue
+        yield path, data, row.captured_at
+
+    if left_out:
+        text = "These photos are not in this zip.\n\n" + "\n".join(left_out) + "\n"
+        yield NOT_INCLUDED_FILE, text.encode("utf-8"), None
+    logger.info("Photo download sent", photos=len(rows), left_out=len(left_out))
+
+
+def _photo_zip(rows: list, blur_regions: dict, full_blur: set[int]) -> Iterator[bytes]:
+    """The bytes of the zip. Runs in a worker thread while the response is sent."""
+    yield from stream_zip(_photo_members(rows, blur_regions, full_blur, StorageClient()))
+
+
+@router.post("/download-ticket", response_model=DownloadTicketResponse)
+async def create_download_ticket(
     body: BulkImageActionRequest,
     project_id: int = Query(..., description="Project ID"),
     db: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(current_verified_user),
 ):
     """
-    Stream a zip of the targeted images, blurred the same way the app shows
-    them.
+    Check a download and hand out a ticket for it.
 
-    A project that hides people or vehicles hides them here too. The zip is
-    the largest artifact this app produces and it leaves the server for good,
-    so it cannot be the one path that ignores the setting. There is no bulk
-    reveal: an admin who needs to identify somebody opens that one image and
-    uses the reveal in the detail view, which is logged per image. That keeps
-    a single audit trail instead of a second one nothing reads.
+    The ticket is a random id that works once, within a minute, for exactly
+    the photos counted here. It is all the download request needs, so the
+    browser can fetch the zip as a normal file. Everything that can be
+    refused is refused here, where the page can still show why.
 
-    In practice most files still come out byte for byte identical, because
-    apply_privacy_blur returns its input untouched when an image holds no
-    person or vehicle, which is the great majority of a camera trap set. The
-    frames that do get re-encoded keep their EXIF, so capture time and GPS
-    survive.
-
-    Caps at BULK_DOWNLOAD_MAX_IMAGES so the server never has to hold an
-    unbounded zip in memory. Storage paths missing from MinIO are
-    skipped silently (logged) so a single rotten object does not fail
-    the whole request.
+    Only analysed photos: a photo the detector has not seen has no detection
+    rows, so the blur could not be placed on it. There is no bulk reveal: an
+    admin who needs to identify somebody opens that one image and uses the
+    reveal in the detail view, which is logged per image.
     """
     if not await can_admin_project(current_user, project_id, db):
         raise HTTPException(status_code=403, detail="Project admin access required")
 
-    # Classified only, on both selection paths. An image the detector has not
-    # seen has no detection rows, so we could not place the blur on it even if
-    # we wanted to, and needs_full_blur below would have to flatten the whole
-    # frame. Nobody wants a zip of grey rectangles, so those are left out of
-    # the selection instead.
     image_ids, _valid_uuids, _errors = await _resolve_target_image_ids(
-        db, project_id, body, classified_only=True,
+        db, project_id, body, classified_only=True, limit=DOWNLOAD_MAX_IMAGES + 1,
     )
-
     if not image_ids:
-        raise HTTPException(status_code=400, detail="No images match the selection")
-
-    if len(image_ids) > BULK_DOWNLOAD_MAX_IMAGES:
+        raise HTTPException(status_code=400, detail="No photos match the selection")
+    if len(image_ids) > DOWNLOAD_MAX_IMAGES:
         raise HTTPException(
             status_code=400,
             detail=(
-                f"Bulk download is capped at {BULK_DOWNLOAD_MAX_IMAGES} images per request. "
-                f"Selection matched {len(image_ids)} images, narrow the filters and try again."
+                f"A zip holds up to {DOWNLOAD_MAX_IMAGES:,} photos and this selection has more. "
+                "Narrow the filters, for example to one site or a shorter period, and try again."
             ),
         )
 
-    rows_result = await db.execute(
-        select(Image, Camera.device_id.label("camera_name"))
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(Image.id.in_(image_ids))
-        .order_by(Camera.device_id.asc(), Image.captured_at.asc())
-    )
-    rows = rows_result.all()
-
-    storage = StorageClient()
-    project = (
-        await db.execute(select(Project).where(Project.id == project_id))
-    ).scalar_one_or_none()
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
-
-    # One query for the whole selection, not one per image.
-    blur_regions_by_image = await blur_regions_for_images(db, image_ids, project)
-
-    project_name = project.name or f"project-{project_id}"
-    project_slug = re.sub(r"[^A-Za-z0-9._-]+", "-", project_name).strip("-") or f"project-{project_id}"
-    today = datetime.utcnow().strftime("%Y-%m-%d")
-    zip_filename = f"images-{project_slug}-{today}.zip"
-
-    buffer = io.BytesIO()
-    skipped = 0
-    written = 0
-    blurred = 0
-    blurred_whole = 0
-    used_paths: set[str] = set()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        for row in rows:
-            image = row.Image
-            if not image.storage_path:
-                skipped += 1
-                continue
-            try:
-                data = storage.download_fileobj(BUCKET_RAW_IMAGES, image.storage_path)
-            except Exception as exc:
-                logger.warning(
-                    "Skipping missing raw image during bulk download",
-                    image_uuid=image.uuid,
-                    storage_path=image.storage_path,
-                    error=str(exc),
-                )
-                skipped += 1
-                continue
-
-            # Same rule as every other serve path. needs_full_blur is False for
-            # a classified image, so this is the per-box blur in practice, but
-            # it is asked anyway: if the classified_only filter above ever
-            # changes, the download must fail closed like the rest of the app,
-            # not start handing out unblurred frames.
-            #
-            # A file that downloads but will not decode is left out of the zip
-            # entirely. Skipping one image is better than failing a 500-image
-            # request, and far better than the third option of writing it in
-            # unblurred, which is the bug this endpoint just stopped having.
-            try:
-                if needs_full_blur(image, project):
-                    data = blur_whole_image(data)
-                    blurred_whole += 1
-                else:
-                    regions = blur_regions_by_image.get(image.id, [])
-                    if regions:
-                        data = apply_privacy_blur(data, regions)
-                        blurred += 1
-            except Exception as exc:
-                logger.warning(
-                    "Skipping image that could not be blurred during bulk download",
-                    image_uuid=image.uuid,
-                    storage_path=image.storage_path,
-                    error=str(exc),
-                )
-                skipped += 1
-                continue
-
-            base = _safe_zip_member_path(row.camera_name, image.captured_at, image.filename)
-            member = base
-            dedupe = 1
-            while member in used_paths:
-                member = f"{base}.{dedupe}"
-                dedupe += 1
-            used_paths.add(member)
-            zf.writestr(member, data)
-            written += 1
-
-    if written == 0:
-        raise HTTPException(
-            status_code=502,
-            detail="All matching raw images failed to download from storage",
+    ticket = secrets.token_urlsafe(32)
+    try:
+        await redis_client().set(
+            _ticket_key(ticket),
+            json.dumps({"user_id": current_user.id, "project_id": project_id, "image_ids": image_ids}),
+            ex=DOWNLOAD_TICKET_SECONDS,
         )
+    except RedisError as exc:
+        # No ticket, no download: nothing else can say who may have this zip.
+        logger.error("Could not store a download ticket", error=str(exc))
+        raise HTTPException(status_code=503, detail="The download could not be prepared. Try again in a moment.")
 
-    buffer.seek(0)
     logger.info(
-        "Bulk image download prepared",
-        project_id=project_id,
-        user_id=current_user.id,
-        matched=len(image_ids),
-        written=written,
-        skipped=skipped,
-        blurred=blurred,
-        blurred_whole=blurred_whole,
-        size_mb=round(buffer.getbuffer().nbytes / 1024 / 1024, 2),
+        "Download ticket issued", project_id=project_id, user_id=current_user.id, photos=len(image_ids),
     )
-    return Response(
-        content=buffer.getvalue(),
+    return DownloadTicketResponse(ticket=ticket, count=len(image_ids))
+
+
+@router.get("/download/{ticket}")
+async def download_photos(ticket: str):
+    """
+    Send the zip a ticket stands for, written while it is sent.
+
+    No login on this request: the ticket is the proof, and taking it removes
+    it, so the address works once. Everything is read from the database
+    before the first byte goes out and the session is closed again, so a
+    download of hours holds no connection. The zip itself is built photo by
+    photo in _photo_zip.
+    """
+    try:
+        stored = await redis_client().getdel(_ticket_key(ticket))
+    except RedisError as exc:
+        logger.error("Could not read a download ticket", error=str(exc))
+        raise HTTPException(status_code=503, detail="The download could not be started. Try again in a moment.")
+    if stored is None:
+        raise HTTPException(
+            status_code=404,
+            detail="This download link was already used or is too old. Click Download zip again.",
+        )
+    request = json.loads(stored)
+    project_id = request["project_id"]
+
+    async with AsyncSessionLocal() as db:
+        # The ticket was given to an admin of the project a minute ago at most.
+        user = await db.get(User, request["user_id"])
+        if user is None or not await can_admin_project(user, project_id, db):
+            raise HTTPException(status_code=403, detail="Project admin access required")
+        project = await db.get(Project, project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail="Project not found")
+
+        # Plain columns, not Image objects: they are read in another thread
+        # after this session is gone. A photo's site is its deployment's site.
+        rows = (
+            await db.execute(
+                select(
+                    Image.id, Image.uuid, Image.filename, Image.captured_at,
+                    Image.storage_path, Image.status, Site.name.label("site_name"),
+                )
+                .join(Camera, Image.camera_id == Camera.id)
+                .outerjoin(Deployment, Image.deployment_id == Deployment.id)
+                .outerjoin(Site, Deployment.site_id == Site.id)
+                .where(
+                    Image.id.in_(request["image_ids"]),
+                    Camera.project_id == project_id,
+                    Image.status == "classified",
+                )
+                .order_by(Site.name.asc().nulls_last(), Image.captured_at.asc(), Image.id.asc())
+            )
+        ).all()
+        if not rows:
+            raise HTTPException(status_code=404, detail="These photos are no longer in the project")
+
+        # One query for the whole selection, not one per photo.
+        blur_regions = await blur_regions_for_images(db, [row.id for row in rows], project)
+        full_blur = {row.id for row in rows if needs_full_blur(row, project)}
+        project_name = project.name or f"project-{project_id}"
+
+    project_slug = re.sub(r"[^A-Za-z0-9._-]+", "-", project_name).strip("-") or f"project-{project_id}"
+    zip_filename = f"photos-{project_slug}-{datetime.utcnow():%Y-%m-%d}.zip"
+    logger.info(
+        "Photo download started", project_id=project_id, user_id=request["user_id"], photos=len(rows),
+    )
+    return StreamingResponse(
+        _photo_zip(rows, blur_regions, full_blur),
         media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="{zip_filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{zip_filename}"',
+            # Pass the stream on as it comes. Without this nginx spools up to
+            # a gigabyte of it to a temp file on the server's disk.
+            "X-Accel-Buffering": "no",
+            "Cache-Control": "no-store",
+        },
     )

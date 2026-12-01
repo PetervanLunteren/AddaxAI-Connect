@@ -63,4 +63,4 @@ Delete photos in Curation, with or without their records. A camera and all its d
 
 ## How do I get my data out?
 
-Use the Exports page. It downloads your observations, cameras and photos.
+The Exports page downloads your observations and cameras as tables. Photos you download in Curation: filter and select them, then click Download zip. A zip holds up to 20,000 photos, in a folder per site, with people and vehicles blurred when the project hides them.

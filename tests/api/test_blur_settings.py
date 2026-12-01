@@ -53,9 +53,9 @@ class TestConsumersUseTheHelper:
     def test_bulk_download_uses_the_helper(self):
         # The zip is the one artifact that leaves the server for good, so it
         # must read the same setting as the screen, not a copy of it
-        from routers.image_admin import bulk_download_images
+        from routers.image_admin import download_photos
 
-        src = inspect.getsource(bulk_download_images)
+        src = inspect.getsource(download_photos)
         assert "blur_regions_for_images" in src
         assert '"person", "vehicle"' not in src
 

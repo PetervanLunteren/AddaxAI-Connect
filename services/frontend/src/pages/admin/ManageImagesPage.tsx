@@ -462,18 +462,18 @@ export const ManageImagesPage: React.FC = () => {
   });
 
   const downloadMutation = useMutation({
-    mutationFn: (target: BulkActionTarget) => imageAdminApi.bulkDownload(projectId!, target),
-    onSuccess: ({ blob, filename }) => {
-      const url = window.URL.createObjectURL(blob);
+    mutationFn: (target: BulkActionTarget) => imageAdminApi.downloadTicket(projectId!, target),
+    onSuccess: ({ url, count }) => {
+      // The browser downloads the zip itself. `download` keeps this page in
+      // place also when the server answers with an error.
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = '';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.URL.revokeObjectURL(url);
-      setSuccessMessage('Download started');
-      setTimeout(() => setSuccessMessage(null), 3000);
+      setSuccessMessage(`Download started, ${count.toLocaleString()} photo${count === 1 ? '' : 's'}`);
+      setTimeout(() => setSuccessMessage(null), 5000);
     },
     onError: reportActionError('download'),
   });
@@ -804,12 +804,12 @@ export const ManageImagesPage: React.FC = () => {
             size="sm"
             onClick={() => downloadMutation.mutate(buildBulkTarget())}
             disabled={isMutating}
-            title="Download a zip of the selected images (capped at 500 per request). They carry the same privacy blur as everywhere else in the app."
+            title="Download a zip of the selected photos, up to 20,000 at a time, in a folder per site. They carry the same privacy blur as everywhere else in the app."
           >
             {downloadMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                Preparing zip...
+                Preparing...
               </>
             ) : (
               <>

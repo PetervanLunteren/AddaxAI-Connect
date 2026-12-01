@@ -95,15 +95,21 @@ export const imageAdminApi = {
     return response.data;
   },
 
-  bulkDownload: async (projectId: number, target: BulkActionTarget): Promise<{ blob: Blob; filename: string }> => {
-    const response = await apiClient.post<Blob>(
-      '/api/admin/images/download',
+  /**
+   * Ask for a download of the selection as a zip. The server checks it and
+   * returns the address of the zip, which works once, within a minute. The
+   * browser then downloads it as a normal file: the zip can be many
+   * gigabytes, so it must never pass through the page's memory.
+   */
+  downloadTicket: async (projectId: number, target: BulkActionTarget): Promise<{ url: string; count: number }> => {
+    const response = await apiClient.post<{ ticket: string; count: number }>(
+      '/api/admin/images/download-ticket',
       target,
-      { params: { project_id: projectId }, responseType: 'blob' },
+      { params: { project_id: projectId } },
     );
-    const disposition = response.headers['content-disposition'] ?? '';
-    const match = /filename="([^"]+)"/.exec(disposition);
-    const filename = match?.[1] ?? `images-${projectId}.zip`;
-    return { blob: response.data, filename };
+    return {
+      url: `${apiClient.defaults.baseURL ?? ''}/api/admin/images/download/${response.data.ticket}`,
+      count: response.data.count,
+    };
   },
 };
