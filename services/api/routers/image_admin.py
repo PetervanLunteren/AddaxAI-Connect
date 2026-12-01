@@ -1132,9 +1132,14 @@ async def download_photos(ticket: str):
     project_id = request["project_id"]
 
     async with AsyncSessionLocal() as db:
-        # The ticket was given to an admin of the project ten minutes ago at most.
+        # The ticket was given to an admin of the project ten minutes ago at
+        # most. Asked again, the same as a login is on every request: the
+        # account can be switched off or lose the project in between.
         user = await db.get(User, request["user_id"])
-        if user is None or not await can_admin_project(user, project_id, db):
+        if (
+            user is None or not user.is_active or not user.is_verified
+            or not await can_admin_project(user, project_id, db)
+        ):
             raise HTTPException(status_code=403, detail="Project admin access required")
         project = await db.get(Project, project_id)
         if project is None:

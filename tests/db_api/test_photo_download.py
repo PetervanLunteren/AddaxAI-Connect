@@ -232,6 +232,18 @@ async def test_someone_who_lost_admin_cannot_use_a_ticket(session, redis, projec
     assert refused.value.status_code == 403
 
 
+async def test_a_switched_off_account_cannot_use_a_ticket(session, redis, project):
+    admin = await a_user(session, project, "project-admin")
+    ticket = await ticket_for(session, project, admin)
+    execute("UPDATE users SET is_active = false WHERE id = :u", u=admin.id)
+    await session.refresh(admin)
+
+    with pytest.raises(HTTPException) as refused:
+        await download_photos(ticket.ticket)
+
+    assert refused.value.status_code == 403
+
+
 async def test_more_photos_than_a_zip_holds_is_refused(session, redis, project, monkeypatch):
     monkeypatch.setattr(image_admin, "DOWNLOAD_MAX_IMAGES", 2)
     admin = await a_user(session, project, "project-admin")
