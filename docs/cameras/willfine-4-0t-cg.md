@@ -14,7 +14,7 @@ Three routes, depending on how many cameras you need.
 - **[Leitz Hungaria](https://www.leitz-hungaria.hu/en/Willfine-60-4-0-CG-4G-Trail-Camera)** sell single units for about 192 euro. They ship across central Europe, and worldwide by post for an extra fee. Often the easiest route for a handful of cameras as a pilot study.
 - **[Willfine](https://www.willfine.com/products/willfine-4-0-t-cg-trail-camera/)** is the manufacturer. They sell mostly to bulk and OEM buyers and work with minimum order quantities, so check with them first what applies before you plan around it.
 
-Check that the camera works on the mobile networks in your country. These should work almost everywhere, but not in North America, where the networks use different frequencies. Ask the seller before you order.
+The camera comes in a European and an American version, because the mobile networks in North America use other frequencies. Order the version for your country. Smart Parks and Willfine supply both, Leitz Hungaria sells the European version.
 
 A camera that did not come through Smart Parks runs the stock Willfine firmware. It needs the Smart Parks firmware flashed on it once before you use it, see [firmware update](#firmware-update) below.
 

@@ -159,7 +159,6 @@ addaxai-connect/
 ├── services/                          # All microservices
 │   ├── ingestion/                     # FTPS watcher, validates and stores images
 │   │   ├── main.py                    # Entry point (watchdog file observer)
-│   │   ├── camera_profiles.py         # Per-camera-model metadata extraction
 │   │   ├── daily_report_parser.py     # Parses camera health reports
 │   │   ├── exif_parser.py             # EXIF metadata extraction
 │   │   ├── validators.py              # Image validation (MIME, size, etc.)
@@ -335,6 +334,7 @@ addaxai-connect/
 │       ├── logger.py                  # Structured JSON logging with correlation IDs
 │       ├── email_renderer.py          # Jinja2 email template rendering
 │       ├── smtp.py                    # SMTP settings for every mail sender, login only when a username is set
+│       ├── camera_profiles.py         # Per-camera-model metadata extraction
 │       ├── camera_status.py           # Camera liveness rule (active / inactive / never_reported)
 │       ├── earthranger.py             # Gundi event payloads and client for the EarthRanger channel
 │       ├── sensingclues.py            # Cluey observation payloads and client for the Sensing Clues channel

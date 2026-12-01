@@ -13,6 +13,8 @@ Not every camera trap works out of the box. The system needs to know how to read
 
 How this metadata is embedded (filename, EXIF, etc.) does not matter. A custom camera profile handles the extraction for each camera type.
 
+Most consumer 4G trail cameras, such as Browning, Spypoint, Tactacam, Moultrie, Bushnell and Reconyx, only send photos to the maker's own app. They can't send them to your own server over FTPS, so they don't work as live cameras. You can still [upload their SD cards](upload-sd-card.md).
+
 **Nice to have:**
 
 - **GPS location** in each image. The app uses it to place the camera on a site and to notice when it moves. Without it you set the site by hand, see [a camera without GPS](sites-and-deployments.md#a-camera-without-gps).
