@@ -123,7 +123,7 @@ export const ManageImagesPage: React.FC = () => {
   // happened. The delete confirm dialog stays open on purpose so a retry
   // keeps the selection and the typed confirmation.
   const reportActionError = (verb: string) => (error: any) => {
-    toast.error(`Could not ${verb} the images (${error.response?.data?.detail || error.message})`);
+    toast.error(`Could not ${verb} the images. ${error.response?.data?.detail || error.message}`);
   };
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;

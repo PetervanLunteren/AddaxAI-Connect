@@ -1081,7 +1081,8 @@ async def create_download_ticket(
         raise HTTPException(
             status_code=400,
             detail=(
-                f"A zip holds up to {DOWNLOAD_MAX_IMAGES:,} photos and this selection has more. "
+                f"The maximum number of images in a download zip is {DOWNLOAD_MAX_IMAGES:,} "
+                "and your selection has more. "
                 "Narrow the filters, for example to one site or a shorter period, and try again."
             ),
         )
