@@ -101,15 +101,10 @@ The values come off the running machine rather than from a template, so
 re-running the playbook afterwards writes back the `.env` the server already
 has. That is what makes it safe to do this on a live server.
 
-Two variables cannot be imported, because they are never written to `.env`:
-
-| Variable | Sets |
-|---|---|
-| `app_user_password` | the app user's login password |
-| `monitoring_password` | the nginx metrics htpasswd entry |
-
-Both roles skip their task when the variable is undefined, so leaving them out
-keeps whatever is on the server now. Setting one rotates it on the next run.
+One variable cannot be imported, because it is never written to `.env`:
+`app_user_password`, the app user's login password. The role skips its task
+when the variable is undefined, so leaving it out keeps whatever is on the
+server now. Setting it rotates the password on the next run.
 
 ## Keeping .env.j2 and the importer in step
 

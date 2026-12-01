@@ -83,8 +83,8 @@ services:
     profiles: [full, deepfaune, speciesnet, demo]
     command: server /data --console-address ":9001"
     ports:
-      - "127.0.0.1:9000:9000"  # S3 API - localhost only for nginx proxy
-      - "127.0.0.1:9001:9001"  # Web Console - localhost only for nginx proxy
+      - "127.0.0.1:9000:9000"  # S3 API, this machine only
+      - "127.0.0.1:9001:9001"  # Web console, this machine only
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
@@ -153,7 +153,6 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL}
       MINIO_ENDPOINT: minio:9000
-      MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT}
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}

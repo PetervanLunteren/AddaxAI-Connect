@@ -50,10 +50,6 @@ log_level: INFO
 # task when the variable is undefined.
 app_user_password: "CHANGE_ME"
 
-# Protects the nginx metrics endpoint. Same rule: leave it out to keep the
-# existing one.
-monitoring_password: "CHANGE_ME"
-
 db_user: addaxai
 db_name: addaxai_connect
 db_password: "CHANGE_ME"

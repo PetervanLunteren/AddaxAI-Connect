@@ -210,13 +210,6 @@ else
     fail "Nginx configuration has errors" "Run: sudo nginx -t"
 fi
 
-# Check htpasswd file exists
-if [ -f /etc/nginx/.htpasswd ]; then
-    pass "HTTP basic auth password file exists"
-else
-    warn "HTTP basic auth password file not found" "Monitoring endpoints may be publicly accessible"
-fi
-
 {% if enable_ssl | default(false) and domain_name is defined %}
 # Check SSL certificate
 if [ -f "/etc/letsencrypt/live/{{ domain_name }}/fullchain.pem" ]; then

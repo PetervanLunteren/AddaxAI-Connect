@@ -1441,7 +1441,11 @@ Set by the `security` ansible role, checked afterwards by `security-check`.
   were reachable that way over plain HTTP, past nginx, TLS and the rate
   limits. Every published port is now `127.0.0.1:...` (MinIO already was),
   and nginx proxies to `127.0.0.1`, not `localhost`, because `localhost` also
-  resolves to `::1`, where nothing listens. `tests/shared/test_compose_file.py`
+  resolves to `::1`, where nothing listens. nginx proxies the API and the
+  frontend only. MinIO has no public address: until Dec 2026 `/minio/` and
+  `/minio-console/` passed the internet on to it, for nothing, and MinIO
+  gets no security fixes any more (archived in 2026). Manage it with
+  `docker compose exec minio mc ...`. `tests/shared/test_compose_file.py`
   fails CI on a port without `127.0.0.1:`, and `security-check` fails on a
   listener on all addresses.
 - **FTPS.** Cameras must log in over TLS (Pure-FTPd `TLS 2`), so the shared
