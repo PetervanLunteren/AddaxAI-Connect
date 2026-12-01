@@ -216,6 +216,9 @@ export const ManageImagesPage: React.FC = () => {
   // Sites the last delete left empty; non-empty opens the delete-site offer.
   const [emptiedSites, setEmptiedSites] = useState<EmptiedSite[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // The zip that was just asked for. Its address stays on screen as a link
+  // for as long as it is valid, see downloadMutation.
+  const [startedDownload, setStartedDownload] = useState<{ url: string; count: number } | null>(null);
 
   const limit = 50;
 
@@ -472,8 +475,13 @@ export const ManageImagesPage: React.FC = () => {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setSuccessMessage(`Download started, ${count.toLocaleString()} photo${count === 1 ? '' : 's'}`);
-      setTimeout(() => setSuccessMessage(null), 5000);
+      // Chrome can hold a download that the page starts after a request,
+      // with only a small icon in the address bar. A click on the link is
+      // the user's own and always goes through. The address is unused then,
+      // so it still works; it is valid for 60 seconds (DOWNLOAD_TICKET_SECONDS
+      // in routers/image_admin.py).
+      setStartedDownload({ url, count });
+      setTimeout(() => setStartedDownload((d) => (d?.url === url ? null : d)), 60_000);
     },
     onError: reportActionError('download'),
   });
@@ -724,6 +732,13 @@ export const ManageImagesPage: React.FC = () => {
       {/* Success message */}
       {successMessage && (
         <Callout variant="success">{successMessage}</Callout>
+      )}
+      {startedDownload && (
+        <Callout variant="success">
+          Download started, {startedDownload.count.toLocaleString()} photo{startedDownload.count === 1 ? '' : 's'}.
+          Nothing happening?{' '}
+          <a href={startedDownload.url} download className="underline underline-offset-2">Download here</a>.
+        </Callout>
       )}
 
       <FilterBar
