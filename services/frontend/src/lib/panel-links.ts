@@ -25,8 +25,9 @@ export const sitePanelHref = (projectId: number, siteId: number) =>
 export const deploymentPanelHref = (projectId: number, deploymentId: number) =>
   `/projects/${projectId}/deployments?${DEPLOYMENT_PANEL_PARAM}=${deploymentId}`;
 
-// The bulk upload window, opened with this site already chosen.
-export const BULK_UPLOAD_SITE_PARAM = 'site';
+// The bulk upload window, opened with this site already chosen. Not `site`,
+// which is the uploads table's own filter.
+export const BULK_UPLOAD_SITE_PARAM = 'upload_site';
 export const bulkUploadHref = (projectId: number, siteId: number) =>
   `/projects/${projectId}/bulk-upload?${BULK_UPLOAD_SITE_PARAM}=${siteId}`;
 
