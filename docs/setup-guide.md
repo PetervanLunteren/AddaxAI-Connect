@@ -4,7 +4,7 @@ Your server is running. This guide covers everything from first login to process
 
 ## Register your admin account
 
-A registration link was sent to your `admin_email` during deployment. Click it to create your account and set your password. The link expires after 7 days and can only be used once. Check your spam folder if you don't see it.
+A registration link was sent to your `admin_email` during deployment. Click it to create your account and set your password. The link expires after 7 days and can only be used once. Check your spam folder if you don't see it. The same link is printed at the end of the deployment, so a server without email settings works too.
 
 If you are running multiple AddaxAI servers, the link may open a cached version of the wrong server. If that happens, clear your browser cache and click the link again.
 

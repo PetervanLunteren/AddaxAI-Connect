@@ -40,8 +40,10 @@ def send_admin_invitation_email(
     """
     Send admin invitation email via SMTP (synchronous).
 
-    Email configuration is required for production deployments.
-    This ensures the initial admin receives their invitation securely.
+    The email is a convenience, the printed registration URL is the result.
+    So a server without mail settings, or one whose mail server refuses,
+    still ends with a working link: this says why no email went out and
+    returns. Only mail settings that contradict each other stop the script.
 
     Args:
         to_email: Admin email address
@@ -49,8 +51,7 @@ def send_admin_invitation_email(
         domain_name: Domain name
 
     Raises:
-        ValueError: If email configuration is missing
-        Exception: If email sending fails
+        ValueError: If only one of MAIL_USERNAME and MAIL_PASSWORD is set
     """
     # Get email configuration from environment. Same rule as shared/smtp.py:
     # log in only when a username is set, so a relay that trusts the server's
@@ -62,17 +63,10 @@ def send_admin_invitation_email(
     mail_password = os.getenv("MAIL_PASSWORD") or None
     mail_from = os.getenv("MAIL_FROM")
 
-    # Email configuration is required
     if not all([mail_server, mail_from]):
-        raise ValueError(
-            "❌ Email configuration incomplete. Required environment variables:\n"
-            "   - MAIL_SERVER\n"
-            "   - MAIL_PORT (defaults to 587)\n"
-            "   - MAIL_FROM\n"
-            "\n"
-            "Email is required to securely deliver the admin invitation token.\n"
-            "Ansible should have validated SMTP connectivity - check your mail settings."
-        )
+        print("ℹ️  No email sent: MAIL_SERVER and MAIL_FROM are not set.")
+        print("   Open the registration URL above to create the account.")
+        return
     if (mail_username is None) != (mail_password is None):
         raise ValueError(
             "❌ Set MAIL_USERNAME and MAIL_PASSWORD together, or leave both "
@@ -97,12 +91,18 @@ def send_admin_invitation_email(
     msg.set_content(text_content)
     msg.add_alternative(html_content, subtype='html')
 
-    # Send email via SMTP with STARTTLS (raises on failure)
-    with smtplib.SMTP(mail_server, mail_port, local_hostname=domain_name, timeout=10) as server:
-        server.starttls()
-        if mail_username:
-            server.login(mail_username, mail_password)
-        server.send_message(msg)
+    # Send email via SMTP with STARTTLS. A refusal or a server that cannot be
+    # reached (OSError covers timeouts and DNS) must not undo the invitation.
+    try:
+        with smtplib.SMTP(mail_server, mail_port, local_hostname=domain_name, timeout=10) as server:
+            server.starttls()
+            if mail_username:
+                server.login(mail_username, mail_password)
+            server.send_message(msg)
+    except (smtplib.SMTPException, OSError) as exc:
+        print(f"⚠️  No email sent: {mail_server} did not accept it ({exc}).")
+        print("   Open the registration URL above to create the account.")
+        return
 
     print(f"✅ Invitation email sent to {to_email}")
 
