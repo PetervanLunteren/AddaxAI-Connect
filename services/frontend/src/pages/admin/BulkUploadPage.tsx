@@ -987,9 +987,8 @@ const ReviewStep: React.FC<{
       <div className="border rounded-md p-3 space-y-2 bg-muted/30">
         <div className="text-sm">
           <span className="font-medium">{manifest.total_entries.toLocaleString()}</span>
-          {folderCount > 1
-            ? ` photos in ${folderCount.toLocaleString()} folders, `
-            : ' photos in the folder, '}
+          {manifest.total_entries === 1 ? ' photo' : ' photos'}
+          {folderCount > 1 ? ` in ${folderCount.toLocaleString()} folders, ` : ' in the folder, '}
           <span className="font-medium">{validCount.toLocaleString()}</span>
           {' ready to process'}
           {duplicateCount > 0 && (
