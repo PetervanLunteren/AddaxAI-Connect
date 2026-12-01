@@ -11,6 +11,7 @@ import json
 import os
 import re
 import secrets
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
 from redis.exceptions import RedisError
@@ -32,6 +33,7 @@ from utils.deployment_edits import rebuild, site_is_used
 from utils.site_scope import image_site_filter
 from utils.image_processing import apply_privacy_blur, blur_whole_image
 from utils.redis_client import redis_client
+from utils.server_time import get_server_timezone
 from utils.zip_stream import ZipMember, stream_zip
 
 # A zip holds at most this many photos, the same number as one bulk upload.
@@ -958,11 +960,16 @@ def _zip_member_path(
 
 
 def _photo_members(
-    rows: list, blur_regions: dict, full_blur: set[int], storage: StorageClient,
+    rows: list, blur_regions: dict, full_blur: set[int], storage: StorageClient, top: str,
 ) -> Iterator[ZipMember]:
     """
     The photos of a download, one at a time, blurred the same way the app
-    shows them.
+    shows them, all in one folder `top` with a folder per site inside.
+
+    One top folder, named like the zip, so unpacking always gives the same:
+    macOS puts a zip with a single item at the top straight into the
+    downloads folder and wraps one with several in a folder, Windows always
+    wraps. GitHub's source zips and Google Takeout do the same.
 
     A photo that is missing in storage, or that cannot be read to blur it, is
     left out and listed in a text file at the end of the zip: the download is
@@ -997,11 +1004,11 @@ def _photo_members(
             )
             left_out.append(f"{path}: the photo could not be read")
             continue
-        yield path, data, row.captured_at
+        yield f"{top}/{path}", data, row.captured_at
 
     if left_out:
         text = "These photos are not in this zip.\n\n" + "\n".join(left_out) + "\n"
-        yield NOT_INCLUDED_FILE, text.encode("utf-8"), None
+        yield f"{top}/{NOT_INCLUDED_FILE}", text.encode("utf-8"), None
     logger.info("Photo download sent", photos=len(rows), left_out=len(left_out))
 
 
@@ -1035,9 +1042,9 @@ async def _estimated_zip_bytes(db: AsyncSession, image_ids: list[int]) -> Option
     return round(sum(sizes) / len(sizes) * len(image_ids))
 
 
-def _photo_zip(rows: list, blur_regions: dict, full_blur: set[int]) -> Iterator[bytes]:
+def _photo_zip(rows: list, blur_regions: dict, full_blur: set[int], top: str) -> Iterator[bytes]:
     """The bytes of the zip. Runs in a worker thread while the response is sent."""
-    yield from stream_zip(_photo_members(rows, blur_regions, full_blur, StorageClient()))
+    yield from stream_zip(_photo_members(rows, blur_regions, full_blur, StorageClient(), top))
 
 
 @router.post("/download-ticket", response_model=DownloadTicketResponse)
@@ -1157,18 +1164,20 @@ async def download_photos(ticket: str):
         # One query for the whole selection, not one per photo.
         blur_regions = await blur_regions_for_images(db, [row.id for row in rows], project)
         full_blur = {row.id for row in rows if needs_full_blur(row, project)}
+        server_timezone = ZoneInfo(await get_server_timezone(db))
 
-    # Named by the moment it was asked for, so the downloads of one day do not
-    # all get the same name. The sites are the folders inside.
-    zip_filename = f"photos-{datetime.now(timezone.utc):%Y-%m-%d-%H%M}.zip"
+    # Named by the moment it was asked for, in the server's time, so the
+    # downloads of one day do not all get the same name. The zip holds one
+    # folder of the same name, with a folder per site inside.
+    name = f"photos-{datetime.now(server_timezone):%Y-%m-%d-%H%M}"
     logger.info(
         "Photo download started", project_id=project_id, user_id=request["user_id"], photos=len(rows),
     )
     return StreamingResponse(
-        _photo_zip(rows, blur_regions, full_blur),
+        _photo_zip(rows, blur_regions, full_blur, name),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f'attachment; filename="{zip_filename}"',
+            "Content-Disposition": f'attachment; filename="{name}.zip"',
             # Pass the stream on as it comes. Without this nginx spools up to
             # a gigabyte of it to a temp file on the server's disk.
             "X-Accel-Buffering": "no",

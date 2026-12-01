@@ -1088,9 +1088,11 @@ export const ManageImagesPage: React.FC = () => {
         body={readyDownload && (
           <>
             {readyDownload.estimatedBytes !== null
-              ? `The zip will be about ${formatFileSize(readyDownload.estimatedBytes)}, with a folder per site. `
-              : 'The zip has a folder per site. '}
-            A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.
+              ? `The zip will be about ${formatFileSize(readyDownload.estimatedBytes)}, with a folder per site.`
+              : 'The zip has a folder per site.'}
+            {/* Only for a zip that takes a while. Without an estimate, say it anyway. */}
+            {(readyDownload.estimatedBytes === null || readyDownload.estimatedBytes >= 1024 ** 3)
+              && ' A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.'}
           </>
         )}
         confirmLabel="Download"

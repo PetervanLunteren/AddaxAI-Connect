@@ -473,7 +473,10 @@ class _Storage:
 def _members(rows, objects, regions=None, full_blur=()):
     from routers.image_admin import _photo_members
 
-    return list(_photo_members(rows, regions or {}, set(full_blur), _Storage(objects)))
+    members = list(_photo_members(rows, regions or {}, set(full_blur), _Storage(objects), "photos-x"))
+    # Everything sits in the one top folder; the tests below read the paths inside it.
+    assert all(path.startswith("photos-x/") for path, _, _ in members)
+    return [(path.removeprefix("photos-x/"), data, taken) for path, data, taken in members]
 
 
 class TestWhatGoesIntoTheZip:

@@ -13,7 +13,8 @@ import io
 import json
 import zipfile
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi import HTTPException
@@ -118,9 +119,15 @@ async def ticket_for(session, project_id, user, body=None):
 
 
 async def the_zip(ticket: str) -> zipfile.ZipFile:
+    return (await the_download(ticket))[1]
+
+
+async def the_download(ticket: str):
+    """The file name the browser saves it under, and the zip."""
     response = await download_photos(ticket)
     chunks = [chunk async for chunk in response.body_iterator]
-    return zipfile.ZipFile(io.BytesIO(b"".join(chunks)))
+    filename = response.headers["content-disposition"].split('filename="')[1].rstrip('"')
+    return filename, zipfile.ZipFile(io.BytesIO(b"".join(chunks)))
 
 
 async def test_a_ticket_downloads_the_selection_with_a_folder_per_site(session, redis, project):
@@ -131,7 +138,9 @@ async def test_a_ticket_downloads_the_selection_with_a_folder_per_site(session, 
 
     assert ticket.count == 3
     assert archive.testzip() is None
-    folders = sorted(name.split("/")[0] for name in archive.namelist())
+    # One top folder, named like the zip, with a folder per site inside.
+    assert len({name.split("/")[0] for name in archive.namelist()}) == 1
+    folders = sorted(name.split("/")[1] for name in archive.namelist())
     assert folders == ["No site", "Pond", "Pond"]
     assert sorted(archive.read(name) for name in archive.namelist()) == [b"photo-0", b"photo-1", b"photo-2"]
 
@@ -297,3 +306,17 @@ async def test_a_photo_deleted_after_the_ticket_is_simply_not_there(session, red
     archive = await the_zip(ticket.ticket)
 
     assert len(archive.namelist()) == 2
+
+
+async def test_the_zip_is_named_by_the_time_in_the_servers_timezone(session, redis, project):
+    # Kiritimati is 14 hours ahead of UTC, so a UTC name would show another day.
+    execute("DELETE FROM server_settings")
+    execute("INSERT INTO server_settings (timezone) VALUES ('Pacific/Kiritimati')")
+    ticket = await ticket_for(session, project, await a_user(session, project, "project-admin"))
+    before = datetime.now(ZoneInfo("Pacific/Kiritimati"))
+
+    filename, archive = await the_download(ticket.ticket)
+
+    after = datetime.now(ZoneInfo("Pacific/Kiritimati"))
+    assert filename in {f"photos-{moment:%Y-%m-%d-%H%M}.zip" for moment in (before, after)}
+    assert {name.split("/")[0] for name in archive.namelist()} == {filename.removesuffix(".zip")}
