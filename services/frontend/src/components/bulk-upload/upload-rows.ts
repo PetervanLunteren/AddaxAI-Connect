@@ -10,6 +10,7 @@
  * else. A resume that waits is its job's row, so an upload never shows twice.
  */
 import type { BulkUploadJob } from '../../api/bulkUpload';
+import { siteLabel } from '../deployments/format';
 import { queuedSummary, type ActiveUpload, type Queued } from '../../lib/bulkUploadStore';
 import type { PillTone } from '../ui/StatusPill';
 
@@ -30,8 +31,6 @@ export interface UploadStatus {
   order: number;
 }
 
-/** The Site column of an upload whose photos each find their site by GPS. */
-export const BY_GPS = 'By GPS';
 /** The Site column of an upload whose chosen site has been deleted since. */
 export const DELETED_SITE = 'Deleted site';
 
@@ -52,7 +51,11 @@ export interface UploadRow {
   startedBy: string | null;
   /** The site the user chose for the whole upload, or null when the photos find their own by GPS. */
   siteId: number | null;
-  /** The chosen site's name, DELETED_SITE or BY_GPS. */
+  /** The chosen site's name, DELETED_SITE, or '' when none was chosen. */
+  chosenSite: string;
+  /** Where the photos are today, "No site" last for photos without one. Empty while there are none. */
+  sites: string[];
+  /** The Site column: the photos' sites, else the chosen site, else ''. */
   site: string;
   /** The day of the first and of the last photo, "2026-09-02", after the clock correction. */
   firstPhoto: string | null;
@@ -73,9 +76,14 @@ export function uploadRows(
   siteNames: Map<number, string> | null,
 ): UploadRow[] {
   const siteOf = (siteId: number | null) => {
-    if (siteId === null) return BY_GPS;
-    if (siteNames === null) return '';
+    if (siteId === null || siteNames === null) return '';
     return siteNames.get(siteId) ?? DELETED_SITE;
+  };
+  // One rule for every upload: where its photos are. Until it has photos in
+  // the project, the site that was chosen for it, if any.
+  const sitesOf = (siteId: number | null, sites: string[]) => {
+    const chosenSite = siteOf(siteId);
+    return { siteId, chosenSite, sites, site: sites.length ? sites.join(', ') : chosenSite };
   };
 
   // The line is the tab's, over all projects: what is ahead counts in full.
@@ -91,7 +99,7 @@ export function uploadRows(
   const jobRows = jobs.map((job): UploadRow => {
     const live = active !== null && active.jobUuid === job.uuid ? active : null;
     const queued = waitingStatusOf(job.uuid);
-    const siteId = job.manifest?.site_id ?? null;
+    const photoSites = job.photos_without_site ? [...job.sites, siteLabel(null)] : job.sites;
     return {
       key: job.uuid,
       number: job.number,
@@ -103,8 +111,7 @@ export function uploadRows(
       photos: job.total_files,
       startedAt: job.created_at,
       startedBy: job.created_by_email,
-      siteId,
-      site: siteOf(siteId),
+      ...sitesOf(job.manifest?.site_id ?? null, photoSites),
       firstPhoto: day(job.manifest?.date_range.start),
       lastPhoto: day(job.manifest?.date_range.end),
       timeOffsetSeconds: job.time_offset_seconds,
@@ -127,8 +134,7 @@ export function uploadRows(
         photos: summary.photos,
         startedAt: null,
         startedBy: null,
-        siteId: q.args.siteId ?? null,
-        site: siteOf(q.args.siteId ?? null),
+        ...sitesOf(q.args.siteId ?? null, []),
         firstPhoto: day(q.args.manifest.date_range.start),
         lastPhoto: day(q.args.manifest.date_range.end),
         timeOffsetSeconds: q.args.timeOffsetSeconds,

@@ -1311,6 +1311,13 @@ the server's jobs, and a row click opens the upload's panel (`UploadSheet`)
 with its details and actions. `uploadStatus` in `upload-rows.ts` is the one
 place that decides what a row's status says.
 
+The Site column shows where an upload's photos are today, also for an
+upload whose photos found their site by GPS. Until it has photos in the
+project it shows the site chosen for it, if any. `_photo_tally` in
+`routers/bulk_upload.py` reads the sites and the progress count in one
+pass over the photos, because the list refreshes every 5 s while an
+upload runs.
+
 With many jobs waiting, the bulk worker skips a message for a job that is
 no longer `processing` (stopped while it waited) and for a job with nothing
 staged (a second message after a restart). `tests/db_ingestion/test_bulk_worker_guards.py`.

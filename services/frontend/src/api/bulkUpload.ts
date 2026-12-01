@@ -64,6 +64,11 @@ export interface BulkUploadJob {
   finished_at: string | null;
   created_at: string;
   created_by_email: string | null;
+  // Where the photos are today: their sites by name, sorted. Empty while
+  // the upload has no photos in the project.
+  sites: string[];
+  // Some of its photos have no site.
+  photos_without_site: boolean;
 }
 
 export interface ScanProfileEntry {

@@ -27,7 +27,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { DayText } from './DayText';
 import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
-import { BY_GPS, DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
+import { DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
 
 type Column = 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
@@ -90,7 +90,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const openedRow = rows.find((r) => r.key === opened);
 
   const siteOptions = useMemo(
-    () => [...new Set(rows.map((r) => r.site).filter(Boolean))]
+    () => [...new Set(rows.flatMap((r) => (r.sites.length ? r.sites : [r.site])).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b))
       .map((s) => ({ value: s, label: s })),
     [rows],
@@ -105,7 +105,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const shown = useMemo(() => {
     const matches = rows.filter((row) =>
       (!f.status || row.status.group === f.status) &&
-      (!f.site || row.site === f.site) &&
+      (!f.site || row.site === f.site || row.sites.includes(f.site)) &&
       // Photo dates: the photos of the upload overlap the chosen days, as
       // the Date filter on Deployments.
       ((!f.from && !f.to) ||
@@ -179,8 +179,8 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       <TableCell className="whitespace-nowrap">
                         <DayText value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
                       </TableCell>
-                      <TableCell className={row.site === BY_GPS || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
-                        <Clip text={row.site} />
+                      <TableCell className={!row.site || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
+                        <Clip text={row.site || '-'} />
                       </TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.firstPhoto} /></TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.lastPhoto} /></TableCell>

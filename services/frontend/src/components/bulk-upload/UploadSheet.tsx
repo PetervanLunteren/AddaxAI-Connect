@@ -140,6 +140,8 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             <DetailRow label="Progress">{row.status.detail}</DetailRow>
             <DetailRow label="Uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
             <DetailRow label="Site">{row.site}</DetailRow>
+            {/* Only when the photos are not (all) where the upload was pointed. */}
+            <DetailRow label="Chosen at upload">{row.chosenSite !== row.site && row.chosenSite}</DetailRow>
             <DetailRow label="First photo"><DayText value={row.firstPhoto} /></DetailRow>
             <DetailRow label="Last photo"><DayText value={row.lastPhoto} /></DetailRow>
             <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>

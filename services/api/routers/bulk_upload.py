@@ -16,7 +16,7 @@ import os
 import shutil
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, NamedTuple, Optional
 
 from fastapi import (
     APIRouter,
@@ -36,7 +36,7 @@ from shared.bulk_jobs import BULK_IMAGE_EXTENSIONS, BULK_MAX_FILE_MB
 from shared.camera_profiles import identify_camera_profile
 from shared.database import get_async_session
 from shared.logger import get_logger
-from shared.models import BulkUploadJob, Camera, Image, Project, Site, User
+from shared.models import BulkUploadJob, Camera, Deployment, Image, Project, Site, User
 from shared.queue import QUEUE_BULK_UPLOAD_JOB_PROCESS, RedisQueue
 from shared.storage import BUCKET_BULK_UPLOAD_STAGING, StorageClient
 from auth.permissions import require_project_admin_access
@@ -118,6 +118,11 @@ class BulkUploadJobResponse(BaseModel):
     finished_at: Optional[str]
     created_at: str
     created_by_email: Optional[str]
+    # Where the upload's photos are today: the names of their sites, sorted.
+    # Empty while it has no photos in the project.
+    sites: List[str] = []
+    # Some of its photos have no site (they show in Needs attention).
+    photos_without_site: bool = False
 
 
 class CreateBulkUploadRequest(BaseModel):
@@ -263,34 +268,69 @@ def _check_disk_headroom(upload_bytes: int) -> None:
         )
 
 
-async def _pipeline_done_counts(
-    db: AsyncSession, job_ids: List[int]
-) -> Dict[int, int]:
-    """Count classified+failed images per bulk-upload job."""
+class PhotoTally(NamedTuple):
+    """What an upload's photos in the project say about it."""
+    # Photos the pipeline is done with, classified or failed.
+    done: int = 0
+    # The sites the photos are on today, by name, sorted.
+    sites: List[str] = []
+    # Some photos have no site.
+    without_site: bool = False
+
+
+NO_PHOTOS = PhotoTally()
+
+
+async def _photo_tally(db: AsyncSession, job_ids: List[int]) -> Dict[int, PhotoTally]:
+    """
+    Progress and sites per bulk-upload job, read from its photos in one pass.
+
+    The list is refreshed every 5 s while an upload is open and a project can
+    hold 100,000 upload photos, so the photos are scanned once: grouped by
+    upload and deployment, and only those few groups are joined to their
+    site. A job without photos in the project is not in the result.
+    """
     if not job_ids:
         return {}
+    groups = (
+        select(
+            Image.bulk_upload_job_id.label("job_id"),
+            Image.deployment_id.label("deployment_id"),
+            func.count(Image.id)
+            .filter(Image.status.in_(("classified", "failed")))
+            .label("done"),
+        )
+        .where(Image.bulk_upload_job_id.in_(job_ids))
+        .group_by(Image.bulk_upload_job_id, Image.deployment_id)
+        .subquery()
+    )
     rows = (
         await db.execute(
-            select(Image.bulk_upload_job_id, func.count(Image.id))
-            .where(
-                Image.bulk_upload_job_id.in_(job_ids),
-                Image.status.in_(("classified", "failed")),
-            )
-            .group_by(Image.bulk_upload_job_id)
+            select(groups.c.job_id, groups.c.done, Site.name)
+            .outerjoin(Deployment, Deployment.id == groups.c.deployment_id)
+            .outerjoin(Site, Site.id == Deployment.site_id)
         )
     ).all()
-    return {row[0]: row[1] for row in rows}
+    tallies: Dict[int, PhotoTally] = {}
+    for job_id, done, site_name in rows:
+        tally = tallies.get(job_id, NO_PHOTOS)
+        tallies[job_id] = PhotoTally(
+            done=tally.done + done,
+            sites=sorted({*tally.sites, site_name}) if site_name else tally.sites,
+            without_site=tally.without_site or site_name is None,
+        )
+    return tallies
 
 
 async def _finalise_done_jobs(
-    db: AsyncSession, jobs: List[BulkUploadJob], processed_counts: Dict[int, int]
+    db: AsyncSession, jobs: List[BulkUploadJob], tallies: Dict[int, PhotoTally]
 ) -> None:
     """Flip 'processing' jobs to 'done' once every queued image is finished."""
     finished_ids: List[int] = []
     for job in jobs:
         if job.status != "processing":
             continue
-        processed = processed_counts.get(job.id, 0)
+        processed = tallies.get(job.id, NO_PHOTOS).done
         if processed + job.skipped_files >= job.total_files:
             finished_ids.append(job.id)
     if not finished_ids:
@@ -396,7 +436,7 @@ def _job_to_response(
     job: BulkUploadJob,
     camera_name: Optional[str],
     created_by_email: Optional[str],
-    processed_files: int,
+    tally: PhotoTally = NO_PHOTOS,
     queue_position: Optional[int] = None,
     *,
     include_file_log: bool = True,
@@ -418,7 +458,7 @@ def _job_to_response(
         original_filename=job.original_filename,
         status=job.status,
         total_files=job.total_files,
-        processed_files=processed_files,
+        processed_files=tally.done,
         skipped_files=job.skipped_files,
         error_message=job.error_message,
         manifest=manifest,
@@ -431,6 +471,8 @@ def _job_to_response(
         finished_at=job.finished_at.isoformat() if job.finished_at else None,
         created_at=job.created_at.isoformat() if job.created_at else "",
         created_by_email=created_by_email,
+        sites=tally.sites,
+        photos_without_site=tally.without_site,
     )
 
 
@@ -702,7 +744,6 @@ async def create_bulk_upload_job(
         job,
         camera_name=camera.device_id,
         created_by_email=user.email,
-        processed_files=0,
     )
 
 
@@ -857,7 +898,6 @@ async def finalize_bulk_upload(
         job,
         camera_name=camera_name,
         created_by_email=user.email,
-        processed_files=0,
     )
 
 
@@ -910,7 +950,6 @@ async def cancel_bulk_upload(
         job,
         camera_name=camera_name,
         created_by_email=user.email,
-        processed_files=0,
     )
 
 
@@ -1017,15 +1056,15 @@ async def list_bulk_upload_jobs(
         )
     ).all()
     jobs = [job for job, _, _ in rows]
-    processed_counts = await _pipeline_done_counts(db, [j.id for j in jobs])
-    await _finalise_done_jobs(db, jobs, processed_counts)
+    tallies = await _photo_tally(db, [j.id for j in jobs])
+    await _finalise_done_jobs(db, jobs, tallies)
     positions = await _queue_positions(db, project_id)
     return [
         _job_to_response(
             job,
             camera_name=cam_name,
             created_by_email=email,
-            processed_files=processed_counts.get(job.id, 0),
+            tally=tallies.get(job.id, NO_PHOTOS),
             queue_position=positions.get(job.id),
             # The list endpoint polls every 5 s and only needs the
             # summary. Per-file detail can run to MB at 20k-image
@@ -1165,13 +1204,13 @@ async def get_bulk_upload_job(
             detail="Bulk upload job not found",
         )
     job, cam_name, email = row
-    processed_counts = await _pipeline_done_counts(db, [job.id])
-    await _finalise_done_jobs(db, [job], processed_counts)
+    tallies = await _photo_tally(db, [job.id])
+    await _finalise_done_jobs(db, [job], tallies)
     positions = await _queue_positions(db, project_id)
     return _job_to_response(
         job,
         camera_name=cam_name,
         created_by_email=email,
-        processed_files=processed_counts.get(job.id, 0),
+        tally=tallies.get(job.id, NO_PHOTOS),
         queue_position=positions.get(job.id),
     )
