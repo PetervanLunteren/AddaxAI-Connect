@@ -147,6 +147,22 @@ class TestClient:
         assert info.value.status == 401 and info.value.is_permanent
         assert "Missing bearer token" in str(info.value)
 
+    def test_the_reason_comes_from_the_problem_json(self, monkeypatch):
+        # Seen on their test server, 2 Dec 2026
+        body = {"title": "Gateway Timeout", "status": 504,
+                "detail": "could not send email because the SMTP server is unavailable, please try again"}
+        monkeypatch.setattr(httpx, "request", FakeHttp(_json(504, body)))
+        with pytest.raises(WildlifeNLError) as info:
+            WildlifeNLClient(BASE).request_code("e@x.nl")
+        assert str(info.value) == (
+            "WildlifeNL returned 504: could not send email because the SMTP server is unavailable, please try again"
+        )
+
+    def test_a_body_without_detail_is_shown_raw(self, monkeypatch):
+        monkeypatch.setattr(httpx, "request", FakeHttp(httpx.Response(502, text="Bad gateway")))
+        with pytest.raises(WildlifeNLError, match="502: Bad gateway"):
+            WildlifeNLClient(BASE, "tok").profile()
+
     def test_a_5xx_is_not_permanent(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(_json(502, {})))
         with pytest.raises(WildlifeNLError) as info:

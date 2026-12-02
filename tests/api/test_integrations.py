@@ -590,6 +590,19 @@ class TestWildlifeNL:
         assert wildlifenl.health == ["WildlifeNL returned 401"]
 
     @pytest.mark.asyncio
+    async def test_a_server_error_on_their_side_says_so(self, wildlifenl):
+        wildlifenl.fail = integrations.wildlifenl.WildlifeNLError(
+            "WildlifeNL returned 504: SMTP server is unavailable", status=504,
+        )
+        with pytest.raises(HTTPException) as info:
+            await integrations.request_wildlifenl_code(
+                1, integrations.WildlifeNLCodeRequest(email="peter@example.org"), user=None, db=None,
+            )
+        assert info.value.detail == (
+            "WildlifeNL could not handle this right now. WildlifeNL returned 504: SMTP server is unavailable"
+        )
+
+    @pytest.mark.asyncio
     async def test_an_unreachable_server_says_so(self, wildlifenl):
         wildlifenl.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL request failed: down")
         with pytest.raises(HTTPException) as info:

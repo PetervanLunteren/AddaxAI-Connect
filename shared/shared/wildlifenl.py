@@ -139,7 +139,19 @@ class WildlifeNLClient:
             raise WildlifeNLError(f"WildlifeNL request failed: {e}") from e
         if response.status_code >= 400:
             raise WildlifeNLError(
-                f"WildlifeNL returned {response.status_code}: {response.text[:300]}",
+                f"WildlifeNL returned {response.status_code}: {error_detail(response)}",
                 status=response.status_code,
             )
         return response
+
+
+def error_detail(response: httpx.Response) -> str:
+    """The reason in WildlifeNL's error body (RFC 9457 problem JSON, its
+    "detail"), else the start of the raw body."""
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if isinstance(body, dict) and body.get("detail"):
+        return str(body["detail"])[:300]
+    return response.text[:300]
