@@ -347,7 +347,8 @@ def get_raw_site_species_counts(
     classification threshold, person and vehicle from the detector
     category. Species are matched and returned lowercased on both sides;
     sites resolve through the image's own deployment, which is
-    time-correct for cameras that moved.
+    time-correct for cameras that moved. Hidden photos do not count, as in
+    shared/counted_images.py.
     """
     query = text(f"""
         WITH obs AS (
@@ -357,6 +358,7 @@ def get_raw_site_species_counts(
             JOIN cameras c ON i.camera_id = c.id
             LEFT JOIN deployments dep ON i.deployment_id = dep.id
             WHERE c.project_id = :project_id
+              AND i.is_hidden = FALSE
               AND i.is_verified = true
               AND LOWER(ho.species) = ANY(CAST(:species_list AS text[]))
               AND i.captured_at >= :start_dt AND i.captured_at <= :end_dt
@@ -369,6 +371,7 @@ def get_raw_site_species_counts(
             JOIN projects p ON c.project_id = p.id
             LEFT JOIN deployments dep ON i.deployment_id = dep.id
             WHERE c.project_id = :project_id
+              AND i.is_hidden = FALSE
               AND i.is_verified = false
               AND d.confidence >= p.detection_threshold
               AND {CLASSIFICATION_THRESHOLD_FILTER_SQL.strip()}
@@ -382,6 +385,7 @@ def get_raw_site_species_counts(
             JOIN projects p ON c.project_id = p.id
             LEFT JOIN deployments dep ON i.deployment_id = dep.id
             WHERE c.project_id = :project_id
+              AND i.is_hidden = FALSE
               AND i.is_verified = false
               AND d.category IN ('person', 'vehicle')
               AND d.confidence >= p.detection_threshold

@@ -27,6 +27,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
+from shared.counted_images import site_image_clause
 from shared.deployment_queries import current_deployments, site_on
 from shared.models import Camera, Deployment, Image, Site
 
@@ -58,18 +59,6 @@ def site_in_scope(site_id: Optional[int], scope: Optional[List[int]]) -> bool:
     if scope is None:
         return True
     return site_id is not None and site_id in scope
-
-
-def site_image_clause(site_id_list: List[int]):
-    """Restrict images to a set of sites through each image's deployment.
-
-    Time-correct: an image counts for the site its deployment stood at
-    when captured, not the camera's current site. Images without a
-    deployment are excluded, fail closed.
-    """
-    return Image.deployment_id.in_(
-        select(Deployment.id).where(Deployment.site_id.in_(site_id_list))
-    )
 
 
 # The word in a site filter that asks for photos without a site (no

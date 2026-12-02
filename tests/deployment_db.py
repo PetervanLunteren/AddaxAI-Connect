@@ -10,6 +10,7 @@ use_test_database() must run before anything imports shared.database: it
 points DATABASE_URL at the throwaway database, and refuses any other, because
 every test empties the tables.
 """
+import inspect
 import math
 import os
 import json
@@ -229,6 +230,17 @@ def make_detection(image_uuid: str, category: str = "animal", confidence: float 
 def hide(image_uuid: str) -> None:
     """A project admin hid the photo in Curation."""
     execute("UPDATE images SET is_hidden = true WHERE uuid = :u", u=image_uuid)
+
+
+def call_route(route, **given):
+    """Call a route function directly. FastAPI fills each parameter that is
+    left out from its Query default; here that is done by hand, so a test
+    passes only what it is about."""
+    defaults = {
+        name: getattr(param.default, "default", param.default)
+        for name, param in inspect.signature(route).parameters.items()
+    }
+    return route(**{**defaults, **given})
 
 
 def deployments(camera_id: int) -> list:

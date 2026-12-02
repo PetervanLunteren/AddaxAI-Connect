@@ -13,56 +13,8 @@ from sqlalchemy import select, func, and_, union_all, literal, text
 
 from shared import effort
 from shared.classification_threshold import classification_passes_threshold
-from utils.site_scope import site_image_clause
+from shared.counted_images import ai_image_filters, branch_filters, site_image_clause
 from shared.label_source import DEFAULT_LABEL_SOURCE, LabelScope, label_scope
-
-
-def _ai_image_filters(scope: LabelScope) -> list:
-    """The is_verified predicate for the AI branches. Empty when the source
-    reads the AI rows of every image, verified ones included."""
-    from shared.models import Image
-    return [] if scope.ai_all_images else [Image.is_verified == False]
-
-
-def _branch_filters(
-    project_ids: List[int],
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
-    site_ids: Optional[List[int]] = None,
-    species_filter: Optional[str] = None,
-    scope: Optional[LabelScope] = None,
-    placed_only: bool = False,
-) -> Tuple[list, list, list]:
-    """The filters of the three branches every photo-by-photo count has:
-    human observations, AI species, AI person and vehicle.
-
-    Which photos count is decided here and nowhere else: the project, not
-    hidden, the dates, the sites, and with placed_only only photos with a
-    site. The branches differ in whose labels they read and in the column
-    a species filter looks at.
-    """
-    from shared.models import Image, Camera, Detection, Classification, HumanObservation
-
-    scope = scope or label_scope(DEFAULT_LABEL_SOURCE)
-    images = [Camera.project_id.in_(project_ids), Image.is_hidden == False]
-    if start_date:
-        images.append(Image.captured_at >= start_date)
-    if end_date:
-        images.append(Image.captured_at <= end_date)
-    if site_ids:
-        images.append(site_image_clause(site_ids))
-    if placed_only:
-        images.append(Image.deployment_id.isnot(None))
-
-    verified = [Image.is_verified == True, *images]
-    unverified = [*_ai_image_filters(scope), *images]
-    pv = [*_ai_image_filters(scope), *images, Detection.category.in_(['person', 'vehicle'])]
-    if species_filter:
-        wanted = species_filter.lower()
-        verified.append(func.lower(HumanObservation.species) == wanted)
-        unverified.append(func.lower(Classification.species) == wanted)
-        pv.append(func.lower(Detection.category) == wanted)
-    return verified, unverified, pv
 
 
 def _union_for_scope(scope: LabelScope, verified_query, *ai_queries):
@@ -102,7 +54,7 @@ async def get_preferred_species_counts(
     """
     from shared.models import Image, Camera, Project, Detection, Classification, HumanObservation
 
-    verified_filters, unverified_filters, pv_filters = _branch_filters(
+    verified_filters, unverified_filters, pv_filters = branch_filters(
         project_ids, start_date, end_date, site_ids, species_filter=species_filter,
     )
     min_confidence = (
@@ -195,7 +147,7 @@ async def get_preferred_unique_species(
     """
     from shared.models import Image, Camera, Project, Detection, Classification, HumanObservation
 
-    verified_filters, unverified_filters, pv_filters = _branch_filters(
+    verified_filters, unverified_filters, pv_filters = branch_filters(
         project_ids, start_date, end_date, site_ids,
     )
 
@@ -282,7 +234,7 @@ async def get_preferred_hourly_activity(
 
     scope = label_scope(source)
 
-    verified_filters, unverified_filters, pv_filters = _branch_filters(
+    verified_filters, unverified_filters, pv_filters = branch_filters(
         project_ids, start_date, end_date, site_ids, species_filter=species_filter, scope=scope,
     )
 
@@ -368,7 +320,7 @@ async def get_preferred_species_first_dates(
     """
     from shared.models import Image, Camera, Project, Detection, Classification, HumanObservation
 
-    verified_filters, unverified_filters, pv_filters = _branch_filters(
+    verified_filters, unverified_filters, pv_filters = branch_filters(
         project_ids, start_date, end_date, site_ids,
     )
 
@@ -461,7 +413,7 @@ async def get_preferred_daily_trend(
 
     scope = label_scope(source)
 
-    verified_filters, unverified_filters, pv_filters = _branch_filters(
+    verified_filters, unverified_filters, pv_filters = branch_filters(
         project_ids, start_date, end_date, site_ids, species_filter=species_filter, scope=scope, placed_only=placed_only,
     )
 
@@ -588,7 +540,7 @@ async def get_preferred_species_detection_times(
         .join(Project, Camera.project_id == Project.id)
         .where(
             and_(
-                *_ai_image_filters(scope),
+                *ai_image_filters(scope),
                 Image.is_hidden == False,
                 Camera.project_id.in_(project_ids),
                 Detection.confidence >= Project.detection_threshold,
@@ -610,7 +562,7 @@ async def get_preferred_species_detection_times(
             .join(Project, Camera.project_id == Project.id)
             .where(
                 and_(
-                    *_ai_image_filters(scope),
+                    *ai_image_filters(scope),
                     Image.is_hidden == False,
                     Camera.project_id.in_(project_ids),
                     Detection.confidence >= Project.detection_threshold,

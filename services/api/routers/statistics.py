@@ -1355,7 +1355,7 @@ async def get_confidence_distribution(
         select(Detection.confidence)
         .join(Image)
         .join(Camera)
-        .where(Camera.project_id.in_(accessible_project_ids))
+        .where(Camera.project_id.in_(accessible_project_ids), Image.is_hidden == False)
     )
     if site_id_list:
         query = query.where(_site_image_condition(site_id_list))
@@ -1587,7 +1587,7 @@ async def get_naive_occupancy_endpoint(
                     func.max(Image.captured_at),
                 )
                 .join(Camera, Image.camera_id == Camera.id)
-                .where(Camera.project_id.in_(accessible_project_ids))
+                .where(Camera.project_id.in_(accessible_project_ids), Image.is_hidden == False)
             )).one_or_none()
             if ext_row is not None:
                 first_image_dt, last_image_dt = ext_row

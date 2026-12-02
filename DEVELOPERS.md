@@ -356,6 +356,7 @@ addaxai-connect/
 │       ├── geo.py                     # GPS and spatial helpers
 │       ├── deployment_build.py        # Deployments from readings and statements, no database
 │       ├── deployment_rebuild.py      # rebuild_camera, the only writer of deployments
+│       ├── counted_images.py          # Which photos a statistic counts (project, not hidden, dates, sites), for the app and the email reports
 │       ├── independence_filter.py     # Independent-detection (capture event) filtering
 │       ├── classification_threshold.py # Per-project classification thresholds
 │       └── templates/                 # Shared email templates (base + per-notification)

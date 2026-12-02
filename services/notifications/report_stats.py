@@ -3,6 +3,8 @@ Statistics queries for email reports.
 
 Uses synchronous database sessions for scheduled job compatibility.
 All queries are filtered by project_id for per-project reports.
+Which photos count (not hidden, in the period) comes from
+shared/counted_images.py, the same rule as the statistics in the app.
 """
 from typing import Dict, Any, List, Optional
 from datetime import date, datetime
@@ -14,6 +16,7 @@ from shared.models import (
     Deployment, Site
 )
 from shared.camera_status import camera_status, is_low_battery, is_sd_nearly_full
+from shared.counted_images import branch_filters, counted_image_filters
 from shared.classification_threshold import classification_passes_threshold
 from sqlalchemy import union_all
 from shared.logger import get_logger
@@ -60,20 +63,14 @@ def get_overview_stats(
     total_images = db.execute(
         select(func.count(Image.id))
         .join(Camera)
-        .where(Camera.project_id == project_id)
+        .where(and_(*counted_image_filters([project_id])))
     ).scalar_one()
 
     # New images in period
     new_images = db.execute(
         select(func.count(Image.id))
         .join(Camera)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*counted_image_filters([project_id], start_dt, end_dt)))
     ).scalar_one()
 
     # Total cameras, the fleet in service. Retired cameras keep their
@@ -83,57 +80,9 @@ def get_overview_stats(
         .where(Camera.project_id == project_id, Camera.retired_at.is_(None))
     ).scalar_one()
 
-    # Total unique species (all-time)
+    # Every species with the first time it was seen (all-time).
     # Prefer human observations for verified images, AI for unverified
-    verified_species_query = (
-        select(HumanObservation.species.label('species'))
-        .join(Image, HumanObservation.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == True
-            )
-        )
-        .distinct()
-    )
-    unverified_species_query = (
-        select(Classification.species.label('species'))
-        .join(Detection, Classification.detection_id == Detection.id)
-        .join(Image, Detection.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .join(Project, Camera.project_id == Project.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
-                Detection.confidence >= detection_threshold,
-                classification_passes_threshold(),
-            )
-        )
-        .distinct()
-    )
-    pv_species_query = (
-        select(Detection.category.label('species'))
-        .join(Image, Detection.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
-                Detection.category.in_(['person', 'vehicle']),
-                Detection.confidence >= detection_threshold
-            )
-        )
-        .distinct()
-    )
-    combined_species = union_all(verified_species_query, unverified_species_query, pv_species_query).subquery()
-    total_species = db.execute(
-        select(func.count(func.distinct(combined_species.c.species)))
-    ).scalar_one()
-
-    # Species first detected in period
-    # Prefer human observations for verified images, AI for unverified
+    verified_filters, unverified_filters, pv_filters = branch_filters([project_id])
     verified_first_seen = (
         select(
             HumanObservation.species.label('species'),
@@ -141,12 +90,7 @@ def get_overview_stats(
         )
         .join(Image, HumanObservation.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == True
-            )
-        )
+        .where(and_(*verified_filters))
         .group_by(HumanObservation.species)
     )
     unverified_first_seen = (
@@ -160,8 +104,7 @@ def get_overview_stats(
         .join(Project, Camera.project_id == Project.id)
         .where(
             and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
+                *unverified_filters,
                 Detection.confidence >= detection_threshold,
                 classification_passes_threshold(),
             )
@@ -175,14 +118,7 @@ def get_overview_stats(
         )
         .join(Image, Detection.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
-                Detection.category.in_(['person', 'vehicle']),
-                Detection.confidence >= detection_threshold
-            )
-        )
+        .where(and_(*pv_filters, Detection.confidence >= detection_threshold))
         .group_by(Detection.category)
     )
     combined_first_seen = union_all(verified_first_seen, unverified_first_seen, pv_first_seen).subquery()
@@ -194,6 +130,8 @@ def get_overview_stats(
         .group_by(combined_first_seen.c.species)
     ).all()
 
+    # One row per species, so the number of rows is the number of species.
+    total_species = len(all_species_first_seen)
     new_species_count = sum(
         1 for species, first_seen in all_species_first_seen
         if first_seen and start_dt <= first_seen <= end_dt
@@ -241,6 +179,8 @@ def get_species_distribution(
     ).scalar_one_or_none()
     detection_threshold = project.detection_threshold if project else 0.5
 
+    verified_filters, unverified_filters, pv_filters = branch_filters([project_id], start_dt, end_dt)
+
     # Query 1: Verified images - use HumanObservation.count
     verified_query = (
         select(
@@ -249,14 +189,7 @@ def get_species_distribution(
         )
         .join(Image, HumanObservation.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == True,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*verified_filters))
         .group_by(HumanObservation.species)
     )
 
@@ -272,12 +205,9 @@ def get_species_distribution(
         .join(Project, Camera.project_id == Project.id)
         .where(
             and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
+                *unverified_filters,
                 Detection.confidence >= detection_threshold,
                 classification_passes_threshold(),
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
             )
         )
         .group_by(Classification.species)
@@ -291,16 +221,7 @@ def get_species_distribution(
         )
         .join(Image, Detection.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
-                Detection.category.in_(['person', 'vehicle']),
-                Detection.confidence >= detection_threshold,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*pv_filters, Detection.confidence >= detection_threshold))
         .group_by(Detection.category)
     )
 
@@ -491,11 +412,9 @@ def get_notable_detections(
         .outerjoin(Site, Deployment.site_id == Site.id)
         .where(
             and_(
-                Camera.project_id == project_id,
+                *counted_image_filters([project_id], start_dt, end_dt),
                 Detection.confidence >= detection_threshold,
                 classification_passes_threshold(),
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
             )
         )
         .order_by(desc(Classification.confidence))
@@ -554,6 +473,8 @@ def get_activity_summary(
     ).scalar_one_or_none()
     detection_threshold = project.detection_threshold if project else 0.5
 
+    verified_filters, unverified_filters, pv_filters = branch_filters([project_id], start_dt, end_dt)
+
     # Query 1: Verified images - use HumanObservation.count
     verified_query = (
         select(
@@ -563,14 +484,7 @@ def get_activity_summary(
         .select_from(HumanObservation)
         .join(Image, HumanObservation.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == True,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*verified_filters))
         .group_by(func.extract('hour', Image.captured_at))
     )
 
@@ -587,12 +501,9 @@ def get_activity_summary(
         .join(Project, Camera.project_id == Project.id)
         .where(
             and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
+                *unverified_filters,
                 Detection.confidence >= detection_threshold,
                 classification_passes_threshold(),
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
             )
         )
         .group_by(func.extract('hour', Image.captured_at))
@@ -607,16 +518,7 @@ def get_activity_summary(
         .select_from(Detection)
         .join(Image, Detection.image_id == Image.id)
         .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.is_verified == False,
-                Detection.category.in_(['person', 'vehicle']),
-                Detection.confidence >= detection_threshold,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*pv_filters, Detection.confidence >= detection_threshold))
         .group_by(func.extract('hour', Image.captured_at))
     )
 
@@ -677,13 +579,7 @@ def get_images_timeline(
             func.count(Image.id).label('count')
         )
         .join(Camera)
-        .where(
-            and_(
-                Camera.project_id == project_id,
-                Image.captured_at >= start_dt,
-                Image.captured_at <= end_dt
-            )
-        )
+        .where(and_(*counted_image_filters([project_id], start_dt, end_dt)))
         .group_by(func.date(Image.captured_at))
         .order_by(func.date(Image.captured_at))
     )
