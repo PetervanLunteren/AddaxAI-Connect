@@ -2,7 +2,21 @@
  * Image admin API endpoints
  */
 import apiClient from './client';
-import type { ImageListItem, PaginatedResponse } from './types';
+import type { PaginatedResponse } from './types';
+
+/** One row of the Curation table. */
+export interface AdminImageListItem {
+  uuid: string;
+  filename: string;
+  camera_id: number;
+  camera_name: string;
+  site_name: string | null;
+  captured_at: string;
+  status: string;
+  thumbnail_url: string | null;
+  is_verified: boolean;
+  is_hidden: boolean;
+}
 
 export interface AdminImageFilterParams {
   camera_id?: number;
@@ -55,8 +69,8 @@ export type BulkActionTarget =
   | { filters: AdminImageFilterParams; image_uuids?: undefined };
 
 export const imageAdminApi = {
-  getAll: async (filters: AdminImageListFilters): Promise<PaginatedResponse<ImageListItem>> => {
-    const response = await apiClient.get<PaginatedResponse<ImageListItem>>('/api/admin/images', {
+  getAll: async (filters: AdminImageListFilters): Promise<PaginatedResponse<AdminImageListItem>> => {
+    const response = await apiClient.get<PaginatedResponse<AdminImageListItem>>('/api/admin/images', {
       params: filters,
     });
     return response.data;

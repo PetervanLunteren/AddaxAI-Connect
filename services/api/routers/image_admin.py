@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, desc, asc, update, delete as sql_delete, Float
+from sqlalchemy import select, func, and_, desc, asc, update, delete as sql_delete
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
@@ -110,16 +110,9 @@ class AdminImageListItemResponse(BaseModel):
     site_name: Optional[str] = None  # place the image was taken, via its deployment
     captured_at: str
     status: str
-    detection_count: int
-    top_species: Optional[str] = None
-    max_confidence: Optional[float] = None
     thumbnail_url: Optional[str] = None
-    detections: list = []
-    image_width: Optional[int] = None
-    image_height: Optional[int] = None
     is_verified: bool = False
     is_hidden: bool = False
-    observed_species: list = []
 
     class Config:
         from_attributes = True
@@ -430,9 +423,6 @@ async def list_all_images(
     result = await db.execute(data_query)
     rows = result.all()
 
-    # Get image IDs for batch detection queries
-    image_ids = [row.Image.id for row in rows]
-
     # Batch site names for the page's deployments, so the table can show place.
     site_name_by_deployment: dict = {}
     deployment_ids = {row.Image.deployment_id for row in rows if row.Image.deployment_id}
@@ -443,44 +433,6 @@ async def list_all_images(
             .where(Deployment.id.in_(deployment_ids))
         )
         site_name_by_deployment = {dep_id: name for dep_id, name in site_rows.all()}
-
-    # Batch query: detection counts and top species per image
-    detection_info = {}
-    if image_ids:
-        det_query = (
-            select(
-                Detection.image_id,
-                func.count(Detection.id).label('det_count'),
-            )
-            .where(Detection.image_id.in_(image_ids))
-            .group_by(Detection.image_id)
-        )
-        det_result = await db.execute(det_query)
-        for row in det_result.all():
-            detection_info[row.image_id] = row.det_count
-
-        # Top species per image (from classifications)
-        species_query = (
-            select(
-                Detection.image_id,
-                Classification.species,
-                Classification.confidence,
-            )
-            .join(Classification)
-            .where(Detection.image_id.in_(image_ids))
-            .order_by(Classification.confidence.desc())
-        )
-        species_result = await db.execute(species_query)
-        top_species_map = {}
-        top_confidence_map = {}
-        for row in species_result.all():
-            if row.image_id not in top_species_map:
-                top_species_map[row.image_id] = row.species
-                top_confidence_map[row.image_id] = row.confidence
-
-    # Build response
-    from shared.config import get_settings
-    settings = get_settings()
 
     items = []
     for row in rows:
@@ -499,9 +451,6 @@ async def list_all_images(
             site_name=site_name_by_deployment.get(image.deployment_id),
             captured_at=image.captured_at.isoformat() if image.captured_at else "",
             status=image.status,
-            detection_count=detection_info.get(image.id, 0),
-            top_species=top_species_map.get(image.id) if image_ids else None,
-            max_confidence=top_confidence_map.get(image.id) if image_ids else None,
             thumbnail_url=thumbnail_url,
             is_verified=image.is_verified,
             is_hidden=image.is_hidden,
