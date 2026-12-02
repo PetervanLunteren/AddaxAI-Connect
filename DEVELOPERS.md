@@ -220,12 +220,10 @@ addaxai-connect/
 │   │   └── db_operations.py
 │   │
 │   ├── notifications-earthranger/     # EarthRanger delivery via the Gundi sensors API
-│   │   ├── worker.py                  # Entry point (posts the event, attaches the image)
-│   │   └── db_operations.py           # Log status and integration health
+│   │   └── worker.py                  # Entry point (posts the event, attaches the image)
 │   │
 │   ├── notifications-sensingclues/    # Sensing Clues delivery via the Central API
-│   │   ├── worker.py                  # Entry point (posts the observation, attaches a thumbnail)
-│   │   └── db_operations.py           # Log status and integration health
+│   │   └── worker.py                  # Entry point (posts the observation, attaches a thumbnail)
 │   │
 │   ├── minio/                         # MinIO server and mc, built from source
 │   │   └── Dockerfile
@@ -339,6 +337,7 @@ addaxai-connect/
 │       ├── earthranger.py             # Gundi event payloads and client for the EarthRanger channel
 │       ├── sensingclues.py            # Cluey observation payloads and client for the Sensing Clues channel
 │       ├── project_channels.py        # The project channels (earthranger, sensingclues) and their labels
+│       ├── integration_delivery.py    # Delivery workers' database side: config, log status, integration health
 │       ├── timestamps.py              # ISO 8601 with offset, for the outbound integrations
 │       ├── classification_models.py   # The model catalog: pinned HF commits, labels, scientific names, memory rule
 │       ├── model_taxonomy/            # Each model's taxonomy file, from its pinned commit
@@ -1017,6 +1016,9 @@ What the two share:
 - Each kind has its own delivery worker with its own queue, heartbeat,
   health row and liveness alert, shaped like the email and Telegram
   workers: no retry, a failed send is logged with the reason and dropped.
+  The database side every worker shares (read the config, mark the log
+  row, stamp the integration's health) is `shared/shared/integration_delivery.py`;
+  a worker binds its kind once with `functools.partial`.
 - Development servers: `scripts/restore.sh` deletes the restored
   `project_integrations` rows on a dev box, the same way it drops the
   Telegram bot config, so dev only holds what someone set up there on

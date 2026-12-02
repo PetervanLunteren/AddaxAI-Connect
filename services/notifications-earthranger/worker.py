@@ -20,10 +20,14 @@ A development server needs no guard here: scripts/restore.sh deletes the
 restored project_integrations rows on a dev box, so dev only holds keys
 someone pasted there on purpose.
 """
+from functools import partial
 from typing import Any, Dict, Optional
 
+from shared import integration_delivery
 from shared.earthranger import GundiClient, GundiError
+from shared.integration_delivery import update_notification_status
 from shared.logger import get_logger
+from shared.project_channels import EARTHRANGER
 from shared.queue import (
     RedisQueue,
     QUEUE_NOTIFICATION_EARTHRANGER,
@@ -31,14 +35,16 @@ from shared.queue import (
 )
 from shared.storage import StorageClient, BUCKET_THUMBNAILS
 
-from db_operations import (
-    load_api_key,
-    record_failure,
-    record_success,
-    update_notification_status,
-)
-
 logger = get_logger("notifications-earthranger")
+
+record_success = partial(integration_delivery.record_success, EARTHRANGER)
+record_failure = partial(integration_delivery.record_failure, EARTHRANGER)
+
+
+def load_api_key(project_id: int) -> Optional[str]:
+    """The project's Gundi API key, or None when the integration is
+    missing, disabled, or has no key."""
+    return (integration_delivery.load_config(EARTHRANGER, project_id) or {}).get("api_key") or None
 
 
 def download_attachment(minio_path: str) -> Optional[bytes]:

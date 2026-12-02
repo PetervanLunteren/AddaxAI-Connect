@@ -1,47 +1,52 @@
 """
-Database operations for the Sensing Clues notifications worker.
+Database side of the project channel delivery workers (EarthRanger,
+Sensing Clues, WildlifeNL).
 
-The notification log row records the outcome of one observation; the
-project's integration row records the state of the connection as a whole,
-which is what the integration page shows.
+Every worker does the same three things around its own vendor call: read
+the project's integration config, record the outcome on the notification
+log row of that one message, and record the state of the connection as a
+whole on the integration row, which is what the integration page shows.
+One copy here, so the workers cannot drift apart.
+
+Each worker binds its kind once (functools.partial), so its own code and
+tests keep the short names load_config(project_id), record_success(...),
+record_failure(...).
 """
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 from sqlalchemy import select
 
-from shared.database import get_sync_session
-from shared.logger import get_logger
-from shared.models import NotificationLog, ProjectIntegration
+from .database import get_sync_session
+from .logger import get_logger
+from .models import NotificationLog, ProjectIntegration
 
-logger = get_logger("notifications-sensingclues.db")
-
-KIND = "sensingclues"
+logger = get_logger("integration-delivery")
 
 
-def _integration(session, project_id: int) -> Optional[ProjectIntegration]:
+def _integration(session, kind: str, project_id: int) -> Optional[ProjectIntegration]:
     return session.execute(
         select(ProjectIntegration).where(
             ProjectIntegration.project_id == project_id,
-            ProjectIntegration.kind == KIND,
+            ProjectIntegration.kind == kind,
         )
     ).scalar_one_or_none()
 
 
-def load_config(project_id: int) -> Optional[Dict[str, Any]]:
-    """The project's Sensing Clues account and group, or None when the
-    integration is missing or disabled. Read per message, so a changed
-    account takes effect on the next observation."""
+def load_config(kind: str, project_id: int) -> Optional[Dict[str, Any]]:
+    """The saved config of the project's integration of this kind, or None
+    when it is missing, disabled or empty. Read per message, so a changed
+    credential takes effect on the next one without a restart."""
     with get_sync_session() as session:
-        integration = _integration(session, project_id)
+        integration = _integration(session, kind, project_id)
         if not integration or not integration.is_enabled:
             return None
         return integration.config or None
 
 
-def record_success(project_id: int) -> None:
+def record_success(kind: str, project_id: int) -> None:
     with get_sync_session() as session:
-        integration = _integration(session, project_id)
+        integration = _integration(session, kind, project_id)
         if not integration:
             return
         integration.last_sent_at = datetime.now(timezone.utc)
@@ -52,9 +57,9 @@ def record_success(project_id: int) -> None:
         session.commit()
 
 
-def record_failure(project_id: int, error: str) -> None:
+def record_failure(kind: str, project_id: int, error: str) -> None:
     with get_sync_session() as session:
-        integration = _integration(session, project_id)
+        integration = _integration(session, kind, project_id)
         if not integration:
             return
         integration.last_error = error[:1000]
@@ -68,8 +73,8 @@ def update_notification_status(
     status: str,
     error_message: Optional[str] = None,
 ) -> None:
-    """Same contract as the email, Telegram and EarthRanger workers:
-    'sent' stamps sent_at, 'failed' and 'blocked' keep their reason."""
+    """Same contract as the email and Telegram workers: 'sent' stamps
+    sent_at, 'failed' and 'blocked' keep their reason."""
     with get_sync_session() as session:
         log = session.get(NotificationLog, log_id)
         if not log:

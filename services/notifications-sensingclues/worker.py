@@ -25,6 +25,7 @@ A development server needs no guard here: scripts/restore.sh deletes the
 restored project_integrations rows on a dev box, so dev only holds
 accounts someone saved there on purpose.
 """
+from functools import partial
 from io import BytesIO
 from typing import Any, Dict, Optional
 
@@ -39,15 +40,15 @@ from shared.queue import (
 from shared.config import get_settings
 from shared.sensingclues import SensingCluesError, client_from_config, is_configured
 from shared.storage import StorageClient, BUCKET_THUMBNAILS
-
-from db_operations import (
-    load_config,
-    record_failure,
-    record_success,
-    update_notification_status,
-)
+from shared import integration_delivery
+from shared.integration_delivery import update_notification_status
+from shared.project_channels import SENSINGCLUES
 
 logger = get_logger("notifications-sensingclues")
+
+load_config = partial(integration_delivery.load_config, SENSINGCLUES)
+record_success = partial(integration_delivery.record_success, SENSINGCLUES)
+record_failure = partial(integration_delivery.record_failure, SENSINGCLUES)
 
 # Cluey wants a thumbnail of about 100 KB, not the 1280 px annotated image.
 # Longest side 800 px at quality 80 lands there for a camera trap photo.
