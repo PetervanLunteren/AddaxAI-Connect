@@ -3,7 +3,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { verifyEmail } from '../api/auth';
+import { rateLimitMessage, verifyEmail } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 
 export const VerifyEmail: React.FC = () => {
@@ -31,7 +31,7 @@ export const VerifyEmail: React.FC = () => {
         } else if (err.response?.data?.detail === 'VERIFY_USER_ALREADY_VERIFIED') {
           setError('This email is already verified');
         } else {
-          setError('Verification failed. Please try again.');
+          setError(rateLimitMessage(err) ?? 'Verification failed. Please try again.');
         }
       }
     };

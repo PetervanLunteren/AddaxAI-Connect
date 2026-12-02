@@ -14,7 +14,7 @@ import {
   DialogFooter,
 } from './ui/Dialog';
 import { Button } from './ui/Button';
-import { changePassword } from '../api/auth';
+import { changePassword, rateLimitMessage } from '../api/auth';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
 
 interface ChangePasswordModalProps {
@@ -76,7 +76,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
       } else if (typeof detail === 'string') {
         setError(detail);
       } else {
-        setError('Failed to change password');
+        setError(rateLimitMessage(err) ?? 'Failed to change password');
       }
     } finally {
       setLoading(false);

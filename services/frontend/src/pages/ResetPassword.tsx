@@ -3,7 +3,7 @@
  */
 import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { resetPassword } from '../api/auth';
+import { rateLimitMessage, resetPassword } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
@@ -63,7 +63,7 @@ export const ResetPassword: React.FC = () => {
       if (err.response?.data?.detail === 'RESET_PASSWORD_BAD_TOKEN') {
         setError('Invalid or expired reset link. Please request a new one.');
       } else {
-        setError('Failed to reset password. Please try again.');
+        setError(rateLimitMessage(err) ?? 'Failed to reset password. Please try again.');
       }
     } finally {
       setLoading(false);

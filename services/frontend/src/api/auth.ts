@@ -281,6 +281,19 @@ const TWO_FACTOR_MESSAGES: Record<string, string> = {
 };
 
 /**
+ * The message for a call that was refused by a rate limit, or undefined for
+ * any other failure. One place, so every login, register and password screen
+ * says the same thing. The app answers 429. The web server in front of it,
+ * which limits requests per address, answers 503.
+ */
+export const rateLimitMessage = (err: any): string | undefined => {
+  const status = err?.response?.status;
+  return status === 429 || status === 503
+    ? 'Too many requests right now. Wait a minute and try again.'
+    : undefined;
+};
+
+/**
  * The message to show for a failed two-factor call. One place, so the login
  * page and the account dialog say the same thing.
  */
@@ -289,10 +302,5 @@ export const twoFactorErrorMessage = (err: any): string => {
   if (typeof detail === 'string' && TWO_FACTOR_MESSAGES[detail]) {
     return TWO_FACTOR_MESSAGES[detail];
   }
-  // The web server in front of the app limits requests per address
-  const status = err?.response?.status;
-  if (status === 429 || status === 503) {
-    return 'Too many requests right now. Wait a minute and try again.';
-  }
-  return 'Something went wrong. Try again.';
+  return rateLimitMessage(err) ?? 'Something went wrong. Try again.';
 };

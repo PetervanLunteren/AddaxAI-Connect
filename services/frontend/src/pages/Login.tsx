@@ -16,6 +16,7 @@ import {
   TWO_FACTOR_PENDING_EXPIRED,
   TWO_FACTOR_SET_UP_TO_CONTINUE,
   loginWithCode,
+  rateLimitMessage,
   twoFactorErrorMessage,
 } from '../api/auth';
 
@@ -68,7 +69,7 @@ export const Login: React.FC = () => {
           setError('Invalid email or password');
         }
       } else {
-        setError('Login failed. Please try again.');
+        setError(rateLimitMessage(err) ?? 'Login failed. Please try again.');
       }
     } finally {
       setLoading(false);

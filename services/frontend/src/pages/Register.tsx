@@ -3,7 +3,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { register, validateInviteToken } from '../api/auth';
+import { rateLimitMessage, register, validateInviteToken } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
@@ -52,7 +52,7 @@ export const Register: React.FC = () => {
         } else if (err.response?.status === 410) {
           setError(err.response?.data?.detail || 'This invitation has expired or been used.');
         } else {
-          setError('Failed to validate invitation. Please try again or contact support.');
+          setError(rateLimitMessage(err) ?? 'Failed to validate invitation. Please try again or contact support.');
         }
       }
     };
@@ -91,7 +91,7 @@ export const Register: React.FC = () => {
       } else if (err.response?.data?.detail === 'REGISTER_USER_ALREADY_EXISTS') {
         setError('An account with this email already exists');
       } else {
-        setError(err.response?.data?.detail || 'Registration failed. Please try again.');
+        setError(rateLimitMessage(err) ?? (err.response?.data?.detail || 'Registration failed. Please try again.'));
       }
     } finally {
       setLoading(false);

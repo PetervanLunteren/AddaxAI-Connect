@@ -3,7 +3,7 @@
  */
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { forgotPassword } from '../api/auth';
+import { forgotPassword, rateLimitMessage } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
 
@@ -22,7 +22,7 @@ export const ForgotPassword: React.FC = () => {
       await forgotPassword(email);
       setSuccess(true);
     } catch (err: any) {
-      setError('Failed to send reset email. Please try again.');
+      setError(rateLimitMessage(err) ?? 'Failed to send reset email. Please try again.');
     } finally {
       setLoading(false);
     }
