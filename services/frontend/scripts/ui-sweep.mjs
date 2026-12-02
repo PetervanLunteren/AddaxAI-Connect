@@ -72,6 +72,7 @@ const PROJECT_ROUTES = [
   'users',
   'integrations/earthranger',
   'integrations/sensingclues',
+  'integrations/wildlifenl',
   'manage-images',
   'bulk-upload',
 ];

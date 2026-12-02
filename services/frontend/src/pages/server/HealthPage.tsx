@@ -28,6 +28,7 @@ const SERVICE_DISPLAY_NAMES: Record<string, string> = {
   'notifications-telegram': 'Telegram notifications worker',
   'notifications-earthranger': 'EarthRanger notifications worker',
   'notifications-sensingclues': 'Sensing Clues notifications worker',
+  'notifications-wildlifenl': 'WildlifeNL notifications worker',
 };
 
 const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => {

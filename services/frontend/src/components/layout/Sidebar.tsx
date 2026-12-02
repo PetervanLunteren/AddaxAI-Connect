@@ -33,6 +33,7 @@ import {
   Plug,
   Radio,
   Footprints,
+  Rabbit,
   Wrench,
 } from 'lucide-react';
 import { useProject } from '../../contexts/ProjectContext';
@@ -91,6 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const integrationItems = [
     { to: `/projects/${projectId}/integrations/earthranger`, icon: Radio, label: 'EarthRanger' },
     { to: `/projects/${projectId}/integrations/sensingclues`, icon: Footprints, label: 'Sensing Clues' },
+    { to: `/projects/${projectId}/integrations/wildlifenl`, icon: Rabbit, label: 'WildlifeNL' },
   ];
 
   // Admin tools - visible to project admins and server admins. Deployments

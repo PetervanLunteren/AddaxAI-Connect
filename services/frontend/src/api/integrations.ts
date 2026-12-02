@@ -1,12 +1,13 @@
 /**
- * Project integrations API client. EarthRanger (via Gundi) and Sensing
- * Clues (via Central).
+ * Project integrations API client. EarthRanger (via Gundi), Sensing Clues
+ * (via Central) and WildlifeNL.
  *
- * Project admins save what the integration needs (a Gundi API key, or a
- * Cluey account and the group it posts into), read the connection's
- * recorded state, remove it, and send a test. A credential never comes
- * back from the server: for EarthRanger only the key's last characters,
- * for Sensing Clues the address, the username and the group.
+ * Project admins save what the integration needs (a Gundi API key, a Cluey
+ * account and the group it posts into, or a WildlifeNL login), read the
+ * connection's recorded state, remove it, and test it. A credential never
+ * comes back from the server: for EarthRanger only the key's last
+ * characters, for Sensing Clues the username and the group, for WildlifeNL
+ * the email address.
  */
 import apiClient from './client';
 import type { ProjectChannel } from '../utils/channels';
@@ -91,5 +92,21 @@ export const integrationsApi = {
       account,
     );
     return response.data.groups;
+  },
+
+  /** Ask WildlifeNL to email a login code to the address. Nothing is stored. */
+  requestWildlifeNLCode: async (projectId: number, email: string): Promise<void> => {
+    await apiClient.post(`/api/projects/${projectId}/integrations/wildlifenl/code`, { email });
+  },
+
+  /** Trade the emailed code for a login and save it. */
+  configureWildlifeNL: async (
+    projectId: number, email: string, code: string,
+  ): Promise<IntegrationStatus> => {
+    const response = await apiClient.put<IntegrationStatus>(
+      `/api/projects/${projectId}/integrations/wildlifenl`,
+      { email, code },
+    );
+    return response.data;
   },
 };

@@ -2,12 +2,12 @@
  * The delivery channels a rule can name, and the copy that goes with them.
  * One place, so the three rule sheets and the integration pages agree.
  *
- * A project channel (EarthRanger, Sensing Clues) belongs to the project and
+ * A project channel (EarthRanger, Sensing Clues, WildlifeNL) belongs to the project and
  * is managed on its integration page; the rule sheets open in a locked mode
  * for it and take their header copy from PROJECT_SHEET_COPY. The rule types
  * a channel has an entry for are the rule types its integration page offers.
  */
-export type ProjectChannel = 'earthranger' | 'sensingclues';
+export type ProjectChannel = 'earthranger' | 'sensingclues' | 'wildlifenl';
 export type RuleChannel = 'email' | 'telegram' | ProjectChannel;
 
 const CHANNEL_LABELS: Record<RuleChannel, string> = {
@@ -15,6 +15,7 @@ const CHANNEL_LABELS: Record<RuleChannel, string> = {
   telegram: 'Telegram',
   earthranger: 'EarthRanger',
   sensingclues: 'Sensing Clues',
+  wildlifenl: 'WildlifeNL',
 };
 
 export const channelLabel = (channel: string): string =>
@@ -71,6 +72,15 @@ export const PROJECT_SHEET_COPY: Record<ProjectChannel, Partial<Record<SheetKind
       description: 'A person unusually close to a camera, or a camera silent for longer than its own rhythm, posts one observation at the site in your Cluey group. A new or moved camera first learns its normal pattern for 14 days. This feature is in beta and can raise false alarms. These rules belong to the project and any admin can change them.',
       rowLabel: 'Theft watch observations',
       rowDescription: 'Post an observation when a person is unusually close to a camera, or a camera stays silent for longer than its own rhythm. Beta, can raise false alarms.',
+    },
+  },
+  // Detections only. WildlifeNL has no place for camera or theft alerts.
+  wildlifenl: {
+    detection: {
+      title: 'Detections for WildlifeNL',
+      description: 'Each match sends one detection to WildlifeNL with the species, the time, the camera\'s location and the confidence, without the photo. Only animals with a scientific name are sent, so people, vehicles and labels for a group of animals never go to WildlifeNL. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown so one visit gives one detection. These rules belong to the project and any admin can change them.',
+      rowLabel: 'Detections',
+      rowDescription: 'Send a detection when a selected animal is detected. Only animals with a scientific name can be picked. Narrow by site, time of day, or group size, and use the cooldown so one visit gives one detection.',
     },
   },
 };

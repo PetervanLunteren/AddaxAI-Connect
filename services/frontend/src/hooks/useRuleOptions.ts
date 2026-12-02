@@ -1,8 +1,9 @@
 /**
  * The option lists the rule dialogs need: the project's sites, the labels
- * the model can produce (plus person and vehicle), and the default
- * cooldown for a new detection rule. Shared by the notifications page and
- * the EarthRanger integration page so the two never drift.
+ * the model can produce (plus person and vehicle), the labels among those
+ * that have a scientific name, and the default cooldown for a new
+ * detection rule. Shared by the notifications page and the integration
+ * pages so they never drift.
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -62,5 +63,12 @@ export function useRuleOptions(projectId: number, project: ProjectLike | null | 
       ? project.independence_interval_minutes
       : 30;
 
-  return { siteOptions, speciesOptions, defaultCooldownMinutes };
+  // For a channel that only takes animals with a scientific name
+  // (WildlifeNL). Person, vehicle and a label for a group of taxa have none.
+  const namedSpeciesOptions: Option[] = useMemo(() => {
+    const named = availableSpeciesData?.scientific_names ?? {};
+    return speciesOptions.filter((option) => (option.value as string) in named);
+  }, [speciesOptions, availableSpeciesData?.scientific_names]);
+
+  return { siteOptions, speciesOptions, namedSpeciesOptions, defaultCooldownMinutes };
 }

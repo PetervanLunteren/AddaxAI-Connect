@@ -42,6 +42,7 @@ import { ManageImagesPage } from './pages/admin/ManageImagesPage';
 import { BulkUploadPage } from './pages/admin/BulkUploadPage';
 import { EarthRangerPage } from './pages/integrations/EarthRangerPage';
 import { SensingCluesPage } from './pages/integrations/SensingCluesPage';
+import { WildlifeNLPage } from './pages/integrations/WildlifeNLPage';
 import { NaiveOccupancyPage } from './pages/insights/NaiveOccupancyPage';
 import { InsightsMapPage } from './pages/insights/MapPage';
 import { ConfusionMatrixPage } from './pages/insights/ConfusionMatrixPage';
@@ -190,6 +191,7 @@ function App() {
                 <Route path="bulk-upload" element={<RequireProjectAdmin><BulkUploadPage /></RequireProjectAdmin>} />
                 <Route path="integrations/earthranger" element={<RequireProjectAdmin><EarthRangerPage /></RequireProjectAdmin>} />
                 <Route path="integrations/sensingclues" element={<RequireProjectAdmin><SensingCluesPage /></RequireProjectAdmin>} />
+                <Route path="integrations/wildlifenl" element={<RequireProjectAdmin><WildlifeNLPage /></RequireProjectAdmin>} />
               </Route>
 
               {/* Redirect root to projects */}

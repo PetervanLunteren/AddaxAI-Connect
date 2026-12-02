@@ -8,7 +8,7 @@
  * To add a nudge: count it in utils/todo.py, then give its kind a line here.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Activity, CardSim, Camera, Footprints, Radio, Settings, Upload, Wrench } from 'lucide-react';
+import { Activity, CardSim, Camera, Footprints, Rabbit, Radio, Settings, Upload, Wrench } from 'lucide-react';
 import type { TodoItem } from '../api/todo';
 
 export type TodoGroup = 'you' | 'project' | 'server';
@@ -34,6 +34,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const INTEGRATIONS: Record<string, { name: string; icon: LucideIcon }> = {
   earthranger: { name: 'EarthRanger', icon: Radio },
   sensingclues: { name: 'Sensing Clues', icon: Footprints },
+  wildlifenl: { name: 'WildlifeNL', icon: Rabbit },
 };
 
 /** The line of one item, or null for a kind this browser does not know yet

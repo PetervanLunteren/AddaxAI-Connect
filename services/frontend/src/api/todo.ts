@@ -9,7 +9,7 @@ export interface TodoItem {
   kind: string;
   count: number;
   overdue?: number | null; // my_tasks: how many of them are overdue
-  target?: string | null; // integration_error: earthranger | sensingclues
+  target?: string | null; // integration_error: earthranger | sensingclues | wildlifenl
   // Dismissed by me and nothing new since: a plain row, not counted.
   quiet: boolean;
   // Loud again after I dismissed it: how many of count came since.

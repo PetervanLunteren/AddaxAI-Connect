@@ -65,6 +65,9 @@ interface Props {
   /** The integration's connect form and modal copy. Gets the status, for a
    *  form that prefills, and a refresh to call once it saved. */
   connection: (ctx: { status?: IntegrationStatus; refreshStatus: () => void }) => ConnectionCopy;
+  /** The platform takes only animals with a scientific name, so detection
+   *  rules can pick only those labels. */
+  namedSpeciesOnly?: boolean;
 }
 
 const BUTTON_LABELS: Record<SheetKind, string> = {
@@ -78,7 +81,7 @@ const activeCount = (rules: { is_active: boolean }[] | undefined) =>
 
 export const IntegrationPage: React.FC<Props> = ({
   channel, title, subtitle, docsUrl, logo, about, sentTerm, statusHint, untestedText,
-  emptyDescription, notes, disconnect, connection,
+  emptyDescription, notes, disconnect, connection, namedSpeciesOnly = false,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = projectId ? Number(projectId) : 0;
@@ -246,7 +249,7 @@ export const IntegrationPage: React.FC<Props> = ({
           onClose={closeSheet}
           projectId={projectIdNum}
           telegramLinked={false}
-          speciesOptions={ruleOptions.speciesOptions}
+          speciesOptions={namedSpeciesOnly ? ruleOptions.namedSpeciesOptions : ruleOptions.speciesOptions}
           siteOptions={ruleOptions.siteOptions}
           defaultCooldownMinutes={ruleOptions.defaultCooldownMinutes}
           channel={channel}
