@@ -201,7 +201,7 @@ addaxai-connect/
 │   │   ├── project_inactivity.py      # Project inactivity alerts
 │   │   ├── disk_usage_alert.py        # Disk usage alerts
 │   │   ├── delivery_liveness.py       # Worker heartbeat and queue depth alerts
-│   │   ├── integration_channel.py     # Project channel dispatch (EarthRanger, Sensing Clues) and queueing
+│   │   ├── integration_channel.py     # Project channel dispatch (EarthRanger, Sensing Clues, WildlifeNL) and queueing
 │   │   ├── infra_alert.py             # Infrastructure health alerts
 │   │   ├── sim_expiry.py              # SIM card expiry alerts
 │   │   ├── reminders.py               # Project reminder digests
@@ -224,6 +224,9 @@ addaxai-connect/
 │   │
 │   ├── notifications-sensingclues/    # Sensing Clues delivery via the Central API
 │   │   └── worker.py                  # Entry point (posts the observation, attaches a thumbnail)
+│   │
+│   ├── notifications-wildlifenl/      # WildlifeNL delivery via the WildlifeNL API
+│   │   └── worker.py                  # Entry point (posts the detection, no photo)
 │   │
 │   ├── minio/                         # MinIO server and mc, built from source
 │   │   └── Dockerfile
@@ -274,7 +277,7 @@ addaxai-connect/
 │   │   │   ├── logs.py                # Notification log queries
 │   │   │   ├── notifications.py       # Notification preference management
 │   │   │   ├── camera_alert_rules.py  # Camera condition alert rules
-│   │   │   ├── integrations.py        # Project integrations (EarthRanger key, Sensing Clues account and group, status, test)
+│   │   │   ├── integrations.py        # Project integrations (EarthRanger key, Sensing Clues account and group, WildlifeNL login, status, test)
 │   │   │   ├── detection_alert_rules.py # Real-time detection alert rules
 │   │   │   ├── scheduled_reports.py   # Scheduled species report rules
 │   │   │   ├── rule_helpers.py        # Shared helpers for the rule routers
@@ -294,6 +297,7 @@ addaxai-connect/
 │   │       ├── deployment_edits.py    # Statements and rebuilds for the routers
 │   │       ├── detection_filtering.py # Detection confidence and class filtering
 │   │       ├── occupancy_model.py     # Naive occupancy estimation
+│   │       ├── taxonomy_lookup.py     # Scientific name per label (exports, rule options, WildlifeNL rule check)
 │   │       ├── preferred_counts.py    # Preferred per-image counts
 │   │       ├── image_processing.py    # Image helpers
 │   │       ├── sun_time.py            # Sunrise/sunset times
@@ -336,7 +340,8 @@ addaxai-connect/
 │       ├── camera_status.py           # Camera liveness rule (active / inactive / never_reported)
 │       ├── earthranger.py             # Gundi event payloads and client for the EarthRanger channel
 │       ├── sensingclues.py            # Cluey observation payloads and client for the Sensing Clues channel
-│       ├── project_channels.py        # The project channels (earthranger, sensingclues) and their labels
+│       ├── wildlifenl.py              # Detection payloads and client for the WildlifeNL channel
+│       ├── project_channels.py        # The project channels (earthranger, sensingclues, wildlifenl) and their labels
 │       ├── integration_delivery.py    # Delivery workers' database side: config, log status, integration health
 │       ├── timestamps.py              # ISO 8601 with offset, for the outbound integrations
 │       ├── classification_models.py   # The model catalog: pinned HF commits, labels, scientific names, memory rule
@@ -437,6 +442,7 @@ FTPS upload → Ingestion → [image-ingested]
                                                                                         → [notification-telegram]
                                                                                         → [notification-earthranger]
                                                                                         → [notification-sensingclues]
+                                                                                        → [notification-wildlifenl]
 
 Bulk upload → API stages files → [bulk-upload-job-process]
                                      → Bulk-upload worker → [image-ingested-bulk]
@@ -465,6 +471,7 @@ Queue names (defined in `shared/shared/queue.py`):
 - `notification-telegram` carries Telegram messages to the Telegram worker
 - `notification-earthranger` carries Gundi events to the EarthRanger worker
 - `notification-sensingclues` carries Cluey observations to the Sensing Clues worker
+- `notification-wildlifenl` carries WildlifeNL detections to the WildlifeNL worker
 - `image-ingested-bulk` and `detection-complete-bulk` are the lower-priority bulk-upload variants of the two pipeline queues
 - `bulk-upload-job-process` carries finished uploads to the bulk-upload worker, one message per job
 - `failed-jobs` is the dead-letter queue
@@ -980,15 +987,16 @@ setting, and the current list can be downloaded as the same two-column CSV.
 
 ## Outbound integrations
 
-EarthRanger (via Gundi) and Sensing Clues (via Central) are delivery
-channels next to email and Telegram, not mirrors of the database. A rule
-with a project channel in `channels` posts one payload per alert (per
-camera for camera alerts), with the annotated image attached, and the
-platform shows it to the team behind the integration. Sent payloads are
-never updated or deleted, and nothing is backfilled. User docs:
-`docs/integrations/earthranger.md` and `docs/integrations/sensingclues.md`.
+EarthRanger (via Gundi), Sensing Clues (via Central) and WildlifeNL are
+delivery channels next to email and Telegram, not mirrors of the database.
+A rule with a project channel in `channels` posts one payload per alert
+(per camera for camera alerts), with the annotated image attached where
+the platform takes one, and the platform shows it to the team behind the
+integration. Sent payloads are never updated or deleted, and nothing is
+backfilled. User docs: `docs/integrations/earthranger.md`,
+`docs/integrations/sensingclues.md` and `docs/integrations/wildlifenl.md`.
 
-What the two share:
+What they share:
 
 - The channel is project level. The set of project channels lives in
   `shared/shared/project_channels.py`, and `check_project_channel` in
@@ -1000,7 +1008,8 @@ What the two share:
   them, and the personal notifications page never shows them.
 - `project_integrations` holds one row per project and kind. `config`
   carries the kind's settings (`api_key` for earthranger; `username`,
-  `password`, `group_id` and `group_name` for sensingclues) and the
+  `password`, `group_id` and `group_name` for sensingclues; `email` and
+  `token` for wildlifenl) and the
   delivery worker stamps `last_sent_at`,
   `events_sent`, `last_error` and `health_status` on it.
   `routers/integrations.py` serves status, get and delete for any kind,
@@ -1112,6 +1121,42 @@ What the two share:
   between messages: a changed account takes effect on the next one with no
   restart, and a token cannot go stale. Point a dev project at
   `central-test.sensingclues.org` so nothing from dev reaches a real group.
+
+### WildlifeNL
+
+- Agreed with WildlifeNL (Utrecht University) in November 2026: facts
+  only, no photo and no link. The detection carries the scientific name,
+  the camera ID as `deploymentID`, `sensorType: visual`, the location,
+  `start` and `end` (both the capture time, localised with
+  `ServerSettings.timezone`) and one `animals` entry per counted animal
+  with the confidence as a percentage. Built by `build_detection` in
+  `shared/shared/wildlifenl.py`.
+- Detection rules only. `DETECTION_ONLY_CHANNELS` in
+  `shared/project_channels.py` holds it out of camera condition and theft
+  watch rules (`DEVICE_RULE_CHANNELS` in `routers/rule_helpers.py`), and
+  `build_camera_payload` has no branch for it.
+- Only labels with a scientific name. A WildlifeNL rule may not pick a
+  label without one (`_check_named_species` in
+  `routers/detection_alert_rules.py`, names from
+  `utils/taxonomy_lookup.py`), and the page offers only those
+  (`namedSpeciesOptions`). A rule for all labels still matches people and
+  vehicles; the builder raises `ValueError` for them and the coordinator
+  skips the channel, the same path as a payload without a location.
+- The login. The API has no keys: `POST /auth/` emails a code to an
+  address, `PUT /auth/` trades it for a bearer token and the account's
+  scopes. Sending needs the `data-system` scope, which the WildlifeNL team
+  grants; saving refuses an account without it. The row stores `email` and
+  `token`; the worker reads the token per message. How long a token lives
+  is not documented; a 401 on a send is recorded as "Connect again" so the
+  integration page and Needs attention show it.
+- The test button reads `GET /profile/me/` and posts nothing, because a
+  test detection would stay in their open data and could raise an alarm
+  for app users near the project.
+- The address is one server setting, `config.wildlifenl_base_url` (env
+  `WILDLIFENL_BASE_URL`), default the live API. Dev, and a server in a
+  pilot, point it at `https://test-api-wildlifenl.uu.nl` in host_vars.
+- No default rule is seeded on connect, unlike Sensing Clues: what goes to
+  an open data platform is picked on purpose.
 
 ## Photos without a site
 
