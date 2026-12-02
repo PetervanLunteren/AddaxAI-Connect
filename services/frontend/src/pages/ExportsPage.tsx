@@ -93,11 +93,11 @@ function ExportRow({ title, description, options, isLoading, onSelect, error }: 
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
-        <div className="w-full sm:w-1/2 sm:shrink-0">
+        <div className="min-w-0 flex-1">
           <h3 className="text-sm font-medium">{title}</h3>
           <p className="text-sm text-muted-foreground mt-1">{description}</p>
         </div>
-        <div className="flex-1 sm:flex sm:justify-end">
+        <div className="shrink-0">
           <DownloadDropdown options={options} onSelect={onSelect} isLoading={isLoading} />
         </div>
       </div>
