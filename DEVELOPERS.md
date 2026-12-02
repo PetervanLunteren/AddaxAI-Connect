@@ -58,8 +58,10 @@ these sites), and the shared SQL clauses and pure helpers live in
 that touches per-site data must apply the scope through these helpers.
 
 ### Inviting users
-**Server admin:** can add users to any project with any role via the User Assignment page
-**Project admin:** can add users to their own projects only via the Project Users page
+**Server admin:** adds other server admins on the Server admins page, and users to any project on that project's Users page
+**Project admin:** can add users to their own projects only, on the project's Users page
+
+Both take an email address. An existing account is added at once, a new one gets an invitation, made by `create_invitation` in `services/api/auth/invitations.py`.
 
 User must have at least one project membership to register (enforced at registration).
 
@@ -248,6 +250,7 @@ addaxai-connect/
 │   │   │   ├── routes.py              # Auth routes: our own login, plus the FastAPI-Users register, verify and reset
 │   │   │   ├── users.py               # User auth backend and dependencies
 │   │   │   ├── user_manager.py        # Registration, verification, password reset hooks
+│   │   │   ├── invitations.py         # create_invitation, the one place a pending invitation is made
 │   │   │   ├── two_factor.py          # Two-factor login rules: secret, codes, recovery codes, tokens, login outcome
 │   │   │   ├── two_factor_routes.py   # Two-factor routes: code step, setup, enable, disable, admin reset
 │   │   │   ├── rate_limit.py          # Login throttle per address, wrong two-factor codes per account

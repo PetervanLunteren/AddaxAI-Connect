@@ -15,6 +15,7 @@ from shared.logger import get_logger
 from shared.email_renderer import render_email
 from shared.notify_guard import email_allowed
 from shared.smtp import smtp_send_kwargs, stamp_headers
+from auth.invitations import INVITATION_DAYS
 
 logger = get_logger("api.mailer")
 
@@ -266,7 +267,7 @@ class EmailSender:
             role=role_display,
             inviter_email=inviter_email,
             registration_url=registration_url,
-            expiry_days=7,
+            expiry_days=INVITATION_DAYS,
             restricted_site_names=restricted_site_names,
         )
 
@@ -430,7 +431,7 @@ class EmailSender:
             "server_admin_invitation.html",
             inviter_email=inviter_email,
             registration_url=registration_url,
-            expiry_days=7,
+            expiry_days=INVITATION_DAYS,
         )
 
         subject = "You've been invited as Server Admin on AddaxAI Connect"

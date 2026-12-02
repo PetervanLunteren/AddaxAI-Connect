@@ -12,7 +12,6 @@ import type {
   TaxonomyMappingResponse,
   TaxonomyUploadResponse,
   ProjectUserInfo,
-  InvitationResponse,
   AddProjectUserByEmailRequest,
   AddProjectUserByEmailResponse
 } from './types';
@@ -143,17 +142,6 @@ export const projectsApi = {
   },
 
   /**
-   * Add user to project with role (project admin or server admin)
-   */
-  addUser: async (projectId: number, userId: number, role: string): Promise<{ message: string }> => {
-    const response = await apiClient.post<{ message: string }>(
-      `/api/projects/${projectId}/users`,
-      { user_id: userId, role }
-    );
-    return response.data;
-  },
-
-  /**
    * Update user's role in project (project admin or server admin)
    */
   updateUserRole: async (
@@ -212,17 +200,6 @@ export const projectsApi = {
     const response = await apiClient.patch<{ message: string }>(
       `/api/projects/${projectId}/invitations/${invitationId}`,
       { role, site_ids: siteIds }
-    );
-    return response.data;
-  },
-
-  /**
-   * Invite a new user to project (project admin or server admin)
-   */
-  inviteUser: async (projectId: number, email: string, role: string): Promise<InvitationResponse> => {
-    const response = await apiClient.post<InvitationResponse>(
-      `/api/projects/${projectId}/users/invite`,
-      { email, role }
     );
     return response.data;
   },

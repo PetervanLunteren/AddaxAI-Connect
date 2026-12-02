@@ -140,7 +140,6 @@ export const ServerSettingsPage: React.FC = () => {
     mutationFn: (tz: string) => adminApi.updateServerSettings({ timezone: tz }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['server-settings'] });
-      queryClient.invalidateQueries({ queryKey: ['timezone-configured'] });
       setTzSaveStatus('success');
       setTimeout(() => setTzSaveStatus('idle'), 2000);
     },

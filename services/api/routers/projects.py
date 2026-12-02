@@ -2,8 +2,6 @@
 Project endpoints for managing study areas and species configurations.
 """
 from typing import Any, Dict, List, Optional
-from datetime import datetime, timedelta, timezone
-import secrets
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete as sql_delete
@@ -16,6 +14,7 @@ from shared.database import get_async_session
 from shared.storage import StorageClient, BUCKET_PROJECT_DOCUMENTS
 from shared.logger import get_logger
 from auth.users import current_verified_user
+from auth.invitations import create_invitation
 from auth.two_factor_routes import reset_two_factor
 from auth.permissions import (
     Role,
@@ -160,13 +159,6 @@ class ProjectUserInfo(BaseModel):
 class ProjectUserListResponse(BaseModel):
     """Response for listing users in a project"""
     users: List[ProjectUserInfo]
-
-
-class AddUserToProjectRequest(BaseModel):
-    """Request to add user to project"""
-    user_id: int
-    role: str  # 'project-admin' or 'project-viewer'
-    site_ids: Optional[List[int]] = None  # Viewer site scope, null = all sites
 
 
 class UpdateProjectUserRoleRequest(BaseModel):
@@ -788,106 +780,6 @@ async def list_project_users(
     return ProjectUserListResponse(users=users)
 
 
-@router.post(
-    "/{project_id}/users",
-    status_code=status.HTTP_201_CREATED,
-)
-async def add_user_to_project(
-    project_id: int,
-    request: AddUserToProjectRequest,
-    db: AsyncSession = Depends(get_async_session),
-    current_user: User = Depends(current_verified_user),
-):
-    """
-    Add a user to a project with a specific role (project admin or server admin)
-
-    Args:
-        project_id: Project ID
-        request: User ID and role to assign
-
-    Returns:
-        Success message
-
-    Raises:
-        HTTPException: If project/user not found, insufficient permissions, or user already in project
-    """
-    # Check project admin access
-    if not await can_admin_project(current_user, project_id, db):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Project admin access required for project {project_id}",
-        )
-
-    # Validate role
-    valid_roles = ["project-admin", "project-viewer"]
-    if request.role not in valid_roles:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}",
-        )
-
-    # Verify project exists
-    project_query = select(Project).where(Project.id == project_id)
-    project_result = await db.execute(project_query)
-    project = project_result.scalar_one_or_none()
-
-    if not project:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project with ID {project_id} not found",
-        )
-
-    # Verify user exists
-    user_query = select(User).where(User.id == request.user_id)
-    user_result = await db.execute(user_query)
-    user = user_result.scalar_one_or_none()
-
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User with ID {request.user_id} not found",
-        )
-
-    # Check if user is already in project
-    existing_query = select(ProjectMembership).where(
-        ProjectMembership.user_id == request.user_id,
-        ProjectMembership.project_id == project_id,
-    )
-    existing_result = await db.execute(existing_query)
-    existing_membership = existing_result.scalar_one_or_none()
-
-    if existing_membership:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"User {user.email} is already a member of project {project.name}",
-        )
-
-    await check_site_scope_or_400(db, project_id, request.role, request.site_ids)
-
-    # Create membership
-    membership = ProjectMembership(
-        user_id=request.user_id,
-        project_id=project_id,
-        role=request.role,
-        site_ids=request.site_ids,
-        added_by_user_id=current_user.id,
-    )
-    db.add(membership)
-    await db.commit()
-
-    logger.info(
-        "User added to project",
-        user_id=request.user_id,
-        project_id=project_id,
-        role=request.role,
-        added_by=current_user.id,
-    )
-
-    return {
-        "message": f"User {user.email} added to project {project.name} as {request.role}",
-    }
-
-
 @router.patch(
     "/{project_id}/users/{user_id}",
 )
@@ -1303,13 +1195,6 @@ async def update_project_invitation(
 
 # Project User Invitation
 
-class InviteProjectUserRequest(BaseModel):
-    """Request to invite a new user to a project (project admin)"""
-    email: EmailStr
-    role: str  # 'project-admin' or 'project-viewer'
-    site_ids: Optional[List[int]] = None  # Viewer site scope, null = all sites
-
-
 class AddProjectUserByEmailRequest(BaseModel):
     """Request to add a user to project by email (unified add/invite)"""
     email: EmailStr
@@ -1323,146 +1208,6 @@ class AddProjectUserByEmailResponse(BaseModel):
     role: str
     was_invited: bool  # True if invitation created, False if existing user added
     message: str
-
-
-class ProjectInvitationResponse(BaseModel):
-    """Response for project invitation"""
-    email: str
-    role: str
-    project_id: int
-    project_name: str
-    message: str
-
-
-@router.post(
-    "/{project_id}/users/invite",
-    response_model=ProjectInvitationResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-async def invite_project_user(
-    project_id: int,
-    data: InviteProjectUserRequest,
-    db: AsyncSession = Depends(get_async_session),
-    current_user: User = Depends(current_verified_user),
-):
-    """
-    Invite a new user to a project (project admin or server admin)
-
-    This creates an allowlist entry and pending invitation. When the user registers,
-    they will automatically be assigned to this project with the specified role.
-
-    Args:
-        project_id: Project ID to invite user to
-        data: Email and role (project-admin or project-viewer)
-        db: Database session
-        current_user: Current authenticated user (must be project admin or server admin)
-
-    Returns:
-        Invitation details
-
-    Raises:
-        HTTPException 403: Insufficient permissions
-        HTTPException 404: Project not found
-        HTTPException 400: Invalid role
-        HTTPException 409: User already exists or invitation already sent
-    """
-    # Check project admin access
-    if not await can_admin_project(current_user, project_id, db):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Project admin access required for project {project_id}",
-        )
-
-    # Validate role
-    valid_roles = ['project-admin', 'project-viewer']
-    if data.role not in valid_roles:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}"
-        )
-
-    # Verify project exists
-    project_result = await db.execute(
-        select(Project).where(Project.id == project_id)
-    )
-    project = project_result.scalar_one_or_none()
-    if not project:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Project with ID {project_id} not found"
-        )
-
-    # Check if user already exists
-    existing_user = await db.execute(select(User).where(User.email == data.email))
-    if existing_user.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"User with email {data.email} already exists. Use the add user endpoint instead."
-        )
-
-    # Check if invitation already exists for this project
-    existing_invitation = await db.execute(
-        select(UserInvitation).where(
-            UserInvitation.email == data.email,
-            UserInvitation.project_id == project_id
-        )
-    )
-    if existing_invitation.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Invitation already sent to {data.email} for this project"
-        )
-
-    # Check if user has invitation for a different project
-    existing_other_invitation = await db.execute(
-        select(UserInvitation).where(UserInvitation.email == data.email)
-    )
-    if existing_other_invitation.scalar_one_or_none():
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"User {data.email} already has a pending invitation for another project. Users can only have one pending invitation at a time."
-        )
-
-    await check_site_scope_or_400(db, project_id, data.role, data.site_ids)
-
-    # Generate secure token for invitation link
-    invite_token = secrets.token_urlsafe(32)
-
-    # Set expiry to 7 days from now
-    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
-
-    # Create invitation with role, project_id, token, and expiry
-    invitation = UserInvitation(
-        email=data.email,
-        invited_by_user_id=current_user.id,
-        project_id=project_id,
-        role=data.role,
-        site_ids=data.site_ids,
-        token=invite_token,
-        expires_at=expires_at,
-        used=False
-    )
-    db.add(invitation)
-
-    await db.commit()
-
-    logger.info(
-        "User invited to project with secure token",
-        email=data.email,
-        project_id=project_id,
-        role=data.role,
-        invited_by=current_user.id,
-        expires_at=expires_at.isoformat(),
-        token_length=len(invite_token)
-    )
-
-    return ProjectInvitationResponse(
-        email=data.email,
-        role=data.role,
-        project_id=project_id,
-        project_name=project.name,
-        message=f"Invitation sent to {data.email}. They can now register and will be assigned as {data.role} in {project.name}."
-    )
 
 
 @router.post(
@@ -1624,24 +1369,16 @@ async def add_project_user_by_email(
 
         await check_site_scope_or_400(db, project_id, data.role, data.site_ids)
 
-        # Generate secure token for invitation link
-        invite_token = secrets.token_urlsafe(32)
-
-        # Set expiry to 7 days from now
-        expires_at = datetime.now(timezone.utc) + timedelta(days=7)
-
-        # Create invitation with token and expiry
-        invitation = UserInvitation(
+        invitation = create_invitation(
+            db,
             email=data.email,
+            role=data.role,
             invited_by_user_id=current_user.id,
             project_id=project_id,
-            role=data.role,
             site_ids=data.site_ids,
-            token=invite_token,
-            expires_at=expires_at,
-            used=False
         )
-        db.add(invitation)
+        invite_token = invitation.token
+        expires_at = invitation.expires_at
         await db.commit()
 
         logger.info(

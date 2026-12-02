@@ -438,33 +438,6 @@ export interface ProjectUserInfo {
   added_at: string;
 }
 
-export interface AddUserToProjectRequest {
-  user_id: number;
-  role: string;
-  site_ids?: number[] | null;  // viewer site scope, null = all sites
-}
-
-export interface UpdateProjectUserRoleRequest {
-  role: string;
-  site_ids?: number[] | null;  // the full new scope, omitted means unrestricted
-}
-
-export interface InviteUserRequest {
-  email: string;
-  role: string;  // 'server-admin' or 'project-admin'
-  project_id?: number;  // Required for project-admin, ignored for server-admin
-  send_email?: boolean;  // Whether to send invitation email
-}
-
-export interface InvitationResponse {
-  email: string;
-  role: string;
-  project_id?: number;
-  project_name?: string;
-  email_sent: boolean;  // Whether invitation email was sent
-  message: string;
-}
-
 export interface AddServerAdminRequest {
   email: string;
 }
@@ -492,24 +465,6 @@ export interface AddProjectUserByEmailResponse {
   role: string;
   was_invited: boolean;  // true if invitation created, false if existing user added
   message: string;
-}
-
-// Signal Notifications
-export interface SignalConfig {
-  phone_number: string | null;
-  device_name: string;
-  is_registered: boolean;
-  last_health_check: string | null;
-  health_status: string | null;
-}
-
-export interface SignalRegisterRequest {
-  phone_number: string;
-  device_name?: string;
-}
-
-export interface SignalUpdateConfigRequest {
-  device_name?: string;
 }
 
 // Telegram Notifications
