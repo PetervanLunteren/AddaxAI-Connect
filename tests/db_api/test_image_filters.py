@@ -6,27 +6,30 @@ what a "select all matching" delete removes, so a label must mean there what
 it means everywhere else: an AI label counts only above the project's
 thresholds and only until a person has checked the photo.
 """
-import inspect
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import select
 
 from deployment_db import (
-    HOME, at, execute, make_camera, make_deployment, make_detection, make_image,
+    HOME, at, call_route, execute, make_camera, make_deployment, make_detection, make_image,
     make_observation, make_project, make_site, offset,
 )
-from routers.image_admin import _build_filter_clauses
+from routers.image_admin import (
+    AdminImageFilterParams, BulkImageActionRequest, _resolve_target_image_ids, list_all_images,
+)
 from routers.images import list_images
-from shared.models import Camera, Image, Project
 
 pytestmark = pytest.mark.asyncio
 
 
 @pytest.fixture
 def photos(admin):
-    """One photo per case, at the project's default thresholds (0.5)."""
+    """One photo per case, at the project's default thresholds (0.5). A
+    second project with a low threshold stands next to it: a filter that
+    reads the thresholds of the wrong project would call the weak boxes
+    visible."""
     project = make_project()
+    execute("UPDATE projects SET detection_threshold = 0.1 WHERE id = :p", p=make_project("Other"))
     cam = make_camera("CAM", project)
     home = make_site(project, "Home", HOME)
     pond = make_site(project, "Pond", offset(HOME, east_m=500))
@@ -52,29 +55,30 @@ def photos(admin):
     return p
 
 
+SERVER_ADMIN = SimpleNamespace(id=0, is_superuser=True)
+
+
 async def on_images_page(session, project, **filters) -> set[str]:
     """The Images list as a server admin gets it, empty photos included."""
-    defaults = {
-        name: getattr(param.default, "default", param.default)
-        for name, param in inspect.signature(list_images).parameters.items()
-    }
-    response = await list_images(**{
-        **defaults, "limit": 100, "show_empty": True, "project_id": project,
-        "accessible_project_ids": [project], "db": session,
-        "current_user": SimpleNamespace(id=0, is_superuser=True), **filters,
-    })
+    response = await call_route(
+        list_images, limit=100, show_empty=True, project_id=project,
+        accessible_project_ids=[project], db=session, current_user=SERVER_ADMIN, **filters,
+    )
     return {item.uuid for item in response.items}
 
 
 async def in_curation(session, project, **filters) -> set[str]:
-    clauses = await _build_filter_clauses(session, project, **filters)
-    result = await session.execute(
-        select(Image.uuid)
-        .join(Camera, Camera.id == Image.camera_id)
-        .join(Project, Project.id == Camera.project_id)
-        .where(*clauses)
+    """What Curation lists, checked against what "select all matching"
+    takes for a hide, a delete or a download. Both must be the same photos."""
+    response = await call_route(
+        list_all_images, limit=100, project_id=project, db=session,
+        current_user=SERVER_ADMIN, **filters,
     )
-    return set(result.scalars())
+    listed = {item.uuid for item in response.items}
+    target = BulkImageActionRequest(filters=AdminImageFilterParams(**filters))
+    _, selected, _ = await _resolve_target_image_ids(session, project, target)
+    assert set(selected) == listed
+    return listed
 
 
 @pytest.mark.parametrize("filters, expected", [

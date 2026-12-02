@@ -206,8 +206,7 @@ async def _build_filter_clauses(
     """Build the SQLAlchemy filter clauses for curation list and bulk actions.
 
     The filters Curation shares with the Images page come from
-    utils/image_filters.py. The query that uses the clauses joins Camera
-    and Project, the label and confidence clauses read the thresholds.
+    utils/image_filters.py. Run the clauses through _filtered.
     """
     filters = [
         Camera.project_id == project_id,
@@ -253,6 +252,22 @@ async def _build_filter_clauses(
     ))
 
     return filters
+
+
+def _filtered(clauses: list, *columns):
+    """A select of the photos that match clauses from _build_filter_clauses.
+
+    Every query on those clauses starts here, because the label and
+    confidence clauses read the project's thresholds from the query they
+    are used in. Without the Project join they would compare a photo with
+    the thresholds of every project, and give no error.
+    """
+    return (
+        select(*columns)
+        .join(Camera, Image.camera_id == Camera.id)
+        .join(Project, Camera.project_id == Project.id)
+        .where(and_(*clauses))
+    )
 
 
 async def _resolve_target_image_ids(
@@ -320,13 +335,7 @@ async def _resolve_target_image_ids(
         project_id,
         **body.filters.model_dump(),
     )
-    result = await db.execute(
-        select(Image.id, Image.uuid)
-        .join(Camera, Image.camera_id == Camera.id)
-        .join(Project, Camera.project_id == Project.id)
-        .where(and_(*clauses))
-        .limit(limit)
-    )
+    result = await db.execute(_filtered(clauses, Image.id, Image.uuid).limit(limit))
     rows = result.all()
     return [row.id for row in rows], [row.uuid for row in rows], []
 
@@ -391,12 +400,7 @@ async def list_all_images(
     )
 
     # Count query
-    count_query = (
-        select(func.count(Image.id))
-        .join(Camera, Image.camera_id == Camera.id)
-        .join(Project, Camera.project_id == Project.id)
-        .where(and_(*filters))
-    )
+    count_query = _filtered(filters, func.count(Image.id))
     total_result = await db.execute(count_query)
     total = total_result.scalar_one()
 
@@ -412,10 +416,7 @@ async def list_all_images(
     # Data query
     offset = (page - 1) * limit
     data_query = (
-        select(Image, Camera.device_id.label("camera_name"))
-        .join(Camera, Image.camera_id == Camera.id)
-        .join(Project, Camera.project_id == Project.id)
-        .where(and_(*filters))
+        _filtered(filters, Image, Camera.device_id.label("camera_name"))
         .order_by(order)
         .offset(offset)
         .limit(limit)
