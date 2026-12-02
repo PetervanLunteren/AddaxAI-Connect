@@ -245,7 +245,19 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
     }));
   }, [imageDetail.detections]);
 
-  // Initialize form from imageDetail or AI predictions
+  // The stored rows as one text, without their ids. Every save writes the
+  // rows again under new ids, so only the content says whether they changed.
+  const savedRowsKey = React.useMemo(
+    () => imageDetail.human_observations
+      .map(obs => `${obs.species}:${obs.count}:${obs.sex || 'unknown'}:${obs.life_stage || 'unknown'}:${obs.behavior || 'unknown'}`)
+      .sort()
+      .join(','),
+    [imageDetail.human_observations],
+  );
+
+  // Fill the rows from the stored observations or the AI predictions. Only
+  // when those change: a like, a flag, a tag or a saved note reloads the
+  // image, and must not wipe rows the user is still editing.
   useEffect(() => {
     if (imageDetail) {
       if (imageDetail.human_observations.length > 0) {
@@ -273,9 +285,12 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         }));
         setObservations(aiObs);
       }
-      setNotes(imageDetail.verification.notes || '');
     }
-  }, [imageDetail, aiPredictions]);
+  }, [savedRowsKey, aiPredictions]);
+
+  useEffect(() => {
+    setNotes(imageDetail.verification.notes || '');
+  }, [imageDetail.verification.notes]);
 
   // Handle highlighting from bbox clicks
   useEffect(() => {
@@ -572,16 +587,11 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
       .sort()
       .join(',');
 
-    const savedObs = imageDetail.human_observations
-      .map(obs => `${obs.species}:${obs.count}:${obs.sex || 'unknown'}:${obs.life_stage || 'unknown'}:${obs.behavior || 'unknown'}`)
-      .sort()
-      .join(',');
-
     return (
-      currentObs !== savedObs ||
+      currentObs !== savedRowsKey ||
       notes !== (imageDetail.verification.notes || '')
     );
-  }, [observations, notes, imageDetail]);
+  }, [observations, notes, imageDetail, savedRowsKey]);
 
 
   // Read-only view for verified images
