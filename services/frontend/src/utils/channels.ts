@@ -37,9 +37,9 @@ export const PROJECT_SHEET_COPY: Record<ProjectChannel, Partial<Record<SheetKind
   earthranger: {
     detection: {
       title: 'Detection events for EarthRanger',
-      description: 'Each match posts one event with the photo on the ranger map. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown so one visit gives one event. These rules belong to the project and any admin can change them.',
+      description: 'Each match posts one event with the photo on the ranger map. These rules belong to the project and any admin can change them.',
       rowLabel: 'Detection events',
-      rowDescription: 'Post an event when a selected label is detected. Narrow by site, time of day, or group size, and use the cooldown so one visit gives one event.',
+      rowDescription: 'Post an event when a selected label is detected.',
     },
     camera: {
       title: 'Camera condition events for EarthRanger',
@@ -57,9 +57,9 @@ export const PROJECT_SHEET_COPY: Record<ProjectChannel, Partial<Record<SheetKind
   sensingclues: {
     detection: {
       title: 'Detection observations for Sensing Clues',
-      description: 'Each match posts one observation with the photo in your Cluey group. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown so one visit gives one observation. These rules belong to the project and any admin can change them.',
+      description: 'Each match posts one observation with the photo in your Cluey group. These rules belong to the project and any admin can change them.',
       rowLabel: 'Detection observations',
-      rowDescription: 'Post an observation when a selected label is detected. Narrow by site, time of day, or group size, and use the cooldown so one visit gives one observation.',
+      rowDescription: 'Post an observation when a selected label is detected.',
     },
     camera: {
       title: 'Camera condition observations for Sensing Clues',
@@ -78,9 +78,9 @@ export const PROJECT_SHEET_COPY: Record<ProjectChannel, Partial<Record<SheetKind
   wildlifenl: {
     detection: {
       title: 'Detections for WildlifeNL',
-      description: 'Each match sends one detection to WildlifeNL with the species, the time, the camera\'s location and the confidence, without the photo. Only animals with a scientific name are sent, so people, vehicles and labels for a group of animals never go to WildlifeNL. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown so one visit gives one detection. These rules belong to the project and any admin can change them.',
+      description: 'Each match sends one detection to WildlifeNL with the species, the time, the camera\'s location and the confidence, without the photo. Only animals with a scientific name are sent, so people, vehicles and labels for a group of animals never go to WildlifeNL. These rules belong to the project and any admin can change them.',
       rowLabel: 'Detections',
-      rowDescription: 'Send a detection when a selected animal is detected. Only animals with a scientific name can be picked. Narrow by site, time of day, or group size, and use the cooldown so one visit gives one detection.',
+      rowDescription: 'Send a detection when a selected animal is detected. Only animals with a scientific name can be picked.',
     },
   },
 };
