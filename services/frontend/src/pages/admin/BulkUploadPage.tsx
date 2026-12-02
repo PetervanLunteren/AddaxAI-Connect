@@ -204,6 +204,7 @@ export const BulkUploadPage: React.FC = () => {
   const { data: sites } = useQuery({
     queryKey: ['sites', projectId],
     queryFn: () => sitesApi.list(projectId!),
+    enabled: projectId !== undefined,
   });
   useOpenPanelFromLink(BULK_UPLOAD_SITE_PARAM, searchParams, setSearchParams, !!sites, (siteId) => {
     if (sites!.some((s) => s.id === siteId)) setPresetSiteId(siteId);
