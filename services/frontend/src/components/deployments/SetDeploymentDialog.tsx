@@ -155,6 +155,7 @@ export const SetDeploymentDialog: React.FC<Props> = ({
       deployment_id: prefill.deploymentId,
     }, signal),
     enabled: asked.ok && asked.site_id != null,
+    throwOnError: false, // shows its own error, and the work so far stays
     staleTime: 0,
     gcTime: 0,
     retry: false,

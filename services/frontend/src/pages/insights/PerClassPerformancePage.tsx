@@ -501,6 +501,7 @@ export const PerClassPerformancePage: React.FC = () => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['performance', projectIdNum, siteIdsParam, startDate, endDate],
+    throwOnError: false, // shows its own error
     queryFn: () =>
       performanceApi.get(projectIdNum, {
         site_ids: siteIdsParam,

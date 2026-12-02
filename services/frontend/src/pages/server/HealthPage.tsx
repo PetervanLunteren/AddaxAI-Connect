@@ -77,6 +77,7 @@ export const HealthPage: React.FC = () => {
   // Fetch services health
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['services-health'],
+    throwOnError: false, // shows its own error
     queryFn: getServicesHealth,
     refetchOnWindowFocus: false,
     retry: false,

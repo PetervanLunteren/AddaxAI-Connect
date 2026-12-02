@@ -65,6 +65,7 @@ export const TodoMenu: React.FC = () => {
   const { data } = useQuery({
     queryKey: todoKeys.all,
     queryFn: todoApi.get,
+    throwOnError: false, // outside the page, see PageErrorBoundary
     enabled: !!user,
     refetchInterval: 5 * 60 * 1000,
   });

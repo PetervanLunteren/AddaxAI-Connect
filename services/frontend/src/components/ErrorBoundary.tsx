@@ -2,13 +2,20 @@
  * Error Boundary Component
  *
  * Catches React rendering errors and logs them to backend.
- * Displays fallback UI when errors occur.
+ * Displays fallback UI when errors occur: the full-screen card below, or the
+ * caller's own fallback (PageErrorBoundary).
  */
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { logger } from '../utils/logger';
 
 interface Props {
   children: ReactNode;
+  /** Shown instead of the full-screen card, with the function that resets. */
+  fallback?: (reset: () => void) => ReactNode;
+  /** Runs on every reset, before the children render again. */
+  onReset?: () => void;
+  /** A change resets the boundary, for example the page address. */
+  resetKey?: unknown;
 }
 
 interface State {
@@ -44,7 +51,14 @@ class ErrorBoundary extends Component<Props, State> {
     });
   }
 
+  componentDidUpdate(prevProps: Props): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.handleReset();
+    }
+  }
+
   handleReset = (): void => {
+    this.props.onReset?.();
     this.setState({
       hasError: false,
       error: null,
@@ -52,6 +66,9 @@ class ErrorBoundary extends Component<Props, State> {
   };
 
   render(): ReactNode {
+    if (this.state.hasError && this.props.fallback) {
+      return this.props.fallback(this.handleReset);
+    }
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50">

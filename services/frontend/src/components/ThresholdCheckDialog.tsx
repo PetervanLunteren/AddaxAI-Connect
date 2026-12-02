@@ -116,6 +116,7 @@ export function ThresholdCheckDialog({
 }: ThresholdCheckDialogProps) {
   const { data, isLoading, error } = useQuery({
     queryKey: ['threshold-check', projectId, target, current],
+    throwOnError: false, // shows its own error
     queryFn: () => performanceApi.thresholdCheck(
       projectId,
       target.mode,

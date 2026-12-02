@@ -901,11 +901,17 @@ const ReviewStep: React.FC<{
   // images), so never reuse one from the cache. The app default keeps
   // answers for five minutes, which made a second upload of the same folder
   // send everything again.
-  const { data: profile, isLoading: profileLoading } = useQuery({
+  const {
+    data: profile,
+    isLoading: profileLoading,
+    isError: profileFailed,
+    refetch: retryProfile,
+  } = useQuery({
     queryKey: ['bulk-scan-profile', projectId, folderName, entries.length],
     queryFn: () => bulkUploadApi.scanProfile(projectId, profileSample),
     enabled: entries.length > 0,
     ...ALWAYS_FRESH,
+    throwOnError: false, // shows its own error, and the work so far stays
   });
 
   // Which files are already in the project, decided by the server. Runs for
@@ -925,6 +931,7 @@ const ReviewStep: React.FC<{
     queryFn: () => bulkUploadApi.checkDuplicates(projectId, duplicateTarget!, entries),
     enabled: duplicateTarget !== null,
     ...ALWAYS_FRESH,
+    throwOnError: false, // shows its own error, and the work so far stays
   });
   // No upload without the server's answer, also when the check failed.
   // Uploading everything instead would bring the 4G doubles back.
@@ -1074,6 +1081,20 @@ const ReviewStep: React.FC<{
           <Loader2 className="h-4 w-4 animate-spin" />
           Checking which camera these photos came from
         </div>
+      ) : profileFailed ? (
+        // Never fall through to choosing a site by hand: the photos of a
+        // known camera would go to the wrong place.
+        <Callout variant="error">
+          <span className="font-medium">Could not check which camera these photos came from.</span>
+          {' '}
+          <button
+            type="button"
+            onClick={() => retryProfile()}
+            className="underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </Callout>
       ) : profile?.multiple_cameras ? (
         <Callout variant="warning">
           <span className="font-medium">This folder holds more than one camera.</span>
@@ -1180,6 +1201,7 @@ const ReviewStep: React.FC<{
           disabled={
             validCount === 0
             || profileLoading
+            || profileFailed
             || !duplicatesKnown
             || profile?.multiple_cameras
             || (profile?.mode !== 'profile' && !siteId)

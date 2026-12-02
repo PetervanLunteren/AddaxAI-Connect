@@ -13,6 +13,7 @@ export const LastUpdate: React.FC = () => {
 
   const { data } = useQuery({
     queryKey: ['last-update', projectId],
+    throwOnError: false, // outside the page, see PageErrorBoundary
     queryFn: () => statisticsApi.getLastUpdate(projectId),
     enabled: projectId !== undefined,
     refetchInterval: 15000, // Refresh every 15 seconds

@@ -127,6 +127,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
   // Fetch health history
   const { data, isLoading, error } = useQuery({
     queryKey: ['camera-health-history', cameraId, filters],
+    throwOnError: false, // shows its own error
     queryFn: () => camerasApi.getHealthHistory(cameraId, filters),
     enabled: timeRange !== 'custom' || !!customStartDate,
   });

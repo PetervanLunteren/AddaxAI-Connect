@@ -1,11 +1,14 @@
 /**
  * Protected route wrapper
  *
- * Redirects to login if user is not authenticated
+ * Redirects to login if user is not authenticated. Every page behind the
+ * login goes through here, so this is also where a page that cannot load is
+ * caught (PageErrorBoundary).
  */
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { PageErrorBoundary } from './layout/PageErrorBoundary';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -31,5 +34,5 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     return <Navigate to={loginUrl} replace />;
   }
 
-  return <>{children}</>;
+  return <PageErrorBoundary withTopBar>{children}</PageErrorBoundary>;
 };

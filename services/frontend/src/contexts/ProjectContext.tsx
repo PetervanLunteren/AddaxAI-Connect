@@ -75,6 +75,7 @@ export const ProjectProvider: React.FC<ProjectProviderProps> = ({ children }) =>
   // Fetch user's projects with roles (only if authenticated)
   const { data: projects, isLoading, isError, refetch } = useQuery({
     queryKey: ['user-projects'],
+    throwOnError: false, // outside the page, see PageErrorBoundary
     queryFn: () => getUserProjects(),
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     // Only once the user has loaded. The user load waits out an API that is

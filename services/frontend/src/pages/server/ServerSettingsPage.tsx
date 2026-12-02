@@ -161,6 +161,7 @@ export const ServerSettingsPage: React.FC = () => {
   const { data: telegramConfig, isLoading: telegramLoading, error: telegramError } = useQuery({
     queryKey: ['telegram-config'],
     queryFn: adminApi.getTelegramConfig,
+    throwOnError: false, // shows its own error
     retry: false,
   });
 

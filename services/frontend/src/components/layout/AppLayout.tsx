@@ -9,11 +9,12 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import { Button } from '../ui/Button';
 import { useProject } from '../../contexts/ProjectContext';
 import { Sidebar } from './Sidebar';
 import { TopBar, TopBarLogo } from './TopBar';
 import { InstallHint } from '../InstallApp';
+import { LoadFailed } from '../ui/LoadFailed';
+import { PageErrorBoundary } from './PageErrorBoundary';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -60,12 +61,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               <Link to="/projects" className="text-sm text-primary hover:underline">Back to projects</Link>
             </div>
           ) : projectKnown ? (
-            children
+            <PageErrorBoundary>{children}</PageErrorBoundary>
           ) : projectsFailed ? (
-            <div className="py-16 text-center space-y-3">
-              <p className="text-muted-foreground">Could not load your projects.</p>
-              <Button variant="outline" size="sm" onClick={refreshProjects}>Try again</Button>
-            </div>
+            <LoadFailed message="Could not load your projects." onRetry={refreshProjects} />
           ) : loading ? (
             <p className="py-16 text-center text-muted-foreground">Loading...</p>
           ) : null}

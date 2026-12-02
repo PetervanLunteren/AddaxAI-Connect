@@ -135,6 +135,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
   // Fetch detection rate map data
   const { data, isLoading, error } = useQuery({
     queryKey: ['detection-rate-map', projectId, filters],
+    throwOnError: false, // shows its own error
     queryFn: () => statisticsApi.getDetectionRateMap(projectId, filters),
     enabled: projectId !== undefined,
   });
