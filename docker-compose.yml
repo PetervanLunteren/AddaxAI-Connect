@@ -165,6 +165,7 @@ services:
       DOMAIN_NAME: ${DOMAIN_NAME}
       ENABLE_SSL: ${ENABLE_SSL:-true}
       SENSINGCLUES_BASE_URL: ${SENSINGCLUES_BASE_URL:-https://central.sensingclues.org/v1/}
+      WILDLIFENL_BASE_URL: ${WILDLIFENL_BASE_URL:-https://live-api-wildlifenl.uu.nl}
       DEMO_MODE: ${DEMO_MODE:-false}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
       # Logging configuration
@@ -539,6 +540,37 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       SENSINGCLUES_BASE_URL: ${SENSINGCLUES_BASE_URL:-https://central.sensingclues.org/v1/}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      notifications:
+        condition: service_started
+    networks:
+      - addaxai-network
+
+  # WildlifeNL delivery: posts one detection per alert, facts only, with the
+  # token saved on that project (see services/notifications-wildlifenl). The
+  # MinIO settings are there because every service loads the shared settings.
+  notifications-wildlifenl:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/notifications-wildlifenl/Dockerfile
+    container_name: addaxai-notifications-wildlifenl
+    restart: unless-stopped
+    profiles: [full, deepfaune, speciesnet]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      WILDLIFENL_BASE_URL: ${WILDLIFENL_BASE_URL:-https://live-api-wildlifenl.uu.nl}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_FORMAT: ${LOG_FORMAT:-json}
       ENVIRONMENT: ${ENVIRONMENT:-production}

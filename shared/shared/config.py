@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     # this to central-test.
     sensingclues_base_url: str = "https://central.sensingclues.org/v1/"
 
+    # WildlifeNL (API and notifications-wildlifenl). One address per server,
+    # the account stays per project. Dev, and a server in a WildlifeNL
+    # pilot, override this to their test API.
+    wildlifenl_base_url: str = "https://live-api-wildlifenl.uu.nl"
+
     # API (for internal service-to-service communication)
     api_host: Optional[str] = "api:8000"  # Internal API endpoint for workers
 

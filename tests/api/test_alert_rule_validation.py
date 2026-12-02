@@ -25,6 +25,8 @@ class TestRuleType:
         ok("camera_silent", 10, ["email", "telegram"], None)
         ok("camera_silent", 10, ["earthranger"], None)
         ok("camera_silent", 10, ["sensingclues"], None)
+        # WildlifeNL takes detections only
+        rejected("camera_silent", 10, ["wildlifenl"], None)
         ok("rejections", 1, ["email"], None)
 
     def test_unknown_type_rejected(self):

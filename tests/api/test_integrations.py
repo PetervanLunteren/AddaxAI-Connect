@@ -33,6 +33,7 @@ from routers.integrations import (  # noqa: E402
 from shared.sensingclues import SensingCluesError  # noqa: E402
 import routers.rule_helpers as rule_helpers  # noqa: E402
 from routers.rule_helpers import (  # noqa: E402
+    DEVICE_RULE_CHANNELS,
     VALID_CHANNELS,
     check_project_channel,
     is_project_rule,
@@ -110,7 +111,10 @@ class TestKinds:
 
 class TestChannelRegistry:
     def test_every_project_channel_is_a_valid_rule_channel(self):
-        assert VALID_CHANNELS == {"email", "telegram", "earthranger", "sensingclues"}
+        assert VALID_CHANNELS == {"email", "telegram", "earthranger", "sensingclues", "wildlifenl"}
+
+    def test_device_rules_take_every_channel_but_the_detection_only_ones(self):
+        assert DEVICE_RULE_CHANNELS == {"email", "telegram", "earthranger", "sensingclues"}
 
 
 class TestKeyValidation:
@@ -461,3 +465,145 @@ class TestDefaultSensingCluesRule:
         await integrations.ensure_default_sensingclues_rule(db, 1, 7)
         assert db.added == []
         assert db.committed is False
+
+
+class TestWildlifeNL:
+    """Connecting trades an emailed code for a token. An account without
+    the data-system scope is refused before anything is stored, and no rule
+    is seeded: what goes to an open data platform is picked on purpose."""
+
+    @pytest.fixture
+    def wildlifenl(self, monkeypatch):
+        rec = SimpleNamespace(calls=[], saved=[], health=[], credential={
+            "token": "tok", "scopes": ["data-system"], "email": "e", "userID": "u",
+        }, fail=None)
+
+        class FakeClient:
+            def __init__(self, token=None):
+                self.token = token
+
+            def _call(self, name, *args):
+                rec.calls.append((name, self.token, *args))
+                if rec.fail:
+                    raise rec.fail
+
+            def request_code(self, email):
+                self._call("request_code", email)
+
+            def authorize(self, email, code):
+                self._call("authorize", email, code)
+                return rec.credential
+
+            def profile(self):
+                self._call("profile")
+                return {}
+
+        async def save(db, kind, project_id, config):
+            rec.saved.append((kind, project_id, config))
+            return SimpleNamespace(
+                config=config, is_enabled=True, health_status=None, last_health_check=None,
+                last_sent_at=None, last_error=None, events_sent=0,
+            )
+
+        async def health(db, integration, error):
+            rec.health.append(error)
+
+        monkeypatch.setattr(integrations, "wildlifenl_client", FakeClient)
+        monkeypatch.setattr(integrations, "save_config", save)
+        monkeypatch.setattr(integrations, "record_health", health)
+        return rec
+
+    @pytest.mark.asyncio
+    async def test_a_code_is_requested_for_the_trimmed_address(self, wildlifenl):
+        await integrations.request_wildlifenl_code(
+            1, integrations.WildlifeNLCodeRequest(email="  peter@example.org "), user=None, db=None,
+        )
+        assert wildlifenl.calls == [("request_code", None, "peter@example.org")]
+
+    @pytest.mark.asyncio
+    async def test_an_address_without_at_is_refused_before_any_call(self, wildlifenl):
+        with pytest.raises(HTTPException) as info:
+            await integrations.request_wildlifenl_code(
+                1, integrations.WildlifeNLCodeRequest(email="peter"), user=None, db=None,
+            )
+        assert info.value.status_code == 400
+        assert wildlifenl.calls == []
+
+    @pytest.mark.asyncio
+    async def test_connecting_saves_the_address_and_the_token(self, wildlifenl):
+        result = await integrations.configure_wildlifenl(
+            1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code=" 123456 "),
+            user=None, db=None,
+        )
+        assert wildlifenl.calls == [("authorize", None, "peter@example.org", "123456")]
+        assert wildlifenl.saved == [
+            ("wildlifenl", 1, {"email": "peter@example.org", "token": "tok"}),
+        ]
+        assert result.is_configured is True
+        assert result.username == "peter@example.org"
+
+    @pytest.mark.asyncio
+    async def test_an_account_without_the_scope_is_refused_and_not_saved(self, wildlifenl):
+        wildlifenl.credential = {"token": "tok", "scopes": ["herd-manager"]}
+        with pytest.raises(HTTPException) as info:
+            await integrations.configure_wildlifenl(
+                1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code="1"),
+                user=None, db=None,
+            )
+        assert info.value.status_code == 400
+        assert "data-system" in info.value.detail
+        assert wildlifenl.saved == []
+
+    @pytest.mark.asyncio
+    async def test_a_wrong_code_gets_a_sentence(self, wildlifenl):
+        wildlifenl.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL returned 401", status=401)
+        with pytest.raises(HTTPException) as info:
+            await integrations.configure_wildlifenl(
+                1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code="1"),
+                user=None, db=None,
+            )
+        assert "did not accept this code" in info.value.detail
+        assert wildlifenl.saved == []
+
+    @pytest.mark.asyncio
+    async def test_the_check_reads_the_profile_and_records_health(self, wildlifenl, monkeypatch):
+        row = SimpleNamespace(config={"email": "e", "token": "tok"})
+
+        async def load(db, kind, project_id):
+            return row
+
+        monkeypatch.setattr(integrations, "load_integration", load)
+        await integrations.check_wildlifenl(1, user=None, db=None)
+        assert wildlifenl.calls == [("profile", "tok")]
+        assert wildlifenl.health == [None]
+
+    @pytest.mark.asyncio
+    async def test_a_refused_login_is_recorded_and_says_connect_again(self, wildlifenl, monkeypatch):
+        async def load(db, kind, project_id):
+            return SimpleNamespace(config={"email": "e", "token": "old"})
+
+        monkeypatch.setattr(integrations, "load_integration", load)
+        wildlifenl.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL returned 401", status=401)
+        with pytest.raises(HTTPException) as info:
+            await integrations.check_wildlifenl(1, user=None, db=None)
+        assert "Connect again" in info.value.detail
+        assert wildlifenl.health == ["WildlifeNL returned 401"]
+
+    @pytest.mark.asyncio
+    async def test_an_unreachable_server_says_so(self, wildlifenl):
+        wildlifenl.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL request failed: down")
+        with pytest.raises(HTTPException) as info:
+            await integrations.request_wildlifenl_code(
+                1, integrations.WildlifeNLCodeRequest(email="peter@example.org"), user=None, db=None,
+            )
+        assert info.value.detail.startswith("Could not reach WildlifeNL.")
+
+    def test_the_status_never_returns_the_token(self):
+        row = SimpleNamespace(
+            config={"email": "peter@example.org", "token": "secret-token"}, is_enabled=True,
+            health_status=None, last_health_check=None, last_sent_at=None, last_error=None,
+            events_sent=0,
+        )
+        dumped = status_of("wildlifenl", row).model_dump_json()
+        assert "secret-token" not in dumped
+        assert "peter@example.org" in dumped

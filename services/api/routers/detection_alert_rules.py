@@ -13,17 +13,19 @@ Every endpoint requires project access on the target project; ownership
 is enforced with 404 (not 403) so rules of other members are not
 enumerable, same convention as the camera alert rules.
 """
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import BaseModel
 
-from shared.models import DetectionAlertRule, Site, User
+from shared.models import DetectionAlertRule, Project, Site, User
+from shared.project_channels import WILDLIFENL, project_channel_of
 from shared.database import get_async_session
 from auth.users import current_verified_user
 from auth.project_access import get_allowed_site_ids
+from utils.taxonomy_lookup import named_labels
 from routers.rule_helpers import (
     VALID_CHANNELS,
     check_project_channel,
@@ -100,6 +102,33 @@ def validate_rule_fields(
         return "rarity_days must be between 1 and 3650"
 
     return None
+
+
+def unnamed_labels(species: Optional[List[str]], named: Dict[str, str]) -> List[str]:
+    """The picked labels without a scientific name, sorted. None (all
+    labels) picks nothing by name, so it has none."""
+    return sorted(set(species or []) - set(named))
+
+
+async def _check_named_species(
+    db: AsyncSession, project_id: int, species: Optional[List[str]], channels: List[str],
+) -> None:
+    """WildlifeNL takes a detection only with a scientific name, so a rule
+    on that channel may not pick a label without one (person, vehicle, a
+    label for a group of taxa). Refused here instead of skipped later, so
+    nobody waits for detections that never arrive."""
+    if project_channel_of(channels) != WILDLIFENL:
+        return
+    project = await db.get(Project, project_id)
+    missing = unnamed_labels(species, await named_labels(db, project))
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "WildlifeNL takes only animals with a scientific name. "
+                f"Remove {', '.join(missing)}"
+            ),
+        )
 
 
 class DetectionRuleResponse(BaseModel):
@@ -237,6 +266,7 @@ async def create_detection_rule(
     if error:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
     await check_project_channel(db, current_user, project_id, request.channels)
+    await _check_named_species(db, project_id, request.species, request.channels)
 
     if request.site_ids is not None:
         await _check_sites_in_project(db, project_id, request.site_ids)
@@ -307,6 +337,7 @@ async def update_detection_rule(
     if error:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
     await check_project_channel(db, current_user, project_id, next_channels, rule.channels)
+    await _check_named_species(db, project_id, next_species, next_channels)
 
     if next_site_ids is not None and next_site_ids != rule.site_ids:
         await _check_sites_in_project(db, project_id, next_site_ids)

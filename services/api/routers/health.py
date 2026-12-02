@@ -27,6 +27,7 @@ from shared.queue import (
     QUEUE_NOTIFICATION_TELEGRAM,
     QUEUE_NOTIFICATION_EARTHRANGER,
     QUEUE_NOTIFICATION_SENSINGCLUES,
+    QUEUE_NOTIFICATION_WILDLIFENL,
     HEARTBEAT_KEY_INGESTION,
     HEARTBEAT_KEY_DETECTION,
     HEARTBEAT_KEY_CLASSIFICATION,
@@ -37,6 +38,7 @@ from shared.queue import (
     HEARTBEAT_KEY_NOTIFICATIONS_TELEGRAM,
     HEARTBEAT_KEY_NOTIFICATIONS_EARTHRANGER,
     HEARTBEAT_KEY_NOTIFICATIONS_SENSINGCLUES,
+    HEARTBEAT_KEY_NOTIFICATIONS_WILDLIFENL,
     HEARTBEAT_STALE_AFTER_MINUTES,
     parse_heartbeat,
 )
@@ -391,6 +393,7 @@ async def collect_services_health(db: AsyncSession) -> List[ServiceStatus]:
     services.append(check_heartbeat("notifications-telegram", HEARTBEAT_KEY_NOTIFICATIONS_TELEGRAM, QUEUE_NOTIFICATION_TELEGRAM))
     services.append(check_heartbeat("notifications-earthranger", HEARTBEAT_KEY_NOTIFICATIONS_EARTHRANGER, QUEUE_NOTIFICATION_EARTHRANGER))
     services.append(check_heartbeat("notifications-sensingclues", HEARTBEAT_KEY_NOTIFICATIONS_SENSINGCLUES, QUEUE_NOTIFICATION_SENSINGCLUES))
+    services.append(check_heartbeat("notifications-wildlifenl", HEARTBEAT_KEY_NOTIFICATIONS_WILDLIFENL, QUEUE_NOTIFICATION_WILDLIFENL))
     services.append(check_cold_tier_watchdog())
     services.append(check_backup())
     return services

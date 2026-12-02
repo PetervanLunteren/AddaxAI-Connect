@@ -43,6 +43,8 @@ jobs:
             reqs: -r services/notifications-earthranger/requirements.txt
           - dir: tests/notifications_sensingclues
             reqs: -r services/notifications-sensingclues/requirements.txt
+          - dir: tests/notifications_wildlifenl
+            reqs: -r services/notifications-wildlifenl/requirements.txt
           # The shared package itself, no service. Pillow comes with it, for
           # shared/privacy.py, which draws the placeholder.
           - dir: tests/shared

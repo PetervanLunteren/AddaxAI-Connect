@@ -71,6 +71,9 @@ class TestChannels:
         assert check(channels=["earthranger"]) is None
         assert check(channels=["sensingclues"]) is None
 
+    def test_detection_only_channel_rejected(self):
+        assert check(channels=["wildlifenl"]) is not None
+
     def test_empty_rejected(self):
         assert check(channels=[]) is not None
 

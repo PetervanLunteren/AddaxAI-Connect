@@ -12,14 +12,22 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.models import Project, ProjectIntegration, User
-from shared.project_channels import LABELS, PROJECT_CHANNELS, project_channel_of
+from shared.project_channels import (
+    DETECTION_ONLY_CHANNELS,
+    LABELS,
+    PROJECT_CHANNELS,
+    project_channel_of,
+)
 from auth.permissions import can_access_project, can_admin_project
 
 # Delivery channels a rule may name. Email and Telegram reach the rule's
-# creator; a project channel (EarthRanger, Sensing Clues) reaches the
-# project's integration and is therefore a project-level choice (see
-# check_project_channel).
+# creator; a project channel (EarthRanger, Sensing Clues, WildlifeNL)
+# reaches the project's integration and is therefore a project-level choice
+# (see check_project_channel).
 VALID_CHANNELS = {"email", "telegram"} | set(PROJECT_CHANNELS)
+# Camera condition and theft watch rules are about a camera, not an animal,
+# so a detection-only channel cannot carry them.
+DEVICE_RULE_CHANNELS = VALID_CHANNELS - DETECTION_ONLY_CHANNELS
 
 
 async def require_project_access(

@@ -2,9 +2,9 @@
 The project channels' delivery side, shared by every rule type.
 
 Email and Telegram reach the rule's creator. A project channel reaches the
-project's integration, an EarthRanger site through Gundi or a Sensing
-Clues group through Central, so it is keyed on the project's integration
-row, not on the user. Each notify function gathers the facts of the alert
+project's integration, an EarthRanger site through Gundi, a Sensing Clues
+group through Central or WildlifeNL, so it is keyed on the project's
+integration row, not on the user. Each notify function gathers the facts of the alert
 and hands them here; this module builds the vendor payload, writes the
 notification log row and queues the message for the kind's delivery
 worker, which posts it and attaches the image.
@@ -24,12 +24,14 @@ from shared.config import get_settings
 from shared.earthranger import build_camera_event, build_detection_event
 from shared.logger import get_logger
 from shared.models import ProjectIntegration, TaxonomyMapping
-from shared.project_channels import EARTHRANGER, SENSINGCLUES, project_channel_of  # noqa: F401  (re-exported)
+from shared.project_channels import EARTHRANGER, SENSINGCLUES, WILDLIFENL, project_channel_of  # noqa: F401  (re-exported)
 from shared.queue import (
     RedisQueue,
     QUEUE_NOTIFICATION_EARTHRANGER,
     QUEUE_NOTIFICATION_SENSINGCLUES,
+    QUEUE_NOTIFICATION_WILDLIFENL,
 )
+from shared import wildlifenl
 from shared.taxonomy import scientific_names
 from shared.sensingclues import (
     build_camera_observation,
@@ -45,6 +47,7 @@ settings = get_settings()
 QUEUES = {
     EARTHRANGER: QUEUE_NOTIFICATION_EARTHRANGER,
     SENSINGCLUES: QUEUE_NOTIFICATION_SENSINGCLUES,
+    WILDLIFENL: QUEUE_NOTIFICATION_WILDLIFENL,
 }
 
 _queues: Dict[str, RedisQueue] = {}
@@ -142,12 +145,25 @@ def build_detection_payload(
             classifier=get_model(classification_model).name,
             **facts,
         )
+    if kind == WILDLIFENL:
+        # Facts only: no photo and no link go to WildlifeNL
+        return wildlifenl.build_detection(
+            device_id=facts["device_id"],
+            captured_at=facts["captured_at"],
+            tz=facts["tz"],
+            lat=facts["lat"],
+            lon=facts["lon"],
+            scientific_name=facts["scientific_name"],
+            count=facts["count"],
+            confidence=facts["confidence"],
+        )
     raise KeyError(kind)
 
 
 def build_camera_payload(kind: str, facts: Dict[str, Any]) -> Dict[str, Any]:
     """The kind's camera alert payload (camera condition and theft watch
-    alike) from one set of facts."""
+    alike) from one set of facts. A detection-only kind has none; the API
+    refuses it on these rules, so reaching here with one is a KeyError."""
     if kind == EARTHRANGER:
         return build_camera_event(**facts)
     if kind == SENSINGCLUES:

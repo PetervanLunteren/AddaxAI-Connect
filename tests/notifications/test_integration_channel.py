@@ -94,6 +94,7 @@ class TestQueueEvent:
         assert ic.QUEUES == {
             "earthranger": "notification-earthranger",
             "sensingclues": "notification-sensingclues",
+            "wildlifenl": "notification-wildlifenl",
         }
 
 
@@ -125,6 +126,9 @@ class TestBuildPayloads:
         assert len(observation["id"]) == 32
         with pytest.raises(KeyError):
             ic.build_camera_payload("sms", facts)
+        # WildlifeNL takes detections only, so it has no camera payload
+        with pytest.raises(KeyError):
+            ic.build_camera_payload("wildlifenl", facts)
 
     def test_detection_payload_names_the_classifier(self):
         facts = dict(
@@ -135,6 +139,28 @@ class TestBuildPayloads:
         assert ic.build_detection_payload("sensingclues", facts, "SPECIESNET-v4-0-1-A-v1")["classifier"] == "SpeciesNet v4.0.1"
         assert ic.build_detection_payload("sensingclues", facts, "EUR-DF-v1-4")["classifier"] == "DeepFaune v1.4"
         assert ic.build_detection_payload("earthranger", facts, "EUR-DF-v1-4")["event_type"] == "addaxai_connect_detection"
+
+    def test_wildlifenl_gets_the_facts_without_photo_or_link(self):
+        facts = dict(
+            device_id="CAM-1", species="wolf", species_display="Wolf",
+            captured_at=CAPTURED_AT, tz=AMS, lat=1.0, lon=2.0, site_name="Gate",
+            image_url="https://x", count=1, confidence=0.9, scientific_name="Canis lupus",
+        )
+        detection = ic.build_detection_payload("wildlifenl", facts, "EUR-DF-v1-4")
+        assert detection["speciesName"] == "Canis lupus"
+        assert detection["deploymentID"] == "CAM-1"
+        assert "https://x" not in str(detection)
+        assert "Gate" not in str(detection)
+
+    def test_wildlifenl_skips_a_label_without_a_scientific_name(self):
+        facts = dict(
+            device_id="CAM-1", species="person", species_display="Person",
+            captured_at=CAPTURED_AT, tz=AMS, lat=1.0, lon=2.0, site_name="Gate",
+            image_url="https://x", count=1, confidence=0.9, scientific_name=None,
+        )
+        # The coordinator skips the channel on this ValueError and logs why
+        with pytest.raises(ValueError, match="scientific name"):
+            ic.build_detection_payload("wildlifenl", facts, "EUR-DF-v1-4")
 
 
 # ---- detection alerts ----

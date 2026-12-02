@@ -51,3 +51,10 @@ use_gpu: false
 # web interface. Leave the default for production. A dev/test server points at
 # central-test in its own host_vars.
 sensingclues_base_url: "https://central.sensingclues.org/v1/"
+
+# WildlifeNL address, for the optional WildlifeNL integration. One address per
+# server; each project connects its own WildlifeNL account in the web
+# interface. Leave the default for production. A dev/test server, or a server
+# in a WildlifeNL pilot, points at https://test-api-wildlifenl.uu.nl in its own
+# host_vars.
+wildlifenl_base_url: "https://live-api-wildlifenl.uu.nl"

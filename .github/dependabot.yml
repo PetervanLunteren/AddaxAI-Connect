@@ -54,6 +54,7 @@ updates:
       - /services/notifications-telegram
       - /services/notifications-earthranger
       - /services/notifications-sensingclues
+      - /services/notifications-wildlifenl
     schedule:
       interval: weekly
       day: monday

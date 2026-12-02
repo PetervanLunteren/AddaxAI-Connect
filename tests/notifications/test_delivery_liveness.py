@@ -136,6 +136,7 @@ class TestWorkerRegistry:
             "notifications-telegram",
             "notifications-earthranger",
             "notifications-sensingclues",
+            "notifications-wildlifenl",
         }
 
     def test_depth_alert_only_where_a_queue_exists(self):
@@ -148,6 +149,7 @@ class TestWorkerRegistry:
         assert alerting == {
             "notifications-email", "notifications-telegram",
             "notifications-earthranger", "notifications-sensingclues",
+            "notifications-wildlifenl",
         }
 
 
@@ -226,6 +228,7 @@ class TestProbeIsolation:
         assert alerted == [
             "classification", "detection", "ingestion",
             "notifications-earthranger", "notifications-sensingclues", "notifications-telegram",
+            "notifications-wildlifenl",
         ]
         assert "notifications-email" not in fake_client.stored[dl.STATE_REDIS_KEY]
 
@@ -260,6 +263,7 @@ class TestProbeIsolation:
             "image-ingested", "detection-complete",
             "notification-email", "notification-telegram",
             "notification-earthranger", "notification-sensingclues",
+            "notification-wildlifenl",
         }
 
 

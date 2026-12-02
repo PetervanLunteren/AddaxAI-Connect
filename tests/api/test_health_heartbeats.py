@@ -186,6 +186,7 @@ WORKER_ROWS = {
     "notifications-telegram",
     "notifications-earthranger",
     "notifications-sensingclues",
+    "notifications-wildlifenl",
 }
 
 
@@ -234,6 +235,7 @@ class TestServicesEndpoint:
                 "heartbeat:notifications-telegram": fresh,
                 "heartbeat:notifications-earthranger": fresh,
                 "heartbeat:notifications-sensingclues": fresh,
+                "heartbeat:notifications-wildlifenl": fresh,
                 "cold_tier:status": json.dumps({"status": "idle"}),
             },
         )

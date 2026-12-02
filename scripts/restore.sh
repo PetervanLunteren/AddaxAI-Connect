@@ -176,16 +176,16 @@ log "Schema is at HEAD"
 # disaster recovery keeps the config, that server IS the one bot owner.
 #
 # Same for the project integrations (EarthRanger via Gundi, Sensing Clues
-# via Central). A restored database carries every project's Gundi API key
-# and Cluey account, and an alert fired on dev would post to a real ranger
-# map or group. Clearing the rows means dev only holds what someone set up
+# via Central, WildlifeNL). A restored database carries every project's
+# Gundi API key, Cluey account and WildlifeNL token, and an alert fired on
+# dev would post to a real ranger map, group or open data platform. Clearing the rows means dev only holds what someone set up
 # on dev on purpose.
 ENVIRONMENT="$(env_get ENVIRONMENT)"
 if [ "$ENVIRONMENT" = "development" ]; then
   log "Dev server: clearing restored Telegram bot config so it cannot fight the source bot"
   docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
     -c 'DELETE FROM telegram_config;' > /dev/null
-  log "Dev server: clearing restored integration rows (EarthRanger keys, Sensing Clues accounts) so dev cannot post to real destinations"
+  log "Dev server: clearing restored integration rows (EarthRanger keys, Sensing Clues accounts, WildlifeNL logins) so dev cannot post to real destinations"
   docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
     -c 'DELETE FROM project_integrations;' > /dev/null
   # Two-factor login. The authenticator secrets are encrypted with a key

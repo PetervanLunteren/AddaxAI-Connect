@@ -1,5 +1,6 @@
 """
-Project integrations: EarthRanger (via Gundi) and Sensing Clues (via Central).
+Project integrations: EarthRanger (via Gundi), Sensing Clues (via Central)
+and WildlifeNL.
 
 One row per project and kind in project_integrations. The status, get
 and delete endpoints are the same for every kind; configure and test are
@@ -20,6 +21,14 @@ per kind because what is stored and what a test does differ:
   account refused for about a second, which is why it happens while a
   person fills in a form and never on the delivery path; the note in
   shared/sensingclues.py has the measurements.
+- WildlifeNL stores an account's email address and the token WildlifeNL
+  gave it. Their login runs by a code they email: the page asks for a code
+  for the address, the admin types the code in, and saving trades it for
+  the token. The account needs the data-system scope, which the WildlifeNL
+  team grants; saving refuses an account without it. The address is a
+  server setting (config.wildlifenl_base_url). The test only reads the
+  account's profile: a test detection would stay in their open data for
+  good, and could raise an alarm for app users near the project.
 
 Routes are mounted under /api/projects/{project_id}/integrations/{kind}
 and are project admin only.
@@ -41,8 +50,10 @@ from shared.project_channels import (
     EARTHRANGER,
     PROJECT_CHANNELS,
     SENSINGCLUES,
+    WILDLIFENL,
     project_channel_of,
 )
+from shared import wildlifenl
 from shared.sensingclues import (
     SensingCluesError,
     build_test_observation,
@@ -68,7 +79,7 @@ class IntegrationStatus(BaseModel):
     api_key_hint: Optional[str] = None  # earthranger: last characters, to recognise the key
     group_id: Optional[int] = None  # sensingclues: the Cluey group
     group_name: Optional[str] = None  # sensingclues: that group's name, as Cluey gave it
-    username: Optional[str] = None  # sensingclues: the account that posts
+    username: Optional[str] = None  # sensingclues, wildlifenl: the account that posts
     health_status: Optional[str] = None  # healthy | error | None (never tried)
     last_health_check: Optional[datetime] = None
     last_sent_at: Optional[datetime] = None
@@ -105,6 +116,15 @@ class SensingCluesGroup(BaseModel):
 
 class SensingCluesGroupsResponse(BaseModel):
     groups: list[SensingCluesGroup]
+
+
+class WildlifeNLCodeRequest(BaseModel):
+    email: str
+
+
+class WildlifeNLConfigRequest(BaseModel):
+    email: str
+    code: str
 
 
 class TestEventResponse(BaseModel):
@@ -149,13 +169,21 @@ def status_of(kind: str, integration: Optional[ProjectIntegration]) -> Integrati
             api_key_hint=key_hint(config.get("api_key")),
             **recorded,
         )
-    return IntegrationStatus(
-        is_configured=is_configured(config),
-        group_id=config.get("group_id"),
-        group_name=config.get("group_name"),
-        username=config.get("username"),
-        **recorded,
-    )
+    if kind == SENSINGCLUES:
+        return IntegrationStatus(
+            is_configured=is_configured(config),
+            group_id=config.get("group_id"),
+            group_name=config.get("group_name"),
+            username=config.get("username"),
+            **recorded,
+        )
+    if kind == WILDLIFENL:
+        return IntegrationStatus(
+            is_configured=wildlifenl.is_configured(config),
+            username=config.get("email"),
+            **recorded,
+        )
+    raise KeyError(kind)
 
 
 async def load_integration(db: AsyncSession, kind: str, project_id: int) -> Optional[ProjectIntegration]:
@@ -496,3 +524,104 @@ async def send_test_observation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=user_detail(e))
     await record_health(db, integration, None)
     return TestObservationResponse(alert_id=alert_id)
+
+
+# ---- WildlifeNL ----
+
+WILDLIFENL_NOT_SET_UP = "WildlifeNL is not set up for this project"
+WILDLIFENL_NO_SCOPE = (
+    "This WildlifeNL account cannot send detections yet. Ask the WildlifeNL "
+    "team for the data-system permission, then connect again."
+)
+
+
+def wildlifenl_client(token: Optional[str] = None) -> wildlifenl.WildlifeNLClient:
+    return wildlifenl.WildlifeNLClient(get_settings().wildlifenl_base_url, token)
+
+
+def wildlifenl_detail(error: wildlifenl.WildlifeNLError, refused: str) -> str:
+    """What the page shows for a failed call: the step's own sentence when
+    WildlifeNL refused it, the plain reason for anything else."""
+    if error.is_permanent:
+        return refused
+    return f"Could not reach WildlifeNL. {error}"
+
+
+def clean_email(email: str) -> str:
+    email = email.strip()
+    if "@" not in email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Fill in an email address",
+        )
+    return email
+
+
+@router.post("/wildlifenl/code", status_code=status.HTTP_204_NO_CONTENT)
+async def request_wildlifenl_code(
+    project_id: int,
+    request: WildlifeNLCodeRequest,
+    user: User = Depends(require_project_admin_access),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Ask WildlifeNL to email a login code to the address. Nothing is
+    stored; the code comes back with the save below."""
+    try:
+        await asyncio.to_thread(wildlifenl_client().request_code, clean_email(request.email))
+    except wildlifenl.WildlifeNLError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=wildlifenl_detail(e, "WildlifeNL refused this email address. Check it and try again."),
+        )
+
+
+@router.put("/wildlifenl", response_model=IntegrationStatus)
+async def configure_wildlifenl(
+    project_id: int,
+    request: WildlifeNLConfigRequest,
+    user: User = Depends(require_project_admin_access),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Trade the emailed code for a token and save it. Refused when the
+    account lacks the data-system scope, so a connection that cannot send
+    is never stored. Seeds no rule: what goes to an open data platform is
+    picked on purpose."""
+    email = clean_email(request.email)
+    try:
+        credential = await asyncio.to_thread(
+            wildlifenl_client().authorize, email, request.code.strip(),
+        )
+    except wildlifenl.WildlifeNLError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=wildlifenl_detail(e, "WildlifeNL did not accept this code. Check it, or send a new one."),
+        )
+    if wildlifenl.REQUIRED_SCOPE not in (credential.get("scopes") or []):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=WILDLIFENL_NO_SCOPE)
+    integration = await save_config(
+        db, WILDLIFENL, project_id, {"email": email, "token": credential["token"]},
+    )
+    return status_of(WILDLIFENL, integration)
+
+
+@router.post("/wildlifenl/test", status_code=status.HTTP_204_NO_CONTENT)
+async def check_wildlifenl(
+    project_id: int,
+    user: User = Depends(require_project_admin_access),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """Check that WildlifeNL still accepts the saved login, by reading the
+    account's profile, and record the outcome as the connection's health.
+    Posts nothing."""
+    integration = await load_integration(db, WILDLIFENL, project_id)
+    config = (integration.config or {}) if integration else {}
+    if not integration or not wildlifenl.is_configured(config):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=WILDLIFENL_NOT_SET_UP)
+    try:
+        await asyncio.to_thread(wildlifenl_client(config["token"]).profile)
+    except wildlifenl.WildlifeNLError as e:
+        await record_health(db, integration, str(e))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=wildlifenl_detail(e, "WildlifeNL no longer accepts this login. Connect again."),
+        )
+    await record_health(db, integration, None)

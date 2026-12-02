@@ -26,14 +26,13 @@ from sqlalchemy.orm import selectinload, aliased
 from shared.models import (
     User, Image, Camera, Detection, Classification, Project,
     HumanObservation, CameraMaintenanceEvent,
-    ServerSettings, TaxonomyMapping,
+    ServerSettings,
 )
 from shared import effort
 from shared.database import get_async_session
 from shared.storage import StorageClient, BUCKET_THUMBNAILS
 from shared.logger import get_logger
-from shared.classification_models import SPECIESNET, get_model, taxonomy
-from shared.taxonomy import scientific_names
+from shared.classification_models import get_model
 from auth.users import current_verified_user
 from auth.project_access import get_accessible_project_ids, get_allowed_site_ids
 from utils.site_scope import site_image_clause, cameras_current_site_clause
@@ -41,6 +40,7 @@ from shared.classification_threshold import effective_classification_threshold
 from shared.camera_status import camera_status
 from utils.camera_recency import fetch_camera_recency
 from utils.server_time import get_server_timezone
+from utils.taxonomy_lookup import load_taxonomy_lookup
 
 router = APIRouter(prefix="/api/projects/{project_id}/export", tags=["export"])
 logger = get_logger("api.export")
@@ -49,26 +49,6 @@ CAMTRAP_DP_PROFILE = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRA
 DEPLOYMENTS_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRAP_DP_VERSION}/deployments-table-schema.json"
 MEDIA_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRAP_DP_VERSION}/media-table-schema.json"
 OBSERVATIONS_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRAP_DP_VERSION}/observations-table-schema.json"
-
-
-async def load_taxonomy_lookup(db: AsyncSession, project: Project) -> Dict[str, dict]:
-    """Scientific name and rank per label, for the exports.
-
-    A fixed-class model's labels come from its taxonomy.csv in the catalog.
-    A SpeciesNet project's labels are its own, so they come from its
-    taxonomy mapping only (one latin row per label, see shared.taxonomy),
-    with no rank.
-    """
-    if get_model(project.classification_model).kind == SPECIESNET:
-        result = await db.execute(
-            select(TaxonomyMapping.latin, TaxonomyMapping.common)
-            .where(TaxonomyMapping.project_id == project.id)
-        )
-        return {
-            common: {"scientific_name": latin, "taxon_rank": None}
-            for common, latin in scientific_names(result.all()).items()
-        }
-    return taxonomy(project.classification_model)
 
 
 def _parse_timestamp(image: Image, tz: ZoneInfo) -> Optional[datetime]:

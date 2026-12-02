@@ -2,6 +2,8 @@
 import os
 import sys
 
+import pytest
+
 # Add API service to path so we can import the router directly
 _api = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "services", "api"))
 if _api not in sys.path:
@@ -70,6 +72,7 @@ class TestChannels:
         assert check(channels=["email", "telegram"]) is None
         assert check(channels=["earthranger"]) is None
         assert check(channels=["sensingclues"]) is None
+        assert check(channels=["wildlifenl"]) is None
 
     def test_empty_rejected(self):
         assert check(channels=[]) is not None
@@ -137,3 +140,47 @@ class TestEverythingTogether:
             cooldown_minutes=30,
             rarity_days=60,
         ) is None
+
+
+class TestNamedSpecies:
+    """A WildlifeNL rule may pick only labels with a scientific name."""
+
+    def test_unnamed_labels(self):
+        from routers.detection_alert_rules import unnamed_labels
+
+        named = {"wolf": "Canis lupus", "red_deer": "Cervus elaphus"}
+        assert unnamed_labels(["wolf", "red_deer"], named) == []
+        assert unnamed_labels(["wolf", "vehicle", "person"], named) == ["person", "vehicle"]
+        # All labels picks nothing by name; unnamed ones are skipped at send time
+        assert unnamed_labels(None, named) == []
+
+    @pytest.mark.asyncio
+    async def test_only_a_wildlifenl_rule_is_checked(self, monkeypatch):
+        import routers.detection_alert_rules as rules
+
+        async def never(*args):
+            raise AssertionError("looked up names for a rule that does not need them")
+
+        monkeypatch.setattr(rules, "named_labels", never)
+        await rules._check_named_species(None, 1, ["person"], ["email"])
+        await rules._check_named_species(None, 1, ["person"], ["sensingclues"])
+
+    @pytest.mark.asyncio
+    async def test_a_wildlifenl_rule_with_person_is_refused(self, monkeypatch):
+        from types import SimpleNamespace
+        from fastapi import HTTPException
+        import routers.detection_alert_rules as rules
+
+        class Db:
+            async def get(self, model, pk):
+                return SimpleNamespace(id=pk)
+
+        async def names(db, project):
+            return {"wolf": "Canis lupus"}
+
+        monkeypatch.setattr(rules, "named_labels", names)
+        with pytest.raises(HTTPException) as info:
+            await rules._check_named_species(Db(), 1, ["wolf", "person"], ["wildlifenl"])
+        assert info.value.status_code == 400
+        assert "scientific name" in info.value.detail and "person" in info.value.detail
+        await rules._check_named_species(Db(), 1, ["wolf"], ["wildlifenl"])

@@ -26,7 +26,7 @@ from shared.database import get_async_session
 from auth.users import current_verified_user
 from auth.project_access import get_allowed_site_ids
 from routers.rule_helpers import (
-    VALID_CHANNELS,
+    DEVICE_RULE_CHANNELS,
     check_project_channel,
     list_rule_rows,
     load_rule_row,
@@ -70,7 +70,7 @@ def validate_rule_fields(
         return "at least one channel is required"
     if len(channels) != len(set(channels)):
         return "channels must not repeat"
-    invalid = set(channels) - VALID_CHANNELS
+    invalid = set(channels) - DEVICE_RULE_CHANNELS
     if invalid:
         return f"unknown channels {', '.join(sorted(invalid))}"
 

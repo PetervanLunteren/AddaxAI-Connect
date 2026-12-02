@@ -208,6 +208,7 @@ PROVIDED_BY = {
     'notifications-telegram': ['notifications-telegram'],
     'notifications-earthranger': ['notifications-earthranger'],
     'notifications-sensingclues': ['notifications-sensingclues'],
+    'notifications-wildlifenl': ['notifications-wildlifenl'],
     'cold-tier-watchdog': ['minio-tier-watchdog'],
 }
 
