@@ -2328,90 +2328,14 @@ async def get_detection_count(
     accessible_project_ids = narrow_to_project(accessible_project_ids, project_id)
     site_id_list = await _scoped_site_ids(current_user, project_id, db, site_ids)
 
-    # Verified: human observations grouped by species (threshold doesn't apply)
-    verified_query = (
-        select(
-            HumanObservation.species.label('species'),
-            func.sum(HumanObservation.count).label('count'),
-        )
-        .join(Image, HumanObservation.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Image.is_verified == True,
-                Camera.project_id.in_(accessible_project_ids),
-            )
-        )
-        .group_by(HumanObservation.species)
+    counts = await get_preferred_species_counts(
+        db=db,
+        project_ids=accessible_project_ids,
+        site_ids=site_id_list,
+        detection_threshold=threshold,
     )
-
-    # Unverified: AI classifications above threshold, grouped by species.
-    # The Project join is needed so classification_passes_threshold() can read
-    # the per-species classification_thresholds dict.
-    unverified_query = (
-        select(
-            Classification.species.label('species'),
-            func.count(Classification.id).label('count'),
-        )
-        .join(Detection, Classification.detection_id == Detection.id)
-        .join(Image, Detection.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .join(Project, Camera.project_id == Project.id)
-        .where(
-            and_(
-                Image.is_verified == False,
-                Camera.project_id.in_(accessible_project_ids),
-                Detection.confidence >= threshold,
-                classification_passes_threshold(),
-            )
-        )
-        .group_by(Classification.species)
-    )
-
-    # Person/vehicle: detections above threshold, grouped by category
-    pv_query = (
-        select(
-            Detection.category.label('species'),
-            func.count(Detection.id).label('count'),
-        )
-        .join(Image, Detection.image_id == Image.id)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            and_(
-                Image.is_verified == False,
-                Camera.project_id.in_(accessible_project_ids),
-                Detection.category.in_(['person', 'vehicle']),
-                Detection.confidence >= threshold,
-            )
-        )
-        .group_by(Detection.category)
-    )
-
-    # Restricted viewers only count images at their sites
-    if site_id_list:
-        scope_clause = _site_image_condition(site_id_list)
-        verified_query = verified_query.where(scope_clause)
-        unverified_query = unverified_query.where(scope_clause)
-        pv_query = pv_query.where(scope_clause)
-
-    # Combine and sum per species
-    from sqlalchemy import union_all
-    combined = union_all(verified_query, unverified_query, pv_query).subquery()
-    final_query = (
-        select(
-            combined.c.species,
-            func.sum(combined.c.count).label('total_count'),
-        )
-        .group_by(combined.c.species)
-        .order_by(func.sum(combined.c.count).desc())
-    )
-
-    result = await db.execute(final_query)
-    rows = result.all()
-
     species_list = [
-        DetectionCountSpecies(species=row.species, count=int(row.total_count))
-        for row in rows
+        DetectionCountSpecies(species=c['species'], count=c['count']) for c in counts
     ]
     total = sum(s.count for s in species_list)
 

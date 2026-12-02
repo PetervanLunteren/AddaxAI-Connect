@@ -210,6 +210,27 @@ def make_observation(image_uuid: str, user_id: int, species: str = "fox", count:
     )
 
 
+def make_detection(image_uuid: str, category: str = "animal", confidence: float = 0.9,
+                   species: Optional[str] = None, species_confidence: float = 0.9) -> None:
+    """The AI found a box on the photo. An animal box gets a species when
+    one is given; person and vehicle boxes have none."""
+    detection_id = execute(
+        """INSERT INTO detections (image_id, category, bbox, confidence)
+           SELECT id, :c, '{}', :conf FROM images WHERE uuid = :u RETURNING id""",
+        c=category, conf=confidence, u=image_uuid,
+    )
+    if species:
+        execute(
+            "INSERT INTO classifications (detection_id, species, confidence) VALUES (:d, :s, :c)",
+            d=detection_id, s=species, c=species_confidence,
+        )
+
+
+def hide(image_uuid: str) -> None:
+    """A project admin hid the photo in Curation."""
+    execute("UPDATE images SET is_hidden = true WHERE uuid = :u", u=image_uuid)
+
+
 def deployments(camera_id: int) -> list:
     """The camera's deployments in time order, with the pin as lat and lon.
     Numbers are given once and never reshuffled, so after an old SD card
