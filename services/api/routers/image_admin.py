@@ -5,7 +5,7 @@ Allows project admins to manage images: hide from analysis, restore hidden image
 permanently delete images and their associated data, or download them as a zip.
 """
 from typing import Iterator, List, Optional, Tuple
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import asyncio
 import json
 import os
@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_, desc, asc, update, delete as sql_delete, cast, Float
+from sqlalchemy import select, func, and_, desc, asc, update, delete as sql_delete, Float
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
@@ -25,11 +25,18 @@ from shared.database import AsyncSessionLocal, get_async_session
 from shared.storage import StorageClient, StorageObjectNotFound, BUCKET_RAW_IMAGES, BUCKET_CROPS, BUCKET_THUMBNAILS
 from shared.privacy import replace_with_placeholder, shown_categories
 from shared.logger import get_logger
-from shared.classification_threshold import classification_passes_threshold
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from routers.images import blur_regions_for_images, needs_full_blur, removed_suffix
 from utils.deployment_edits import rebuild, site_is_used
+from utils.image_filters import (
+    confidence_range_clauses,
+    date_range_clauses,
+    flag_clauses,
+    label_clause,
+    parse_labels,
+    site_tags_clause,
+)
 from utils.site_scope import image_site_filter
 from utils.image_processing import apply_privacy_blur, blur_whole_image
 from utils.redis_client import redis_client
@@ -203,7 +210,12 @@ async def _build_filter_clauses(
     min_classification_confidence: Optional[float] = None,
     max_classification_confidence: Optional[float] = None,
 ) -> list:
-    """Build the SQLAlchemy filter clauses for curation list and bulk actions."""
+    """Build the SQLAlchemy filter clauses for curation list and bulk actions.
+
+    The filters Curation shares with the Images page come from
+    utils/image_filters.py. The query that uses the clauses joins Camera
+    and Project, the label and confidence clauses read the thresholds.
+    """
     filters = [
         Camera.project_id == project_id,
         Image.status == "classified",
@@ -233,171 +245,19 @@ async def _build_filter_clauses(
     if site_clause is not None:
         filters.append(site_clause)
 
-    if hidden is not None:
-        if hidden.lower() == "true":
-            filters.append(Image.is_hidden == True)
-        elif hidden.lower() == "false":
-            filters.append(Image.is_hidden == False)
-
-    if verified is not None:
-        if verified.lower() == "true":
-            filters.append(Image.is_verified == True)
-        elif verified.lower() == "false":
-            filters.append(Image.is_verified == False)
-
-    if liked is not None:
-        if liked.lower() == "true":
-            filters.append(Image.is_liked == True)
-        elif liked.lower() == "false":
-            filters.append(Image.is_liked == False)
-
-    if needs_review is not None:
-        if needs_review.lower() == "true":
-            filters.append(Image.needs_review == True)
-        elif needs_review.lower() == "false":
-            filters.append(Image.needs_review == False)
-
-    if start_date:
-        try:
-            start_dt = datetime.fromisoformat(start_date)
-            filters.append(Image.captured_at >= start_dt)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid start_date format")
-
-    if end_date:
-        try:
-            # A date-only input includes the entire end day; see images.py
-            # for the rationale. Datetime input is taken literally.
-            if len(end_date) == 10:
-                end_dt = datetime.fromisoformat(end_date) + timedelta(days=1)
-                filters.append(Image.captured_at < end_dt)
-            else:
-                end_dt = datetime.fromisoformat(end_date)
-                filters.append(Image.captured_at <= end_dt)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid end_date format")
+    filters.extend(flag_clauses(verified=verified, liked=liked, needs_review=needs_review, hidden=hidden))
+    filters.extend(date_range_clauses(start_date, end_date))
 
     if search:
         filters.append(Image.filename.ilike(f"%{search}%"))
 
-    if tags:
-        from sqlalchemy.dialects.postgresql import JSONB, ARRAY, TEXT as PG_TEXT
-        tag_list = [t.strip().lower() for t in tags.split(',') if t.strip()]
-        if tag_list:
-            # Tags describe the place, so they live on the Site. An image matches
-            # when its deployment's site carries any of the given tags.
-            filters.append(
-                Image.deployment_id.in_(
-                    select(Deployment.id)
-                    .join(Site, Deployment.site_id == Site.id)
-                    .where(
-                        Site.tags.isnot(None),
-                        cast(Site.tags, JSONB).has_any(cast(tag_list, ARRAY(PG_TEXT))),
-                    )
-                )
-            )
-
-    if species:
-        species_list = [s.strip() for s in species.split(',') if s.strip()]
-        if species_list:
-            filters.append(
-                or_(
-                    Image.id.in_(
-                        select(Detection.image_id)
-                        .join(Classification)
-                        .where(Classification.species.in_(species_list))
-                        .distinct()
-                    ),
-                    # person and vehicle are detector categories with no
-                    # classification row. The species dropdown offers them,
-                    # and the Images page matches them the same way: at or
-                    # above the project threshold, so a sub-threshold box
-                    # cannot pull a photo into a bulk action.
-                    Image.id.in_(
-                        select(Detection.image_id)
-                        .join(Image, Detection.image_id == Image.id)
-                        .join(Camera, Image.camera_id == Camera.id)
-                        .join(Project, Camera.project_id == Project.id)
-                        .where(
-                            Detection.category.in_(species_list),
-                            Detection.confidence >= Project.detection_threshold,
-                        )
-                        .distinct()
-                    ),
-                    Image.id.in_(
-                        select(HumanObservation.image_id)
-                        .where(HumanObservation.species.in_(species_list))
-                        .distinct()
-                    ),
-                )
-            )
-
-    # Confidence-range filter mirrors the same shape as in images.py:
-    # restrict to AI predictions, exclude verified images once narrowed.
-    det_active = (
-        min_detection_confidence is not None
-        or max_detection_confidence is not None
-    )
-    cls_active = (
-        min_classification_confidence is not None
-        or max_classification_confidence is not None
-    )
-    if det_active or cls_active:
-        filters.append(Image.is_verified == False)
-
-        animal_match = (
-            select(Detection.image_id)
-            .join(Classification, Classification.detection_id == Detection.id)
-            .join(Image, Detection.image_id == Image.id)
-            .join(Camera, Image.camera_id == Camera.id)
-            .join(Project, Camera.project_id == Project.id)
-            .where(
-                Detection.category == "animal",
-                Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
-            )
-        )
-        if min_detection_confidence is not None:
-            animal_match = animal_match.where(
-                Detection.confidence >= min_detection_confidence
-            )
-        if max_detection_confidence is not None:
-            animal_match = animal_match.where(
-                Detection.confidence <= max_detection_confidence
-            )
-        if min_classification_confidence is not None:
-            animal_match = animal_match.where(
-                Classification.confidence >= min_classification_confidence
-            )
-        if max_classification_confidence is not None:
-            animal_match = animal_match.where(
-                Classification.confidence <= max_classification_confidence
-            )
-
-        if cls_active:
-            filters.append(Image.id.in_(animal_match))
-        else:
-            pv_match = (
-                select(Detection.image_id)
-                .join(Image, Detection.image_id == Image.id)
-                .join(Camera, Image.camera_id == Camera.id)
-                .join(Project, Camera.project_id == Project.id)
-                .where(
-                    Detection.category.in_(["person", "vehicle"]),
-                    Detection.confidence >= Project.detection_threshold,
-                )
-            )
-            if min_detection_confidence is not None:
-                pv_match = pv_match.where(
-                    Detection.confidence >= min_detection_confidence
-                )
-            if max_detection_confidence is not None:
-                pv_match = pv_match.where(
-                    Detection.confidence <= max_detection_confidence
-                )
-            filters.append(
-                or_(Image.id.in_(animal_match), Image.id.in_(pv_match))
-            )
+    for clause in (site_tags_clause(tags), label_clause(*parse_labels(species))):
+        if clause is not None:
+            filters.append(clause)
+    filters.extend(confidence_range_clauses(
+        min_detection_confidence, max_detection_confidence,
+        min_classification_confidence, max_classification_confidence,
+    ))
 
     return filters
 
@@ -470,6 +330,7 @@ async def _resolve_target_image_ids(
     result = await db.execute(
         select(Image.id, Image.uuid)
         .join(Camera, Image.camera_id == Camera.id)
+        .join(Project, Camera.project_id == Project.id)
         .where(and_(*clauses))
         .limit(limit)
     )
@@ -540,6 +401,7 @@ async def list_all_images(
     count_query = (
         select(func.count(Image.id))
         .join(Camera, Image.camera_id == Camera.id)
+        .join(Project, Camera.project_id == Project.id)
         .where(and_(*filters))
     )
     total_result = await db.execute(count_query)
@@ -559,6 +421,7 @@ async def list_all_images(
     data_query = (
         select(Image, Camera.device_id.label("camera_name"))
         .join(Camera, Image.camera_id == Camera.id)
+        .join(Project, Camera.project_id == Project.id)
         .where(and_(*filters))
         .order_by(order)
         .offset(offset)

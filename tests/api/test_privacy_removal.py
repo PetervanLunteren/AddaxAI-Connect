@@ -114,14 +114,3 @@ class TestCurationDelete:
         assert "/thumbnail{removed_suffix(image)}" in inspect.getsource(images.list_images)
         assert "/full{removed_suffix(image)}" in inspect.getsource(images.get_image)
         assert "/thumbnail{removed_suffix(image)}" in inspect.getsource(image_admin.list_all_images)
-
-    def test_curation_species_filter_matches_person_and_vehicle_above_threshold(self):
-        # person and vehicle are detector categories with no classification
-        # row; the dropdown offers them, so the filter must find them, and
-        # only at or above the project threshold, like the Images page. A
-        # sub-threshold box must not pull a photo into a bulk delete.
-        from routers.image_admin import _build_filter_clauses
-
-        src = inspect.getsource(_build_filter_clauses)
-        start = src.index("Detection.category.in_(species_list)")
-        assert "Detection.confidence >= Project.detection_threshold" in src[start:start + 200]

@@ -3,7 +3,6 @@ Image endpoints for viewing camera trap images with detections and classificatio
 """
 import asyncio
 from typing import List, Literal, Optional
-from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Response, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_, desc, cast, extract, text
@@ -26,6 +25,14 @@ from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
 from shared.classification_threshold import classification_passes_threshold, effective_classification_threshold
 from shared.independence_filter import NON_WILDLIFE_LABELS
+from utils.image_filters import (
+    confidence_range_clauses,
+    date_range_clauses,
+    flag_clauses,
+    label_clause,
+    parse_labels,
+    site_tags_clause,
+)
 from utils.detection_filtering import (
     has_visible_animal,
     has_visible_person_or_vehicle,
@@ -611,23 +618,10 @@ async def list_images(
     if site_clause is not None:
         filters.append(site_clause)
 
-    # Handle tags filter: an image matches when its deployment's site carries
-    # any of the given tags. Tags describe the place, so they live on the Site;
-    # an image reaches its site through deployment_id (see site_id filter above).
-    if tags:
-        tag_list = [t.strip().lower() for t in tags.split(',') if t.strip()]
-        if tag_list:
-            from sqlalchemy.dialects.postgresql import JSONB, ARRAY, TEXT as PG_TEXT
-            filters.append(
-                Image.deployment_id.in_(
-                    select(Deployment.id)
-                    .join(Site, Deployment.site_id == Site.id)
-                    .where(
-                        Site.tags.isnot(None),
-                        cast(Site.tags, JSONB).has_any(cast(tag_list, ARRAY(PG_TEXT))),
-                    )
-                )
-            )
+    # Site tags, through the photo's deployment.
+    tags_clause = site_tags_clause(tags)
+    if tags_clause is not None:
+        filters.append(tags_clause)
 
     # Image-level tags filter. Same has_any shape as the site tags above,
     # but on the image itself, no deployment join. Input normalized so it
@@ -641,72 +635,18 @@ async def list_images(
                 cast(Image.tags, JSONB).has_any(cast(image_tag_list, ARRAY(PG_TEXT)))
             )
 
-    if start_date:
-        try:
-            start_dt = datetime.fromisoformat(start_date)
-            filters.append(Image.captured_at >= start_dt)
-        except ValueError:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid start_date format. Use ISO format (YYYY-MM-DD)",
-            )
+    filters.extend(date_range_clauses(start_date, end_date))
 
-    if end_date:
-        try:
-            # A date-only input ("2026-01-24") should include the
-            # entire end day. fromisoformat parses it as midnight, so
-            # without this adjustment images captured at 14:28 on the
-            # 24th get excluded. For an explicit datetime input, take
-            # the user at their word.
-            if len(end_date) == 10:
-                end_dt = datetime.fromisoformat(end_date) + timedelta(days=1)
-                filters.append(Image.captured_at < end_dt)
-            else:
-                end_dt = datetime.fromisoformat(end_date)
-                filters.append(Image.captured_at <= end_dt)
-        except ValueError:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid end_date format. Use ISO format (YYYY-MM-DD)",
-            )
-
-    # Handle species/label filter (supports comma-separated values).
-    # "empty" is a special label meaning "no visible detections".
-    species_filter = None
-    has_empty_label = False
-    if species:
-        species_list = [s.strip() for s in species.split(',') if s.strip()]
-        if species_list:
-            has_empty_label = "empty" in species_list
-            species_filter = [s for s in species_list if s != "empty"]
-            if not species_filter:
-                species_filter = None  # only "empty" was selected
+    # Labels, comma-separated. "empty" asks for photos with nothing visible.
+    label_names, has_empty_label = parse_labels(species)
+    species_filter = label_names or None
 
     # The confusion-matrix cell click (human_has / ai_has) only makes sense
     # on verified images, so silently force verified=true when either is set.
     if human_has is not None or ai_has is not None:
         verified = "true"
 
-    # Handle verification status filter
-    if verified is not None:
-        if verified.lower() == "true":
-            filters.append(Image.is_verified == True)
-        elif verified.lower() == "false":
-            filters.append(Image.is_verified == False)
-
-    # Handle liked status filter
-    if liked is not None:
-        if liked.lower() == "true":
-            filters.append(Image.is_liked == True)
-        elif liked.lower() == "false":
-            filters.append(Image.is_liked == False)
-
-    # Handle needs-review status filter
-    if needs_review is not None:
-        if needs_review.lower() == "true":
-            filters.append(Image.needs_review == True)
-        elif needs_review.lower() == "false":
-            filters.append(Image.needs_review == False)
+    filters.extend(flag_clauses(verified=verified, liked=liked, needs_review=needs_review))
 
     # Handle validator filter. Un-verifying keeps verified_by_user_id for
     # audit, so is_verified must be checked too or stale rows would match.
@@ -737,78 +677,11 @@ async def list_images(
     if origin in ("live", "bulk"):
         filters.append(Image.origin == origin)
 
-    # Confidence-range filter. Slider in the UI lets users narrow on
-    # AI detection or classification confidence to find borderline cases.
-    # Verified images are excluded once a range is narrowed because the
-    # human label supersedes the AI confidence the slider targets.
-    det_filter_active = (
-        min_detection_confidence is not None
-        or max_detection_confidence is not None
-    )
-    cls_filter_active = (
-        min_classification_confidence is not None
-        or max_classification_confidence is not None
-    )
-    if det_filter_active or cls_filter_active:
-        filters.append(Image.is_verified == False)
-
-        animal_match = (
-            select(Detection.image_id)
-            .join(Classification, Classification.detection_id == Detection.id)
-            .join(Image, Detection.image_id == Image.id)
-            .join(Camera, Image.camera_id == Camera.id)
-            .join(Project, Camera.project_id == Project.id)
-            .where(
-                Detection.category == "animal",
-                Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
-            )
-        )
-        if min_detection_confidence is not None:
-            animal_match = animal_match.where(
-                Detection.confidence >= min_detection_confidence
-            )
-        if max_detection_confidence is not None:
-            animal_match = animal_match.where(
-                Detection.confidence <= max_detection_confidence
-            )
-        if min_classification_confidence is not None:
-            animal_match = animal_match.where(
-                Classification.confidence >= min_classification_confidence
-            )
-        if max_classification_confidence is not None:
-            animal_match = animal_match.where(
-                Classification.confidence <= max_classification_confidence
-            )
-
-        if cls_filter_active:
-            # Classification range is narrowed: person/vehicle items have
-            # no classification confidence so they cannot pass.
-            filters.append(Image.id.in_(animal_match))
-        else:
-            # Only detection range is narrowed: include person/vehicle
-            # detections that fall in the range as well.
-            pv_match = (
-                select(Detection.image_id)
-                .join(Image, Detection.image_id == Image.id)
-                .join(Camera, Image.camera_id == Camera.id)
-                .join(Project, Camera.project_id == Project.id)
-                .where(
-                    Detection.category.in_(["person", "vehicle"]),
-                    Detection.confidence >= Project.detection_threshold,
-                )
-            )
-            if min_detection_confidence is not None:
-                pv_match = pv_match.where(
-                    Detection.confidence >= min_detection_confidence
-                )
-            if max_detection_confidence is not None:
-                pv_match = pv_match.where(
-                    Detection.confidence <= max_detection_confidence
-                )
-            filters.append(
-                or_(Image.id.in_(animal_match), Image.id.in_(pv_match))
-            )
+    # Confidence sliders, to find borderline AI predictions.
+    filters.extend(confidence_range_clauses(
+        min_detection_confidence, max_detection_confidence,
+        min_classification_confidence, max_classification_confidence,
+    ))
 
     # One definition of "does this image show anything", shared with the
     # statistics endpoints that ask the same question.
@@ -904,81 +777,8 @@ async def list_images(
         elif ai_has is not None:
             filters.append(Image.id.in_(_ai_predicted(ai_has)))
 
-    # Build label filter condition (reused for both count and data queries).
-    # Handles species, person/vehicle, and the special "empty" label.
-    species_condition = None
-    label_conditions = []
-
-    if species_filter:
-        label_conditions.extend([
-            # Unverified images: match by AI Classification (with thresholds)
-            and_(
-                Image.is_verified == False,
-                Image.id.in_(
-                    select(Image.id)
-                    .join(Detection)
-                    .join(Classification)
-                    .join(Camera, Image.camera_id == Camera.id)
-                    .join(Project, Camera.project_id == Project.id)
-                    .where(
-                        and_(
-                            Classification.species.in_(species_filter),
-                            Detection.confidence >= Project.detection_threshold,
-                            classification_passes_threshold(),
-                        )
-                    )
-                )
-            ),
-            # Verified images: match by HumanObservation species
-            and_(
-                Image.is_verified == True,
-                Image.id.in_(
-                    select(Image.id)
-                    .join(HumanObservation)
-                    .where(HumanObservation.species.in_(species_filter))
-                )
-            ),
-            # Unverified images: match by person/vehicle Detection.category
-            and_(
-                Image.is_verified == False,
-                Image.id.in_(
-                    select(Image.id)
-                    .join(Detection)
-                    .join(Camera, Image.camera_id == Camera.id)
-                    .join(Project, Camera.project_id == Project.id)
-                    .where(
-                        and_(
-                            Detection.category.in_(species_filter),
-                            Detection.category.in_(['person', 'vehicle']),
-                            Detection.confidence >= Project.detection_threshold
-                        )
-                    )
-                )
-            ),
-        ])
-
-    # "Empty" label: images with no visible detections. For unverified
-    # images this means all detections are below threshold; for verified
-    # images it means the human recorded zero observations.
-    if has_empty_label:
-        label_conditions.append(
-            or_(
-                and_(
-                    Image.is_verified == False,
-                    ~visible_pv,
-                    ~visible_animal,
-                ),
-                and_(
-                    Image.is_verified == True,
-                    ~Image.id.in_(
-                        select(HumanObservation.image_id).distinct()
-                    ),
-                ),
-            )
-        )
-
-    if label_conditions:
-        species_condition = or_(*label_conditions)
+    # The label filter, the same for the count and the page.
+    species_condition = label_clause(label_names, has_empty_label)
 
     # Count total (join with Camera for project filtering)
     # Project is joined only so the correlated EXISTS above can read

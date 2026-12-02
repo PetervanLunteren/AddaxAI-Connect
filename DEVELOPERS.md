@@ -299,6 +299,7 @@ addaxai-connect/
 │   │       ├── camera_recency.py      # Per-camera last-capture / last-arrival lookups
 │   │       ├── deployment_edits.py    # Statements and rebuilds for the routers
 │   │       ├── detection_filtering.py # Detection confidence and class filtering
+│   │       ├── image_filters.py       # The filters the Images page and Curation share (dates, flags, tags, confidence, labels)
 │   │       ├── occupancy_model.py     # Naive occupancy estimation
 │   │       ├── taxonomy_lookup.py     # Scientific name per label (exports, rule options, WildlifeNL rule check)
 │   │       ├── preferred_counts.py    # Preferred per-image counts
