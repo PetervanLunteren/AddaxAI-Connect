@@ -1013,6 +1013,12 @@ What the two share:
   project_id, event, attachment_minio_path}` on the kind's queue. The three
   alert modules have one project-channel block each. A payload without
   coordinates is skipped, nobody can act on it.
+- Every integration page is the shared `IntegrationPage`
+  (`services/frontend/src/components/IntegrationPage.tsx`): header, about
+  box, connection row, rule rows and sheets, disconnect. A page passes its
+  texts and its connect form. The rule types a channel offers are the keys
+  of its entry in `PROJECT_SHEET_COPY` (`src/utils/channels.ts`), which also
+  holds the sheet headers and the row copy.
 - Each kind has its own delivery worker with its own queue, heartbeat,
   health row and liveness alert, shaped like the email and Telegram
   workers: no retry, a failed send is logged with the reason and dropped.

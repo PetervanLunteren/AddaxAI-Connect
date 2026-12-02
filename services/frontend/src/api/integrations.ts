@@ -9,6 +9,7 @@
  * for Sensing Clues the address, the username and the group.
  */
 import apiClient from './client';
+import type { ProjectChannel } from '../utils/channels';
 
 export interface IntegrationStatus {
   is_configured: boolean;
@@ -43,35 +44,28 @@ export interface SensingCluesGroup {
 }
 
 export const integrationsApi = {
-  getEarthRanger: async (projectId: number): Promise<IntegrationStatus> => {
+  /** The recorded state of the project's integration of this kind. */
+  status: async (projectId: number, kind: ProjectChannel): Promise<IntegrationStatus> => {
     const response = await apiClient.get<IntegrationStatus>(
-      `/api/projects/${projectId}/integrations/earthranger`,
+      `/api/projects/${projectId}/integrations/${kind}`,
     );
     return response.data;
+  },
+
+  /** Forget the credential. The rules on the channel stay. */
+  remove: async (projectId: number, kind: ProjectChannel): Promise<void> => {
+    await apiClient.delete(`/api/projects/${projectId}/integrations/${kind}`);
+  },
+
+  /** The integration page's test button. The modal only shows success or the error. */
+  test: async (projectId: number, kind: ProjectChannel): Promise<void> => {
+    await apiClient.post(`/api/projects/${projectId}/integrations/${kind}/test`);
   },
 
   configureEarthRanger: async (projectId: number, apiKey: string): Promise<IntegrationStatus> => {
     const response = await apiClient.put<IntegrationStatus>(
       `/api/projects/${projectId}/integrations/earthranger`,
       { api_key: apiKey },
-    );
-    return response.data;
-  },
-
-  removeEarthRanger: async (projectId: number): Promise<void> => {
-    await apiClient.delete(`/api/projects/${projectId}/integrations/earthranger`);
-  },
-
-  testEarthRanger: async (projectId: number): Promise<{ object_id: string }> => {
-    const response = await apiClient.post<{ object_id: string }>(
-      `/api/projects/${projectId}/integrations/earthranger/test`,
-    );
-    return response.data;
-  },
-
-  getSensingClues: async (projectId: number): Promise<IntegrationStatus> => {
-    const response = await apiClient.get<IntegrationStatus>(
-      `/api/projects/${projectId}/integrations/sensingclues`,
     );
     return response.data;
   },
@@ -97,16 +91,5 @@ export const integrationsApi = {
       account,
     );
     return response.data.groups;
-  },
-
-  removeSensingClues: async (projectId: number): Promise<void> => {
-    await apiClient.delete(`/api/projects/${projectId}/integrations/sensingclues`);
-  },
-
-  testSensingClues: async (projectId: number): Promise<{ alert_id: string }> => {
-    const response = await apiClient.post<{ alert_id: string }>(
-      `/api/projects/${projectId}/integrations/sensingclues/test`,
-    );
-    return response.data;
   },
 };

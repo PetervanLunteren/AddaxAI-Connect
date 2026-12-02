@@ -15,7 +15,7 @@ import { Button } from './ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/Dialog';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
-import { channelLabel, PROJECT_SHEET_COPY, type ProjectChannel } from '../utils/channels';
+import { channelLabel, sheetCopy, type ProjectChannel } from '../utils/channels';
 import { useToast } from './ui/Toaster';
 import { normalizeLabel } from '../utils/labels';
 import {
@@ -35,7 +35,7 @@ interface DetectionAlertRulesSheetProps {
   defaultCooldownMinutes: number;
   // Set to list and edit the project's rules on one integration channel
   // instead of your own; the dialog then locks the channel and hides the
-  // picker. The header copy comes from PROJECT_SHEET_COPY.
+  // picker. The header copy comes from sheetCopy.
   channel?: ProjectChannel;
 }
 
@@ -154,11 +154,11 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
         <SheetContent>
           <SheetHeader>
             <SheetTitle>
-              {channel ? PROJECT_SHEET_COPY[channel].detection.title : 'Real-time detection alerts'}
+              {channel ? sheetCopy(channel, 'detection').title : 'Real-time detection alerts'}
             </SheetTitle>
             <SheetDescription>
               {channel
-                ? PROJECT_SHEET_COPY[channel].detection.description
+                ? sheetCopy(channel, 'detection').description
                 : 'Get an instant email or Telegram message with a photo when one of your selected labels is detected. Each rule can be narrowed by site, time of day, or group size, quieted with a cooldown, or limited to species that return after a long absence. Only you receive your alerts.'}
             </SheetDescription>
           </SheetHeader>

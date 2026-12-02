@@ -54,7 +54,7 @@ export interface ConnectionField {
   status?: React.ReactNode;
 }
 
-interface ConnectionRowProps {
+export interface ConnectionRowProps {
   title: string;
   isConfigured: boolean;
   /** Status pill shown when configured. */
