@@ -360,6 +360,7 @@ def _build_observations_csv(
                 "media",
                 "blank",
                 "", "",  # scientificName, count
+                "", "", "",  # sex, lifeStage, behavior
                 blank_method, "", "",  # classificationMethod, classifiedBy, classificationProbability
                 "", "", "", "",  # bbox
                 blank_comments,
