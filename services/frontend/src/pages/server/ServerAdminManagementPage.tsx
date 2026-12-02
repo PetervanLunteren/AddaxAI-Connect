@@ -64,10 +64,12 @@ export const ServerAdminManagementPage: React.FC = () => {
   const addServerAdminMutation = useMutation({
     mutationFn: (data: { email: string }) =>
       adminApi.addServerAdmin(data),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setShowAddModal(false);
       setAddEmail('');
+      // The admin is added or invited either way. Red when no email left.
+      (data.email_sent ? toast.success : toast.error)(data.message);
     },
     onError: (error: any) => {
       toast.error(`Failed to add server admin: ${error.response?.data?.detail || 'Unknown error'}`);

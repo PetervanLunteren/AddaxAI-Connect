@@ -445,6 +445,7 @@ export interface AddServerAdminRequest {
 export interface AddServerAdminResponse {
   email: string;
   was_promoted: boolean;  // True if existing user promoted, False if new invitation created
+  email_sent: boolean;  // false when the email to this address did not leave
   message: string;
 }
 
@@ -464,6 +465,7 @@ export interface AddProjectUserByEmailResponse {
   email: string;
   role: string;
   was_invited: boolean;  // true if invitation created, false if existing user added
+  email_sent: boolean;  // false when the email to this address did not leave
   message: string;
 }
 

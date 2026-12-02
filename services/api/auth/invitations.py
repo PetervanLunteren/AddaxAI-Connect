@@ -37,3 +37,21 @@ def create_invitation(
     )
     db.add(invitation)
     return invitation
+
+
+def invitation_message(email: str, email_sent: bool) -> str:
+    """What the admin reads after inviting an address."""
+    if email_sent:
+        return f"Invitation sent to {email}."
+    return (
+        "Invitation created, but the email could not be sent. "
+        "Cancel the invitation and add the address again to send it once more."
+    )
+
+
+def told_by_email_message(done: str, email_sent: bool) -> str:
+    """What the admin reads after a change to an existing user, who gets an
+    email about it. `done` is the change without a full stop."""
+    if email_sent:
+        return f"{done}."
+    return f"{done}, but the email to tell them could not be sent."

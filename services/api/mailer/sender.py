@@ -8,7 +8,7 @@ import aiosmtplib
 from email.message import EmailMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from typing import List, Optional
+from typing import Any, Awaitable, Callable, List, Optional
 
 from shared.config import get_settings
 from shared.logger import get_logger
@@ -75,7 +75,7 @@ class EmailSender:
         subject: str,
         body_text: str,
         body_html: Optional[str] = None,
-    ) -> None:
+    ) -> bool:
         """
         Send email via SMTP.
 
@@ -84,6 +84,11 @@ class EmailSender:
             subject: Email subject line
             body_text: Email body (plain text)
             body_html: Email body (HTML, optional)
+
+        Returns:
+            True when the email left. False when a development server
+            blocked the address, so nothing was sent. Every send_* method
+            below passes this on.
 
         Raises:
             aiosmtplib.SMTPException: If email sending fails
@@ -104,7 +109,7 @@ class EmailSender:
                 subject=subject,
                 reason=reason,
             )
-            return
+            return False
 
         logger.info(
             "Attempting to send email",
@@ -146,6 +151,7 @@ class EmailSender:
                 to_email=to_email,
                 subject=subject,
             )
+            return True
 
         except Exception as e:
             logger.error(
@@ -162,7 +168,7 @@ class EmailSender:
         self,
         email: str,
         token: str,
-    ) -> None:
+    ) -> bool:
         """
         Send email verification link.
 
@@ -182,13 +188,13 @@ class EmailSender:
         )
 
         subject = "AddaxAI Connect - Verify Your Email"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
     async def send_password_reset_email(
         self,
         email: str,
         token: str,
-    ) -> None:
+    ) -> bool:
         """
         Send password reset link.
 
@@ -214,7 +220,7 @@ class EmailSender:
         )
 
         subject = "AddaxAI Connect - Password Reset"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Password reset email sent",
@@ -230,7 +236,7 @@ class EmailSender:
         inviter_name: str,
         inviter_email: str,
         restricted_site_names: Optional[List[str]] = None,
-    ) -> None:
+    ) -> bool:
         """
         Send project invitation email with secure token.
 
@@ -272,7 +278,7 @@ class EmailSender:
         )
 
         subject = f"You've been invited to join {project_name} on AddaxAI Connect"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Invitation email sent",
@@ -288,7 +294,7 @@ class EmailSender:
         inviter_name: str,
         inviter_email: str,
         restricted_site_names: Optional[List[str]] = None,
-    ) -> None:
+    ) -> bool:
         """
         Send project assignment notification to existing user.
 
@@ -327,7 +333,7 @@ class EmailSender:
         )
 
         subject = f"You've been added to {project_name} on AddaxAI Connect"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Project assignment email sent",
@@ -339,7 +345,7 @@ class EmailSender:
         self,
         email: str,
         promoter_email: str,
-    ) -> None:
+    ) -> bool:
         """
         Send server admin promotion notification to existing user.
 
@@ -365,14 +371,14 @@ class EmailSender:
         )
 
         subject = "You've been promoted to Server Admin on AddaxAI Connect"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Server admin promotion email sent",
             email=email,
         )
 
-    async def send_two_factor_notice_email(self, email: str, event: str) -> None:
+    async def send_two_factor_notice_email(self, email: str, event: str) -> bool:
         """
         Tell a user that the two-factor login of their account changed.
 
@@ -395,7 +401,7 @@ class EmailSender:
             login_url=self.settings.app_url("/login"),
         )
 
-        await self.send_email(
+        return await self.send_email(
             email, f"{heading} for your AddaxAI Connect account", text_content, html_content,
         )
 
@@ -406,7 +412,7 @@ class EmailSender:
         email: str,
         token: str,
         inviter_email: str,
-    ) -> None:
+    ) -> bool:
         """
         Send server admin invitation email with secure token.
 
@@ -435,7 +441,7 @@ class EmailSender:
         )
 
         subject = "You've been invited as Server Admin on AddaxAI Connect"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Server admin invitation email sent",
@@ -449,7 +455,7 @@ class EmailSender:
         old_role: str,
         new_role: str,
         changer_email: str,
-    ) -> None:
+    ) -> bool:
         """
         Send project role change notification to user.
 
@@ -488,7 +494,7 @@ class EmailSender:
         )
 
         subject = f"Your role in {project_name} has been updated"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
             "Role change email sent",
@@ -501,7 +507,7 @@ class EmailSender:
         email: str,
         project_id: int,
         context: dict,
-    ) -> None:
+    ) -> bool:
         """
         Send one email listing the service tasks just assigned to a user.
 
@@ -518,7 +524,7 @@ class EmailSender:
             "service_tasks_assigned.html", service_url=service_url, **context
         )
         subject = f"Service tasks for you in {context['project_name']}"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
         logger.info("Service tasks email sent", email=email, project_id=project_id)
 
     async def send_labels_removed_email(
@@ -529,7 +535,7 @@ class EmailSender:
         labels: List[str],
         rules_updated: int,
         rules_deleted: int,
-    ) -> None:
+    ) -> bool:
         """
         Tell a user that labels left a project and what that did to their
         own detection rules and species reports.
@@ -554,7 +560,7 @@ class EmailSender:
             notifications_url=self.settings.app_url(f"/projects/{project_id}/notifications"),
         )
         subject = f"Species labels changed in {project_name}"
-        await self.send_email(email, subject, text_content, html_content)
+        return await self.send_email(email, subject, text_content, html_content)
         logger.info("Labels removed email sent", email=email, project_id=project_id)
 
 
@@ -576,3 +582,27 @@ def get_email_sender() -> EmailSender:
     if _email_sender is None:
         _email_sender = EmailSender()
     return _email_sender
+
+
+async def send_best_effort(
+    send: Callable[[EmailSender], Awaitable[bool]],
+    what: str,
+    **log_context: Any,
+) -> bool:
+    """Send one email that the change around it does not depend on.
+
+    For an email about something that is committed already (an invitation, a
+    membership, a role). A mail problem must not fail that request, so it is
+    logged here and the caller gets False, to tell the user that no email
+    left. False too when a development server blocked the address.
+
+    Args:
+        send: Gets the sender and calls one of its send_* methods
+        what: The email in a few words, for the log line
+        log_context: Extra fields for the log line
+    """
+    try:
+        return await send(get_email_sender())
+    except Exception as e:
+        logger.error(f"Failed to send {what} email", error=str(e), exc_info=True, **log_context)
+        return False

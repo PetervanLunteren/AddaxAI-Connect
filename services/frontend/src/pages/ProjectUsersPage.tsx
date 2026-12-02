@@ -88,12 +88,14 @@ export const ProjectUsersPage: React.FC = () => {
   const addUserByEmailMutation = useMutation({
     mutationFn: ({ email, role, site_ids }: { email: string; role: string; site_ids: number[] | null }) =>
       projectsApi.addUserByEmail(parseInt(projectId!), { email, role, site_ids }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['project-users', projectId] });
       setShowAddUserModal(false);
       setAddUserEmail('');
       setAddUserRole('project-viewer');
       setAddUserSites([]);
+      // The user is added or invited either way. Red when no email left.
+      (data.email_sent ? toast.success : toast.error)(data.message);
     },
     onError: (error: any) => {
       toast.error(`Failed to add user: ${error.response?.data?.detail || 'Unknown error'}`);

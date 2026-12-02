@@ -86,7 +86,7 @@ To invite someone (project admins and server admins only):
 
 1. Open the project, go to Admin tools in the sidebar, then Users
 2. Enter their email address and select a role
-3. They'll receive an invitation email with a registration link
+3. They'll receive an invitation email with a registration link. If the email cannot be sent, the app says so
 
 ![Project users page](https://github.com/user-attachments/assets/dd32c904-b86b-467b-aed4-fffeb5a5c2e0)
 

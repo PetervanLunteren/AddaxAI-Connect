@@ -14,7 +14,7 @@ from shared.database import get_async_session
 from shared.storage import StorageClient, BUCKET_PROJECT_DOCUMENTS
 from shared.logger import get_logger
 from auth.users import current_verified_user
-from auth.invitations import create_invitation
+from auth.invitations import create_invitation, invitation_message, told_by_email_message
 from auth.two_factor_routes import reset_two_factor
 from auth.permissions import (
     Role,
@@ -41,7 +41,7 @@ from routers.cameras import (
     camera_delete_counts,
 )
 from utils.image_processing import delete_project_images
-from mailer.sender import get_email_sender
+from mailer.sender import send_best_effort
 
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
@@ -874,29 +874,18 @@ async def update_project_user_role(
 
     # Send role change email if role actually changed
     if old_role != request.role:
-        try:
-            email_sender = get_email_sender()
-            await email_sender.send_project_role_change_email(
+        await send_best_effort(
+            lambda sender: sender.send_project_role_change_email(
                 email=user.email,
                 project_name=project.name,
                 old_role=old_role,
                 new_role=request.role,
                 changer_email=current_user.email,
-            )
-            logger.info(
-                "Role change email sent successfully",
-                user_email=user.email,
-                project_id=project_id,
-            )
-        except Exception as e:
-            logger.error(
-                "Failed to send role change email",
-                user_email=user.email,
-                project_id=project_id,
-                error=str(e),
-                exc_info=True,
-            )
-            # Don't fail the role update if email fails
+            ),
+            "role change",
+            user_email=user.email,
+            project_id=project_id,
+        )
 
     return {
         "message": f"User {user.email} role in project {project.name} updated from {old_role} to {request.role}",
@@ -1207,7 +1196,8 @@ class AddProjectUserByEmailResponse(BaseModel):
     email: str
     role: str
     was_invited: bool  # True if invitation created, False if existing user added
-    message: str
+    email_sent: bool  # False when the email to this address did not leave
+    message: str  # Shown to the admin as it is
 
 
 @router.post(
@@ -1308,37 +1298,27 @@ async def add_project_user_by_email(
             added_by=current_user.id,
         )
 
-        # Send project assignment email
-        try:
-            email_sender = get_email_sender()
-            await email_sender.send_project_assignment_email(
+        site_names = await _resolve_site_names(db, project_id, data.site_ids)
+        email_sent = await send_best_effort(
+            lambda sender: sender.send_project_assignment_email(
                 email=data.email,
                 project_name=project.name,
                 role=data.role,
                 inviter_name=current_user.email,  # Using email as name for now
                 inviter_email=current_user.email,
-                restricted_site_names=await _resolve_site_names(db, project_id, data.site_ids),
-            )
-            logger.info(
-                "Project assignment email sent successfully",
-                email=data.email,
-                project_id=project_id,
-            )
-        except Exception as e:
-            logger.error(
-                "Failed to send project assignment email",
-                email=data.email,
-                project_id=project_id,
-                error=str(e),
-                exc_info=True,
-            )
-            # Don't fail the assignment if email fails
+                restricted_site_names=site_names,
+            ),
+            "project assignment",
+            email=data.email,
+            project_id=project_id,
+        )
 
         return AddProjectUserByEmailResponse(
             email=data.email,
             role=data.role,
             was_invited=False,
-            message=f"User {data.email} added to project {project.name} as {data.role}"
+            email_sent=email_sent,
+            message=told_by_email_message(f"{data.email} added to the project", email_sent),
         )
 
     else:
@@ -1391,36 +1371,26 @@ async def add_project_user_by_email(
             token_length=len(invite_token)
         )
 
-        # Send invitation email
-        try:
-            email_sender = get_email_sender()
-            await email_sender.send_invitation_email(
+        site_names = await _resolve_site_names(db, project_id, data.site_ids)
+        email_sent = await send_best_effort(
+            lambda sender: sender.send_invitation_email(
                 email=data.email,
                 token=invite_token,
                 project_name=project.name,
                 role=data.role,
                 inviter_name=current_user.email,  # Using email as name for now
                 inviter_email=current_user.email,
-                restricted_site_names=await _resolve_site_names(db, project_id, data.site_ids),
-            )
-            logger.info(
-                "Invitation email sent successfully",
-                email=data.email,
-                project_id=project_id,
-            )
-        except Exception as e:
-            logger.error(
-                "Failed to send invitation email",
-                email=data.email,
-                project_id=project_id,
-                error=str(e),
-                exc_info=True,
-            )
-            # Don't fail the invitation creation if email fails
+                restricted_site_names=site_names,
+            ),
+            "invitation",
+            email=data.email,
+            project_id=project_id,
+        )
 
         return AddProjectUserByEmailResponse(
             email=data.email,
             role=data.role,
             was_invited=True,
-            message=f"Invitation sent to {data.email}. They can register and will be assigned as {data.role} in {project.name}"
+            email_sent=email_sent,
+            message=invitation_message(data.email, email_sent),
         )

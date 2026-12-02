@@ -27,10 +27,10 @@ from shared.config import get_settings
 from shared.logger import get_logger
 from shared.notify_guard import is_development
 from auth.permissions import require_server_admin
-from auth.invitations import create_invitation
+from auth.invitations import create_invitation, invitation_message, told_by_email_message
 from auth.users import current_verified_user
 from auth.two_factor_routes import reset_two_factor
-from mailer.sender import get_email_sender
+from mailer.sender import send_best_effort
 
 settings = get_settings()
 logger = get_logger("api.admin")
@@ -157,7 +157,8 @@ class AddServerAdminResponse(BaseModel):
     """Response for adding server admin"""
     email: str
     was_promoted: bool  # True if existing user promoted, False if new invitation created
-    message: str
+    email_sent: bool  # False when the email to this address did not leave
+    message: str  # Shown to the admin as it is
 
 
 @router.post(
@@ -203,30 +204,20 @@ async def add_server_admin(
         existing_user.is_superuser = True
         await db.commit()
 
-        # Send promotion email
-        try:
-            email_sender = get_email_sender()
-            await email_sender.send_server_admin_promotion_email(
+        email_sent = await send_best_effort(
+            lambda sender: sender.send_server_admin_promotion_email(
                 email=data.email,
                 promoter_email=current_user.email,
-            )
-            logger.info(
-                "Server admin promotion email sent",
-                email=data.email,
-            )
-        except Exception as e:
-            logger.error(
-                "Failed to send server admin promotion email",
-                email=data.email,
-                error=str(e),
-                exc_info=True,
-            )
-            # Don't fail the promotion if email fails
+            ),
+            "server admin promotion",
+            email=data.email,
+        )
 
         return AddServerAdminResponse(
             email=data.email,
             was_promoted=True,
-            message=f"{data.email} has been promoted to server admin."
+            email_sent=email_sent,
+            message=told_by_email_message(f"{data.email} is now a server admin", email_sent),
         )
     else:
         # User doesn't exist - create invitation
@@ -257,31 +248,21 @@ async def add_server_admin(
             token_length=len(invite_token)
         )
 
-        # Send server admin invitation email
-        try:
-            email_sender = get_email_sender()
-            await email_sender.send_server_admin_invitation_email(
+        email_sent = await send_best_effort(
+            lambda sender: sender.send_server_admin_invitation_email(
                 email=data.email,
                 token=invite_token,
                 inviter_email=current_user.email,
-            )
-            logger.info(
-                "Server admin invitation email sent",
-                email=data.email,
-            )
-        except Exception as e:
-            logger.error(
-                "Failed to send server admin invitation email",
-                email=data.email,
-                error=str(e),
-                exc_info=True,
-            )
-            # Don't fail the invitation if email fails
+            ),
+            "server admin invitation",
+            email=data.email,
+        )
 
         return AddServerAdminResponse(
             email=data.email,
             was_promoted=False,
-            message=f"Invitation sent to {data.email}. They can now register as a server admin."
+            email_sent=email_sent,
+            message=invitation_message(data.email, email_sent),
         )
 
 
