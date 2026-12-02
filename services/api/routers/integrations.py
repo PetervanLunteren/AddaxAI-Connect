@@ -540,11 +540,12 @@ def wildlifenl_client(token: Optional[str] = None) -> wildlifenl.WildlifeNLClien
 
 
 def wildlifenl_detail(error: wildlifenl.WildlifeNLError, refused: str) -> str:
-    """What the page shows for a failed call: the step's own sentence when
-    WildlifeNL refused it, WildlifeNL's reason when it failed on its side,
-    and the network error when it could not be reached."""
+    """What the page shows for a failed call, always ending with what
+    WildlifeNL or the network said: the step's own sentence first when
+    WildlifeNL refused it (any 4xx, so no list of codes to keep), a plain
+    lead when it failed on its side or could not be reached."""
     if error.is_permanent:
-        return refused
+        return f"{refused} {error}"
     if error.status is not None:
         return f"WildlifeNL could not handle this right now. {error}"
     return f"Could not reach WildlifeNL. {error}"

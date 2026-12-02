@@ -112,21 +112,23 @@ class WildlifeNLClient:
 
     def authorize(self, email: str, code: str) -> Dict[str, Any]:
         """Trade the emailed code for a credential: token and scopes."""
-        body = self._request("PUT", "/auth/", json={"email": email, "code": code}).json()
+        response = self._request("PUT", "/auth/", json={"email": email, "code": code})
+        body = json_body(response)
         if not isinstance(body, dict) or not body.get("token"):
-            raise WildlifeNLError(f"Unexpected WildlifeNL login response: {body!r}")
+            raise unexpected(response)
         return body
 
     def create_detection(self, payload: Dict[str, Any]) -> str:
-        body = self._request("POST", "/detection/", json=payload).json()
+        response = self._request("POST", "/detection/", json=payload)
+        body = json_body(response)
         if not isinstance(body, dict) or not body.get("ID"):
-            raise WildlifeNLError(f"Unexpected WildlifeNL response: {body!r}")
+            raise unexpected(response)
         return str(body["ID"])
 
     def profile(self) -> Dict[str, Any]:
         """The account's own profile. Read by the connection check: it
         proves the token still works and stores nothing at WildlifeNL."""
-        return self._request("GET", "/profile/me/").json()
+        return json_body(self._request("GET", "/profile/me/"))
 
     def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}
@@ -138,20 +140,42 @@ class WildlifeNLClient:
         except httpx.HTTPError as e:
             raise WildlifeNLError(f"WildlifeNL request failed: {e}") from e
         if response.status_code >= 400:
+            reason = error_detail(response)
             raise WildlifeNLError(
-                f"WildlifeNL returned {response.status_code}: {error_detail(response)}",
+                f"WildlifeNL returned {response.status_code}" + (f": {reason}" if reason else ""),
                 status=response.status_code,
             )
         return response
 
 
+def unexpected(response: httpx.Response) -> WildlifeNLError:
+    """A reply that is not what the API documents, such as a proxy's page
+    instead of JSON. It carries the status, so callers treat it as a failure
+    on WildlifeNL's side and not as a network error. The body is left out:
+    it can be a whole HTML page."""
+    return WildlifeNLError(
+        f"WildlifeNL returned {response.status_code} with an answer Connect cannot read",
+        status=response.status_code,
+    )
+
+
+def json_body(response: httpx.Response) -> Any:
+    """The parsed body, or a WildlifeNLError when it is not JSON. A plain
+    ValueError would slip past every caller: the worker would drop the
+    detection without marking it failed."""
+    try:
+        return response.json()
+    except ValueError as e:
+        raise unexpected(response) from e
+
+
 def error_detail(response: httpx.Response) -> str:
     """The reason in WildlifeNL's error body (RFC 9457 problem JSON, its
-    "detail"), else the start of the raw body."""
+    "detail"). Empty for any other body, which can be a proxy's HTML page."""
     try:
         body = response.json()
     except ValueError:
-        body = None
+        return ""
     if isinstance(body, dict) and body.get("detail"):
         return str(body["detail"])[:300]
-    return response.text[:300]
+    return ""

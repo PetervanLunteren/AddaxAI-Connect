@@ -103,3 +103,22 @@ def test_an_invalid_message_is_dropped(spies, broken):
     worker.process_message(_message(**broken))
     assert FakeClient.instances == []
     assert spies.statuses == []
+
+
+def test_an_unreadable_answer_is_recorded_as_failed(spies, monkeypatch):
+    """The real client against a proxy's page with status 200. Before the
+    client raised its own error here, the plain ValueError slipped past this
+    worker and the log row stayed pending for good."""
+    import httpx
+    from shared.wildlifenl import WildlifeNLClient
+
+    monkeypatch.setattr(worker, "WildlifeNLClient", WildlifeNLClient)
+    monkeypatch.setattr(
+        httpx, "request",
+        lambda *args, **kwargs: httpx.Response(200, text="<!DOCTYPE html><html>proxy</html>"),
+    )
+    worker.process_message(_message())
+    reason = "WildlifeNL returned 200 with an answer Connect cannot read"
+    assert spies.statuses == [(11, "failed", reason)]
+    assert spies.failures == [(3, reason)]
+    assert spies.successes == []

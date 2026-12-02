@@ -562,7 +562,24 @@ class TestWildlifeNL:
                 1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code="1"),
                 user=None, db=None,
             )
-        assert "did not accept this code" in info.value.detail
+        # The step's sentence, then what WildlifeNL said, for any 4xx
+        assert info.value.detail == (
+            "WildlifeNL did not accept this code. Check it, or send a new one. WildlifeNL returned 401"
+        )
+        assert wildlifenl.saved == []
+
+    @pytest.mark.asyncio
+    async def test_an_unreadable_answer_is_their_failure_not_the_network(self, wildlifenl):
+        wildlifenl.fail = integrations.wildlifenl.WildlifeNLError(
+            "WildlifeNL returned 200 with an answer Connect cannot read", status=200,
+        )
+        with pytest.raises(HTTPException) as info:
+            await integrations.configure_wildlifenl(
+                1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code="1"),
+                user=None, db=None,
+            )
+        assert info.value.status_code == 400
+        assert info.value.detail.startswith("WildlifeNL could not handle this right now.")
         assert wildlifenl.saved == []
 
     @pytest.mark.asyncio

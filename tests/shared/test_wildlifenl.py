@@ -117,10 +117,32 @@ class TestClient:
         assert http.calls[0]["method"] == "PUT"
         assert http.calls[0]["json"] == {"email": "e", "code": "123456"}
 
-    def test_authorize_without_a_token_is_an_error(self, monkeypatch):
+    def test_authorize_without_a_token_is_an_error_with_the_status(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(_json(200, {"scopes": []})))
-        with pytest.raises(WildlifeNLError, match="login response"):
+        with pytest.raises(WildlifeNLError, match="cannot read") as info:
             WildlifeNLClient(BASE).authorize("e", "1")
+        # Not a network error (status None) and not a refusal (4xx)
+        assert info.value.status == 200 and not info.value.is_permanent
+
+    @pytest.mark.parametrize("call", [
+        lambda c: c.create_detection({}),
+        lambda c: c.authorize("e", "1"),
+        lambda c: c.profile(),
+    ])
+    def test_a_reply_that_is_not_json_is_a_wildlifenl_error(self, monkeypatch, call):
+        # A proxy's page with status 200. A plain ValueError here would slip
+        # past the worker, which would drop the detection without a trace.
+        page = httpx.Response(200, text="<!DOCTYPE html><html>proxy</html>")
+        monkeypatch.setattr(httpx, "request", FakeHttp(page))
+        with pytest.raises(WildlifeNLError) as info:
+            call(WildlifeNLClient(BASE, "tok"))
+        assert info.value.status == 200
+        assert "html" not in str(info.value).lower()
+
+    def test_a_detection_reply_without_an_id_is_an_error(self, monkeypatch):
+        monkeypatch.setattr(httpx, "request", FakeHttp(_json(200, {"error": "x"})))
+        with pytest.raises(WildlifeNLError, match="cannot read"):
+            WildlifeNLClient(BASE, "tok").create_detection({})
 
     def test_create_detection_posts_with_the_bearer_token(self, monkeypatch):
         http = FakeHttp(_json(200, {"ID": "det-1"}))
@@ -158,10 +180,12 @@ class TestClient:
             "WildlifeNL returned 504: could not send email because the SMTP server is unavailable, please try again"
         )
 
-    def test_a_body_without_detail_is_shown_raw(self, monkeypatch):
-        monkeypatch.setattr(httpx, "request", FakeHttp(httpx.Response(502, text="Bad gateway")))
-        with pytest.raises(WildlifeNLError, match="502: Bad gateway"):
+    def test_an_error_page_shows_the_status_and_not_the_page(self, monkeypatch):
+        page = httpx.Response(502, text="<!DOCTYPE html><html>Bad gateway</html>")
+        monkeypatch.setattr(httpx, "request", FakeHttp(page))
+        with pytest.raises(WildlifeNLError) as info:
             WildlifeNLClient(BASE, "tok").profile()
+        assert str(info.value) == "WildlifeNL returned 502"
 
     def test_a_5xx_is_not_permanent(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(_json(502, {})))
