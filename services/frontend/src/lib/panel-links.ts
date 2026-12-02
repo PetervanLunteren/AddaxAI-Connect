@@ -25,11 +25,14 @@ export const sitePanelHref = (projectId: number, siteId: number) =>
 export const deploymentPanelHref = (projectId: number, deploymentId: number) =>
   `/projects/${projectId}/deployments?${DEPLOYMENT_PANEL_PARAM}=${deploymentId}`;
 
-// The bulk upload window, opened with this site already chosen. Not `site`,
-// which is the uploads table's own filter.
+// The bulk upload window, opened with this site already chosen. The
+// uploads table gets the same site in its own `site` filter (by name), so it
+// shows this site's uploads instead of the filters remembered there.
 export const BULK_UPLOAD_SITE_PARAM = 'upload_site';
-export const bulkUploadHref = (projectId: number, siteId: number) =>
-  `/projects/${projectId}/bulk-upload?${BULK_UPLOAD_SITE_PARAM}=${siteId}`;
+export const bulkUploadHref = (projectId: number, site: { id: number; name: string }) => {
+  const params = new URLSearchParams({ [BULK_UPLOAD_SITE_PARAM]: String(site.id), site: site.name });
+  return `/projects/${projectId}/bulk-upload?${params}`;
+};
 
 /** One photo, opened in image verification on the Images page. */
 export const imageHref = (projectId: number, imageUuid: string) =>

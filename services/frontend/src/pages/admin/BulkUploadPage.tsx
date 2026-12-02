@@ -31,6 +31,7 @@ import {
 import { useProject } from '../../contexts/ProjectContext';
 import { useToast } from '../../components/ui/Toaster';
 import { apiErrorMessage } from '../../api/client';
+import { sitesApi } from '../../api/sites';
 import { SiteField } from '../../components/sites/SiteField';
 import { ClockOffsetDialog } from '../../components/ClockOffsetDialog';
 import { UploadsTable } from '../../components/bulk-upload/UploadsTable';
@@ -198,8 +199,14 @@ export const BulkUploadPage: React.FC = () => {
     setModalOpen(true);
   };
 
-  useOpenPanelFromLink(BULK_UPLOAD_SITE_PARAM, searchParams, setSearchParams, true, (siteId) => {
-    setPresetSiteId(siteId);
+  // Same query as the uploads table, so it costs no extra request. A site
+  // that no longer exists (an old link) is not preset.
+  const { data: sites } = useQuery({
+    queryKey: ['sites', projectId],
+    queryFn: () => sitesApi.list(projectId!),
+  });
+  useOpenPanelFromLink(BULK_UPLOAD_SITE_PARAM, searchParams, setSearchParams, !!sites, (siteId) => {
+    if (sites!.some((s) => s.id === siteId)) setPresetSiteId(siteId);
     openModal();
   });
 

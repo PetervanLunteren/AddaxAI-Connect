@@ -25,7 +25,7 @@ import {
   MapPin,
   GitMerge,
   Images,
-  Upload,
+  ImagePlus,
 } from 'lucide-react';
 import {
   Sheet,
@@ -268,14 +268,12 @@ export const SiteDetailSheet: React.FC<Props> = ({
                         Images
                       </Button>
                     )}
-                    {canEdit && siteId != null && (
-                      <Button variant="outline" onClick={() => navigate(bulkUploadHref(projectId, siteId))}>
-                        <Upload className="h-4 w-4 mr-2" />
-                        Upload
-                      </Button>
-                    )}
                     {canEdit && detail && (
                       <>
+                        <Button variant="outline" onClick={() => navigate(bulkUploadHref(projectId, detail))}>
+                          <ImagePlus className="h-4 w-4 mr-2" />
+                          Upload
+                        </Button>
                         <Button
                           variant="outline"
                           onClick={() => onMergeRequested({ id: detail.id, name: detail.name })}
