@@ -16,6 +16,7 @@ if _api not in sys.path:
 
 from utils.activity_analysis import (  # noqa: E402
     BOOTSTRAP_REPS,
+    DEFAULT_KAPPA,
     KDE_GRID_SAMPLES,
     SunBands,
     bootstrap_overlap_ci,
@@ -63,6 +64,24 @@ class TestFitCircularKde:
         _, density = fit_circular_kde(np.asarray([23.9]))
         # Density just past midnight should be non-zero.
         assert density[1] > 0.0
+
+    def test_the_per_minute_fit_matches_the_fit_on_every_time(self):
+        """The fit counts times per minute instead of fitting each one, so its
+        cost stays flat at any number of detections. The curve must stay what
+        the plain von Mises KDE on every time gives, within what a chart shows."""
+        times = np.mod(np.random.default_rng(3).normal(5.0, 3.0, 3000), 24.0)
+        grid, density = fit_circular_kde(times)
+
+        angles = times * (2 * np.pi / 24)
+        raw = np.exp(DEFAULT_KAPPA * np.cos(grid[None, :] * (2 * np.pi / 24) - angles[:, None])).mean(axis=0)
+        exact = raw / (raw.sum() * 24.0 / KDE_GRID_SAMPLES)
+
+        assert np.abs(density - exact).max() < 1e-3 * exact.max()
+
+    def test_a_time_of_exactly_24_counts_as_midnight(self):
+        _, at_24 = fit_circular_kde(np.asarray([24.0]))
+        _, at_0 = fit_circular_kde(np.asarray([0.0]))
+        np.testing.assert_allclose(at_24, at_0)
 
 
 class TestOverlapCoefficient:

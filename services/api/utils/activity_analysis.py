@@ -11,14 +11,17 @@ published camera-trap literature:
   Biol Environ Stat 14:322-337); `overlap` R package vignette by
   Meredith & Ridout 2014.
 - Pairwise overlap: Δ = ∫ min(f_a, f_b) dt over [0, 24].
-- Bootstrap CI for Δ: 1000 percentile-bootstrap reps (canonical is 10 000;
-  1000 is sufficient for an interactive UI and runs in well under a second).
+- Bootstrap CI for Δ: BOOTSTRAP_REPS percentile-bootstrap reps (canonical
+  is 10 000; fewer is sufficient for an interactive UI).
 - Diel classification: Bennie et al. 2014 ≥ 0.70 density-in-phase rule.
 
-Ported verbatim from AddaxAI WebUI's `app/ml/activity_analysis.py` so the
-two products are numerically comparable on the same inputs.
+Ported from AddaxAI WebUI's `app/ml/activity_analysis.py` so the two
+products are comparable on the same inputs. One change: the KDE counts the
+detection times per minute before it fits (see fit_circular_kde), which
+moves the curve by less than the chart can show.
 """
 
+from functools import lru_cache
 from typing import Literal, Optional
 
 import numpy as np
@@ -46,19 +49,30 @@ KDE_GRID_SAMPLES: int = 240
 # 1.7-hour-equivalent kernel bandwidth.
 DEFAULT_KAPPA: float = 5.0
 # Bootstrap reps for the Δ confidence interval. Canonical is 10 000 for
-# publication-grade CIs; 200 keeps the interactive endpoint fast (one to
-# a few seconds even on a populous species). CI widths typically agree
+# publication-grade CIs; 200 keeps the interactive endpoint fast. CI widths typically agree
 # with the 1000-rep result to within ~0.01, which is well inside the
 # precision the chart shows.
 BOOTSTRAP_REPS: int = 200
-# Upper bound on per-rep resample size. Each rep refits a KDE on N points
-# over a 240-cell grid, so cost grows linearly in N. With 1000 reps and
-# n=10k a request can take well over a minute; capping at 2000 brings worst
-# case down to a few seconds while leaving the Δ point estimate (computed
-# on the full dataset, not subsampled) untouched.
+# Upper bound on per-rep resample size, so drawing the resamples does not
+# grow with the dataset. The Δ point estimate is computed on the full
+# dataset, not subsampled, and stays untouched.
 MAX_BOOTSTRAP_N: int = 2000
 # Bennie et al. 2014 density-in-phase threshold for diel classification.
 DIEL_THRESHOLD: float = 0.70
+# The KDE counts detection times per minute of the day, see fit_circular_kde.
+MINUTES_PER_DAY: int = 1440
+
+
+@lru_cache(maxsize=4)
+def _minute_kernel(samples: int, kappa: float) -> np.ndarray:
+    """The von Mises kernel from the middle of every minute of the day to
+    every grid point, a MINUTES_PER_DAY by `samples` matrix. Made once per
+    grid and kappa, and read-only, because the cache hands out this one copy."""
+    minute_angles = (np.arange(MINUTES_PER_DAY) + 0.5) * (2.0 * np.pi / MINUTES_PER_DAY)
+    grid_angles = np.linspace(0.0, 2.0 * np.pi, samples, endpoint=False)
+    kernel = np.exp(kappa * np.cos(grid_angles[None, :] - minute_angles[:, None]))
+    kernel.flags.writeable = False
+    return kernel
 
 
 def fit_circular_kde(
@@ -73,16 +87,22 @@ def fit_circular_kde(
     Returns (grid_hours, density) where density integrates to ~1.0 over
     [0, 24) when summed * (24/samples). Empty input returns a flat grid
     of zeros so the caller can render a "no data" state without crashing.
+
+    The times are counted per minute of the day and each minute is fitted
+    at its middle, weighted by its count. That moves a time by at most 30
+    seconds against a kernel about 1.7 hours wide, so the curve is the same
+    for all the chart shows, while the work and memory no longer grow with
+    the number of detections: one count per minute, one product with a
+    fixed matrix. A fit on every time once took over a gigabyte at 200,000
+    detections, and the bootstrap runs hundreds of fits per request.
     """
     grid_hours = np.linspace(0.0, 24.0, samples, endpoint=False)
     if len(times_hours) == 0:
         return grid_hours, np.zeros(samples)
 
-    angles = np.asarray(times_hours, dtype=np.float64) * (2.0 * np.pi / 24.0)
-    grid_angles = grid_hours * (2.0 * np.pi / 24.0)
-
-    cos_diff = np.cos(grid_angles[None, :] - angles[:, None])
-    raw = np.exp(kappa * cos_diff).mean(axis=0)
+    minutes = np.floor(np.asarray(times_hours, dtype=np.float64) * 60.0).astype(np.int64) % MINUTES_PER_DAY
+    counts = np.bincount(minutes, minlength=MINUTES_PER_DAY)
+    raw = counts @ _minute_kernel(samples, kappa) / len(minutes)
 
     dx = 24.0 / samples
     integral = raw.sum() * dx
