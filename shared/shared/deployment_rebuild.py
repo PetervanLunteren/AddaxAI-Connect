@@ -58,6 +58,7 @@ class StoredRow:
     reading_count: int
     site_source: str = "auto"
     last_day_set: bool = False
+    last_photo_at: Optional[datetime] = None
 
     @property
     def start_date(self):
@@ -218,10 +219,10 @@ def rebuild_camera(session: Session, camera_id: int) -> RebuildResult:
     photos, statements = load_history(session, camera_id)
     stored = [
         StoredRow(r.id, r.deployment_number, r.site_id, r.start_at, r.end_at, r.lat, r.lon,
-                  r.gps_reading_count, r.site_source, r.last_day_set)
+                  r.gps_reading_count, r.site_source, r.last_day_set, r.last_photo_at)
         for r in session.execute(text("""
             SELECT id, deployment_number, site_id, start_at, end_at, gps_reading_count, site_source,
-                   last_day_set,
+                   last_day_set, last_photo_at,
                    ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lon
             FROM deployments WHERE camera_id = :id ORDER BY deployment_number
         """), {"id": camera_id})
@@ -295,11 +296,14 @@ def rebuild_camera(session: Session, camera_id: int) -> RebuildResult:
     # Photos first, rows after: a photo must never point at a row that goes.
     links = link_photos([p.built for p in planned], photos)
     changed: dict[Optional[int], list[int]] = {}
-    for photo in photos:
+    last_photo: dict[int, datetime] = {}
+    for photo in photos:  # in capture order, so the last one of a row is its newest
         index = links[photo.id]
         row_id = planned[index].row_id if index is not None else None
         if row_id != photo.deployment_id:
             changed.setdefault(row_id, []).append(photo.id)
+        if row_id is not None:
+            last_photo[row_id] = photo.taken_at
     for row_id, ids in changed.items():
         session.execute(
             text("UPDATE images SET deployment_id = :row_id WHERE id = ANY(:ids)"),
@@ -315,16 +319,18 @@ def rebuild_camera(session: Session, camera_id: int) -> RebuildResult:
         touched_sites.update(s.site_id for s in gone)
 
     # The newest photo per deployment, which ends the effort of an open one
-    # (shared/effort.py). Only rows whose value changes are written.
-    session.execute(text("""
-        UPDATE deployments d
-        SET last_photo_at = m.last
-        FROM (
-            SELECT d2.id, (SELECT max(i.captured_at) FROM images i WHERE i.deployment_id = d2.id) AS last
-            FROM deployments d2 WHERE d2.camera_id = :camera_id
-        ) m
-        WHERE d.id = m.id AND d.last_photo_at IS DISTINCT FROM m.last
-    """), {"camera_id": camera_id})
+    # (shared/effort.py). Taken from the photos read above and not asked from
+    # the database: no index holds deployment and capture time together, so
+    # that query read the photos of every camera. Only rows whose value
+    # changes are written.
+    for p in planned:
+        old = stored_by_id.get(p.row_id)
+        last = last_photo.get(p.row_id)
+        if last != (old.last_photo_at if old is not None else None):
+            session.execute(
+                text("UPDATE deployments SET last_photo_at = :last WHERE id = :id"),
+                {"last": last, "id": p.row_id},
+            )
 
     session.flush()
     for site_id in touched_sites - {None}:

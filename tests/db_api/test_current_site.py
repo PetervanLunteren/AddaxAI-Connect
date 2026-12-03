@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import select, text
 
 from deployment_db import (
-    at, deployments, HOME, make_camera, make_image, make_project, make_site, offset, rebuild, rows,
+    at, deployments, execute, HOME, make_camera, make_image, make_project, make_site, offset, rebuild, rows,
 )
 from shared.database import engine
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL, current_deployments
@@ -78,3 +78,14 @@ def test_the_rebuild_keeps_the_last_photo_of_each_deployment(sd_card_camera):
     rebuild(cam)
     [home_last] = rows("SELECT last_photo_at FROM deployments WHERE camera_id = :c AND site_id = :s", c=cam, s=home)
     assert home_last["last_photo_at"] == datetime(2026, 3, 25, 6, 0)
+
+
+def test_the_last_photo_follows_a_deleted_photo(sd_card_camera):
+    cam, home, far = sd_card_camera
+    make_image(cam, None, at(25), HOME)
+    rebuild(cam)
+    execute("DELETE FROM images WHERE camera_id = :c AND captured_at = :t", c=cam, t=at(25))
+    rebuild(cam)
+    last = {r["site_id"]: r["last_photo_at"] for r in rows(
+        "SELECT site_id, last_photo_at FROM deployments WHERE camera_id = :c", c=cam)}
+    assert last == {far: at(3), home: at(21)}
