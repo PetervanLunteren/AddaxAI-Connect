@@ -99,9 +99,9 @@ class TestCurationDelete:
         assert "delete_images_by_ids(" in src
 
     def test_full_delete_removes_every_raw_version(self):
-        from routers.image_admin import delete_images_by_ids
+        from utils.image_delete import delete_image_files
 
-        src = inspect.getsource(delete_images_by_ids)
+        src = inspect.getsource(delete_image_files)
         assert "delete_object_versions(BUCKET_RAW_IMAGES" in src
 
     def test_replaced_photos_get_a_fresh_url_so_the_browser_cache_misses(self):

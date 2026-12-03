@@ -269,8 +269,8 @@ export const bulkUploadApi = {
   deleteImages: async (
     projectId: number,
     jobUuid: string,
-  ): Promise<{ deleted: number; failed: number }> => {
-    const response = await apiClient.delete<{ deleted: number; failed: number }>(
+  ): Promise<{ deleted: number }> => {
+    const response = await apiClient.delete<{ deleted: number }>(
       `/api/projects/${projectId}/bulk-upload/jobs/${jobUuid}/images`,
     );
     return response.data;

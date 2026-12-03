@@ -1,15 +1,15 @@
 """
 Camera endpoints for viewing camera trap devices and their health status.
 """
-from typing import List, NamedTuple, Optional
+from typing import List, Optional
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, UploadFile, File, Form, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, text, delete as sql_delete
 from pydantic import BaseModel
 
-from shared.models import User, Camera, Project, Image, CameraHealthReport, CameraMaintenanceEvent, CameraServiceTask, Deployment, Detection, Classification, BulkUploadJob, Rejection
+from shared.models import User, Camera, Project, Image, CameraHealthReport, CameraMaintenanceEvent, CameraServiceTask, Deployment, BulkUploadJob, Rejection
 from shared.database import get_async_session
 from auth.users import current_verified_user
 from auth.permissions import can_access_project, can_admin_project
@@ -19,7 +19,6 @@ from auth.project_access import (
     get_allowed_site_ids,
     get_site_scope_or_400,
 )
-from shared.storage import StorageClient, BUCKET_RAW_IMAGES, BUCKET_CROPS, BUCKET_THUMBNAILS
 from shared.logger import get_logger
 from shared.camera_status import (
     camera_status as _camera_status, counts_for_health, is_low_battery, is_rejecting, is_sd_nearly_full,
@@ -28,6 +27,7 @@ from shared.camera_status import (
 from utils.csv_upload import read_csv_upload
 from utils.camera_recency import fetch_camera_recency
 from utils.deployment_edits import camera_deployment_rows, rebuild
+from utils.image_delete import ImageFiles, delete_image_files, delete_image_rows
 from utils.camera_rejections import RecentRejections, fetch_recent_rejections, REJECTED_RECENT_DAYS
 from utils.camera_unplaced import UnplacedPhotos, fetch_unplaced
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
@@ -478,7 +478,6 @@ class BulkDeleteResponse(BaseModel):
     deleted_images: int
     deleted_detections: int
     deleted_classifications: int
-    deleted_minio_files: int
     deleted_tasks: int = 0
 
 
@@ -698,6 +697,7 @@ async def delete_preview(
 @router.post("/bulk-delete", response_model=BulkDeleteResponse)
 async def bulk_delete(
     request: BulkDeleteRequest,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(current_verified_user),
 ):
@@ -723,26 +723,24 @@ async def bulk_delete(
             deleted_images=0,
             deleted_detections=0,
             deleted_classifications=0,
-            deleted_minio_files=0,
             deleted_tasks=deleted_tasks,
         )
 
     totals = {"images": 0, "detections": 0, "classifications": 0}
-    image_refs: List[ImageRef] = []
+    files: List[ImageFiles] = []
     for camera in cameras:
-        counts, refs = await _delete_camera_cascade(db, camera)
+        counts, camera_files = await _delete_camera_cascade(db, camera)
         for key in totals:
             totals[key] += counts[key]
-        image_refs.extend(refs)
+        files.extend(camera_files)
 
     await db.commit()
-    totals["minio_files"] = _delete_camera_storage(image_refs)
+    background_tasks.add_task(delete_image_files, files)
     return BulkDeleteResponse(
         deleted_cameras=len(cameras),
         deleted_images=totals["images"],
         deleted_detections=totals["detections"],
         deleted_classifications=totals["classifications"],
-        deleted_minio_files=totals["minio_files"],
     )
 
 
@@ -1242,14 +1240,6 @@ async def _assert_no_live_bulk_jobs(db: AsyncSession, cameras: List[Camera]) -> 
     raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
 
 
-class ImageRef(NamedTuple):
-    """The stored objects of one image, collected before its row is deleted
-    so storage can be cleaned up after the commit."""
-    uuid: str
-    storage_path: Optional[str]
-    thumbnail_path: Optional[str]
-
-
 async def _retire_camera(db: AsyncSession, camera: Camera) -> int:
     """
     Take a camera out of service and keep everything it recorded.
@@ -1276,45 +1266,22 @@ async def _retire_camera(db: AsyncSession, camera: Camera) -> int:
 
 async def _delete_camera_cascade(
     db: AsyncSession, camera: Camera,
-) -> tuple[dict, List[ImageRef]]:
+) -> tuple[dict, List[ImageFiles]]:
     """
-    Delete a camera and all data hanging off it: images, their detections and
-    classifications, and its finished bulk-upload job rows. Deployments, health
-    reports, maintenance events, service tasks and feed events cascade at the
-    DB level.
+    Delete a camera and all data hanging off it: its photos with their
+    detections and classifications (utils/image_delete.py), and its finished
+    bulk-upload job rows. Deployments, health reports, maintenance events,
+    service tasks and feed events cascade at the DB level.
 
     Does not commit and does not touch object storage, so single, bulk and
     project deletes share one cascade and the caller controls the transaction.
-    Returns the per-camera counts plus the stored objects of the deleted
-    images, which the caller must only delete once the commit has succeeded.
-    Deleting the objects first would destroy them for good on a rolled-back
-    transaction, leaving rows that point at files that are gone.
+    Returns the counts plus the files of the deleted photos, which the caller
+    hands to delete_image_files once the commit has succeeded.
 
     Call _assert_no_live_bulk_jobs first. A job the worker is still running is
     the one case the caller must reject instead of deleting.
     """
-    counts = {"images": 0, "detections": 0, "classifications": 0}
-
-    images = (
-        await db.execute(select(Image).where(Image.camera_id == camera.id))
-    ).scalars().all()
-    image_refs = [
-        ImageRef(image.uuid, image.storage_path, image.thumbnail_path) for image in images
-    ]
-    for image in images:
-        detections = (
-            await db.execute(select(Detection).where(Detection.image_id == image.id))
-        ).scalars().all()
-        for detection in detections:
-            res = await db.execute(
-                sql_delete(Classification).where(Classification.detection_id == detection.id)
-            )
-            counts["classifications"] += res.rowcount
-        res = await db.execute(sql_delete(Detection).where(Detection.image_id == image.id))
-        counts["detections"] += res.rowcount
-
-    res = await db.execute(sql_delete(Image).where(Image.camera_id == camera.id))
-    counts["images"] += res.rowcount
+    counts, files = await delete_image_rows(db, Image.camera_id == camera.id)
 
     # A finished job is a receipt of an import, not the owner of the images,
     # which is why discarding one leaves its images in place. With the camera
@@ -1326,49 +1293,7 @@ async def _delete_camera_cascade(
     )
 
     await db.delete(camera)
-    return counts, image_refs
-
-
-def _delete_camera_storage(image_refs: List[ImageRef]) -> int:
-    """
-    Remove the raw image, thumbnail and crops of every deleted image.
-
-    Per image, never by camera prefix. Objects are stored under the device
-    id, and a retired camera and its re-registration share one, so a prefix
-    wipe for the new camera would take the old project's photos with it.
-    The crops have no device prefix at all (`{uuid}_{idx}.jpg`), which is why
-    the old prefix wipe never removed them. The raw bucket is versioned, so
-    the raw object needs every version gone, same as the Curation delete.
-
-    Runs after the transaction has committed. Object storage has no rollback,
-    so a failure here leaves orphaned files, which is recoverable, while
-    deleting before the commit loses files the database still references,
-    which is not. One failing image does not stop the rest.
-    """
-    deleted = 0
-    try:
-        storage = StorageClient()
-    except Exception as e:
-        logger.error("Could not reach object storage to delete image files", error=str(e))
-        return deleted
-    for ref in image_refs:
-        try:
-            if ref.storage_path:
-                storage.delete_object_versions(BUCKET_RAW_IMAGES, ref.storage_path)
-                deleted += 1
-            if ref.thumbnail_path:
-                storage.delete_object(BUCKET_THUMBNAILS, ref.thumbnail_path)
-                deleted += 1
-            for obj_name in storage.list_objects(BUCKET_CROPS, prefix=f"{ref.uuid}_"):
-                storage.delete_object(BUCKET_CROPS, obj_name)
-                deleted += 1
-        except Exception as e:
-            logger.error(
-                "Failed to delete some MinIO files for image",
-                image_uuid=ref.uuid,
-                error=str(e),
-            )
-    return deleted
+    return counts, files
 
 
 @router.delete(
@@ -1377,6 +1302,7 @@ def _delete_camera_storage(image_refs: List[ImageRef]) -> int:
 )
 async def delete_camera(
     camera_id: int,
+    background_tasks: BackgroundTasks,
     keep_data: bool = Query(
         False,
         description="Retire the camera instead of deleting it, see bulk-delete",
@@ -1420,9 +1346,9 @@ async def delete_camera(
         await _retire_camera(db, camera)
         await db.commit()
         return
-    _, image_refs = await _delete_camera_cascade(db, camera)
+    _, files = await _delete_camera_cascade(db, camera)
     await db.commit()
-    _delete_camera_storage(image_refs)
+    background_tasks.add_task(delete_image_files, files)
 
 
 @router.post(

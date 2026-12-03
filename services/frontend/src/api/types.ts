@@ -376,7 +376,6 @@ export interface ProjectDeleteResponse {
   deleted_images: number;
   deleted_detections: number;
   deleted_classifications: number;
-  deleted_minio_files: number;
 }
 
 // User types

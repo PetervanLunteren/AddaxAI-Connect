@@ -37,10 +37,10 @@ from routers.cameras import (
     CameraDeletePreviewItem,
     _assert_no_live_bulk_jobs,
     _delete_camera_cascade,
-    _delete_camera_storage,
     camera_delete_counts,
 )
 from utils.image_processing import delete_project_images
+from utils.image_delete import delete_image_files
 from mailer.sender import send_best_effort
 
 
@@ -115,7 +115,6 @@ class ProjectDeleteResponse(BaseModel):
     deleted_images: int
     deleted_detections: int
     deleted_classifications: int
-    deleted_minio_files: int
 
 
 class ProjectResponse(BaseModel):
@@ -569,6 +568,7 @@ async def delete_project_preview(
 )
 async def delete_project(
     project_id: int,
+    background_tasks: BackgroundTasks,
     confirm: str = Query(..., description="Project name to confirm deletion"),
     db: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(require_server_admin),
@@ -632,14 +632,14 @@ async def delete_project(
     deleted_images = 0
     deleted_detections = 0
     deleted_classifications = 0
-    image_refs = []
+    files = []
 
     for camera in cameras:
-        counts, refs = await _delete_camera_cascade(db, camera)
+        counts, camera_files = await _delete_camera_cascade(db, camera)
         deleted_images += counts["images"]
         deleted_detections += counts["detections"]
         deleted_classifications += counts["classifications"]
-        image_refs.extend(refs)
+        files.extend(camera_files)
 
     deleted_cameras = len(cameras)
 
@@ -656,8 +656,9 @@ async def delete_project(
 
     # Step 4: Storage cleanup, only now that the transaction has committed.
     # Object storage cannot roll back, so anything deleted before the commit
-    # would be gone for good if the commit failed.
-    deleted_minio_files = _delete_camera_storage(image_refs)
+    # would be gone for good if the commit failed. The photo files go after
+    # the answer, see utils/image_delete.py.
+    background_tasks.add_task(delete_image_files, files)
 
     delete_project_images(project.image_path, project.thumbnail_path)
 
@@ -665,7 +666,6 @@ async def delete_project(
         storage = StorageClient()
         for obj_name in storage.list_objects(BUCKET_PROJECT_DOCUMENTS, prefix=f"{project_id}/"):
             storage.delete_object(BUCKET_PROJECT_DOCUMENTS, obj_name)
-            deleted_minio_files += 1
     except Exception as e:
         logger.error("Failed to delete project documents from MinIO", project_id=project_id, error=str(e))
 
@@ -677,7 +677,6 @@ async def delete_project(
         deleted_images=deleted_images,
         deleted_detections=deleted_detections,
         deleted_classifications=deleted_classifications,
-        deleted_minio_files=deleted_minio_files
     )
 
     return ProjectDeleteResponse(
@@ -685,7 +684,6 @@ async def delete_project(
         deleted_images=deleted_images,
         deleted_detections=deleted_detections,
         deleted_classifications=deleted_classifications,
-        deleted_minio_files=deleted_minio_files
     )
 
 

@@ -300,6 +300,7 @@ addaxai-connect/
 │   │       ├── deployment_edits.py    # Statements and rebuilds for the routers
 │   │       ├── detection_filtering.py # Detection confidence and class filtering
 │   │       ├── image_filters.py       # The filters the Images page and Curation share (dates, flags, tags, confidence, labels)
+│   │       ├── image_delete.py        # Deleting photos: the rows in three statements, the files after the answer
 │   │       ├── occupancy_model.py     # Naive occupancy estimation
 │   │       ├── taxonomy_lookup.py     # Scientific name per label (exports, rule options, WildlifeNL rule check)
 │   │       ├── preferred_counts.py    # Preferred per-image counts
@@ -1655,6 +1656,13 @@ rule.
 
 CPU work in an `async def` handler, such as the privacy blur, also blocks the
 worker. Run it with `await asyncio.to_thread(...)`.
+
+Storage calls block too, and deleting photos makes three or more per photo,
+about 30 ms each. Every path that deletes photos (a camera, a project,
+Curation, the photos of a bulk upload) uses `utils/image_delete.py`: the rows
+go in three statements, and after the commit the files go in a
+`BackgroundTasks` job, so the answer does not wait for them. Before this, a
+camera of 3,000 photos took 103 s on dev, past nginx's 60 s.
 
 ### The photo zip
 

@@ -20,6 +20,7 @@ from typing import Any, Dict, List, NamedTuple, Optional
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     File,
     HTTPException,
@@ -42,6 +43,7 @@ from shared.storage import BUCKET_BULK_UPLOAD_STAGING, StorageClient
 from auth.permissions import require_project_admin_access
 from routers.cameras import device_id_in_use_detail
 from routers.image_admin import delete_images_by_ids
+from utils.image_delete import delete_image_files
 
 router = APIRouter(
     prefix="/api/projects/{project_id}/bulk-upload",
@@ -957,6 +959,7 @@ async def cancel_bulk_upload(
 async def delete_bulk_upload_images(
     project_id: int,
     job_uuid: str,
+    background_tasks: BackgroundTasks,
     user: User = Depends(require_project_admin_access),
     db: AsyncSession = Depends(get_async_session),
 ):
@@ -985,15 +988,10 @@ async def delete_bulk_upload_images(
             )
         ).all()
     ]
-    deleted, errors, _emptied_sites = await delete_images_by_ids(db, image_ids)
-    logger.info(
-        "Deleted bulk upload images",
-        job_uuid=job_uuid,
-        deleted=deleted,
-        failed=len(errors),
-        user_id=user.id,
-    )
-    return {"deleted": deleted, "failed": len(errors), "errors": errors}
+    deleted, files, _emptied_sites = await delete_images_by_ids(db, image_ids)
+    background_tasks.add_task(delete_image_files, files)
+    logger.info("Deleted bulk upload images", job_uuid=job_uuid, deleted=deleted, user_id=user.id)
+    return {"deleted": deleted}
 
 
 @router.delete("/jobs/{job_uuid}", status_code=status.HTTP_204_NO_CONTENT)

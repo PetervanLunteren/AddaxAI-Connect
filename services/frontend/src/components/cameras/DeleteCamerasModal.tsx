@@ -155,30 +155,24 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
                 </div>
               </div>
             ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="p-3 bg-gray-50 rounded-md">
-                    <p className="text-muted-foreground">Cameras</p>
-                    <p className="text-2xl font-bold">{result.deleted_cameras}</p>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-md">
-                    <p className="text-muted-foreground">Images</p>
-                    <p className="text-2xl font-bold">{result.deleted_images}</p>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-md">
-                    <p className="text-muted-foreground">Detections</p>
-                    <p className="text-2xl font-bold">{result.deleted_detections}</p>
-                  </div>
-                  <div className="p-3 bg-gray-50 rounded-md">
-                    <p className="text-muted-foreground">Classifications</p>
-                    <p className="text-2xl font-bold">{result.deleted_classifications}</p>
-                  </div>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="p-3 bg-gray-50 rounded-md">
+                  <p className="text-muted-foreground">Cameras</p>
+                  <p className="text-2xl font-bold">{result.deleted_cameras}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md text-sm">
-                  <p className="text-muted-foreground">Stored files deleted</p>
-                  <p className="text-lg font-bold">{result.deleted_minio_files}</p>
+                <div className="p-3 bg-gray-50 rounded-md">
+                  <p className="text-muted-foreground">Images</p>
+                  <p className="text-2xl font-bold">{result.deleted_images}</p>
                 </div>
-              </>
+                <div className="p-3 bg-gray-50 rounded-md">
+                  <p className="text-muted-foreground">Detections</p>
+                  <p className="text-2xl font-bold">{result.deleted_detections}</p>
+                </div>
+                <div className="p-3 bg-gray-50 rounded-md">
+                  <p className="text-muted-foreground">Classifications</p>
+                  <p className="text-2xl font-bold">{result.deleted_classifications}</p>
+                </div>
+              </div>
             )}
           </div>
 

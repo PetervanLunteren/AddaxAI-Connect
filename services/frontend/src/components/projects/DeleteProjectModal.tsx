@@ -126,10 +126,6 @@ export const DeleteProjectModal: React.FC<DeleteProjectModalProps> = ({ project,
                 <p className="text-2xl font-bold">{deleteResult.deleted_classifications}</p>
               </div>
             </div>
-            <div className="p-3 bg-gray-50 rounded-md text-sm">
-              <p className="text-muted-foreground">Stored files deleted</p>
-              <p className="text-lg font-bold">{deleteResult.deleted_minio_files}</p>
-            </div>
           </div>
 
           <DialogFooter>

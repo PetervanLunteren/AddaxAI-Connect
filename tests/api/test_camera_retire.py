@@ -32,12 +32,12 @@ if _api not in sys.path:
 
 from shared.models import Camera  # noqa: E402
 from routers.cameras import (  # noqa: E402
-    ImageRef,
-    _delete_camera_storage,
     _retire_camera,
     camera_delete_counts,
 )
+from utils.image_delete import ImageFiles, delete_image_files  # noqa: E402
 import routers.cameras as cameras_module  # noqa: E402
+import utils.image_delete as image_delete_module  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -154,11 +154,10 @@ class TestStorageDeletionIsPerImage:
     @pytest.fixture(autouse=True)
     def _fake_storage(self, monkeypatch):
         _FakeStorage.instances = []
-        monkeypatch.setattr(cameras_module, "StorageClient", _FakeStorage)
+        monkeypatch.setattr(image_delete_module, "StorageClient", _FakeStorage)
 
     def test_only_the_deleted_images_objects_go(self):
-        refs = [ImageRef("u-1", "CAM-1/2026/10/u-1_a.jpg", "CAM-1/2026/10/u-1_a.jpg")]
-        deleted = _delete_camera_storage(refs)
+        delete_image_files([ImageFiles("u-1", "CAM-1/2026/10/u-1_a.jpg", "CAM-1/2026/10/u-1_a.jpg")])
         calls = _FakeStorage.instances[0].calls
         assert ("versions", "raw-images", "CAM-1/2026/10/u-1_a.jpg") in calls
         assert ("delete", "thumbnails", "CAM-1/2026/10/u-1_a.jpg") in calls
@@ -166,20 +165,20 @@ class TestStorageDeletionIsPerImage:
         assert ("delete", "crops", "u-1_0.jpg") in calls
         # Never a camera-wide prefix listing on the image buckets.
         assert not any(c[0] == "list" and c[1] != "crops" for c in calls)
-        assert deleted == 4
 
     def test_one_failing_image_does_not_stop_the_rest(self):
-        refs = [
-            ImageRef("u-1", None, "boom"),
-            ImageRef("u-2", "CAM-1/u-2.jpg", None),
-        ]
-        deleted = _delete_camera_storage(refs)
+        delete_image_files([
+            ImageFiles("u-1", None, "boom"),
+            ImageFiles("u-2", "CAM-1/u-2.jpg", None),
+        ])
         calls = _FakeStorage.instances[0].calls
         assert ("versions", "raw-images", "CAM-1/u-2.jpg") in calls
-        assert deleted == 3  # u-2 raw plus its two crops
+        assert ("delete", "crops", "u-2_1.jpg") in calls
 
     def test_missing_paths_are_skipped(self):
-        assert _delete_camera_storage([ImageRef("u-9", None, None)]) == 2  # crops only
+        delete_image_files([ImageFiles("u-9", None, None)])
+        calls = _FakeStorage.instances[0].calls
+        assert [c[0] for c in calls] == ["list", "delete", "delete"]  # crops only
 
 
 class TestLiveLookupsSkipRetiredCameras:

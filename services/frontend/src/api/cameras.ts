@@ -63,7 +63,6 @@ export interface CameraBulkDeleteResponse {
   deleted_images: number;
   deleted_detections: number;
   deleted_classifications: number;
-  deleted_minio_files: number;
 }
 
 /** One rejected file of a camera, from the rejections table. */

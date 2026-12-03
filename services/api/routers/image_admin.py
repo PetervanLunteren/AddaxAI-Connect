@@ -12,23 +12,24 @@ import os
 import re
 import secrets
 from zoneinfo import ZoneInfo
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Query
 from fastapi.responses import StreamingResponse
 from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, desc, asc, update, delete as sql_delete
+from sqlalchemy import select, func, and_, desc, asc, update
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
-from shared.models import User, Image, Camera, Detection, Classification, Project, HumanObservation, Deployment, Site, BulkUploadJob
+from shared.models import User, Image, Camera, Project, Deployment, Site, BulkUploadJob
 from shared.database import AsyncSessionLocal, get_async_session
-from shared.storage import StorageClient, StorageObjectNotFound, BUCKET_RAW_IMAGES, BUCKET_CROPS, BUCKET_THUMBNAILS
+from shared.storage import StorageClient, StorageObjectNotFound, BUCKET_RAW_IMAGES
 from shared.privacy import replace_with_placeholder, shown_categories
 from shared.logger import get_logger
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from routers.images import blur_regions_for_images, needs_full_blur, removed_suffix
 from utils.deployment_edits import rebuild, site_is_used
+from utils.image_delete import ImageFiles, delete_image_files, delete_image_rows
 from utils.image_filters import (
     confidence_range_clauses,
     date_range_clauses,
@@ -56,11 +57,12 @@ DOWNLOAD_TICKET_SECONDS = 600
 # How many photos of a selection are weighed to estimate the size of its zip.
 DOWNLOAD_SIZE_SAMPLE = 20
 
-# Cap per delete request so one request always finishes inside nginx's 60 s
-# proxy window (the MinIO object deletes dominate, ~30 ms per image, so 500
-# is ~15 s). The curation UI loops requests until everything is gone; a
-# 2,174-image delete measured 68 s uncapped and 504'd while the server
-# finished anyway, telling the user it failed.
+# Cap per delete request. "Photos only" replaces each photo file inside the
+# request (~30 ms per photo), so 500 keeps it well inside nginx's 60 s proxy
+# window: a 2,174-photo request once took 68 s and 504'd while the server
+# finished anyway. A full delete removes its files after the answer and would
+# not need the cap, but shares it so the dialog shows progress the same way.
+# The curation UI loops requests until everything is gone.
 BULK_DELETE_MAX_IMAGES = 500
 
 router = APIRouter(prefix="/api/admin/images", tags=["image-admin"])
@@ -81,10 +83,6 @@ async def rebuild_after_delete(
     if not camera_ids:
         return []
 
-    # The session runs autoflush=False, so image rows the caller removed with
-    # db.delete() are still pending here. Without this flush the rebuild sees
-    # them all.
-    await db.flush()
     site_ids = set((
         await db.execute(
             select(Deployment.site_id).where(
@@ -541,82 +539,29 @@ async def bulk_unhide_images(
 
 async def delete_images_by_ids(
     db: AsyncSession, image_ids: List[int]
-) -> Tuple[int, List[str], List[EmptiedSite]]:
+) -> Tuple[int, List[ImageFiles], List[EmptiedSite]]:
     """
-    Permanently delete the given images and everything tied to them
-    (detections, classifications, human observations, and the raw/thumbnail/crop
-    MinIO objects), rebuild the cameras' deployments, and commit.
+    Permanently delete the given images with their detections,
+    classifications and human observations, rebuild the cameras'
+    deployments, and commit. Shared by the curation bulk-delete endpoint and
+    the bulk-upload "delete imported images" cleanup, so the rules stay in
+    one place.
 
-    Returns (success_count, errors, emptied_sites), where emptied_sites are
-    the sites the delete left without deployments. Shared by the curation
-    bulk-delete endpoint and the bulk-upload "delete imported images"
-    cleanup, so the rules stay in one place.
+    Returns (deleted_count, files, emptied_sites). The caller hands `files`
+    to delete_image_files as a background task (utils/image_delete.py), and
+    emptied_sites are the sites the delete left without deployments.
     """
-    errors: List[str] = []
     if not image_ids:
-        return 0, errors, []
+        return 0, [], []
 
-    images = (
-        await db.execute(select(Image).where(Image.id.in_(image_ids)))
-    ).scalars().all()
-    affected_camera_ids = {img.camera_id for img in images}
-
-    success_count = 0
-    for image in images:
-        try:
-            # Delete classifications via detections
-            detections = (
-                await db.execute(
-                    select(Detection).where(Detection.image_id == image.id)
-                )
-            ).scalars().all()
-
-            for detection in detections:
-                await db.execute(
-                    sql_delete(Classification).where(Classification.detection_id == detection.id)
-                )
-
-            # Delete detections
-            await db.execute(
-                sql_delete(Detection).where(Detection.image_id == image.id)
-            )
-
-            # Delete human observations
-            await db.execute(
-                sql_delete(HumanObservation).where(HumanObservation.image_id == image.id)
-            )
-
-            # Delete image record
-            await db.delete(image)
-
-            # Delete MinIO files. The raw bucket is versioned, so a plain
-            # delete would keep the bytes as a previous version on servers
-            # without the cold-tier expiry rule; delete every version.
-            try:
-                storage = StorageClient()
-                if image.storage_path:
-                    storage.delete_object_versions(BUCKET_RAW_IMAGES, image.storage_path)
-                if image.thumbnail_path:
-                    storage.delete_object(BUCKET_THUMBNAILS, image.thumbnail_path)
-                # Delete crops (named {image_uuid}_{idx}.jpg)
-                crop_objects = storage.list_objects(BUCKET_CROPS, prefix=f"{image.uuid}_")
-                for obj_name in crop_objects:
-                    storage.delete_object(BUCKET_CROPS, obj_name)
-            except Exception as e:
-                logger.error(
-                    "Failed to delete some MinIO files for image",
-                    image_uuid=image.uuid,
-                    error=str(e),
-                )
-
-            success_count += 1
-        except Exception as e:
-            errors.append(f"Failed to delete image {image.uuid}: {str(e)}")
-            logger.error("Failed to delete image", image_uuid=image.uuid, error=str(e))
-
+    which = Image.id.in_(image_ids)
+    affected_camera_ids = set((
+        await db.execute(select(Image.camera_id).where(which).distinct())
+    ).scalars().all())
+    counts, files = await delete_image_rows(db, which)
     emptied_sites = await rebuild_after_delete(db, affected_camera_ids)
     await db.commit()
-    return success_count, errors, emptied_sites
+    return counts["images"], files, emptied_sites
 
 
 async def replace_images_by_ids(
@@ -665,6 +610,7 @@ async def replace_images_by_ids(
 )
 async def bulk_delete_images(
     body: BulkImageActionRequest,
+    background_tasks: BackgroundTasks,
     project_id: int = Query(..., description="Project ID"),
     db: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(current_verified_user),
@@ -712,7 +658,9 @@ async def bulk_delete_images(
         success_count, delete_errors = await replace_images_by_ids(db, image_ids, project)
         emptied_sites: List[EmptiedSite] = []
     else:
-        success_count, delete_errors, emptied_sites = await delete_images_by_ids(db, image_ids)
+        success_count, files, emptied_sites = await delete_images_by_ids(db, image_ids)
+        background_tasks.add_task(delete_image_files, files)
+        delete_errors = []
     return BulkImageActionResponse(
         success_count=success_count,
         failed_count=requested_count - success_count,
