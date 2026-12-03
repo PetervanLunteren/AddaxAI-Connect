@@ -445,24 +445,27 @@ async def get_last_update(
     accessible_project_ids = narrow_to_project(accessible_project_ids, project_id)
     site_id_list = await _scoped_site_ids(current_user, project_id, db, site_ids)
 
-    query = (
+    # Asked per camera, then the newest of those. The index on camera and
+    # capture time answers each camera at once. One query over all photos,
+    # newest first, read the photos of every project until one matched, which
+    # for a project without photos was the whole table, every 15 seconds.
+    newest_of_camera = (
         select(Image.captured_at)
-        .join(Camera, Image.camera_id == Camera.id)
         .where(
-            and_(
-                Image.status == "classified",
-                Image.is_hidden == False,
-                Camera.project_id.in_(accessible_project_ids)
-            )
+            Image.camera_id == Camera.id,
+            Image.status == "classified",
+            Image.is_hidden == False,
         )
         .order_by(desc(Image.captured_at))
         .limit(1)
     )
     if site_id_list:
-        query = query.where(_site_image_condition(site_id_list))
+        newest_of_camera = newest_of_camera.where(_site_image_condition(site_id_list))
+    query = select(func.max(newest_of_camera.scalar_subquery())).where(
+        Camera.project_id.in_(accessible_project_ids)
+    )
 
-    result = await db.execute(query)
-    captured_at = result.scalar_one_or_none()
+    captured_at = (await db.execute(query)).scalar_one()
 
     if captured_at is None:
         return LastUpdateResponse(last_update=None)
