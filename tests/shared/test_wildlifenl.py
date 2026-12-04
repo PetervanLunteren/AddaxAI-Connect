@@ -127,7 +127,8 @@ class TestClient:
     @pytest.mark.parametrize("call", [
         lambda c: c.create_detection({}),
         lambda c: c.authorize("e", "1"),
-        lambda c: c.profile(),
+        lambda c: c.can_send(),
+        lambda c: c.species_names(),
     ])
     def test_a_reply_that_is_not_json_is_a_wildlifenl_error(self, monkeypatch, call):
         # A proxy's page with status 200. A plain ValueError here would slip
@@ -154,18 +155,43 @@ class TestClient:
         assert call["headers"] == {"Authorization": "Bearer tok"}
         assert call["json"] == payload
 
-    def test_profile_is_a_read(self, monkeypatch):
-        http = FakeHttp(_json(200, {"ID": "u"}))
+    @pytest.mark.parametrize("roles, allowed", [
+        ([{"ID": 2, "name": "data-system"}], True),
+        ([{"ID": 5, "name": "nature-area-manager"}, {"ID": 2, "name": "data-system"}], True),
+        ([{"ID": 5, "name": "nature-area-manager"}], False),
+        ([], False),
+        (None, False),
+    ])
+    def test_can_send_reads_the_role_from_the_profile(self, monkeypatch, roles, allowed):
+        # Shapes as their test server answers, 4 Dec 2026
+        http = FakeHttp(_json(200, {"ID": "u", "name": "Addax Data Science", "roles": roles}))
         monkeypatch.setattr(httpx, "request", http)
-        WildlifeNLClient(BASE, "tok").profile()
+        assert WildlifeNLClient(BASE, "tok").can_send() is allowed
         assert (http.calls[0]["method"], http.calls[0]["url"]) == (
             "GET", "https://test-api-wildlifenl.uu.nl/profile/me/",
         )
 
+    def test_species_names_are_the_scientific_names(self, monkeypatch):
+        # WildlifeNL lists one name several times, once per breed
+        listed = [
+            {"ID": "1", "name": "Capreolus capreolus", "commonName": "Ree"},
+            {"ID": "2", "name": "Bos taurus", "commonName": "Galloway"},
+            {"ID": "3", "name": "Bos taurus", "commonName": "Hooglander"},
+        ]
+        http = FakeHttp(_json(200, listed))
+        monkeypatch.setattr(httpx, "request", http)
+        assert WildlifeNLClient(BASE, "tok").species_names() == {"Capreolus capreolus", "Bos taurus"}
+        assert http.calls[0]["url"] == "https://test-api-wildlifenl.uu.nl/species/"
+
+    def test_a_species_answer_that_is_no_list_is_an_error(self, monkeypatch):
+        monkeypatch.setattr(httpx, "request", FakeHttp(_json(200, {"error": "x"})))
+        with pytest.raises(WildlifeNLError, match="cannot read"):
+            WildlifeNLClient(BASE, "tok").species_names()
+
     def test_a_4xx_is_permanent(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(_json(401, {"detail": "Missing bearer token."})))
         with pytest.raises(WildlifeNLError) as info:
-            WildlifeNLClient(BASE, "tok").profile()
+            WildlifeNLClient(BASE, "tok").can_send()
         assert info.value.status == 401 and info.value.is_permanent
         assert "Missing bearer token" in str(info.value)
 
@@ -184,24 +210,24 @@ class TestClient:
         page = httpx.Response(502, text="<!DOCTYPE html><html>Bad gateway</html>")
         monkeypatch.setattr(httpx, "request", FakeHttp(page))
         with pytest.raises(WildlifeNLError) as info:
-            WildlifeNLClient(BASE, "tok").profile()
+            WildlifeNLClient(BASE, "tok").can_send()
         assert str(info.value) == "WildlifeNL returned 502"
 
     def test_a_5xx_is_not_permanent(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(_json(502, {})))
         with pytest.raises(WildlifeNLError) as info:
-            WildlifeNLClient(BASE, "tok").profile()
+            WildlifeNLClient(BASE, "tok").can_send()
         assert not info.value.is_permanent
 
     def test_a_network_error_has_no_status(self, monkeypatch):
         monkeypatch.setattr(httpx, "request", FakeHttp(httpx.ConnectError("down")))
         with pytest.raises(WildlifeNLError) as info:
-            WildlifeNLClient(BASE, "tok").profile()
+            WildlifeNLClient(BASE, "tok").can_send()
         assert info.value.status is None and not info.value.is_permanent
 
     def test_an_empty_address_is_refused(self):
         with pytest.raises(ValueError):
             WildlifeNLClient("")
 
-    def test_the_scope_name(self):
-        assert wildlifenl.REQUIRED_SCOPE == "data-system"
+    def test_the_role_name(self):
+        assert wildlifenl.REQUIRED_ROLE == "data-system"

@@ -14,14 +14,16 @@ WildlifeNL API (OpenAPI at {base}/openapi.yaml):
     POST {base}/auth/        {displayNameApp, email}  -> a login code is emailed
     PUT  {base}/auth/        {email, code}            -> {token, scopes, ...}
     POST {base}/detection/   DetectionRecord          -> Detection {ID, ...}
-    GET  {base}/profile/me/                           -> the account's profile
-Header on the last two: Authorization: Bearer <token>. Posting a detection
-needs the data-system scope on the account, which the WildlifeNL team
-grants. One detection holds one species, so a photo with two species is two
+    GET  {base}/profile/me/                           -> the account's profile, with its roles
+    GET  {base}/species/                              -> the species WildlifeNL knows
+Header on the last three: Authorization: Bearer <token>. Posting a detection
+needs the data-system role on the account, which the WildlifeNL team
+grants, and a species name from their own list: any other name is answered
+with a 404. Tokens do not expire. One detection holds one species, so a photo with two species is two
 detections; Connect's alerts are per species already.
 """
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -30,8 +32,15 @@ from .timestamps import isoformat_with_offset
 
 # Shown in the login email WildlifeNL sends.
 APP_NAME = "AddaxAI Connect"
-# The scope an account needs before WildlifeNL accepts its detections.
-REQUIRED_SCOPE = "data-system"
+# The role an account needs before WildlifeNL accepts its detections.
+REQUIRED_ROLE = "data-system"
+# One sentence wherever an account turns out unable to send: at connect, at
+# the connection check, and when a send is refused for the login (401) or
+# the role (403).
+CANNOT_SEND = (
+    "This WildlifeNL account cannot send detections. Ask the WildlifeNL team "
+    "for the data-system permission, then connect again."
+)
 REQUEST_TIMEOUT_SECONDS = 30
 
 
@@ -97,7 +106,7 @@ def build_detection(
 
 
 class WildlifeNLClient:
-    """The four calls Connect makes, no retries. The queue drops a failed
+    """The calls Connect makes, no retries. The queue drops a failed
     message like the other channels; the reason lands on the log row."""
 
     def __init__(self, base_url: str, token: Optional[str] = None):
@@ -125,10 +134,25 @@ class WildlifeNLClient:
             raise unexpected(response)
         return str(body["ID"])
 
-    def profile(self) -> Dict[str, Any]:
-        """The account's own profile. Read by the connection check: it
-        proves the token still works and stores nothing at WildlifeNL."""
-        return json_body(self._request("GET", "/profile/me/"))
+    def can_send(self) -> bool:
+        """Whether the account holds the role that sends detections, read
+        from its own profile. Asked at connect and by the connection check,
+        so both mean the same thing. It proves the token still works too,
+        and stores nothing at WildlifeNL."""
+        response = self._request("GET", "/profile/me/")
+        body = json_body(response)
+        if not isinstance(body, dict):
+            raise unexpected(response)
+        return any(role.get("name") == REQUIRED_ROLE for role in body.get("roles") or [])
+
+    def species_names(self) -> Set[str]:
+        """The scientific names WildlifeNL knows. A detection with any
+        other name is refused, so a rule may only name these."""
+        response = self._request("GET", "/species/")
+        body = json_body(response)
+        if not isinstance(body, list):
+            raise unexpected(response)
+        return {species["name"] for species in body if isinstance(species, dict) and species.get("name")}
 
     def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         headers = {"Authorization": f"Bearer {self._token}"} if self._token else {}

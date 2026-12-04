@@ -23,6 +23,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { SettingRow, SettingRowDivider } from './ui/SettingRow';
 import { ConnectionRow, type ConnectionRowProps } from './ConnectionRow';
 import { useToast } from './ui/Toaster';
+import type { Option } from './ui/MultiSelect';
 import { DetectionAlertRulesSheet } from './DetectionAlertRulesSheet';
 import { CameraAlertRulesSheet } from './CameraAlertRulesSheet';
 import { TheftWatchSheet } from './TheftWatchSheet';
@@ -65,9 +66,10 @@ interface Props {
   /** The integration's connect form and modal copy. Gets the status, for a
    *  form that prefills, and a refresh to call once it saved. */
   connection: (ctx: { status?: IntegrationStatus; refreshStatus: () => void }) => ConnectionCopy;
-  /** The platform takes only animals with a scientific name, so detection
-   *  rules can pick only those labels. */
-  namedSpeciesOnly?: boolean;
+  /** The only labels the platform takes. When set, a detection rule picks
+   *  from these and must name at least one. Default: every label, and an
+   *  empty pick means all of them. */
+  species?: Option[];
 }
 
 const BUTTON_LABELS: Record<SheetKind, string> = {
@@ -81,7 +83,7 @@ const activeCount = (rules: { is_active: boolean }[] | undefined) =>
 
 export const IntegrationPage: React.FC<Props> = ({
   channel, title, subtitle, docsUrl, logo, about, sentTerm, statusHint, untestedText,
-  emptyDescription, notes, disconnect, connection, namedSpeciesOnly = false,
+  emptyDescription, notes, disconnect, connection, species,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = projectId ? Number(projectId) : 0;
@@ -249,7 +251,8 @@ export const IntegrationPage: React.FC<Props> = ({
           onClose={closeSheet}
           projectId={projectIdNum}
           telegramLinked={false}
-          speciesOptions={namedSpeciesOnly ? ruleOptions.namedSpeciesOptions : ruleOptions.speciesOptions}
+          speciesOptions={species ?? ruleOptions.speciesOptions}
+          speciesRequired={species !== undefined}
           siteOptions={ruleOptions.siteOptions}
           defaultCooldownMinutes={ruleOptions.defaultCooldownMinutes}
           channel={channel}

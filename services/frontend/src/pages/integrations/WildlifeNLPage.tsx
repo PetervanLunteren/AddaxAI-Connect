@@ -4,17 +4,21 @@
  * When a detection rule on this page fires, one detection is sent to
  * WildlifeNL with the facts only: species, time, place and confidence,
  * without the photo or a link. WildlifeNL has no place for camera or theft
- * alerts, so the page offers detection rules only, and those can pick only
- * animals with a scientific name. The connection is a WildlifeNL login,
+ * alerts, so the page offers detection rules only. It refuses a species
+ * that is not on its own list, so a rule picks from the project's labels
+ * WildlifeNL knows, read from WildlifeNL with the saved login. The connection is a WildlifeNL login,
  * made in the two-step WildlifeNLConnectModal. The test only checks that
  * the login still works: a test detection would stay in WildlifeNL's open
  * data for good. The rest of the page is the shared IntegrationPage.
  */
 import React from 'react';
 import { useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IntegrationPage } from '../../components/IntegrationPage';
 import { WildlifeNLConnectModal } from '../../components/WildlifeNLConnectModal';
 import { useToast } from '../../components/ui/Toaster';
+import { integrationsApi } from '../../api/integrations';
+import { normalizeLabel } from '../../utils/labels';
 
 const DOCS_URL = 'https://connect.addaxai.com/integrations/wildlifenl/';
 
@@ -22,6 +26,17 @@ export const WildlifeNLPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = projectId ? Number(projectId) : 0;
   const toast = useToast();
+  const queryClient = useQueryClient();
+
+  // Empty until the project is connected: the list is read with its login
+  const speciesKey = ['wildlifenl-species', projectIdNum];
+  const { data: knownSpecies } = useQuery({
+    queryKey: speciesKey,
+    queryFn: () => integrationsApi.wildlifeNLSpecies(projectIdNum),
+    enabled: projectIdNum > 0,
+    retry: false,
+  });
+  const species = (knownSpecies ?? []).map((label) => ({ label: normalizeLabel(label), value: label }));
 
   return (
     <IntegrationPage
@@ -65,7 +80,7 @@ export const WildlifeNLPage: React.FC = () => {
         body: 'The login is forgotten and no more detections are sent. The rules stay and start working again when an account is connected.',
         doneToast: 'WildlifeNL disconnected',
       }}
-      namedSpeciesOnly
+      species={species}
       connection={({ status, refreshStatus }) => ({
         renderConnectModal: ({ onDone }) => (
           <WildlifeNLConnectModal
@@ -74,6 +89,7 @@ export const WildlifeNLPage: React.FC = () => {
             onDone={onDone}
             onSaved={() => {
               refreshStatus();
+              queryClient.invalidateQueries({ queryKey: speciesKey });
               toast.success('Connected. Add a detection rule below to start sending detections.');
             }}
           />

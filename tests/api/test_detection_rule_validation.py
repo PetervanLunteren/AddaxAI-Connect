@@ -142,45 +142,65 @@ class TestEverythingTogether:
         ) is None
 
 
-class TestNamedSpecies:
-    """A WildlifeNL rule may pick only labels with a scientific name."""
+class TestWildlifeNLSpecies:
+    """A WildlifeNL rule names its species, and only ones WildlifeNL knows."""
 
-    def test_unnamed_labels(self):
-        from routers.detection_alert_rules import unnamed_labels
+    @pytest.fixture
+    def rules(self, monkeypatch):
+        import routers.detection_alert_rules as rules
 
-        named = {"wolf": "Canis lupus", "red_deer": "Cervus elaphus"}
-        assert unnamed_labels(["wolf", "red_deer"], named) == []
-        assert unnamed_labels(["wolf", "vehicle", "person"], named) == ["person", "vehicle"]
-        # All labels picks nothing by name; unnamed ones are skipped at send time
-        assert unnamed_labels(None, named) == []
+        async def labels(db, project_id):
+            return ["roe_deer", "wolf"]
+
+        monkeypatch.setattr(rules, "wildlifenl_labels", labels)
+        return rules
+
+    def test_unknown_species(self):
+        from routers.detection_alert_rules import unknown_species
+
+        assert unknown_species(["wolf", "roe_deer"], ["roe_deer", "wolf"]) == []
+        assert unknown_species(["wolf", "person", "cat"], ["roe_deer", "wolf"]) == ["cat", "person"]
 
     @pytest.mark.asyncio
     async def test_only_a_wildlifenl_rule_is_checked(self, monkeypatch):
         import routers.detection_alert_rules as rules
 
         async def never(*args):
-            raise AssertionError("looked up names for a rule that does not need them")
+            raise AssertionError("asked WildlifeNL for a rule that does not need it")
 
-        monkeypatch.setattr(rules, "named_labels", never)
-        await rules._check_named_species(None, 1, ["person"], ["email"])
-        await rules._check_named_species(None, 1, ["person"], ["sensingclues"])
+        monkeypatch.setattr(rules, "wildlifenl_labels", never)
+        await rules._check_wildlifenl_species(None, 1, ["person"], ["email"])
+        await rules._check_wildlifenl_species(None, 1, None, ["sensingclues"])
 
     @pytest.mark.asyncio
-    async def test_a_wildlifenl_rule_with_person_is_refused(self, monkeypatch):
-        from types import SimpleNamespace
+    async def test_known_species_pass(self, rules):
+        await rules._check_wildlifenl_species(None, 1, ["wolf", "roe_deer"], ["wildlifenl"])
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("label", ["person", "cat", "bird"])
+    async def test_a_species_wildlifenl_does_not_know_is_refused(self, rules, label):
         from fastapi import HTTPException
+
+        with pytest.raises(HTTPException) as info:
+            await rules._check_wildlifenl_species(None, 1, ["wolf", label], ["wildlifenl"])
+        assert info.value.status_code == 400
+        assert info.value.detail == f"WildlifeNL does not know these species. Remove {label}"
+
+    @pytest.mark.asyncio
+    async def test_all_species_is_refused(self, rules):
+        # It would send every other species to WildlifeNL to be refused there
+        from fastapi import HTTPException
+
+        with pytest.raises(HTTPException) as info:
+            await rules._check_wildlifenl_species(None, 1, None, ["wildlifenl"])
+        assert "Pick the species" in info.value.detail
+
+    def test_an_update_checks_only_when_species_or_channel_change(self):
+        # So a rule can always be paused, whatever the lists did since
+        import inspect
         import routers.detection_alert_rules as rules
 
-        class Db:
-            async def get(self, model, pk):
-                return SimpleNamespace(id=pk)
-
-        async def names(db, project):
-            return {"wolf": "Canis lupus"}
-
-        monkeypatch.setattr(rules, "named_labels", names)
-        with pytest.raises(HTTPException) as info:
-            await rules._check_named_species(Db(), 1, ["wolf", "person"], ["wildlifenl"])
-        assert info.value.status_code == 400
-        assert "scientific name" in info.value.detail and "person" in info.value.detail
-        await rules._check_named_species(Db(), 1, ["wolf"], ["wildlifenl"])
+        source = inspect.getsource(rules.update_detection_rule)
+        guard = "if set(next_species or []) != set(rule.species or []) or next_channels != rule.channels:"
+        assert guard in source
+        assert source.index(guard) < source.index("await _check_wildlifenl_species(")

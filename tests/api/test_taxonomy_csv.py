@@ -188,50 +188,30 @@ class TestCreateProjectCsvRule:
         assert source.count("await db.commit()") == 1
 
 
-class _ProjectDb:
-    """The project for db.get, then one result per query, in order."""
-    def __init__(self, model, *results):
-        self.project = SimpleNamespace(id=3, classification_model=model)
-        self.results = list(results)
-
-    async def get(self, _model, _pk):
-        return self.project
-
-    async def execute(self, _query):
-        return self.results.pop(0)
-
-
 class TestAvailableSpecies:
     @pytest.mark.asyncio
     async def test_speciesnet_lists_the_project_labels_plus_the_fallback(self):
         from routers import species
 
-        db = _ProjectDb(
-            SPECIESNET_ID,
-            _Result(rows=[("wolf",), ("bird",)]),
-            # The mapping rows: bird covers two taxa, so it has no single name
-            _Result(rows=[("canis lupus", "wolf"), ("corvus", "bird"), ("pica", "bird")]),
-        )
+        # One stand-in answers both queries: the project's model, then the rows
+        db = _Db(_Result(SPECIESNET_ID, rows=[("wolf",), ("bird",)]))
         response = await species.get_available_species(
             project_id=3, accessible_project_ids=[3], db=db, current_user=None,
         )
         assert response.model == SPECIESNET_ID
         assert response.kind == "speciesnet"
         assert response.species == ["bird", "unknown animal", "wolf"]
-        assert response.scientific_names == {"wolf": "Canis lupus"}
 
     @pytest.mark.asyncio
     async def test_a_fixed_model_lists_its_catalog_labels(self):
         from routers import species
 
-        db = _ProjectDb(DEEPFAUNE_ID)
+        db = _Db(_Result(DEEPFAUNE_ID))
         response = await species.get_available_species(
             project_id=3, accessible_project_ids=[3], db=db, current_user=None,
         )
         assert response.kind == "fixed"
         assert "red_deer" in response.species and len(response.species) == 38
-        assert response.scientific_names["red_deer"] == "Cervus elaphus"
-        assert "person" not in response.scientific_names
 
     @pytest.mark.asyncio
     async def test_other_projects_are_refused(self, monkeypatch):

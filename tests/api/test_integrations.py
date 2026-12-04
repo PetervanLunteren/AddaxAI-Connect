@@ -476,7 +476,7 @@ class TestWildlifeNL:
     def wildlifenl(self, monkeypatch):
         rec = SimpleNamespace(calls=[], saved=[], health=[], credential={
             "token": "tok", "scopes": ["data-system"], "email": "e", "userID": "u",
-        }, fail=None)
+        }, fail=None, can_send=True, known={"Canis lupus", "Capreolus capreolus"})
 
         class FakeClient:
             def __init__(self, token=None):
@@ -494,9 +494,13 @@ class TestWildlifeNL:
                 self._call("authorize", email, code)
                 return rec.credential
 
-            def profile(self):
-                self._call("profile")
-                return {}
+            def can_send(self):
+                self._call("can_send")
+                return rec.can_send
+
+            def species_names(self):
+                self._call("species_names")
+                return rec.known
 
         async def save(db, kind, project_id, config):
             rec.saved.append((kind, project_id, config))
@@ -535,7 +539,10 @@ class TestWildlifeNL:
             1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code=" 123456 "),
             user=None, db=None,
         )
-        assert wildlifenl.calls == [("authorize", None, "peter@example.org", "123456")]
+        # The code is traded for a token, then the new token is asked whether it may send
+        assert wildlifenl.calls == [
+            ("authorize", None, "peter@example.org", "123456"), ("can_send", "tok"),
+        ]
         assert wildlifenl.saved == [
             ("wildlifenl", 1, {"email": "peter@example.org", "token": "tok"}),
         ]
@@ -543,8 +550,8 @@ class TestWildlifeNL:
         assert result.username == "peter@example.org"
 
     @pytest.mark.asyncio
-    async def test_an_account_without_the_scope_is_refused_and_not_saved(self, wildlifenl):
-        wildlifenl.credential = {"token": "tok", "scopes": ["herd-manager"]}
+    async def test_an_account_without_the_role_is_refused_and_not_saved(self, wildlifenl):
+        wildlifenl.can_send = False
         with pytest.raises(HTTPException) as info:
             await integrations.configure_wildlifenl(
                 1, integrations.WildlifeNLConfigRequest(email="peter@example.org", code="1"),
@@ -583,7 +590,7 @@ class TestWildlifeNL:
         assert wildlifenl.saved == []
 
     @pytest.mark.asyncio
-    async def test_the_check_reads_the_profile_and_records_health(self, wildlifenl, monkeypatch):
+    async def test_the_check_asks_whether_the_account_may_send(self, wildlifenl, monkeypatch):
         row = SimpleNamespace(config={"email": "e", "token": "tok"})
 
         async def load(db, kind, project_id):
@@ -591,8 +598,22 @@ class TestWildlifeNL:
 
         monkeypatch.setattr(integrations, "load_integration", load)
         await integrations.check_wildlifenl(1, user=None, db=None)
-        assert wildlifenl.calls == [("profile", "tok")]
+        assert wildlifenl.calls == [("can_send", "tok")]
         assert wildlifenl.health == [None]
+
+    @pytest.mark.asyncio
+    async def test_the_check_fails_when_the_role_was_taken_away(self, wildlifenl, monkeypatch):
+        """Seen on 4 Dec 2026: the login still worked, the role was gone, and
+        the check said the connection was fine."""
+        async def load(db, kind, project_id):
+            return SimpleNamespace(config={"email": "e", "token": "tok"})
+
+        monkeypatch.setattr(integrations, "load_integration", load)
+        wildlifenl.can_send = False
+        with pytest.raises(HTTPException) as info:
+            await integrations.check_wildlifenl(1, user=None, db=None)
+        assert info.value.detail == integrations.wildlifenl.CANNOT_SEND
+        assert wildlifenl.health == [integrations.wildlifenl.CANNOT_SEND]
 
     @pytest.mark.asyncio
     async def test_a_refused_login_is_recorded_and_says_connect_again(self, wildlifenl, monkeypatch):
@@ -603,8 +624,8 @@ class TestWildlifeNL:
         wildlifenl.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL returned 401", status=401)
         with pytest.raises(HTTPException) as info:
             await integrations.check_wildlifenl(1, user=None, db=None)
-        assert "Connect again" in info.value.detail
-        assert wildlifenl.health == ["WildlifeNL returned 401"]
+        assert info.value.detail == f"{integrations.wildlifenl.CANNOT_SEND} WildlifeNL returned 401"
+        assert wildlifenl.health == [info.value.detail]
 
     @pytest.mark.asyncio
     async def test_a_server_error_on_their_side_says_so(self, wildlifenl):
@@ -637,3 +658,64 @@ class TestWildlifeNL:
         dumped = status_of("wildlifenl", row).model_dump_json()
         assert "secret-token" not in dumped
         assert "peter@example.org" in dumped
+
+
+class TestWildlifeNLSpecies:
+    """WildlifeNL refuses a species that is not on its own list, so the
+    labels a rule may name are the project's labels WildlifeNL knows."""
+
+    @pytest.fixture
+    def setup(self, monkeypatch):
+        rec = SimpleNamespace(row=SimpleNamespace(config={"email": "e", "token": "tok"}),
+                              known={"Canis lupus", "Capreolus capreolus"}, fail=None)
+
+        class FakeClient:
+            def __init__(self, token=None):
+                assert token == "tok"
+
+            def species_names(self):
+                if rec.fail:
+                    raise rec.fail
+                return rec.known
+
+        class Db:
+            async def get(self, model, pk):
+                return SimpleNamespace(id=pk)
+
+        async def load(db, kind, project_id):
+            return rec.row
+
+        async def names(db, project):
+            # cat has a name WildlifeNL does not list, bird only a class name
+            return {"wolf": "Canis lupus", "roe_deer": "Capreolus capreolus",
+                    "cat": "Felis catus", "bird": "Aves"}
+
+        monkeypatch.setattr(integrations, "wildlifenl_client", FakeClient)
+        monkeypatch.setattr(integrations, "load_integration", load)
+        monkeypatch.setattr(integrations, "named_labels", names)
+        rec.db = Db()
+        return rec
+
+    @pytest.mark.asyncio
+    async def test_only_the_labels_wildlifenl_knows(self, setup):
+        assert await integrations.wildlifenl_labels(setup.db, 1) == ["roe_deer", "wolf"]
+
+    @pytest.mark.asyncio
+    async def test_the_endpoint_serves_the_same_list(self, setup):
+        response = await integrations.list_wildlifenl_species(1, user=None, db=setup.db)
+        assert response.species == ["roe_deer", "wolf"]
+
+    @pytest.mark.asyncio
+    async def test_a_project_that_is_not_connected_is_refused(self, setup):
+        setup.row = None
+        with pytest.raises(HTTPException) as info:
+            await integrations.wildlifenl_labels(setup.db, 1)
+        assert info.value.detail == integrations.WILDLIFENL_NOT_SET_UP
+
+    @pytest.mark.asyncio
+    async def test_an_unreachable_wildlifenl_says_so(self, setup):
+        setup.fail = integrations.wildlifenl.WildlifeNLError("WildlifeNL request failed: down")
+        with pytest.raises(HTTPException) as info:
+            await integrations.wildlifenl_labels(setup.db, 1)
+        assert info.value.status_code == 400
+        assert info.value.detail.startswith("Could not reach WildlifeNL.")

@@ -33,7 +33,7 @@ from shared.queue import (
     QUEUE_NOTIFICATION_WILDLIFENL,
     HEARTBEAT_KEY_NOTIFICATIONS_WILDLIFENL,
 )
-from shared.wildlifenl import WildlifeNLClient, WildlifeNLError, is_configured
+from shared.wildlifenl import CANNOT_SEND, WildlifeNLClient, WildlifeNLError, is_configured
 
 logger = get_logger("notifications-wildlifenl")
 
@@ -42,7 +42,6 @@ record_success = partial(integration_delivery.record_success, WILDLIFENL)
 record_failure = partial(integration_delivery.record_failure, WILDLIFENL)
 
 NOT_SET_UP = "WildlifeNL is not set up for this project"
-LOGIN_REFUSED = "WildlifeNL no longer accepts the login. Connect again on the WildlifeNL page."
 
 
 def process_message(message: Dict[str, Any]) -> None:
@@ -85,8 +84,9 @@ def process_message(message: Dict[str, Any]) -> None:
     try:
         detection_id = client.create_detection(detection)
     except WildlifeNLError as e:
-        # A refused login is the one failure the admin can fix, so it says how
-        reason = LOGIN_REFUSED if e.status == 401 else str(e)
+        # A refused login (401) or a missing role (403) is the failure the
+        # admin can fix, so it says how
+        reason = CANNOT_SEND if e.status in (401, 403) else str(e)
         logger.error(
             "Failed to post wildlifenl detection",
             log_id=log_id,

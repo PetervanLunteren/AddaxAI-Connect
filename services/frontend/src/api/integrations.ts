@@ -94,6 +94,15 @@ export const integrationsApi = {
     return response.data.groups;
   },
 
+  /** The project's labels WildlifeNL knows, the only ones a WildlifeNL rule
+   *  may name. Fails while the project is not connected. */
+  wildlifeNLSpecies: async (projectId: number): Promise<string[]> => {
+    const response = await apiClient.get<{ species: string[] }>(
+      `/api/projects/${projectId}/integrations/wildlifenl/species`,
+    );
+    return response.data.species;
+  },
+
   /** Ask WildlifeNL to email a login code to the address. Nothing is stored. */
   requestWildlifeNLCode: async (projectId: number, email: string): Promise<void> => {
     await apiClient.post(`/api/projects/${projectId}/integrations/wildlifenl/code`, { email });

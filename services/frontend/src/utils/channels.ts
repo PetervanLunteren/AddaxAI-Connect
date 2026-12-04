@@ -78,9 +78,9 @@ export const PROJECT_SHEET_COPY: Record<ProjectChannel, Partial<Record<SheetKind
   wildlifenl: {
     detection: {
       title: 'Detections for WildlifeNL',
-      description: 'Each match sends one detection to WildlifeNL with the species, the time, the camera\'s location and the confidence, without the photo. Only animals with a scientific name are sent, so people, vehicles and labels for a group of animals never go to WildlifeNL. These rules belong to the project and any admin can change them.',
+      description: 'Each match sends one detection to WildlifeNL with the species, the time, the camera\'s location and the confidence, without the photo. A rule names the species to send, from the ones WildlifeNL knows, so people, vehicles and other animals never go to WildlifeNL. These rules belong to the project and any admin can change them.',
       rowLabel: 'Detections',
-      rowDescription: 'Send a detection when a selected animal is detected. Only animals with a scientific name can be picked.',
+      rowDescription: 'Send a detection when a selected species is detected. Only species WildlifeNL knows can be picked.',
     },
   },
 };

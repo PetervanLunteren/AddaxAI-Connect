@@ -37,6 +37,9 @@ interface DetectionAlertRulesSheetProps {
   // instead of your own; the dialog then locks the channel and hides the
   // picker. The header copy comes from sheetCopy.
   channel?: ProjectChannel;
+  // The channel takes only the labels in speciesOptions, so a rule must
+  // name at least one; an empty pick no longer means all labels.
+  speciesRequired?: boolean;
 }
 
 type DialogMode =
@@ -78,6 +81,7 @@ const ruleSummary = (rule: DetectionRule): string => {
 
 export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> = ({
   open, onClose, projectId, telegramLinked, speciesOptions, siteOptions, defaultCooldownMinutes, channel,
+  speciesRequired = false,
 }) => {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -232,6 +236,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
           mode={dialog}
           fixedChannels={channel ? [channel] : undefined}
           speciesOptions={speciesOptions}
+          speciesRequired={speciesRequired}
           siteOptions={siteOptions}
           telegramLinked={telegramLinked}
           defaultCooldownMinutes={defaultCooldownMinutes}
@@ -272,6 +277,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
 interface DetectionRuleEditDialogProps {
   mode: { kind: 'add' } | { kind: 'edit'; rule: DetectionRule };
   speciesOptions: Option[];
+  speciesRequired: boolean;
   siteOptions: Option[];
   telegramLinked: boolean;
   defaultCooldownMinutes: number;
@@ -284,7 +290,7 @@ interface DetectionRuleEditDialogProps {
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
-  mode, speciesOptions, siteOptions, telegramLinked, defaultCooldownMinutes,
+  mode, speciesOptions, speciesRequired, siteOptions, telegramLinked, defaultCooldownMinutes,
   isPending, onClose, onConfirm, fixedChannels,
 }) => {
   const isEdit = mode.kind === 'edit';
@@ -356,6 +362,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
     !fixedChannels && channels.length === 1 && channels[0] === 'telegram' && !telegramLinked;
   const canConfirm =
     channels.length > 0 &&
+    (!speciesRequired || selectedSpecies.length > 0) &&
     !telegramOnlyUnlinked &&
     hoursConsistent && groupSizeValid && cooldownValid && rarityValid;
 
@@ -381,10 +388,10 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
               options={speciesOptions}
               value={selectedSpecies}
               onChange={setSelectedSpecies}
-              placeholder="All species"
+              placeholder={speciesRequired ? 'Pick species' : 'All species'}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Leave empty for all species.
+              {speciesRequired ? 'Pick at least one species.' : 'Leave empty for all species.'}
             </p>
           </div>
           <div>

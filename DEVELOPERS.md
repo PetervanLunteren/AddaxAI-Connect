@@ -1141,23 +1141,32 @@ What they share:
   `shared/project_channels.py` holds it out of camera condition and theft
   watch rules (`DEVICE_RULE_CHANNELS` in `routers/rule_helpers.py`), and
   `build_camera_payload` has no branch for it.
-- Only labels with a scientific name. A WildlifeNL rule may not pick a
-  label without one (`_check_named_species` in
-  `routers/detection_alert_rules.py`, names from
-  `utils/taxonomy_lookup.py`), and the page offers only those
-  (`namedSpeciesOptions`). A rule for all labels still matches people and
-  vehicles; the builder raises `ValueError` for them and the coordinator
-  skips the channel, the same path as a payload without a location.
+- Only species WildlifeNL knows. Their API answers a detection for any
+  name outside its own species list with a 404 (29 names on the test
+  server, 4 Dec 2026: 14 of the 38 DeepFaune labels match, and no class or
+  family name does). So a WildlifeNL rule names its species, "all labels"
+  is refused, and each label must be one WildlifeNL knows.
+  `wildlifenl_labels` in `routers/integrations.py` is the one answer: the
+  project's labels whose scientific name (`utils/taxonomy_lookup.py`) is on
+  the list read from `GET /species/` with the project's token. It feeds the
+  rule dialog (`GET .../integrations/wildlifenl/species`) and the rule
+  check (`_check_wildlifenl_species` in `routers/detection_alert_rules.py`).
+  The list is read live and not stored: it is only asked when an admin
+  opens the dialog or saves a rule. An update checks only when the species
+  or the channel change, so a rule can always be paused.
 - The login. The API has no keys: `POST /auth/` emails a code to an
-  address, `PUT /auth/` trades it for a bearer token and the account's
-  scopes. Sending needs the `data-system` scope, which the WildlifeNL team
-  grants; saving refuses an account without it. The row stores `email` and
-  `token`; the worker reads the token per message. How long a token lives
-  is not documented; a 401 on a send is recorded as "Connect again" so the
-  integration page and Needs attention show it.
-- The test button reads `GET /profile/me/` and posts nothing, because a
-  test detection would stay in their open data and could raise an alarm
-  for app users near the project.
+  address, `PUT /auth/` trades it for a bearer token. Tokens do not
+  expire. Sending needs the `data-system` role, which the WildlifeNL team
+  grants, by their convention to an organisation account and not to a
+  person. `WildlifeNLClient.can_send` reads the role from the account's
+  profile; connecting and the test button both ask it
+  (`require_can_send`). The row stores `email` and `token`; the worker
+  reads the token per message. A send refused for the login (401) or the
+  role (403) is recorded with `CANNOT_SEND`, the same sentence the page
+  shows, so the integration page and Needs attention say what to do.
+- The test button asks `can_send` and posts nothing, because a test
+  detection would stay in their open data and could raise an alarm for app
+  users near the project.
 - The address is one server setting, `config.wildlifenl_base_url` (env
   `WILDLIFENL_BASE_URL`), default the live API. Dev, and a server in a
   pilot, point it at `https://test-api-wildlifenl.uu.nl` in host_vars.

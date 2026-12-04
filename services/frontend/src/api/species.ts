@@ -9,8 +9,6 @@ export interface AvailableSpeciesResponse {
   /** "fixed" for a fixed-class model, "speciesnet" for SpeciesNet */
   kind: 'fixed' | 'speciesnet';
   species: string[];
-  /** Label to scientific name, for the labels that have one. */
-  scientific_names: Record<string, string>;
 }
 
 export const speciesApi = {

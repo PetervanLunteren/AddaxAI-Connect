@@ -24,11 +24,14 @@ per kind because what is stored and what a test does differ:
 - WildlifeNL stores an account's email address and the token WildlifeNL
   gave it. Their login runs by a code they email: the page asks for a code
   for the address, the admin types the code in, and saving trades it for
-  the token. The account needs the data-system scope, which the WildlifeNL
+  the token. The account needs the data-system role, which the WildlifeNL
   team grants; saving refuses an account without it. The address is a
   server setting (config.wildlifenl_base_url). The test only reads the
-  account's profile: a test detection would stay in their open data for
-  good, and could raise an alarm for app users near the project.
+  account's profile, for that same role: a test detection would stay in
+  their open data for good, and could raise an alarm for app users near
+  the project. WildlifeNL takes a detection only for a species on its own
+  list, so the species endpoint below says which of the project's labels
+  it knows, for the rule dialog and the rule check alike.
 
 Routes are mounted under /api/projects/{project_id}/integrations/{kind}
 and are project admin only.
@@ -62,6 +65,7 @@ from shared.sensingclues import (
     new_observation_id,
 )
 from auth.permissions import require_project_admin_access
+from utils.taxonomy_lookup import named_labels
 
 
 router = APIRouter(
@@ -125,6 +129,10 @@ class WildlifeNLCodeRequest(BaseModel):
 class WildlifeNLConfigRequest(BaseModel):
     email: str
     code: str
+
+
+class WildlifeNLSpeciesResponse(BaseModel):
+    species: list[str]
 
 
 class TestEventResponse(BaseModel):
@@ -529,10 +537,6 @@ async def send_test_observation(
 # ---- WildlifeNL ----
 
 WILDLIFENL_NOT_SET_UP = "WildlifeNL is not set up for this project"
-WILDLIFENL_NO_SCOPE = (
-    "This WildlifeNL account cannot send detections yet. Ask the WildlifeNL "
-    "team for the data-system permission, then connect again."
-)
 
 
 def wildlifenl_client(token: Optional[str] = None) -> wildlifenl.WildlifeNLClient:
@@ -549,6 +553,20 @@ def wildlifenl_detail(error: wildlifenl.WildlifeNLError, refused: str) -> str:
     if error.status is not None:
         return f"WildlifeNL could not handle this right now. {error}"
     return f"Could not reach WildlifeNL. {error}"
+
+
+async def require_can_send(token: str) -> None:
+    """400 unless the account behind the token may send detections. The one
+    test for connecting and for the connection check."""
+    try:
+        allowed = await asyncio.to_thread(wildlifenl_client(token).can_send)
+    except wildlifenl.WildlifeNLError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=wildlifenl_detail(e, wildlifenl.CANNOT_SEND),
+        )
+    if not allowed:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=wildlifenl.CANNOT_SEND)
 
 
 def clean_email(email: str) -> str:
@@ -586,7 +604,7 @@ async def configure_wildlifenl(
     db: AsyncSession = Depends(get_async_session),
 ):
     """Trade the emailed code for a token and save it. Refused when the
-    account lacks the data-system scope, so a connection that cannot send
+    account lacks the data-system role, so a connection that cannot send
     is never stored. Seeds no rule: what goes to an open data platform is
     picked on purpose."""
     email = clean_email(request.email)
@@ -599,8 +617,7 @@ async def configure_wildlifenl(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=wildlifenl_detail(e, "WildlifeNL did not accept this code. Check it, or send a new one."),
         )
-    if wildlifenl.REQUIRED_SCOPE not in (credential.get("scopes") or []):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=WILDLIFENL_NO_SCOPE)
+    await require_can_send(credential["token"])
     integration = await save_config(
         db, WILDLIFENL, project_id, {"email": email, "token": credential["token"]},
     )
@@ -613,19 +630,49 @@ async def check_wildlifenl(
     user: User = Depends(require_project_admin_access),
     db: AsyncSession = Depends(get_async_session),
 ):
-    """Check that WildlifeNL still accepts the saved login, by reading the
-    account's profile, and record the outcome as the connection's health.
-    Posts nothing."""
+    """Check that WildlifeNL still accepts the saved login and that the
+    account may still send, by reading its profile, and record the outcome
+    as the connection's health. Posts nothing."""
     integration = await load_integration(db, WILDLIFENL, project_id)
     config = (integration.config or {}) if integration else {}
     if not integration or not wildlifenl.is_configured(config):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=WILDLIFENL_NOT_SET_UP)
     try:
-        await asyncio.to_thread(wildlifenl_client(config["token"]).profile)
+        await require_can_send(config["token"])
+    except HTTPException as e:
+        await record_health(db, integration, e.detail)
+        raise
+    await record_health(db, integration, None)
+
+
+async def wildlifenl_labels(db: AsyncSession, project_id: int) -> list[str]:
+    """The project's labels WildlifeNL can take: those whose scientific name
+    is on WildlifeNL's own species list. Read from WildlifeNL each time, so
+    there is no copy to go stale; it is asked when an admin opens the rule
+    dialog or saves a rule, never on the delivery path. The one answer for
+    the dialog (what to offer) and the rule check (what to accept)."""
+    integration = await load_integration(db, WILDLIFENL, project_id)
+    config = (integration.config or {}) if integration else {}
+    if not integration or not wildlifenl.is_configured(config):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=WILDLIFENL_NOT_SET_UP)
+    try:
+        known = await asyncio.to_thread(wildlifenl_client(config["token"]).species_names)
     except wildlifenl.WildlifeNLError as e:
-        await record_health(db, integration, str(e))
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=wildlifenl_detail(e, "WildlifeNL no longer accepts this login. Connect again."),
+            detail=wildlifenl_detail(e, wildlifenl.CANNOT_SEND),
         )
-    await record_health(db, integration, None)
+    project = await db.get(Project, project_id)
+    return sorted(
+        label for label, name in (await named_labels(db, project)).items() if name in known
+    )
+
+
+@router.get("/wildlifenl/species", response_model=WildlifeNLSpeciesResponse)
+async def list_wildlifenl_species(
+    project_id: int,
+    user: User = Depends(require_project_admin_access),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """The labels a WildlifeNL rule of this project may name."""
+    return WildlifeNLSpeciesResponse(species=await wildlifenl_labels(db, project_id))

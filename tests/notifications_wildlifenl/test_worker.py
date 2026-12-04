@@ -79,11 +79,13 @@ def test_a_failed_post_marks_the_log_and_the_integration(spies):
     assert spies.successes == []
 
 
-def test_a_refused_login_says_how_to_fix_it(spies):
-    FakeClient.fail = WildlifeNLError("WildlifeNL returned 401: expired", status=401)
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_refused_login_or_a_missing_role_says_how_to_fix_it(spies, status):
+    # 403 seen on 4 Dec 2026, after the role was taken off the account
+    FakeClient.fail = WildlifeNLError(f"WildlifeNL returned {status}: not authorized", status=status)
     worker.process_message(_message())
-    assert spies.failures == [(3, worker.LOGIN_REFUSED)]
-    assert "Connect again" in worker.LOGIN_REFUSED
+    assert spies.failures == [(3, worker.CANNOT_SEND)]
+    assert "data-system" in worker.CANNOT_SEND and "connect again" in worker.CANNOT_SEND
 
 
 @pytest.mark.parametrize("config", [None, {}, {"email": "peter@example.org"}])
