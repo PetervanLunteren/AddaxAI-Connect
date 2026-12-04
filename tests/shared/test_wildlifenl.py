@@ -18,6 +18,7 @@ from shared.wildlifenl import (
 )
 
 AMSTERDAM = ZoneInfo("Europe/Amsterdam")
+NOTE = "AI prediction by DeepFaune v1.4, not checked by a person. Sent by AddaxAI Connect."
 
 
 def _facts(**overrides):
@@ -30,6 +31,7 @@ def _facts(**overrides):
         scientific_name="Capreolus capreolus",
         count=2,
         confidence=0.934,
+        classifier="DeepFaune v1.4",
     )
     facts.update(overrides)
     return facts
@@ -44,8 +46,14 @@ class TestBuildDetection:
             "location": {"latitude": 52.44, "longitude": 4.61},
             "start": "2026-07-01T06:30:00+02:00",
             "end": "2026-07-01T06:30:00+02:00",
-            "animals": [{"confidence": 93}, {"confidence": 93}],
+            "animals": [
+                {"confidence": 93, "description": NOTE},
+                {"confidence": 93, "description": NOTE},
+            ],
         }
+
+    def test_the_note_names_the_model_and_says_nobody_checked(self):
+        assert NOTE == "AI prediction by DeepFaune v1.4, not checked by a person. Sent by AddaxAI Connect."
 
     def test_no_link_and_no_photo(self):
         assert "uri" not in build_detection(**_facts())

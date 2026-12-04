@@ -55,14 +55,15 @@ export const WildlifeNLPage: React.FC = () => {
           <p>
             This integration makes the project one of those sources. When a rule on this page
             fires, WildlifeNL receives one detection with the species, the time, the camera's
-            location and the confidence. The photo is not sent, it stays here in AddaxAI Connect.
-            WildlifeNL shares what it receives as open data, so only send what the project may share.
+            location and the confidence, marked as an AI prediction of the project's model. The
+            photo is not sent, it stays here in AddaxAI Connect. WildlifeNL shares what it receives
+            as open data, so only send what the project may share.
           </p>
         </>
       }
       sentTerm="detection"
       statusHint={(status) => (status.username ? `Account ${status.username}. ` : '')}
-      untestedText="Not checked yet. Check the connection to see that WildlifeNL accepts the login."
+      untestedText="Not checked yet. Check the connection to see that WildlifeNL accepts the login and that the account may send detections."
       emptyDescription={
         <>
           Ask the WildlifeNL team to give your email address permission to send detections, then
@@ -96,8 +97,8 @@ export const WildlifeNLPage: React.FC = () => {
         ),
         testLabel: 'Check connection',
         testModalTitle: 'Check the connection',
-        testExplanation: <>This asks WildlifeNL whether it still accepts the login. Nothing is sent.</>,
-        testSuccessMessage: 'Connection works. WildlifeNL accepts the login.',
+        testExplanation: <>This asks WildlifeNL whether it still accepts the login and whether the account may send detections. Nothing is sent.</>,
+        testSuccessMessage: 'Connection works. WildlifeNL accepts the login and the account may send detections.',
         modalTitle: 'Connect WildlifeNL',
         replaceModalTitle: 'Change the connection',
         replaceLabel: 'Change connection',

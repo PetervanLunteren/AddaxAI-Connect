@@ -156,6 +156,7 @@ def build_detection_payload(
             scientific_name=facts["scientific_name"],
             count=facts["count"],
             confidence=facts["confidence"],
+            classifier=get_model(classification_model).name,
         )
     raise KeyError(kind)
 

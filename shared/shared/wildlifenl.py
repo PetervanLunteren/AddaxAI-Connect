@@ -72,13 +72,17 @@ def build_detection(
     scientific_name: Optional[str],
     count: Optional[int],
     confidence: Optional[float],
+    classifier: str,
 ) -> Dict[str, Any]:
     """One WildlifeNL detection for one detection alert.
 
     deploymentID is the camera, sensorType is visual, and the detection
     starts and ends at the capture time, since one photo is one moment.
     Every animal in the photo is one entry with the alert's confidence as a
-    percentage.
+    percentage, and a description that says it is an unchecked prediction
+    of the project's model (classifier, its catalog name with the version).
+    WildlifeNL shares its data openly, so whoever reads it should know no
+    person looked at the photo, and which model the confidence belongs to.
 
     Raises ValueError when WildlifeNL cannot take it: without a location,
     without a scientific name (people, vehicles and labels for a group of
@@ -92,7 +96,10 @@ def build_detection(
     if confidence is None:
         raise ValueError("detection has no confidence")
     moment = isoformat_with_offset(captured_at, tz)
-    animal = {"confidence": round(confidence * 100)}
+    animal = {
+        "confidence": round(confidence * 100),
+        "description": prediction_note(classifier),
+    }
     animals: List[Dict[str, Any]] = [dict(animal) for _ in range(max(count or 1, 1))]
     return {
         "speciesName": scientific_name,
@@ -103,6 +110,11 @@ def build_detection(
         "end": moment,
         "animals": animals,
     }
+
+
+def prediction_note(classifier: str) -> str:
+    """The description on every animal Connect sends."""
+    return f"AI prediction by {classifier}, not checked by a person. Sent by {APP_NAME}."
 
 
 class WildlifeNLClient:

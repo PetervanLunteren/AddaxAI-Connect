@@ -151,6 +151,10 @@ class TestBuildPayloads:
         assert detection["deploymentID"] == "CAM-1"
         assert "https://x" not in str(detection)
         assert "Gate" not in str(detection)
+        # The project's own model, by its catalog name with the version
+        assert detection["animals"][0]["description"].startswith("AI prediction by DeepFaune v1.4,")
+        other = ic.build_detection_payload("wildlifenl", facts, "SPECIESNET-v4-0-1-A-v1")
+        assert other["animals"][0]["description"].startswith("AI prediction by SpeciesNet v4.0.1,")
 
     def test_wildlifenl_skips_a_label_without_a_scientific_name(self):
         facts = dict(
