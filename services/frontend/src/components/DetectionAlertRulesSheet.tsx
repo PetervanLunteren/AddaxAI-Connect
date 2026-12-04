@@ -307,6 +307,10 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
 
   const [selectedSpecies, setSelectedSpecies] = useState<Option[]>(
     (initial?.species ?? [])
+      // A channel that takes only its own labels drops a pick it no longer
+      // offers: the picker cannot show it, so nobody could untick it and
+      // the rule would be refused on every save.
+      .filter((s) => !speciesRequired || speciesById.has(s))
       .map((s) => speciesById.get(s) ?? { label: normalizeLabel(s), value: s })
   );
   // Empty selection means all sites, matching the camera rules dialog
