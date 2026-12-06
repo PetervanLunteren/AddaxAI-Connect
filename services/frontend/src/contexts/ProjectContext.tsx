@@ -20,6 +20,7 @@ import { useLocation } from 'react-router-dom';
 import { getUserProjects } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
 import type { ProjectWithRole } from '../api/types';
+import { setLabelNames } from '../utils/labels';
 
 /** Extract project ID from URL path since useParams doesn't work above Routes */
 function getProjectIdFromPath(pathname: string): string | undefined {
@@ -150,6 +151,10 @@ export const ProjectProvider: React.FC<ProjectProviderProps> = ({ children }) =>
   const refreshProjects = () => {
     refetch();
   };
+
+  // The names normalizeLabel shows, set while rendering so they are in place
+  // before any page renders (utils/labels.ts).
+  setLabelNames(selectedProject?.label_names ?? {});
 
   return (
     <ProjectContext.Provider

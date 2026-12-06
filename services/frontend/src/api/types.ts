@@ -339,6 +339,13 @@ export interface Project {
   // The classification model, picked at creation and never changed. A key
   // of the classification models catalog (classificationModelsApi).
   classification_model: string;
+  // The language the species names show in, 'original' for the model's own
+  // class names. label_languages are the languages the model has, and
+  // label_names the ready map of stored label to shown name, which
+  // normalizeLabel reads (utils/labels.ts).
+  label_language: string;
+  label_languages: string[];
+  label_names: Record<string, string>;
   created_at: string;
   updated_at: string | null;
   image_url: string | null;
@@ -365,6 +372,7 @@ export interface ProjectUpdate {
   delete_vehicles?: boolean;
   independence_interval_minutes?: number;
   require_two_factor?: boolean;
+  label_language?: string;
   classification_thresholds?: { default: number; overrides: Record<string, number> };
   // Needed when a narrower species list removes a label that rules or
   // thresholds use. Without it the server answers 409 with the impact.

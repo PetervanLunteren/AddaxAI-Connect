@@ -33,6 +33,12 @@ import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
 
+// The species names setting: the model's own class names, or a language the
+// model has (label_languages of the project). The browser knows what a
+// language code is called, so there is no table of names here.
+const ORIGINAL_NAMES = 'original';
+const LANGUAGE_NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
+
 const INDEPENDENCE_INTERVAL_OPTIONS = [
   { value: 0, label: 'Disabled' },
   { value: 2, label: '2 minutes' },
@@ -113,6 +119,7 @@ export const ProjectSettingsPage: React.FC = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [independenceInterval, setIndependenceInterval] = useState<number>(currentProject?.independence_interval_minutes ?? 30);
   const [requireTwoFactor, setRequireTwoFactor] = useState<boolean>(currentProject?.require_two_factor ?? false);
+  const [labelLanguage, setLabelLanguage] = useState<string>(currentProject?.label_language ?? ORIGINAL_NAMES);
   // Set while the server waits for a confirm, see LabelChangeDialog
   const [pendingImpact, setPendingImpact] = useState<LabelChangeImpact | null>(null);
   // A SpeciesNet project's new label CSV, picked and not saved yet, and why
@@ -152,6 +159,7 @@ export const ProjectSettingsPage: React.FC = () => {
       setVehiclesPrivacy(privacyChoice(currentProject.blur_vehicles, currentProject.delete_vehicles));
       setIndependenceInterval(currentProject.independence_interval_minutes ?? 30);
       setRequireTwoFactor(currentProject.require_two_factor);
+      setLabelLanguage(currentProject.label_language);
       setClassificationDefault(currentProject.classification_thresholds?.default ?? 0.0);
       setClassificationOverrides(currentProject.classification_thresholds?.overrides ?? {});
     }
@@ -189,6 +197,8 @@ export const ProjectSettingsPage: React.FC = () => {
       // A narrower species list may have removed labels from rules
       queryClient.invalidateQueries({ queryKey: ['detection-alert-rules', data.id] });
       queryClient.invalidateQueries({ queryKey: ['species-report-rules', data.id] });
+      // The species filter options carry names in the project's language
+      queryClient.invalidateQueries({ queryKey: ['species', data.id] });
       refreshProjects();
     },
   });
@@ -283,6 +293,7 @@ export const ProjectSettingsPage: React.FC = () => {
   ].filter((c): c is string => c !== null);
   const hasIntervalChanges = independenceInterval !== (currentProject.independence_interval_minutes ?? 30);
   const hasTwoFactorChanges = requireTwoFactor !== currentProject.require_two_factor;
+  const hasLanguageChanges = labelLanguage !== currentProject.label_language;
 
   const hasClassificationThresholdChanges = (() => {
     const stored = currentProject.classification_thresholds ?? { default: 0.0, overrides: {} };
@@ -319,6 +330,7 @@ export const ProjectSettingsPage: React.FC = () => {
     hasPrivacyChanges ||
     hasIntervalChanges ||
     hasTwoFactorChanges ||
+    hasLanguageChanges ||
     hasGroupChanges ||
     hasClassificationThresholdChanges;
 
@@ -368,7 +380,7 @@ export const ProjectSettingsPage: React.FC = () => {
         }
       }
 
-      if (hasSpeciesChanges || hasPrivacyChanges || hasIntervalChanges || hasTwoFactorChanges) {
+      if (hasSpeciesChanges || hasPrivacyChanges || hasIntervalChanges || hasTwoFactorChanges || hasLanguageChanges) {
         const update: ProjectUpdate = { confirm_label_changes: confirmLabelChanges };
         if (hasSpeciesChanges) {
           // Every species selected is stored as an empty list ("all"), so the
@@ -390,6 +402,9 @@ export const ProjectSettingsPage: React.FC = () => {
         }
         if (hasTwoFactorChanges) {
           update.require_two_factor = requireTwoFactor;
+        }
+        if (hasLanguageChanges) {
+          update.label_language = labelLanguage;
         }
         await updateSpeciesMutation.mutateAsync({ id: currentProject.id, update });
       }
@@ -498,6 +513,7 @@ export const ProjectSettingsPage: React.FC = () => {
     setVehiclesPrivacy(privacyChoice(currentProject.blur_vehicles, currentProject.delete_vehicles));
     setIndependenceInterval(currentProject.independence_interval_minutes ?? 30);
     setRequireTwoFactor(currentProject.require_two_factor);
+    setLabelLanguage(currentProject.label_language);
     setClassificationDefault(currentProject.classification_thresholds?.default ?? 0.0);
     setClassificationOverrides(currentProject.classification_thresholds?.overrides ?? {});
     const included = currentProject.included_species || [];
@@ -708,6 +724,31 @@ export const ProjectSettingsPage: React.FC = () => {
                   />
                 </div>
               </div>
+            </>
+          )}
+          {/* Only for a model whose file has names in other languages */}
+          {currentProject.label_languages.length > 0 && (
+            <>
+              <SettingRowDivider />
+              <SettingRow
+                title="Species names"
+                titleFor="label-language"
+                description="The language of the species names, on every screen, in alerts, reports and exports. Original shows the names of the model. You can change this at any time."
+              >
+                <Select
+                  id="label-language"
+                  value={labelLanguage}
+                  onChange={(e) => setLabelLanguage(e.target.value)}
+                  disabled={isSaving}
+                >
+                  <option value={ORIGINAL_NAMES}>Original</option>
+                  {currentProject.label_languages.map((code) => (
+                    <option key={code} value={code}>
+                      {LANGUAGE_NAMES.of(code)}
+                    </option>
+                  ))}
+                </Select>
+              </SettingRow>
             </>
           )}
 
@@ -931,7 +972,10 @@ export const ProjectSettingsPage: React.FC = () => {
       />
 
       {/* Per-species classification thresholds modal */}
+      {/* The key mounts it again after a language change. It stays mounted
+          on this page and would keep its list with the old names. */}
       <ClassificationThresholdsModal
+        key={currentProject.label_language}
         open={showClassificationOverridesModal}
         onClose={() => setShowClassificationOverridesModal(false)}
         defaultThreshold={classificationDefault}

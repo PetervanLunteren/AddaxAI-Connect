@@ -567,8 +567,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
 
     aiPredictions.forEach(pred => add(pred.species));
 
-    add('person', 'Person');
-    add('vehicle', 'Vehicle');
+    add('person', normalizeLabel('person'));
+    add('vehicle', normalizeLabel('vehicle'));
 
     return Array.from(byValue.values()).sort((a, b) => a.label.localeCompare(b.label));
   }, [includedSpecies, globalCatalog, observedSpecies, aiPredictions]);

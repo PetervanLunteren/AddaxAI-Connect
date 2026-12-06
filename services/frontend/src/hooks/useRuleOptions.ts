@@ -47,10 +47,11 @@ export function useRuleOptions(projectId: number, project: ProjectLike | null | 
   }, [availableSpeciesData?.species, isSpeciesNet, project?.included_species]);
   const speciesOptions: Option[] = useMemo(
     () =>
+      // Sorted by the shown name, which is not the stored label in a
+      // project with names in another language.
       availableSpecies
-        .slice()
-        .sort()
-        .map((species) => ({ label: normalizeLabel(species), value: species })),
+        .map((species) => ({ label: normalizeLabel(species), value: species }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     [availableSpecies],
   );
 
