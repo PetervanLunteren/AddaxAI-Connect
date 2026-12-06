@@ -55,9 +55,10 @@ class TestLabelsRemovedEmail:
         assert "https://connect.example.org/projects/4/notifications" in html
 
     def test_several_labels_and_deleted_rules(self):
-        _, text = self._render(labels=["red_deer", "wolf"], rules_updated=2, rules_deleted=3)
+        # The labels arrive as shown names (shared.label_names).
+        _, text = self._render(labels=["Red deer", "Wolf"], rules_updated=2, rules_deleted=3)
         assert "These labels no longer exist" in text
-        assert "red deer" in text and "red_deer" not in text
+        assert "Red deer" in text
         assert "2 of your notifications no longer use them and still work for their other labels" in text
         assert "3 notifications had no other label and were deleted" in text
 

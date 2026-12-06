@@ -16,6 +16,8 @@ code change here. There are two kinds:
   and scientific names are known without the weights. To update a model,
   change the revision and replace the CSV from that revision:
   curl -L https://huggingface.co/Addax-Data-Science/<id>/resolve/<revision>/taxonomy.csv
+  The file can also hold a name per class in other languages
+  (common_name_<language>, see shared.label_names) and a taxon id (taxon_id).
 - "speciesnet": SpeciesNet through Google's speciesnet package, with the
   project's own label CSV (see shared.taxonomy). Its taxonomy_release.txt is
   vendored in model_taxonomy/<id>.txt from the same commit, so the API can
@@ -248,7 +250,7 @@ def normalise_label(name: str) -> str:
 
 
 @lru_cache(maxsize=None)
-def _taxonomy_rows(model_id: str) -> tuple[dict, ...]:
+def taxonomy_rows(model_id: str) -> tuple[dict, ...]:
     with open(TAXONOMY_DIR / f"{model_id}.csv", newline="", encoding="utf-8") as f:
         return tuple(csv.DictReader(f))
 
@@ -258,7 +260,7 @@ def class_labels(model_id: str) -> list[str]:
     whose labels come from each project's own CSV."""
     if get_model(model_id).kind != FIXED:
         return []
-    return sorted(normalise_label(row["model_class"]) for row in _taxonomy_rows(model_id))
+    return sorted(normalise_label(row["model_class"]) for row in taxonomy_rows(model_id))
 
 
 def _scientific(row: dict) -> tuple[Optional[str], Optional[str]]:
@@ -277,14 +279,20 @@ def _scientific(row: dict) -> tuple[Optional[str], Optional[str]]:
 
 
 def taxonomy(model_id: str) -> dict[str, dict]:
-    """Scientific name and rank per label of a fixed model, as
-    {label: {"scientific_name", "taxon_rank"}}. Empty for SpeciesNet."""
+    """Scientific name, rank and taxon id per label of a fixed model, as
+    {label: {"scientific_name", "taxon_rank", "taxon_id"}}. The taxon id is
+    the Catalogue of Life id of that scientific name ("col:T56G"), None for a
+    row or a file without one. Empty for SpeciesNet."""
     if get_model(model_id).kind != FIXED:
         return {}
     result = {}
-    for row in _taxonomy_rows(model_id):
+    for row in taxonomy_rows(model_id):
         name, rank = _scientific(row)
-        result[normalise_label(row["model_class"])] = {"scientific_name": name, "taxon_rank": rank}
+        result[normalise_label(row["model_class"])] = {
+            "scientific_name": name,
+            "taxon_rank": rank,
+            "taxon_id": (row.get("taxon_id") or "").strip() or None,
+        }
     return result
 
 

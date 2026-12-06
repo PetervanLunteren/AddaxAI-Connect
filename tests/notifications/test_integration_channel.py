@@ -181,9 +181,9 @@ def _user():
     return SimpleNamespace(id=7, email="user@example.com", is_superuser=False)
 
 
-def _project():
+def _project(label_language="original"):
     return SimpleNamespace(id=1, name="Test project", blur_people=True, blur_vehicles=True,
-                           classification_model="EUR-DF-v1-4",
+                           classification_model="EUR-DF-v1-4", label_language=label_language,
                            blur_categories=lambda: ["person", "vehicle"])
 
 
@@ -215,6 +215,18 @@ def _stub_detection(monkeypatch):
 
 
 class TestDetectionBranch:
+    def test_the_species_shows_in_the_projects_language(self, monkeypatch):
+        # The stored label stays "wolf", only the text a person reads changes.
+        sent = _stub_detection(monkeypatch)
+        da._notify_rule(
+            None, None, None, _rule(), _user(), _project(label_language="fr"), _event(),
+            CAPTURED_AT, 4, "North gate",
+        )
+        event = sent[0]["event"]
+        assert event["title"] == "Loup at North gate"
+        assert event["event_details"]["addaxai_connect_species"] == "Loup"
+        assert event["event_details"]["addaxai_connect_scientific_name"] == "Canis lupus"
+
     def test_builds_event_from_image_facts(self, monkeypatch):
         sent = _stub_detection(monkeypatch)
         delivered = da._notify_rule(

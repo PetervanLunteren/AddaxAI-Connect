@@ -26,6 +26,7 @@ def _project(model=DEEPFAUNE_ID, **fields):
         detection_threshold=0.5, classification_thresholds=None, blur_people=False,
         blur_vehicles=False, delete_people=False, delete_vehicles=False,
         independence_interval_minutes=30, require_two_factor=False, classification_model=model,
+        label_language="original",
         image_path=None, thumbnail_path=None,
         created_at=datetime(2026, 1, 1, tzinfo=timezone.utc), updated_at=None,
     )
@@ -65,7 +66,7 @@ def update(monkeypatch):
         calls["clean"].append((list(labels), apply))
         return None, ["recipient"]
 
-    async def send_label_change_emails(project_id, project_name, recipients):
+    async def send_label_change_emails(project_id, project_name, names, recipients):
         calls["emails"].append(recipients)
 
     async def project_labels(db, project):
@@ -151,3 +152,55 @@ class TestThresholds:
             classification_thresholds={"default": 0.5, "overrides": {"wolf": 0.4, "fox": 0.7}},
         )
         assert project.classification_thresholds["overrides"] == {"wolf": 0.4}
+
+
+class TestSpeciesNameLanguage:
+    """The language of the species names (shared/label_names.py). It only
+    changes what is shown, so it touches no rule and needs no confirm step."""
+
+    @pytest.mark.asyncio
+    async def test_a_language_the_model_has_is_stored(self, update):
+        project = _project()
+        calls, db = await update(project, label_language="fr")
+        assert project.label_language == "fr"
+        assert calls["confirm"] == [] and calls["clean"] == []
+        assert db.commits == 1
+
+    @pytest.mark.asyncio
+    async def test_back_to_the_models_own_names(self, update):
+        project = _project(label_language="fr")
+        await update(project, label_language="original")
+        assert project.label_language == "original"
+
+    @pytest.mark.asyncio
+    async def test_a_language_the_model_lacks_is_refused(self, update):
+        from fastapi import HTTPException
+
+        project = _project()
+        with pytest.raises(HTTPException) as refused:
+            await update(project, label_language="de")
+        assert refused.value.status_code == 400
+        assert project.label_language == "original"
+
+    @pytest.mark.asyncio
+    async def test_a_speciesnet_project_has_no_language_to_pick(self, update):
+        from fastapi import HTTPException
+
+        with pytest.raises(HTTPException) as refused:
+            await update(_project(model=SPECIESNET_ID), label_language="fr")
+        assert refused.value.status_code == 400
+
+    def test_the_answer_carries_the_names(self):
+        from utils.project_labels import label_fields
+
+        fields = label_fields(_project(label_language="fr"))
+        assert fields["label_language"] == "fr"
+        assert fields["label_languages"] == ["fr", "nl"]
+        assert fields["label_names"]["red_deer"] == "Cerf"
+
+    def test_the_original_names_need_no_map(self):
+        from utils.project_labels import label_fields
+
+        fields = label_fields(_project())
+        assert fields["label_names"] == {}
+        assert fields["label_languages"] == ["fr", "nl"]

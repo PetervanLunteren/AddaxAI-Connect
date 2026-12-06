@@ -41,6 +41,7 @@ from shared.camera_status import camera_status
 from utils.camera_recency import fetch_camera_recency
 from utils.server_time import get_server_timezone
 from utils.taxonomy_lookup import load_taxonomy_lookup
+from shared.label_names import LANGUAGES, display_name, label_names
 
 router = APIRouter(prefix="/api/projects/{project_id}/export", tags=["export"])
 logger = get_logger("api.export")
@@ -413,6 +414,8 @@ def _build_datapackage_json(
             temporal["end"] = str(max(dep_ends))
 
     # Build taxonomic list from observed species
+    names = label_names(project.classification_model, project.label_language)
+    english = label_names(project.classification_model, "en")
     taxonomic = []
     for common_name in sorted(observed_species):
         tax = taxonomy_lookup.get(common_name, {})
@@ -423,7 +426,14 @@ def _build_datapackage_json(
             entry["scientificName"] = common_name
         if tax.get("taxon_rank"):
             entry["taxonRank"] = tax["taxon_rank"]
-        entry["vernacularNames"] = {"en": common_name.replace("_", " ")}
+        # English always, and the project's language when it has a name.
+        # Camtrap DP asks for ISO 639-3 codes.
+        vernacular = {"eng": english.get(common_name.lower()) or common_name.replace("_", " ")}
+        if common_name.lower() in names:
+            vernacular[LANGUAGES[project.label_language]] = names[common_name.lower()]
+        entry["vernacularNames"] = vernacular
+        if tax.get("taxon_id"):
+            entry["taxonID"] = tax["taxon_id"]
         taxonomic.append(entry)
 
     package = {
@@ -714,6 +724,7 @@ def _build_observation_rows(
     camera_names: Dict[int, str],
     sites_by_deployment: Dict[int, tuple],
     taxonomy_lookup: Dict[str, dict],
+    names: Dict[str, str],
     classifier: str,
     detection_threshold: float,
     classification_thresholds: Optional[Dict[str, Any]],
@@ -725,6 +736,9 @@ def _build_observation_rows(
     One row per species per image, grouped by species (animals) or category
     (person/vehicle). Blank images get a single row with species="blank".
 
+    `species` is the stored label, the stable key. `common_name` is the name
+    the project shows for it (shared.label_names), in the project's language.
+
     `camera_id` is the device id (the physical camera). `site_id`/`site_name`
     are the place, resolved through the image's deployment; both are blank when
     the image has no resolved site.
@@ -732,7 +746,7 @@ def _build_observation_rows(
     headers = [
         "image_uuid", "filename", "datetime", "camera_id", "site_id", "site_name",
         "latitude", "longitude",
-        "species", "scientific_name", "count", "sex", "life_stage", "behavior",
+        "species", "common_name", "scientific_name", "count", "sex", "life_stage", "behavior",
         "max_confidence",
         "classification_method", "observation_comments", "is_verified",
         "image_tags",
@@ -762,7 +776,8 @@ def _build_observation_rows(
                 rows.append([
                     image.uuid, image.filename, ts_str, camera_name, site_id, site_name,
                     lat, lon,
-                    ho.species, sci_name, ho.count, ho.sex, ho.life_stage, ho.behavior,
+                    ho.species, display_name(ho.species, names), sci_name,
+                    ho.count, ho.sex, ho.life_stage, ho.behavior,
                     "",
                     "human", "Human identification", is_verified,
                     ",".join(image.tags) if image.tags else "",
@@ -807,7 +822,8 @@ def _build_observation_rows(
                 rows.append([
                     image.uuid, image.filename, ts_str, camera_name, site_id, site_name,
                     lat, lon,
-                    species, sci_name, data["count"], "unknown", "unknown", "unknown",
+                    species, display_name(species, names), sci_name,
+                    data["count"], "unknown", "unknown", "unknown",
                     round(data["max_confidence"], 6),
                     "machine", f"{data['classified_by']}, not reviewed", is_verified,
                     ",".join(image.tags) if image.tags else "",
@@ -824,7 +840,7 @@ def _build_observation_rows(
             rows.append([
                 image.uuid, image.filename, ts_str, camera_name, site_id, site_name,
                 lat, lon,
-                "blank", "", "", "", "", "",
+                "blank", display_name("blank", names), "", "", "", "", "",
                 "",
                 blank_method, blank_comments, is_verified,
                 ",".join(image.tags) if image.tags else "",
@@ -940,6 +956,7 @@ async def export_observations(
 
     headers, rows = _build_observation_rows(
         images, camera_names, sites_by_deployment, taxonomy_lookup,
+        label_names(project.classification_model, project.label_language),
         get_model(project.classification_model).name,
         project.detection_threshold, project.classification_thresholds, tz,
     )
@@ -1237,6 +1254,7 @@ def _build_spatial_layers(
     deployment_rows: list,
     site_buckets: Dict[Any, dict],
     taxonomy_lookup: Dict[str, dict],
+    names: Dict[str, str],
 ) -> Dict[str, list]:
     """
     Build three spatial layers from project data.
@@ -1320,6 +1338,7 @@ def _build_spatial_layers(
                     "site_id": site_id,
                     "site_name": b["site_name"],
                     "species": species,
+                    "common_name": display_name(species, names),
                     "scientific_name": sci_names.get(species, ""),
                     "total_count": count,
                     "detection_rate_per_100": round(rate, 2),
@@ -1404,6 +1423,7 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
             ("site_id",   "N", 10,  0),
             ("site_name", "C", 80,  0),
             ("species",   "C", 80,  0),
+            ("com_name",  "C", 80,  0),
             ("sci_name",  "C", 100, 0),
             ("total_cnt", "N", 10,  0),
             ("det_rate",  "N", 10,  2),
@@ -1424,7 +1444,7 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
             "species_richness",
         ],
         "species_summary": [
-            "site_id", "site_name", "species", "scientific_name",
+            "site_id", "site_name", "species", "common_name", "scientific_name",
             "total_count", "detection_rate_per_100",
         ],
     }
@@ -1586,6 +1606,7 @@ def _serialize_spatial_geopackage(layers: Dict[str, list]) -> bytes:
                 ("site_id", "INTEGER"),
                 ("site_name", "TEXT"),
                 ("species", "TEXT"),
+                ("common_name", "TEXT"),
                 ("scientific_name", "TEXT"),
                 ("total_count", "INTEGER"),
                 ("detection_rate_per_100", "REAL"),
@@ -1772,7 +1793,10 @@ async def export_spatial(
         num_deployments=len(deployment_rows),
     )
 
-    layers = _build_spatial_layers(deployment_rows, site_buckets, taxonomy_lookup)
+    layers = _build_spatial_layers(
+        deployment_rows, site_buckets, taxonomy_lookup,
+        label_names(project.classification_model, project.label_language),
+    )
 
     today = date.today().isoformat()
     slug = _slugify(project.name)

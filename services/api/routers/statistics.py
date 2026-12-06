@@ -20,6 +20,7 @@ from shared.classification_threshold import (
 )
 from shared import effort
 from shared.database import get_async_session
+from shared.label_names import display_name, label_names
 from shared.label_source import DEFAULT_LABEL_SOURCE, LabelSource, label_scope
 from auth.users import current_verified_user
 from auth.permissions import require_project_admin_access
@@ -2111,14 +2112,21 @@ async def get_detection_history_csv(
     site_names = history["site_names"]
     occ_cols = [f"o{idx + 1}" for idx, _s, _e in history["occasions"]]
 
+    # species is the stored label, common_name the name the project shows.
+    project_row = (await db.execute(
+        select(Project.classification_model, Project.label_language).where(Project.id == project_id)
+    )).one()
+    names = label_names(*project_row)
+
     def stream():
-        yield "species,site_id,site_name," + ",".join(occ_cols) + "\n"
+        yield "species,common_name,site_id,site_name," + ",".join(occ_cols) + "\n"
         for species in sorted(history["matrices"].keys()):
             matrix = history["matrices"][species]
+            common_name = _csv_escape(display_name(species, names))
             for row_idx, site_id in enumerate(site_ids_order):
                 name = _csv_escape(site_names.get(site_id, ""))
                 cells = ",".join("" if c is None else str(c) for c in matrix[row_idx])
-                yield f"{_csv_escape(species)},{site_id},{name},{cells}\n"
+                yield f"{_csv_escape(species)},{common_name},{site_id},{name},{cells}\n"
 
     filename = f"detection-history-project-{project_id}-{start_date}-to-{end_date}.csv"
     return StreamingResponse(

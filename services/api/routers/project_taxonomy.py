@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.classification_models import SPECIESNET, get_model
 from shared.database import get_async_session
+from shared.label_names import label_names
 from shared.logger import get_logger
 from shared.models import (
     Camera,
@@ -163,10 +164,12 @@ async def upload_project_taxonomy(
                 reprocessed_count += 1
 
     impact, recipients = await clean_gone_labels(db, project, labels, current_user, apply=True)
+    # Read before the commit, which expires the project's attributes.
     project_name = project.name
+    names = label_names(project.classification_model, project.label_language)
 
     await db.commit()
-    await send_label_change_emails(project_id, project_name, recipients)
+    await send_label_change_emails(project_id, project_name, names, recipients)
 
     entries = await _entries(db, project_id)
     logger.info(

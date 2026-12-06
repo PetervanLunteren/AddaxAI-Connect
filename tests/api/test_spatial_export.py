@@ -63,13 +63,14 @@ def _bucket(site_name="site 10", trap_days=100, species_counts=None,
 TAXONOMY = {"Red Deer": {"scientific_name": "Cervus elaphus", "taxon_rank": "species"}}
 
 
-def _build(deployment_rows=None, buckets=None, taxonomy=None):
+def _build(deployment_rows=None, buckets=None, taxonomy=None, names=None):
     from routers.export import _build_spatial_layers
 
     return _build_spatial_layers(
         deployment_rows if deployment_rows is not None else [_dep_row()],
         buckets if buckets is not None else {10: _bucket()},
         taxonomy if taxonomy is not None else TAXONOMY,
+        names if names is not None else {},
     )
 
 
@@ -118,8 +119,19 @@ class TestBuildSpatialLayers:
         assert len(rows) == 1
         p = rows[0]["properties"]
         assert p["species"] == "red deer"
+        assert p["common_name"] == "Red deer"
         assert p["scientific_name"] == "Cervus elaphus"
         assert p["total_count"] == 5
+
+    def test_species_summary_names_the_species_in_the_projects_language(self):
+        # The species column stays the stored label, the stable key.
+        layers = _build(
+            buckets={10: _bucket(species_counts={"red_deer": 5})},
+            names={"red_deer": "Cerf"},
+        )
+        p = layers["species_summary"][0]["properties"]
+        assert p["species"] == "red_deer"
+        assert p["common_name"] == "Cerf"
         assert p["detection_rate_per_100"] == 5.0
 
     def test_deployments_layer_unchanged(self):

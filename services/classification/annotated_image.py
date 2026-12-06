@@ -7,9 +7,10 @@ Creates visualization images for notifications by drawing:
 - Label pills with color dot + two-line text layout
 """
 from PIL import Image, ImageDraw, ImageFont
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 from io import BytesIO
 
+from shared.label_names import display_name
 from shared.logger import get_logger
 from shared.storage import StorageClient
 
@@ -63,31 +64,29 @@ class Classification:
         self.confidence = confidence
 
 
-def _normalize_label(label: str) -> str:
-    """Normalize label: underscores to spaces, capitalize first letter."""
-    s = label.replace('_', ' ')
-    return s[0].upper() + s[1:] if s else s
-
-
 def _percent(confidence: float) -> int:
     """Confidence as a whole percent, rounding half up like Math.round in
     the frontend. Python's round() rounds half to even (12.5 -> 12)."""
     return int(confidence * 100 + 0.5)
 
 
-def _label_texts(detection: Detection, classification: Classification) -> Tuple[str, Optional[str]]:
+def _label_texts(
+    detection: Detection, classification: Classification, names: Dict[str, str]
+) -> Tuple[str, Optional[str]]:
     """The two pill lines, as detection-overlay.ts draws them: the category
     with the detection confidence, then the species with the classification
-    confidence. Person and vehicle have no species line."""
-    category_text = f"{_normalize_label(detection.category)} {_percent(detection.confidence)}%"
+    confidence. Person and vehicle have no species line. names is the
+    project's shared.label_names.label_names."""
+    category_text = f"{display_name(detection.category, names)} {_percent(detection.confidence)}%"
     if detection.category in ('person', 'vehicle') or not classification.species:
         return category_text, None
-    return category_text, f"{_normalize_label(classification.species)} {_percent(classification.confidence)}%"
+    return category_text, f"{display_name(classification.species, names)} {_percent(classification.confidence)}%"
 
 
 def generate_annotated_image(
     image_path: str,
     detections: List[Tuple[Detection, Classification]],
+    names: Dict[str, str],
     max_width: int = 1920
 ) -> bytes:
     """
@@ -96,6 +95,7 @@ def generate_annotated_image(
     Args:
         image_path: Path to local image file
         detections: List of (detection, classification) tuples
+        names: The project's names per label (shared.label_names.label_names)
         max_width: Deprecated, not used (images are resized to 1280px internally)
 
     Returns:
@@ -191,7 +191,7 @@ def generate_annotated_image(
             color = get_category_color(detection.category)
             color_rgb = hex_to_rgb(color)
 
-            category_text, species_text = _label_texts(detection, classification)
+            category_text, species_text = _label_texts(detection, classification, names)
 
             # Measure text widths
             pad_x = round(PILL_PAD_X * scale)

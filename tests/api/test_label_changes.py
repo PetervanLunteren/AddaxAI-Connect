@@ -19,6 +19,7 @@ if _api not in sys.path:
 
 from utils import label_changes  # noqa: E402
 from shared.classification_models import DEEPFAUNE_ID  # noqa: E402
+from shared.label_names import label_names  # noqa: E402
 
 ADMIN = SimpleNamespace(id=1)
 LABELS = ["wolf", "red fox", "mammal"]
@@ -260,8 +261,21 @@ class TestEmails:
             label_changes.Recipient(email="broken@example.org", labels={"wolf"}, rules_deleted=1),
             label_changes.Recipient(email="a@example.org", labels={"wolf", "aardvark"}, rules_updated=2),
         ]
-        await label_changes.send_label_change_emails(4, "Namibia", recipients)
+        await label_changes.send_label_change_emails(4, "Namibia", {}, recipients)
         assert sent == [{
             "email": "a@example.org", "project_id": 4, "project_name": "Namibia",
-            "labels": ["aardvark", "wolf"], "rules_updated": 2, "rules_deleted": 0,
+            "labels": ["Aardvark", "Wolf"], "rules_updated": 2, "rules_deleted": 0,
         }]
+
+    @pytest.mark.asyncio
+    async def test_the_labels_show_in_the_projects_language(self, monkeypatch):
+        sent = []
+
+        class _Sender:
+            async def send_labels_removed_email(self, **kwargs):
+                sent.append(kwargs["labels"])
+
+        monkeypatch.setattr(label_changes, "get_email_sender", lambda: _Sender())
+        recipients = [label_changes.Recipient(email="a@example.org", labels={"wolf", "red_deer"})]
+        await label_changes.send_label_change_emails(4, "Écrins", label_names(DEEPFAUNE_ID, "fr"), recipients)
+        assert sent == [["Cerf", "Loup"]]

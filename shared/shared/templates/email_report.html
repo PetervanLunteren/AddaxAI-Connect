@@ -41,7 +41,7 @@
                     <span style="font-size: 14px; font-weight: 600; color: #6b7280;">{{ loop.index }}.</span>
                 </td>
                 <td style="padding: 10px 0; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
-                    <span style="font-size: 15px; color: #1f2937;">{{ sp.species|replace('_', ' ')|title }}</span>
+                    <span style="font-size: 15px; color: #1f2937;">{{ sp.species }}</span>
                 </td>
                 <td align="right" style="padding: 10px 0; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
                     <span style="font-size: 15px; font-weight: 600; color: #0f6064;">{{ sp.count }}</span>

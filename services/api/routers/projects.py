@@ -8,6 +8,7 @@ from sqlalchemy import select, delete as sql_delete
 from pydantic import BaseModel, EmailStr, Field
 
 from shared.classification_models import CLASSIFICATION_MODELS, SPECIESNET
+from shared.label_names import ORIGINAL, label_names, languages
 from shared.models import User, Project, Camera, ProjectMembership, UserInvitation, ServerSettings, Site
 from shared.taxonomy import stale_labels
 from shared.database import get_async_session
@@ -25,6 +26,7 @@ from auth.permissions import (
 )
 from auth.project_access import get_accessible_project_ids, check_site_scope_or_400
 from utils.model_availability import check_model
+from utils.project_labels import ProjectLabelFields, label_fields
 from utils.taxonomy_csv import parse_taxonomy_csv, replace_project_taxonomy
 from utils.label_changes import (
     clean_gone_labels,
@@ -103,6 +105,9 @@ class ProjectUpdate(BaseModel):
     # Everyone who can open the project must have two-factor login. Takes
     # effect at each user's next login (auth/two_factor.py).
     require_two_factor: Optional[bool] = None
+    # The language of the species names: 'original' or one the project's
+    # model has (shared/label_names.py).
+    label_language: Optional[str] = None
     # Narrowing the species list of a fixed-class project removes the gone
     # labels from rules and thresholds. Without this flag such a request is
     # refused with 409 and the impact (utils/label_changes.py).
@@ -117,7 +122,7 @@ class ProjectDeleteResponse(BaseModel):
     deleted_classifications: int
 
 
-class ProjectResponse(BaseModel):
+class ProjectResponse(ProjectLabelFields):
     """Project response"""
     id: int
     name: str
@@ -221,7 +226,8 @@ async def list_projects(
             delete_vehicles=project.delete_vehicles,
             independence_interval_minutes=project.independence_interval_minutes,
             require_two_factor=project.require_two_factor,
-        classification_model=project.classification_model,
+            classification_model=project.classification_model,
+            **label_fields(project),
             image_url=image_url,
             thumbnail_url=thumbnail_url,
             created_at=project.created_at.isoformat(),
@@ -285,6 +291,7 @@ async def get_project(
         independence_interval_minutes=project.independence_interval_minutes,
         require_two_factor=project.require_two_factor,
         classification_model=project.classification_model,
+        **label_fields(project),
         image_url=image_url,
         thumbnail_url=thumbnail_url,
         created_at=project.created_at.isoformat(),
@@ -389,6 +396,7 @@ async def create_project(
         independence_interval_minutes=project.independence_interval_minutes,
         require_two_factor=project.require_two_factor,
         classification_model=project.classification_model,
+        **label_fields(project),
         image_url=image_url,
         thumbnail_url=thumbnail_url,
         created_at=project.created_at.isoformat(),
@@ -475,6 +483,13 @@ async def update_project(
         project.blur_vehicles = True
     if project_data.require_two_factor is not None:
         project.require_two_factor = project_data.require_two_factor
+    if project_data.label_language is not None:
+        if project_data.label_language not in (ORIGINAL, *languages(project.classification_model)):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The model of this project has no species names in that language",
+            )
+        project.label_language = project_data.label_language
     if project_data.independence_interval_minutes is not None:
         if not (0 <= project_data.independence_interval_minutes <= 1440):
             raise HTTPException(
@@ -517,7 +532,10 @@ async def update_project(
 
     await db.commit()
     await db.refresh(project)
-    await send_label_change_emails(project.id, project.name, recipients)
+    await send_label_change_emails(
+        project.id, project.name,
+        label_names(project.classification_model, project.label_language), recipients,
+    )
 
     image_url, thumbnail_url = build_project_image_urls(project)
 
@@ -535,6 +553,7 @@ async def update_project(
         independence_interval_minutes=project.independence_interval_minutes,
         require_two_factor=project.require_two_factor,
         classification_model=project.classification_model,
+        **label_fields(project),
         image_url=image_url,
         thumbnail_url=thumbnail_url,
         created_at=project.created_at.isoformat(),

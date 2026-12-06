@@ -22,6 +22,7 @@ from shared.queue import (
 from config import get_settings
 import torch
 from shared.device import select_device
+from shared.label_names import label_names
 from registry import ModelRegistry, available_memory_mb
 from storage_operations import download_image_from_minio
 from db_operations import get_detections_for_image, insert_classifications, update_image_status, models_in_use
@@ -311,7 +312,8 @@ def process_detection_complete(message: dict, registry: ModelRegistry) -> None:
                                 if detection_classification_pairs:
                                     annotated_bytes = generate_annotated_image(
                                         image_path=image_path,
-                                        detections=detection_classification_pairs
+                                        detections=detection_classification_pairs,
+                                        names=label_names(project.classification_model, project.label_language),
                                     )
                                     annotated_minio_path = upload_annotated_image_to_minio(
                                         image_bytes=annotated_bytes,
@@ -495,7 +497,8 @@ def process_detection_complete(message: dict, registry: ModelRegistry) -> None:
                                     # Generate and upload annotated image
                                     annotated_bytes = generate_annotated_image(
                                         image_path=image_path,
-                                        detections=detection_classification_pairs
+                                        detections=detection_classification_pairs,
+                                        names=label_names(project.classification_model, project.label_language) if project else {},
                                     )
                                     annotated_minio_path = upload_annotated_image_to_minio(
                                         image_bytes=annotated_bytes,

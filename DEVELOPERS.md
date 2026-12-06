@@ -303,6 +303,7 @@ addaxai-connect/
 │   │       ├── image_delete.py        # Deleting photos: the rows in three statements, the files after the answer
 │   │       ├── occupancy_model.py     # Naive occupancy estimation
 │   │       ├── taxonomy_lookup.py     # Scientific name per label (exports, rule options, WildlifeNL rule check)
+│   │       ├── project_labels.py      # The species name fields of a project answer
 │   │       ├── preferred_counts.py    # Preferred per-image counts
 │   │       ├── image_processing.py    # Image helpers
 │   │       ├── sun_time.py            # Sunrise/sunset times
@@ -354,6 +355,7 @@ addaxai-connect/
 │       ├── notify_guard.py            # Development server allow-lists for outbound notifications
 │       ├── device.py                  # The one rule for cpu vs cuda in the ML workers
 │       ├── taxonomy.py                # SpeciesNet label mapping (walk-up, fallback label, scientific names)
+│       ├── label_names.py             # The name a label is shown with, per model and language
 │       ├── geo.py                     # GPS and spatial helpers
 │       ├── deployment_build.py        # Deployments from readings and statements, no database
 │       ├── deployment_rebuild.py      # rebuild_camera, the only writer of deployments
@@ -535,6 +537,79 @@ vendored `.txt` from that commit (the curl line is in the docstring of
 between releases (`cetartiodactyla` became `artiodactyla`, the domestic pig
 got another name), so check which stored mapping rows the new file no longer
 knows before the release.
+
+## Species names
+
+A label has a stored form that never changes (`red_deer`) and a shown form.
+Rules, thresholds, filters, links and the `species` column of the exports use
+the stored form. Only the text a person reads is the shown form.
+
+The shown form is the name the project's language has for the label, or else
+the label itself with spaces and a first capital ("Red deer"). One module
+holds that rule, `shared/shared/label_names.py`:
+
+- `label_names(model_id, language)` gives `{stored label: shown name}`, empty
+  for `original`.
+- `display_name(label, names)` gives the text to show.
+
+Every place that shows a label goes through `display_name`: the species
+filter options (`routers/images.py`), the alerts and what the integrations
+receive (`detection_alerts.py`), the label on the alert photo
+(`annotated_image.py`), the email reports, the label change email and the
+`common_name` column of the exports. Do not format a label by hand. The
+frontend gets the same map with the project (`label_names` on the project
+answer, `utils/project_labels.py`) and `normalizeLabel` reads it
+(`services/frontend/src/utils/labels.ts`).
+
+- **Names are fixed data of a model.** A `common_name_<language>` column in
+  the model's `taxonomy.csv` on HuggingFace, one name per class, vendored with
+  the file. `model_class` stays the English name, so `common_name_en` is only
+  for a model whose class names are not readable English.
+- **The language is a BCP 47 tag**, so any language fits, not only the large
+  ones. Take the shortest ISO 639 code: two letters when there is one (`fr`,
+  `nl`), else the three letters of ISO 639-3 (`wbp` for Warlpiri). Never
+  invent a code. A language or dialect without any code gets a private-use
+  tag (`x-noongar`). Two limits for such languages today: the settings row
+  takes the language's name from the browser, which shows the bare code for
+  one it does not know, and Camtrap DP has no place for a private-use tag.
+- **A language counts only when its column is complete.** A half-translated
+  list looks like a bug, so `languages(model_id)` leaves such a column out,
+  and a test refuses a vendored file with one. An empty cell means missing.
+  Never write a fallback name into the file.
+- **The setting is per project**, `projects.label_language`, default
+  `original`. One server can hold projects in different languages, and the
+  label drawn on an alert photo has no user to follow. The settings row only
+  shows for a model that has a language, so never for SpeciesNet, whose
+  labels are the project's own.
+- **Labels that are in no model file** (person, vehicle, animal, empty,
+  blank, unknown animal) have their names in `FIXED_LABEL_NAMES`.
+- **It only changes what is shown**, so a project can switch at any time.
+  Alert photos that were already drawn keep their labels.
+- **Interface text is not part of this.** The sentences on the privacy
+  placeholder and in theft watch stay English until the interface gets
+  languages.
+
+To add a language: a line in `LANGUAGES` (with its ISO 639-3 code, which
+Camtrap DP asks for), the six names in `FIXED_LABEL_NAMES`, and the column in
+the model file. A native speaker who knows the species checks every name;
+GBIF and Wikidata names are drafts at best.
+
+**The model file has other readers.** AddaxAI desktop reads the same
+`taxonomy.csv` by column name. Keep these, a test checks them on the vendored
+copies: new columns after the existing ones and `model_class` first, every
+row with all its fields, UTF-8 without a byte order mark, no line break
+inside a field. Every edit on HuggingFace shows "Update available" in the
+desktop app, so push changes in one batch.
+
+**Taxon id.** The optional `taxon_id` column holds the Catalogue of Life id
+of the scientific name the row states, as `col:T56G`, the form the Camtrap DP
+example uses. It is the id of that name also when Catalogue of Life calls the
+name a synonym, so the id always matches `scientificName`. It is written to
+`taxonID` in the Camtrap DP export. Look one up with:
+
+```bash
+curl "https://api.gbif.org/v2/species/match?scientificName=Cervus%20elaphus&checklistKey=7ddf754f-d193-4cc9-b351-99906754a03b"
+```
 
 ## MinIO image
 

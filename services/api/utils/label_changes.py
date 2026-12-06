@@ -15,7 +15,7 @@ threshold is the admin's own setting and did nothing anymore, so it goes
 without a question.
 """
 from dataclasses import dataclass, field
-from typing import Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional
 
 from fastapi import HTTPException, status
 from pydantic import BaseModel
@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.classification_models import SPECIESNET, class_labels, get_model
+from shared.label_names import display_name
 from shared.logger import get_logger
 from shared.models import DetectionAlertRule, Project, ScheduledReportRule, TaxonomyMapping, User
 from shared.project_channels import project_channel_of
@@ -199,17 +200,20 @@ async def confirm_or_refuse(
         )
 
 
-async def send_label_change_emails(project_id: int, project_name: str, recipients: List[Recipient]) -> None:
+async def send_label_change_emails(
+    project_id: int, project_name: str, names: Dict[str, str], recipients: List[Recipient]
+) -> None:
     """One email per affected user. Best effort, after the commit: a failed
     send is logged and never fails the request, like the other emails the
-    API sends."""
+    API sends. names is the project's shared.label_names.label_names, the
+    email shows the labels as the screens do."""
     for recipient in recipients:
         try:
             await get_email_sender().send_labels_removed_email(
                 email=recipient.email,
                 project_id=project_id,
                 project_name=project_name,
-                labels=sorted(recipient.labels),
+                labels=sorted(display_name(label, names) for label in recipient.labels),
                 rules_updated=recipient.rules_updated,
                 rules_deleted=recipient.rules_deleted,
             )

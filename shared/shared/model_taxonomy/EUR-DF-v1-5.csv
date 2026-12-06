@@ -1,41 +1,41 @@
-model_class,class,order,family,genus,species,variant
-bison,mammalia,artiodactyla,bovidae,bison,bonasus,
-badger,mammalia,carnivora,mustelidae,meles,meles,
-ibex,mammalia,artiodactyla,bovidae,capra,ibex,
-beaver,mammalia,rodentia,castoridae,castor,fiber,
-red deer,mammalia,artiodactyla,cervidae,cervus,elaphus,
-golden jackal,mammalia,carnivora,canidae,canis,aureus,
-chamois,mammalia,artiodactyla,bovidae,rupicapra,rupicapra,
-cat,mammalia,carnivora,felidae,felis,catus,
-goat,mammalia,artiodactyla,bovidae,capra,hircus,
-roe deer,mammalia,artiodactyla,cervidae,capreolus,capreolus,
-dog,mammalia,carnivora,canidae,canis,lupus familiaris,
-raccoon dog,mammalia,carnivora,canidae,nyctereutes,procyonoides,
-fallow deer,mammalia,artiodactyla,cervidae,dama,dama,
-squirrel,mammalia,rodentia,sciuridae,,,
-moose,mammalia,artiodactyla,cervidae,alces,alces,
-equid,mammalia,perissodactyla,equidae,,,
-genet,mammalia,carnivora,viverridae,genetta,genetta,
-wolverine,mammalia,carnivora,mustelidae,gulo,gulo,
-hedgehog,mammalia,erinaceomorpha,erinaceidae,erinaceus,europaeus,
-lagomorph,mammalia,lagomorpha,,,,
-wolf,mammalia,carnivora,canidae,canis,lupus,
-otter,mammalia,carnivora,mustelidae,lutra,lutra,
-lynx,mammalia,carnivora,felidae,lynx,lynx,
-mongoose,mammalia,carnivora,herpestidae,,,
-marmot,mammalia,rodentia,sciuridae,marmota,marmota,
-micromammal,mammalia,,,,,
-mouflon,mammalia,artiodactyla,bovidae,ovis,orientalis musimon,
-sheep,mammalia,artiodactyla,bovidae,ovis,aries,
-mustelid,mammalia,carnivora,mustelidae,,,
-bird,aves,,,,,
-bear,mammalia,carnivora,ursidae,ursus,arctos,
-porcupine,mammalia,rodentia,hystricidae,hystrix,cristata,
-nutria,mammalia,rodentia,myocastoridae,myocastor,coypus,
-muskrat,mammalia,rodentia,cricetidae,ondatra,zibethicus,
-raccoon,mammalia,carnivora,procyonidae,procyon,lotor,
-fox,mammalia,carnivora,canidae,vulpes,vulpes,
-arctic fox,mammalia,carnivora,canidae,vulpes,lagopus,
-reindeer,mammalia,artiodactyla,cervidae,rangifer,tarandus,
-wild boar,mammalia,artiodactyla,suidae,sus,scrofa,
-cow,mammalia,artiodactyla,bovidae,bos,taurus,
+model_class,class,order,family,genus,species,variant,common_name_fr,common_name_nl,taxon_id
+bison,mammalia,artiodactyla,bovidae,bison,bonasus,,Bison,Wisent,col:LWY7
+badger,mammalia,carnivora,mustelidae,meles,meles,,Blaireau,Das,col:3ZDRX
+ibex,mammalia,artiodactyla,bovidae,capra,ibex,,Bouquetin,Steenbok,col:QS69
+beaver,mammalia,rodentia,castoridae,castor,fiber,,Castor,Bever,col:RQPW
+red deer,mammalia,artiodactyla,cervidae,cervus,elaphus,,Cerf,Edelhert,col:T56G
+golden jackal,mammalia,carnivora,canidae,canis,aureus,,Chacal doré,Goudjakhals,col:QLX7
+chamois,mammalia,artiodactyla,bovidae,rupicapra,rupicapra,,Chamois,Gems,col:4TQLC
+cat,mammalia,carnivora,felidae,felis,catus,,Chat,Kat,col:3DXV3
+goat,mammalia,artiodactyla,bovidae,capra,hircus,,Chèvre,Geit,col:QS68
+roe deer,mammalia,artiodactyla,cervidae,capreolus,capreolus,,Chevreuil,Ree,col:QSF3
+dog,mammalia,carnivora,canidae,canis,lupus familiaris,,Chien,Hond,col:5G6ZJ
+raccoon dog,mammalia,carnivora,canidae,nyctereutes,procyonoides,,Chien viverrin,Wasbeerhond,col:4859P
+fallow deer,mammalia,artiodactyla,cervidae,dama,dama,,Daim,Damhert,col:342N9
+squirrel,mammalia,rodentia,sciuridae,,,,Écureuil,Eekhoorn,col:G48
+moose,mammalia,artiodactyla,cervidae,alces,alces,,Élan,Eland,col:BHC3
+equid,mammalia,perissodactyla,equidae,,,,Équidé,Paardachtige,col:9TL
+genet,mammalia,carnivora,viverridae,genetta,genetta,,Genette,Genetkat,col:3FKP4
+wolverine,mammalia,carnivora,mustelidae,gulo,gulo,,Glouton,Veelvraat,col:3HLZN
+hedgehog,mammalia,erinaceomorpha,erinaceidae,erinaceus,europaeus,,Hérisson,Egel,col:3B2C2
+lagomorph,mammalia,lagomorpha,,,,,Lagomorphe,Haasachtige,col:3F2
+wolf,mammalia,carnivora,canidae,canis,lupus,,Loup,Wolf,col:QLXL
+otter,mammalia,carnivora,mustelidae,lutra,lutra,,Loutre,Otter,col:72PQL
+lynx,mammalia,carnivora,felidae,lynx,lynx,,Lynx,Lynx,col:6QR9T
+mongoose,mammalia,carnivora,herpestidae,,,,Mangouste,Mangoeste,col:624SY
+marmot,mammalia,rodentia,sciuridae,marmota,marmota,,Marmotte,Marmot,col:735R2
+micromammal,mammalia,,,,,,Micromammifère,Klein zoogdier,col:6224G
+mouflon,mammalia,artiodactyla,bovidae,ovis,orientalis musimon,,Mouflon,Moeflon,col:R6CBG
+sheep,mammalia,artiodactyla,bovidae,ovis,aries,,Mouton,Schaap,col:4B9VF
+mustelid,mammalia,carnivora,mustelidae,,,,Mustélidé,Marterachtige,col:L299D
+bird,aves,,,,,,Oiseau,Vogel,col:V2
+bear,mammalia,carnivora,ursidae,ursus,arctos,,Ours,Beer,col:7F2KB
+porcupine,mammalia,rodentia,hystricidae,hystrix,cristata,,Porc-épic,Stekelvarken,col:3P6RV
+nutria,mammalia,rodentia,myocastoridae,myocastor,coypus,,Ragondin,Beverrat,col:6RRQT
+muskrat,mammalia,rodentia,cricetidae,ondatra,zibethicus,,Rat musqué,Muskusrat,col:49JSC
+raccoon,mammalia,carnivora,procyonidae,procyon,lotor,,Raton laveur,Wasbeer,col:4MPXY
+fox,mammalia,carnivora,canidae,vulpes,vulpes,,Renard,Vos,col:5BSG3
+arctic fox,mammalia,carnivora,canidae,vulpes,lagopus,,Renard arctique,Poolvos,col:7G4SC
+reindeer,mammalia,artiodactyla,cervidae,rangifer,tarandus,,Renne,Rendier,col:4RF6J
+wild boar,mammalia,artiodactyla,suidae,sus,scrofa,,Sanglier,Wild zwijn,col:53HGR
+cow,mammalia,artiodactyla,bovidae,bos,taurus,,Vache,Koe,col:MLQ5

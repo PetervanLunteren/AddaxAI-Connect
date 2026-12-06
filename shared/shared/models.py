@@ -540,6 +540,10 @@ class Project(Base):
     # Everyone who can open this project must have two-factor login, server
     # admins included. Checked at login (services/api/auth/two_factor.py).
     require_two_factor = Column(Boolean, nullable=False, server_default='false')
+    # The language the species names show in: 'original' for the model's own
+    # class names, or a language its taxonomy file has (shared/label_names.py).
+    # Only changes what is shown, the stored labels stay the class names.
+    label_language = Column(String(35), nullable=False, server_default='original')
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
 

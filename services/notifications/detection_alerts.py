@@ -39,6 +39,7 @@ from urllib.parse import quote
 
 from sqlalchemy import select
 
+from shared.label_names import display_name, label_names
 from shared.logger import get_logger
 from shared.database import get_sync_session
 from shared.classification_threshold import (
@@ -191,10 +192,6 @@ def rule_matches(
         if not group_size_met(facts.species_count, facts.detection_count, rule.min_group_size):
             return False
     return True
-
-
-def species_display_name(species: str) -> str:
-    return species.replace('_', ' ').capitalize()
 
 
 def images_link(project_id: int, species: str, site_id: Optional[int]) -> str:
@@ -482,7 +479,7 @@ def _notify_rule(
     """Send one message per configured channel for a matched rule.
     Returns True when at least one channel actually queued a message."""
     species = event['species']
-    species_display = species_display_name(species)
+    species_display = display_name(species, label_names(project.classification_model, project.label_language))
     # Lead with where (site), fall back to the camera name only when the
     # image has no resolved site
     site_label = site_name or event.get('camera_name') or "Unknown"

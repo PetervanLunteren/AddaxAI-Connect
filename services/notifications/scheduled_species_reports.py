@@ -33,6 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from shared import effort
 from sqlalchemy import select, text
 
+from shared.label_names import display_name, label_names
 from shared.logger import get_logger
 from shared.database import get_sync_session
 from shared.models import Project, ProjectMembership, ScheduledReportRule, User
@@ -446,7 +447,7 @@ def generate_text_report(data: Dict[str, Any]) -> str:
 
     for block in data["species_blocks"]:
         lines.extend([
-            block["label"].replace("_", " ").title(),
+            block["label"],
             "-" * 20,
             f"Total {block['total']} ({block['delta_label']} compared with the previous period)",
             block["presence_line"].capitalize(),
@@ -598,6 +599,11 @@ def send_scheduled_species_reports() -> None:
                     rule.species, cur_counts, prev_counts,
                     effort_rows, prev_effort_rows, interval,
                 )
+
+                # Shown names from here on, the HTML and the text print them as they are.
+                names = label_names(project.classification_model, project.label_language)
+                for block in report["species_blocks"]:
+                    block["label"] = display_name(block["label"], names)
 
                 frequency_label = FREQUENCY_LABELS[rule.frequency]
                 label = period_label(rule.frequency, start, end)

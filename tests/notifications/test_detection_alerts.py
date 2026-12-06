@@ -21,7 +21,6 @@ from detection_alerts import (
     images_link,
     next_cooldown_state,
     rule_matches,
-    species_display_name,
 )
 
 
@@ -181,10 +180,6 @@ class TestRuleMatches:
         assert _matches(rule, _facts(species_count=2)) is False
 
 
-class TestSpeciesDisplayName:
-    def test_underscores_and_capitalisation(self):
-        assert species_display_name("wild_boar") == "Wild boar"
-        assert species_display_name("wolf") == "Wolf"
 
 
 class TestImagesLink:

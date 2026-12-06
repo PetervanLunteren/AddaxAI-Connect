@@ -21,12 +21,13 @@ from shared.database import get_async_session
 from auth.schemas import UserRead
 from auth.users import current_active_user, current_verified_user
 from routers.projects import build_project_image_urls
+from utils.project_labels import ProjectLabelFields, label_fields
 
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-class ProjectWithRole(BaseModel):
+class ProjectWithRole(ProjectLabelFields):
     """Project information with user's role"""
     id: int
     name: str
@@ -104,6 +105,7 @@ async def get_my_projects(
                     delete_vehicles=project.delete_vehicles,
                     independence_interval_minutes=project.independence_interval_minutes,
                     require_two_factor=project.require_two_factor,
+                    **label_fields(project),
                     image_url=image_url,
                     thumbnail_url=thumbnail_url,
                     created_at=project.created_at.isoformat(),
@@ -138,6 +140,7 @@ async def get_my_projects(
                     delete_vehicles=project.delete_vehicles,
                     independence_interval_minutes=project.independence_interval_minutes,
                     require_two_factor=project.require_two_factor,
+                    **label_fields(project),
                     image_url=image_url,
                     thumbnail_url=thumbnail_url,
                     created_at=project.created_at.isoformat(),

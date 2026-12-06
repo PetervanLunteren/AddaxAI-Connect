@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import select, and_
 
+from shared.label_names import display_name, label_names
 from shared.logger import get_logger
 from shared.database import get_sync_session
 from shared.models import (
@@ -217,6 +218,7 @@ def _send_reports_for_frequency(
                     db=db,
                     project_id=project.id,
                     project_name=project.name,
+                    names=label_names(project.classification_model, project.label_language),
                     start_date=start_date,
                     end_date=end_date,
                     period_label=period_label,
@@ -321,6 +323,7 @@ def generate_report_content(
     db,
     project_id: int,
     project_name: str,
+    names: Dict[str, str],
     start_date: date,
     end_date: date,
     period_label: str,
@@ -364,6 +367,9 @@ def generate_report_content(
 
     # Get top species (limit to 5 for simplified view)
     species = get_species_distribution(db, project_id, start_date, end_date, limit=5)
+    # Shown names from here on, the HTML and the text print them as they are.
+    for sp in species:
+        sp['species'] = display_name(sp['species'], names)
 
     # Get camera health (always included)
     cameras = get_camera_health_summary(db, project_id)

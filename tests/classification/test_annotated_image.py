@@ -1,7 +1,6 @@
 """Tests for classification annotated_image helper functions."""
 from annotated_image import (
     hex_to_rgb,
-    _normalize_label,
     _label_texts,
     _percent,
     Detection,
@@ -24,20 +23,6 @@ class TestHexToRgb:
 
     def test_without_hash(self):
         assert hex_to_rgb("ff8945") == (255, 137, 69)
-
-
-class TestNormalizeLabel:
-    def test_underscores_to_spaces(self):
-        assert _normalize_label("red_fox") == "Red fox"
-
-    def test_capitalizes_first_letter(self):
-        assert _normalize_label("animal") == "Animal"
-
-    def test_already_capitalized(self):
-        assert _normalize_label("Fox") == "Fox"
-
-    def test_empty_string(self):
-        assert _normalize_label("") == ""
 
 
 class TestGetCategoryColor:
@@ -73,9 +58,17 @@ class TestLabelTexts:
     def test_animal_uses_detection_then_species_confidence(self):
         det = Detection(bbox=BOX, category="animal", confidence=0.92)
         cls = Classification(species="red_fox", confidence=0.45)
-        assert _label_texts(det, cls) == ("Animal 92%", "Red fox 45%")
+        assert _label_texts(det, cls, {}) == ("Animal 92%", "Red fox 45%")
 
     def test_person_has_no_species_line(self):
         det = Detection(bbox=BOX, category="person", confidence=0.81)
         cls = Classification(species="person", confidence=0.81)
-        assert _label_texts(det, cls) == ("Person 81%", None)
+        assert _label_texts(det, cls, {}) == ("Person 81%", None)
+
+    def test_both_lines_follow_the_projects_language(self):
+        names = {"animal": "Animal", "person": "Personne", "red_fox": "Renard"}
+        det = Detection(bbox=BOX, category="animal", confidence=0.92)
+        cls = Classification(species="red_fox", confidence=0.45)
+        assert _label_texts(det, cls, names) == ("Animal 92%", "Renard 45%")
+        person = Detection(bbox=BOX, category="person", confidence=0.81)
+        assert _label_texts(person, Classification(species="person", confidence=0.81), names) == ("Personne 81%", None)

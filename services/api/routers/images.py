@@ -25,6 +25,7 @@ from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
 from shared.classification_threshold import classification_passes_threshold, effective_classification_threshold
 from shared.independence_filter import NON_WILDLIFE_LABELS
+from shared.label_names import display_name, label_names
 from utils.image_filters import (
     confidence_range_clauses,
     date_range_clauses,
@@ -381,18 +382,20 @@ async def get_species(
     result = await db.execute(final_query)
     species_list = result.scalars().all()
 
-    # Helper function to normalize labels (matches frontend normalizeLabel utility)
-    def normalize_label(label: str) -> str:
-        """Replace underscores with spaces and capitalize first letter"""
-        normalized = label.replace('_', ' ')
-        if normalized:
-            normalized = normalized[0].upper() + normalized[1:]
-        return normalized
+    # The names of the project's language. Without a project the labels can
+    # come from several models, so they show as they are.
+    names = {}
+    if project_id is not None:
+        project_row = (await db.execute(
+            select(Project.classification_model, Project.label_language).where(Project.id == project_id)
+        )).first()
+        if project_row:
+            names = label_names(*project_row)
 
     # Convert to label/value format for react-select
     options = [
         SpeciesOption(
-            label=normalize_label(species),
+            label=display_name(species, names),
             value=species
         )
         for species in species_list
@@ -400,7 +403,7 @@ async def get_species(
     ]
 
     # Add "Empty" as a special label (always available, not from DB)
-    options.append(SpeciesOption(label="Empty", value="empty"))
+    options.append(SpeciesOption(label=display_name("empty", names), value="empty"))
 
     return options
 
