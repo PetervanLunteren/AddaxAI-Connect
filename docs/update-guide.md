@@ -1,6 +1,6 @@
 # Update guide
 
-How to update a production server.
+How to update a production server. When a newer version is out, server admins see it under Needs attention in the app.
 
 Test it first on a dev server with a copy of this server's data. See
 [testing an update](test-update.md). Three minutes, and it catches most

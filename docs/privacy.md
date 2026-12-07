@@ -55,7 +55,7 @@ Only people with an account, and only for the projects they are invited to. A pr
 
 Out of the box, no photos leave the server. Notifications are off for every user until they switch them on, and no integration is connected. Two kinds of email are always sent: account emails, like invitations and password resets, and alerts to the server admins about the server itself, like a failed backup or a full disk. These contain no photos.
 
-You can switch on notifications by email and Telegram, and connect EarthRanger or Sensing Clues. Email notifications contain text and links, never photos. Telegram notifications contain a photo, its time and a map link. EarthRanger and Sensing Clues receive each detection with its time, location and photo. The app has no analytics or tracking.
+You can switch on notifications by email and Telegram, and connect EarthRanger or Sensing Clues. Email notifications contain text and links, never photos. Telegram notifications contain a photo, its time and a map link. EarthRanger and Sensing Clues receive each detection with its time, location and photo. The app has no analytics or tracking. Once a day the server asks GitHub what the latest version of AddaxAI Connect is, so it can tell the server admins about an update. It sends no data with that question.
 
 ## How do I delete data?
 

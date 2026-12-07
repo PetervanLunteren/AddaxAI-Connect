@@ -117,6 +117,7 @@ export const TodoMenu: React.FC = () => {
     >
       <Link
         to={line.to}
+        {...(line.to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
         onClick={() => setOpen(false)}
         title={line.text}
         className={cn(

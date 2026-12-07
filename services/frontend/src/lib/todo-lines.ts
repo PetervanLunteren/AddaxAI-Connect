@@ -8,7 +8,7 @@
  * To add a nudge: count it in utils/todo.py, then give its kind a line here.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Activity, CardSim, Camera, Footprints, Rabbit, Radio, Settings, Upload, Wrench } from 'lucide-react';
+import { Activity, CardSim, Camera, CircleArrowUp, Footprints, Rabbit, Radio, Settings, Upload, Wrench } from 'lucide-react';
 import type { TodoItem } from '../api/todo';
 
 export type TodoGroup = 'you' | 'project' | 'server';
@@ -23,11 +23,13 @@ export interface TodoLine {
   group: TodoGroup;
   icon: LucideIcon;
   text: string;
-  to: string;
+  to: string; // a page of the app, or a full address that opens in a new tab
   overdue?: number;
   // Something is broken rather than due: listed first in its group.
   broken?: boolean;
 }
+
+const UPDATE_GUIDE_URL = 'https://connect.addaxai.com/update-guide/';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -78,6 +80,9 @@ export function todoLine(item: TodoItem, projectId: number | null, userId: numbe
       return line('server', Upload, `${plural(n, 'file', 'files')} from unknown cameras this week`, '/server/file-management');
     case 'telegram_not_set_up':
       return line('server', Settings, 'Telegram is not set up', '/server/settings');
+    case 'update_available':
+      // The server sends the new version as the key of the line.
+      return line('server', CircleArrowUp, `Version ${item.keys[0]} is available`, UPDATE_GUIDE_URL);
     default:
       return null;
   }

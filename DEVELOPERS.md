@@ -1324,7 +1324,7 @@ used different limits for the same thing and which people learned to ignore.
     expiring, failing integrations, others' overdue tasks, choose the
     species. Only admins can fix those in the app.
   - Server admins also, outside a project: services not running, files of
-    unknown cameras, Telegram not set up.
+    unknown cameras, Telegram not set up, a newer release.
 - **One set of camera rules.** The camera lines count the same rows as the
   Cameras page (`camera_responses` in `routers/cameras.py`) and their flags,
   whose limits live in `shared/camera_status.py`: battery under 30, SD over
@@ -1354,6 +1354,15 @@ used different limits for the same thing and which people learned to ignore.
   escalating" and Linear's snooze. Per person, so nobody quiets a problem
   for someone else. Decided 25 November 2026, replacing a shared "Not
   needed" on three lines.
+- **A newer release** (`utils/latest_release.py`, issue #104): the API asks
+  GitHub for the latest release once a day, keeps the tag in Redis and
+  compares it with `VERSION`. The tag is the key of the line, so a dismissed
+  line turns loud again at the next release. It speaks only when both are
+  `vX.Y.Z` and the latest is higher, so a dev server on `main` is never
+  nagged, and a failed check logs a warning and shows nothing. The line
+  opens the update guide in a new tab, the only line that leaves the app:
+  updating is done on the server, not in the UI. There is no email, the
+  line covers the request.
 - **Fresh:** polled every 5 minutes, and any successful change in the app
   refreshes it (`MutationCache` in `src/lib/query-client.ts`).
 - **Adding a nudge:** count it in `_lines` with the keys of what it counts, add its kind to

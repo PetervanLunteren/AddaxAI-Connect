@@ -32,8 +32,13 @@ def healthy_server(monkeypatch):
     async def all_healthy(db):
         return [SimpleNamespace(name="api", status="healthy")]
     monkeypatch.setattr(utils.todo, "collect_services_health", all_healthy)
+    monkeypatch.setattr(utils.todo, "newer_release", no_release)
     execute("DELETE FROM telegram_config")
     execute("INSERT INTO telegram_config (is_configured) VALUES (true)")
+
+
+async def no_release():
+    return None
 
 
 def server_admin():
@@ -249,6 +254,26 @@ async def test_server_lines_for_server_admins_only(session, monkeypatch):
 
 async def test_a_healthy_server_has_no_lines(session):
     assert await lines(session, server_admin()) == {}
+
+
+async def test_a_new_release_is_loud_again_after_the_previous_one_was_dismissed(session, monkeypatch):
+    import utils.todo
+    admin = server_admin()
+
+    def latest(tag):
+        async def release():
+            return tag
+        monkeypatch.setattr(utils.todo, "newer_release", release)
+
+    latest("v9.0.0")
+    assert await lines(session, admin) == {"update_available": 1}
+    assert await lines(session, member(make_project(), "project-admin")) == {}
+
+    await dismiss_as_seen(session, admin, None, "update_available")
+    assert await quiet(session, admin) == {"update_available": True}
+
+    latest("v9.0.1")
+    assert await quiet(session, admin) == {"update_available": False}
 
 
 # Dismiss: quiet for one person, loud again when something new appears

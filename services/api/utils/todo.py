@@ -49,6 +49,7 @@ from shared.models import (
 )
 from routers.cameras import camera_responses
 from routers.health import collect_services_health
+from utils.latest_release import newer_release
 from utils.server_time import server_today
 
 # Suspicious deployments: short trips nobody answered (SHORT_TRIP_SQL). One
@@ -226,10 +227,13 @@ async def _server_items(user: User, db: AsyncSession) -> List[TodoItem]:
         select(Rejection.id).where(Rejection.project_id.is_(None), Rejection.rejected_at > since)
     )).scalars().all()
     telegram = (await db.execute(select(TelegramConfig.is_configured).limit(1))).scalar_one_or_none()
+    release = await newer_release()
     server = [
         _item('services_down', [s.name for s in services if s.status != 'healthy']),
         _item('unknown_camera_files', unknown_files),
         None if telegram else _item('telegram_not_set_up', ['telegram']),
+        # The tag is the key, so a dismissed line turns loud at the next release.
+        _item('update_available', [release] if release else []),
     ]
     return [item for item in server if item is not None]
 
