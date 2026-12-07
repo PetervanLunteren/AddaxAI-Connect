@@ -2,6 +2,13 @@
 
 How to update a production server. When a newer version is out, server admins see it under Needs attention in the app.
 
+![Latest release](https://img.shields.io/github/v/release/PetervanLunteren/AddaxAI-Connect)
+
+What changed in each version is in the [release notes](https://github.com/PetervanLunteren/AddaxAI-Connect/releases).
+Read every release between your version and the new one, not only the newest.
+Some releases need an extra step, and it is only in their own notes.
+The **About** page in the app shows which version your server runs.
+
 Test it first on a dev server with a copy of this server's data. See
 [testing an update](test-update.md). Three minutes, and it catches most
 problems before production sees them.
