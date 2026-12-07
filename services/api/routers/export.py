@@ -9,7 +9,6 @@ Supports:
 from typing import List, Dict, Optional, Any
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
-import csv
 import io
 import json
 import re
@@ -40,6 +39,7 @@ from shared.classification_threshold import effective_classification_threshold
 from shared.camera_status import camera_status
 from utils.camera_recency import fetch_camera_recency
 from utils.server_time import get_server_timezone
+from utils.spreadsheet import SafeCsvWriter, write_xlsx_rows
 from utils.taxonomy_lookup import load_taxonomy_lookup
 from shared.label_names import LANGUAGES, display_name, label_names
 
@@ -89,7 +89,7 @@ def _slugify(text: str) -> str:
 def _build_deployments_csv(deployments: list, tz: ZoneInfo) -> str:
     """Build deployments.csv content."""
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = SafeCsvWriter(output)
 
     headers = [
         "deploymentID", "locationID", "locationName", "latitude", "longitude",
@@ -138,7 +138,7 @@ def _build_media_csv(
     Filenames are prefixed with {cameraID}_ to avoid collisions across cameras.
     """
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = SafeCsvWriter(output)
 
     headers = [
         "mediaID", "deploymentID", "captureMethod", "timestamp",
@@ -201,7 +201,7 @@ def _build_observations_csv(
     contains common_name strings of all species in the export.
     """
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = SafeCsvWriter(output)
 
     headers = [
         "observationID", "deploymentID", "mediaID",
@@ -851,7 +851,7 @@ def _build_observation_rows(
 
 def _serialize_csv(headers: list, rows: list) -> str:
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = SafeCsvWriter(output)
     writer.writerow(headers)
     writer.writerows(rows)
     return output.getvalue()
@@ -859,7 +859,7 @@ def _serialize_csv(headers: list, rows: list) -> str:
 
 def _serialize_tsv(headers: list, rows: list) -> str:
     output = io.StringIO()
-    writer = csv.writer(output, delimiter="\t")
+    writer = SafeCsvWriter(output, delimiter="\t")
     writer.writerow(headers)
     writer.writerows(rows)
     return output.getvalue()
@@ -871,9 +871,7 @@ def _serialize_xlsx(headers: list, rows: list) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "Observations"
-    ws.append(headers)
-    for row in rows:
-        ws.append(row)
+    write_xlsx_rows(ws, [headers, *rows])
     output = io.BytesIO()
     wb.save(output)
     return output.getvalue()

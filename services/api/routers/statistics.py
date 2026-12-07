@@ -62,6 +62,7 @@ from utils.sun_time import (
 )
 from utils.performance_pairing import EMPTY, pair_image_labels
 from utils.site_scope import site_image_clause, cameras_at_sites_clause, intersect_scope
+from utils.spreadsheet import safe_cell
 from utils.detection_filtering import (
     has_visible_animal,
     has_visible_person_or_vehicle,
@@ -2061,6 +2062,7 @@ async def get_timeline(
 
 def _csv_escape(value: str) -> str:
     """Quote a CSV field when it contains a delimiter, quote, or newline."""
+    value = safe_cell(value)
     if any(ch in value for ch in (',', '"', '\n', '\r')):
         return '"' + value.replace('"', '""') + '"'
     return value

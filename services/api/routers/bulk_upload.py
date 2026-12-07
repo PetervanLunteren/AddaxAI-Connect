@@ -10,7 +10,6 @@ Status flow:
     uploading -> processing -> done | failed | cancelled
 """
 import asyncio
-import csv
 import io
 import os
 import shutil
@@ -44,6 +43,7 @@ from auth.permissions import require_project_admin_access
 from routers.cameras import device_id_in_use_detail
 from routers.image_admin import delete_images_by_ids
 from utils.image_delete import delete_image_files
+from utils.spreadsheet import SafeCsvWriter
 
 router = APIRouter(
     prefix="/api/projects/{project_id}/bulk-upload",
@@ -1142,28 +1142,17 @@ async def get_bulk_upload_log(
     if job is None:
         raise HTTPException(status_code=404, detail="Bulk upload job not found")
 
-    rows: List[Dict[str, Any]] = []
+    columns = ["filename", "outcome", "reason", "image_uuid", "existing_uuid"]
     manifest = job.manifest or {}
-    for entry in manifest.get("file_log") or []:
-        rows.append({
-            "filename": entry.get("filename", ""),
-            "outcome": entry.get("outcome", ""),
-            "reason": entry.get("reason", ""),
-            "image_uuid": entry.get("image_uuid", ""),
-            "existing_uuid": entry.get("existing_uuid", ""),
-        })
+    rows = [
+        [entry.get(column, "") for column in columns]
+        for entry in manifest.get("file_log") or []
+    ]
 
     def stream() -> Any:
         buf = io.StringIO()
-        writer = csv.DictWriter(
-            buf,
-            fieldnames=["filename", "outcome", "reason", "image_uuid", "existing_uuid"],
-        )
-        writer.writeheader()
-        yield buf.getvalue()
-        buf.seek(0)
-        buf.truncate(0)
-        for row in rows:
+        writer = SafeCsvWriter(buf)
+        for row in [columns, *rows]:
             writer.writerow(row)
             yield buf.getvalue()
             buf.seek(0)
