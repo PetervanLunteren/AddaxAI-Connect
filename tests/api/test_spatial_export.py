@@ -189,8 +189,10 @@ class TestSerializers:
         with zipfile.ZipFile(io.BytesIO(content)) as zf:
             names = set(zf.namelist())
             for layer in ("deployments", "sites", "species_summary"):
-                for ext in ("shp", "shx", "dbf", "prj"):
+                for ext in ("shp", "shx", "dbf", "prj", "cpg"):
                     assert f"{layer}.{ext}" in names
+                # Names with accents ("Équidé") need the encoding declared.
+                assert zf.read(f"{layer}.cpg") == b"UTF-8"
             r = shapefile.Reader(
                 shp=io.BytesIO(zf.read("sites.shp")),
                 shx=io.BytesIO(zf.read("sites.shx")),

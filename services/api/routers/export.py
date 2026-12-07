@@ -1480,6 +1480,9 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
             zf.writestr(f"{layer_name}.shx", shx_buf.getvalue())
             zf.writestr(f"{layer_name}.dbf", dbf_buf.getvalue())
             zf.writestr(f"{layer_name}.prj", WGS84_PRJ)
+            # The text is written as UTF-8. Without this file a GIS program
+            # guesses another encoding and shows "Ã‰quidÃ©" for "Équidé".
+            zf.writestr(f"{layer_name}.cpg", "UTF-8")
 
     return zip_buf.getvalue()
 
