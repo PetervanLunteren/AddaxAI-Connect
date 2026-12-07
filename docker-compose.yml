@@ -375,9 +375,8 @@ services:
     ports:
       # Loopback only, for the same reason as the api above.
       - "127.0.0.1:3000:80"
-    volumes:
-      - ./data/project-images:/usr/share/nginx/html/project-images
-      - ./data/reference-images:/usr/share/nginx/html/reference-images
+    # No volumes, on purpose. Cover images and camera reference photos are
+    # served by the api, behind the login. A folder mounted here is public.
     depends_on:
       - api
     networks:

@@ -1,21 +1,73 @@
 """
 Project image upload/delete endpoints
 
-Handles uploading and deleting project images and thumbnails.
+Handles uploading, serving and deleting project images and thumbnails. A
+cover is served here, to the members of its project, and never as a static
+file.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from shared.models import User, Project
 from shared.database import get_async_session
 from shared.config import get_settings
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
-from utils.image_processing import process_and_upload_project_image, delete_project_images
+from auth.project_access import get_accessible_project_ids
+from utils.image_processing import (
+    PROJECT_IMAGES_DIR,
+    delete_uploaded_images,
+    save_uploaded_image,
+    stored_image_response,
+)
+from routers.projects import build_project_image_urls
 
 router = APIRouter(prefix="/api/projects", tags=["project-images"])
 settings = get_settings()
+
+
+async def _load_visible_project(
+    db: AsyncSession, project_id: int, accessible_project_ids: List[int],
+) -> Project:
+    """The project, when this user is a member of it. Same rule as get_project."""
+    if project_id not in accessible_project_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No access to this project",
+        )
+    project = (
+        await db.execute(select(Project).where(Project.id == project_id))
+    ).scalar_one_or_none()
+    if not project:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    return project
+
+
+@router.get("/{project_id}/image")
+async def get_project_image(
+    project_id: int,
+    accessible_project_ids: List[int] = Depends(get_accessible_project_ids),
+    db: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(current_verified_user),
+) -> Response:
+    """The cover image of a project, for its members."""
+    project = await _load_visible_project(db, project_id, accessible_project_ids)
+    return await stored_image_response(PROJECT_IMAGES_DIR, project.image_path)
+
+
+@router.get("/{project_id}/image/thumbnail")
+async def get_project_thumbnail(
+    project_id: int,
+    accessible_project_ids: List[int] = Depends(get_accessible_project_ids),
+    db: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(current_verified_user),
+) -> Response:
+    """The small copy of the cover image, same rule as the image."""
+    project = await _load_visible_project(db, project_id, accessible_project_ids)
+    return await stored_image_response(PROJECT_IMAGES_DIR, project.thumbnail_path)
 
 
 @router.post(
@@ -31,7 +83,7 @@ async def upload_project_image(
     """
     Upload project image (project admin or server admin)
 
-    Uploads both original image and generates thumbnail (256x256).
+    Stores the image as a JPEG plus a 512px thumbnail.
     Validates file format (JPEG/PNG) and size (max 5MB).
 
     Args:
@@ -64,28 +116,32 @@ async def upload_project_image(
             detail=f"Project with ID {project_id} not found"
         )
 
-    # Delete existing images if present
-    if project.image_path or project.thumbnail_path:
-        delete_project_images(project.image_path, project.thumbnail_path)
-
-    # Process and upload new image
     try:
-        image_path, thumbnail_path = process_and_upload_project_image(file, project_id)
+        image_path, thumbnail_path = save_uploaded_image(
+            file, PROJECT_IMAGES_DIR, f"project_{project_id}",
+        )
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
 
+    # After the save, see upload_camera_reference_image.
+    delete_uploaded_images(PROJECT_IMAGES_DIR, *(
+        name for name in (project.image_path, project.thumbnail_path)
+        if name not in (image_path, thumbnail_path)
+    ))
+
     # Update project record
     project.image_path = image_path
     project.thumbnail_path = thumbnail_path
+    # A new image can get the name of the old one, and then no column changes.
+    # Set it by hand, the image's URL carries it (version_suffix).
+    project.updated_at = func.now()
     await db.commit()
     await db.refresh(project)
 
-    # Build URLs for response (static files served by Nginx)
-    image_url = f"/project-images/{image_path}" if image_path else None
-    thumbnail_url = f"/project-images/{thumbnail_path}" if thumbnail_path else None
+    image_url, thumbnail_url = build_project_image_urls(project)
 
     return {
         "id": project.id,
@@ -111,7 +167,7 @@ async def delete_project_image(
     """
     Delete project image (project admin or server admin)
 
-    Removes both original image and thumbnail from MinIO and database.
+    Removes both the image and its thumbnail, from disk and from the database.
 
     Args:
         project_id: Project ID
@@ -141,8 +197,7 @@ async def delete_project_image(
             detail=f"Project with ID {project_id} not found"
         )
 
-    # Delete images from MinIO
-    delete_project_images(project.image_path, project.thumbnail_path)
+    delete_uploaded_images(PROJECT_IMAGES_DIR, project.image_path, project.thumbnail_path)
 
     # Update project record
     project.image_path = None

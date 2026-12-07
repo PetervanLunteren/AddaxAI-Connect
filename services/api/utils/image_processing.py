@@ -1,13 +1,17 @@
 """
-Image processing utilities for project images
+Image processing utilities
 
-Handles validation, thumbnail generation, and local file storage for project images.
+Validation, thumbnails and the privacy blur, and the storing and serving of
+project covers and camera reference photos, which are files on the host.
 """
+import asyncio
 import os
+from datetime import datetime
 from io import BytesIO
-from typing import BinaryIO, List
-from PIL import Image, ImageFilter
-from fastapi import UploadFile
+from pathlib import Path
+from typing import BinaryIO, List, Optional
+from PIL import Image, ImageFilter, ImageOps
+from fastapi import HTTPException, Response, UploadFile, status
 
 from shared.logger import get_logger
 
@@ -26,6 +30,37 @@ ALLOWED_FORMATS = {"JPEG", "PNG"}
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png"}
 PROJECT_IMAGES_DIR = "/app/project-images"
 REFERENCE_IMAGES_DIR = "/app/reference-images"
+
+
+async def stored_image_response(directory: str, filename: Optional[str]) -> Response:
+    """
+    The answer of a route that serves a project cover or a camera reference
+    photo. The caller has checked that the user may see it.
+
+    These files are only reachable through such a route. The folders are not
+    in the web server, so a file cannot be fetched by guessing its name.
+
+    The content type is one of two image types and never follows the file
+    name, so a browser shows the file as a picture whatever it is called.
+    """
+    path = Path(directory) / os.path.basename(filename or "")
+    if not filename or not path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found")
+    content = await asyncio.to_thread(path.read_bytes)
+    return Response(
+        content=content,
+        media_type="image/png" if path.suffix == ".png" else "image/jpeg",
+        headers={"Cache-Control": "private, max-age=3600"},
+    )
+
+
+def version_suffix(updated_at: Optional[datetime]) -> str:
+    """
+    Query suffix for the URL of a cover or reference photo. A replaced photo
+    keeps its URL, and the browser shows the old one from its cache until the
+    URL changes. The upload routes set updated_at for this.
+    """
+    return f"?v={int(updated_at.timestamp())}" if updated_at else ""
 
 
 def validate_image_file(file: UploadFile) -> None:
@@ -123,92 +158,66 @@ def generate_thumbnail(image_file: BinaryIO, max_width: int = THUMBNAIL_MAX_WIDT
         raise ValueError(f"Failed to generate thumbnail: {str(e)}")
 
 
-def process_and_upload_project_image(file: UploadFile, project_id: int) -> tuple[str, str]:
+def save_uploaded_image(file: UploadFile, directory: str, name: str) -> tuple[str, str]:
     """
-    Process and save project image with thumbnail to local filesystem.
+    Store an uploaded project cover or camera reference photo, with its
+    thumbnail, as `<name>.jpg` and `<name>_thumb.jpg` in `directory`.
 
-    Workflow:
-    1. Validate image file (format, size)
-    2. Read file into memory to avoid file handle issues
-    3. Save original image to local filesystem
-    4. Generate and save thumbnail
-    5. Return filenames
+    What is stored is a picture this server made, under a name this server
+    chose. Nothing of the upload is kept as it came in:
 
-    Args:
-        file: Uploaded image file
-        project_id: Project ID for naming files
+    - The name. The upload's own file name is never used. It once decided the
+      extension, so a real JPEG sent as `x.html` or `x.js` was stored and
+      served as a web page or a script (addax-audit #12, finding 2).
+    - The bytes. The pixels are saved again as a JPEG, which leaves out the
+      EXIF (a phone writes its GPS position there), comment segments and
+      anything after the end of the picture. `info.clear()` is what drops the
+      comments: Pillow writes those back by itself when they are still there.
+    - The rotation. A phone stores a portrait photo lying down with a tag
+      that says how to turn it. The tag goes with the EXIF, so the picture is
+      turned first.
 
-    Returns:
-        Tuple of (image_filename, thumbnail_filename)
+    Always a JPEG, also for a PNG, so there is one format and one extension.
+
+    Returns (image_filename, thumbnail_filename).
 
     Raises:
-        ValueError: If validation or processing fails
+        ValueError: when the upload is not a JPEG or PNG, or is too big.
     """
-    logger.info(
-        "Processing project image",
-        project_id=project_id,
-        file_name=file.filename,
-        content_type=file.content_type
-    )
-
-    # Step 1: Validate
     validate_image_file(file)
 
-    # Step 2: Read entire file into memory to avoid file handle issues with PIL
-    file.file.seek(0)
-    file_content = file.file.read()
-    file_buffer = BytesIO(file_content)
+    img = ImageOps.exif_transpose(Image.open(file.file)).convert("RGB")
+    img.info.clear()
+    image = BytesIO()
+    img.save(image, format="JPEG", quality=95, optimize=True)
+    thumbnail = generate_thumbnail(BytesIO(image.getvalue()))
 
-    # Step 3: Prepare paths
-    # Simple filenames without timestamp
-    file_ext = os.path.splitext(file.filename or "image.jpg")[1].lower()
-    if not file_ext:
-        file_ext = ".jpg"
+    image_filename = f"{name}.jpg"
+    thumbnail_filename = f"{name}_thumb.jpg"
+    os.makedirs(directory, exist_ok=True)
+    Path(directory, image_filename).write_bytes(image.getvalue())
+    Path(directory, thumbnail_filename).write_bytes(thumbnail.getvalue())
+    logger.info("Saved uploaded image", directory=directory, file_name=image_filename)
 
-    image_filename = f"project_{project_id}{file_ext}"
-    thumbnail_filename = f"project_{project_id}_thumb.jpg"
+    return (image_filename, thumbnail_filename)
 
-    # Ensure directory exists
-    os.makedirs(PROJECT_IMAGES_DIR, exist_ok=True)
 
-    image_path = os.path.join(PROJECT_IMAGES_DIR, image_filename)
-    thumbnail_path = os.path.join(PROJECT_IMAGES_DIR, thumbnail_filename)
+def delete_uploaded_images(directory: str, *filenames: Optional[str]) -> None:
+    """
+    Remove a project cover or camera reference photo and its thumbnail.
 
-    try:
-        # Step 4: Save original image to filesystem
-        file_buffer.seek(0)
-        with open(image_path, 'wb') as f:
-            f.write(file_buffer.read())
-
-        logger.info(
-            "Saved original image",
-            project_id=project_id,
-            file_path=image_path
-        )
-
-        # Step 5: Generate and save thumbnail
-        thumbnail_buffer = BytesIO(file_content)
-        thumbnail_data = generate_thumbnail(thumbnail_buffer)
-
-        with open(thumbnail_path, 'wb') as f:
-            f.write(thumbnail_data.read())
-
-        logger.info(
-            "Saved thumbnail",
-            project_id=project_id,
-            file_path=thumbnail_path
-        )
-
-        return (image_filename, thumbnail_filename)
-
-    except Exception as e:
-        logger.error(
-            "Failed to save project image",
-            project_id=project_id,
-            error=str(e),
-            exc_info=True
-        )
-        raise ValueError(f"Failed to save image: {str(e)}")
+    A name that is None or a file that is already gone is skipped. A file that
+    cannot be removed is logged and left, because the caller has already
+    changed the database and must not fail on a leftover file.
+    """
+    for filename in filenames:
+        if not filename:
+            continue
+        path = Path(directory) / os.path.basename(filename)
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            logger.error("Failed to delete uploaded image", path=str(path), error=str(e), exc_info=True)
 
 
 def _carried_exif(img: Image.Image) -> bytes:
@@ -325,130 +334,3 @@ def blur_whole_image(image_data: bytes) -> bytes:
     output = BytesIO()
     img.save(output, format='JPEG', quality=95, optimize=True, exif=exif)
     return output.getvalue()
-
-
-def delete_project_images(image_filename: str | None, thumbnail_filename: str | None) -> None:
-    """
-    Delete project images from local filesystem.
-
-    Args:
-        image_filename: Filename of original image (None if not set)
-        thumbnail_filename: Filename of thumbnail (None if not set)
-    """
-    if not image_filename and not thumbnail_filename:
-        logger.debug("No project images to delete")
-        return
-
-    try:
-        if image_filename:
-            image_path = os.path.join(PROJECT_IMAGES_DIR, image_filename)
-            if os.path.exists(image_path):
-                os.remove(image_path)
-                logger.info("Deleted project image", path=image_path)
-
-        if thumbnail_filename:
-            thumbnail_path = os.path.join(PROJECT_IMAGES_DIR, thumbnail_filename)
-            if os.path.exists(thumbnail_path):
-                os.remove(thumbnail_path)
-                logger.info("Deleted project thumbnail", path=thumbnail_path)
-
-    except Exception as e:
-        logger.error(
-            "Failed to delete project images",
-            image_filename=image_filename,
-            thumbnail_filename=thumbnail_filename,
-            error=str(e),
-            exc_info=True
-        )
-        # Don't raise - deletion failures shouldn't crash the operation
-
-
-def process_and_upload_reference_image(file: UploadFile, camera_id: int) -> tuple[str, str]:
-    """
-    Process and save a camera reference image with thumbnail to local filesystem.
-
-    Mirrors process_and_upload_project_image but writes to REFERENCE_IMAGES_DIR
-    and names files by camera id.
-    """
-    logger.info(
-        "Processing camera reference image",
-        camera_id=camera_id,
-        file_name=file.filename,
-        content_type=file.content_type
-    )
-
-    validate_image_file(file)
-
-    file.file.seek(0)
-    file_content = file.file.read()
-    file_buffer = BytesIO(file_content)
-
-    file_ext = os.path.splitext(file.filename or "image.jpg")[1].lower()
-    if not file_ext:
-        file_ext = ".jpg"
-
-    image_filename = f"camera_{camera_id}{file_ext}"
-    thumbnail_filename = f"camera_{camera_id}_thumb.jpg"
-
-    os.makedirs(REFERENCE_IMAGES_DIR, exist_ok=True)
-
-    image_path = os.path.join(REFERENCE_IMAGES_DIR, image_filename)
-    thumbnail_path = os.path.join(REFERENCE_IMAGES_DIR, thumbnail_filename)
-
-    try:
-        file_buffer.seek(0)
-        with open(image_path, 'wb') as f:
-            f.write(file_buffer.read())
-
-        logger.info("Saved reference image", camera_id=camera_id, file_path=image_path)
-
-        thumbnail_buffer = BytesIO(file_content)
-        thumbnail_data = generate_thumbnail(thumbnail_buffer)
-
-        with open(thumbnail_path, 'wb') as f:
-            f.write(thumbnail_data.read())
-
-        logger.info("Saved reference thumbnail", camera_id=camera_id, file_path=thumbnail_path)
-
-        return (image_filename, thumbnail_filename)
-
-    except Exception as e:
-        logger.error(
-            "Failed to save reference image",
-            camera_id=camera_id,
-            error=str(e),
-            exc_info=True
-        )
-        raise ValueError(f"Failed to save image: {str(e)}")
-
-
-def delete_reference_images(image_filename: str | None, thumbnail_filename: str | None) -> None:
-    """
-    Delete camera reference images from local filesystem.
-    """
-    if not image_filename and not thumbnail_filename:
-        logger.debug("No reference images to delete")
-        return
-
-    try:
-        if image_filename:
-            image_path = os.path.join(REFERENCE_IMAGES_DIR, image_filename)
-            if os.path.exists(image_path):
-                os.remove(image_path)
-                logger.info("Deleted reference image", path=image_path)
-
-        if thumbnail_filename:
-            thumbnail_path = os.path.join(REFERENCE_IMAGES_DIR, thumbnail_filename)
-            if os.path.exists(thumbnail_path):
-                os.remove(thumbnail_path)
-                logger.info("Deleted reference thumbnail", path=thumbnail_path)
-
-    except Exception as e:
-        logger.error(
-            "Failed to delete reference images",
-            image_filename=image_filename,
-            thumbnail_filename=thumbnail_filename,
-            error=str(e),
-            exc_info=True
-        )
-        # Don't raise - deletion failures shouldn't crash the operation

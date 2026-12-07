@@ -40,8 +40,9 @@ from routers.cameras import (
     _assert_no_live_bulk_jobs,
     _delete_camera_cascade,
     camera_delete_counts,
+    delete_reference_files,
 )
-from utils.image_processing import delete_project_images
+from utils.image_processing import PROJECT_IMAGES_DIR, delete_uploaded_images, version_suffix
 from utils.image_delete import delete_image_files
 from mailer.sender import send_best_effort
 
@@ -54,7 +55,7 @@ def build_project_image_urls(project: Project) -> tuple[str | None, str | None]:
     """
     Build image URLs for project.
 
-    Project images are served as static files by Nginx from /project-images/
+    The routes in routers/project_images.py serve them, to members only.
 
     Args:
         project: Project model instance
@@ -64,12 +65,13 @@ def build_project_image_urls(project: Project) -> tuple[str | None, str | None]:
     """
     image_url = None
     thumbnail_url = None
+    version = version_suffix(project.updated_at)
 
     if project.image_path:
-        image_url = f"/project-images/{project.image_path}"
+        image_url = f"/api/projects/{project.id}/image{version}"
 
     if project.thumbnail_path:
-        thumbnail_url = f"/project-images/{project.thumbnail_path}"
+        thumbnail_url = f"/api/projects/{project.id}/image/thumbnail{version}"
 
     return (image_url, thumbnail_url)
 
@@ -679,7 +681,8 @@ async def delete_project(
     # the answer, see utils/image_delete.py.
     background_tasks.add_task(delete_image_files, files)
 
-    delete_project_images(project.image_path, project.thumbnail_path)
+    delete_reference_files(cameras)
+    delete_uploaded_images(PROJECT_IMAGES_DIR, project.image_path, project.thumbnail_path)
 
     try:
         storage = StorageClient()

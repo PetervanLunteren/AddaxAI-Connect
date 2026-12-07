@@ -32,6 +32,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody, SheetFooter } from './ui/Sheet';
 import { Button } from './ui/Button';
 import { Dialog, DialogContent } from './ui/Dialog';
+import { AuthenticatedImage } from './AuthenticatedImage';
 import { CameraHealthHistoryChart } from './CameraHealthHistoryChart';
 import { CameraDeploymentHistory } from './CameraDeploymentHistory';
 import { CameraRejectionsTab } from './CameraRejectionsTab';
@@ -383,12 +384,13 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     <label className="text-xs text-muted-foreground">Reference image</label>
                     {camera.reference_thumbnail_url ? (
                       <div className="relative mt-1">
-                        <img
-                          src={camera.reference_thumbnail_url}
-                          alt="Camera reference"
-                          className="w-full h-48 object-cover rounded-md border cursor-zoom-in"
-                          onClick={() => setLightboxOpen(true)}
-                        />
+                        <div className="cursor-zoom-in" onClick={() => setLightboxOpen(true)}>
+                          <AuthenticatedImage
+                            src={camera.reference_thumbnail_url}
+                            alt="Camera reference"
+                            className="w-full h-48 object-cover rounded-md border"
+                          />
+                        </div>
                         {canAdmin && (
                           <Button
                             type="button"
@@ -711,8 +713,9 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
             onClose={() => setLightboxOpen(false)}
             className="max-w-6xl"
           >
-            <img
+            <AuthenticatedImage
               src={camera.reference_image_url}
+              previewSrc={camera.reference_thumbnail_url ?? undefined}
               alt="Camera reference, full size"
               className="w-full max-h-[85vh] object-contain rounded-md"
             />

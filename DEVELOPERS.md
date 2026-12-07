@@ -1757,6 +1757,40 @@ go in three statements, and after the commit the files go in a
 `BackgroundTasks` job, so the answer does not wait for them. Before this, a
 camera of 3,000 photos took 103 s on dev, past nginx's 60 s.
 
+### Downloads that open in a spreadsheet
+
+Every CSV, TSV and XLSX download is written through `utils/spreadsheet.py`:
+`SafeCsvWriter` in place of `csv.writer`, `write_xlsx_rows` in place of
+`ws.append`. A lot of what they write is typed by a person or sent by a
+camera, and a spreadsheet program runs a cell that starts with `=`, `+`, `-`
+or `@` as a formula. In CSV and TSV such a text gets a single quote in front,
+in XLSX the cell is stored as text and stays as typed. Numbers are not
+touched. `tests/api/test_spreadsheet_safety.py` fails on a download that is
+written around it.
+
+### Cover images and reference photos
+
+A project cover and a camera reference photo are files on the host
+(`data/project-images`, `data/reference-images`), not objects in MinIO. Only
+the api container mounts the two folders. The routes in
+`routers/project_images.py` and `routers/camera_reference_images.py` serve
+them through `stored_image_response` (`utils/image_processing.py`), a cover to
+the members of its project and a reference photo to who may see its camera
+(`load_visible_camera`). The frontend shows them with `AuthenticatedImage`.
+
+What is stored is never the upload itself. `save_uploaded_image` saves the
+pixels again as a JPEG under a name the server chooses (`camera_<id>.jpg`,
+`project_<id>.jpg`), which leaves out the EXIF with the phone's GPS position
+and anything else hidden in the file. The upload's own file name is not used.
+`scripts/clean_uploaded_images.py` lists and removes files from before these
+rules that no camera or project names any more.
+
+Never mount a folder into the frontend container. Everything in its web root
+is public, and a reference photo shows where a camera hangs. Both folders
+were mounted there once, under names anyone could count through.
+`tests/api/test_uploaded_images_private.py` and
+`tests/api/test_uploaded_image_storage.py` enforce both rules.
+
 ### The photo zip
 
 The one body that is produced bit by bit is the zip of photos from Curation

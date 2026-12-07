@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { MoreVertical, Edit, Trash2, FolderOpen, Shield, Eye, Users } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
+import { AuthenticatedImage } from '../AuthenticatedImage';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,7 +94,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         {/* Project Image */}
         <div className="relative w-full bg-gray-200 overflow-hidden rounded-t-lg" style={{ aspectRatio: '4/3' }}>
           {project.thumbnail_url ? (
-            <img
+            <AuthenticatedImage
               src={project.thumbnail_url}
               alt={project.name}
               className="w-full h-full object-cover"

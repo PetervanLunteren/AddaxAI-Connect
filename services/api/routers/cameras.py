@@ -28,6 +28,7 @@ from utils.csv_upload import read_csv_upload
 from utils.camera_recency import fetch_camera_recency
 from utils.deployment_edits import camera_deployment_rows, rebuild
 from utils.image_delete import ImageFiles, delete_image_files, delete_image_rows
+from utils.image_processing import REFERENCE_IMAGES_DIR, delete_uploaded_images, version_suffix
 from utils.camera_rejections import RecentRejections, fetch_recent_rejections, REJECTED_RECENT_DAYS
 from utils.camera_unplaced import UnplacedPhotos, fetch_unplaced
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
@@ -190,6 +191,39 @@ async def _check_camera_in_scope(
     return site_scope
 
 
+async def load_visible_camera(
+    db: AsyncSession,
+    current_user: User,
+    camera_id: int,
+    accessible_project_ids: List[int],
+) -> tuple[Camera, Optional[List[int]]]:
+    """The camera, when this user may see it, with the user's site scope.
+
+    One rule for every route that shows something of one camera, its
+    reference photo included: 404 when it does not exist, 403 outside the
+    user's projects, 404 outside a restricted viewer's sites."""
+    camera = (
+        await db.execute(select(Camera).where(Camera.id == camera_id))
+    ).scalar_one_or_none()
+    if not camera:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
+    if camera.project_id not in accessible_project_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this camera",
+        )
+    return camera, await _check_camera_in_scope(db, current_user, camera)
+
+
+def delete_reference_files(cameras: List[Camera]) -> None:
+    """Remove the reference photos of deleted cameras. Call it after the
+    commit, like delete_image_files: a file cannot be rolled back."""
+    for camera in cameras:
+        delete_uploaded_images(
+            REFERENCE_IMAGES_DIR, camera.reference_image_path, camera.reference_thumbnail_path,
+        )
+
+
 def camera_to_response(
     camera: Camera,
     tz: ZoneInfo,
@@ -251,8 +285,14 @@ def camera_to_response(
         status=status,
         total_images=health_data.get('total_images'),
         sent_images=health_data.get('sent_images'),
-        reference_image_url=f"/reference-images/{camera.reference_image_path}" if camera.reference_image_path else None,
-        reference_thumbnail_url=f"/reference-images/{camera.reference_thumbnail_path}" if camera.reference_thumbnail_path else None,
+        reference_image_url=(
+            f"/api/cameras/{camera.id}/reference-image{version_suffix(camera.updated_at)}"
+            if camera.reference_image_path else None
+        ),
+        reference_thumbnail_url=(
+            f"/api/cameras/{camera.id}/reference-image/thumbnail{version_suffix(camera.updated_at)}"
+            if camera.reference_thumbnail_path else None
+        ),
         sim_expiry_date=camera.sim_expiry_date.isoformat() if camera.sim_expiry_date else None,
         last_maintenance_date=last_maintenance_date.isoformat() if last_maintenance_date else None,
         rejected_count_recent=rejected_count_recent,
@@ -739,6 +779,7 @@ async def bulk_delete(
 
     await db.commit()
     background_tasks.add_task(delete_image_files, files)
+    delete_reference_files(cameras)
     return BulkDeleteResponse(
         deleted_cameras=len(cameras),
         deleted_images=totals["images"],
@@ -772,26 +813,7 @@ async def get_camera(
     Raises:
         HTTPException: If camera not found or not accessible
     """
-    result = await db.execute(
-        select(Camera).where(Camera.id == camera_id)
-    )
-    camera = result.scalar_one_or_none()
-
-    if not camera:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Camera not found",
-        )
-
-    # Check if user has access to this camera's project
-    if camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this camera"
-        )
-
-    site_scope = await _check_camera_in_scope(db, current_user, camera)
-
+    camera, site_scope = await load_visible_camera(db, current_user, camera_id, accessible_project_ids)
     return await camera_detail_response(db, camera, site_scope)
 
 
@@ -827,15 +849,7 @@ async def get_camera_rejections(
     same cutoff `rejected_count_recent` uses. Site-restricted viewers get an
     empty list, fail closed, matching the Live feed.
     """
-    camera = (await db.execute(select(Camera).where(Camera.id == camera_id))).scalar_one_or_none()
-    if not camera:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
-    if camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this camera",
-        )
-    site_scope = await _check_camera_in_scope(db, current_user, camera)
+    camera, site_scope = await load_visible_camera(db, current_user, camera_id, accessible_project_ids)
     if site_scope is not None:
         return []
 
@@ -894,18 +908,7 @@ async def get_camera_deployments(
     Deployment history for one camera, oldest first. Each row is a period the
     camera spent at one site, with that site's name and the image count.
     """
-    camera = (
-        await db.execute(select(Camera).where(Camera.id == camera_id))
-    ).scalar_one_or_none()
-    if not camera:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
-    if camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this camera",
-        )
-
-    site_scope = await _check_camera_in_scope(db, current_user, camera)
+    _, site_scope = await load_visible_camera(db, current_user, camera_id, accessible_project_ids)
     # Restricted viewers only see the periods this camera spent at their
     # sites; the rest of the relocation history stays hidden.
     return [CameraDeploymentResponse(**row) for row in await camera_deployment_rows(db, camera_id, site_scope)]
@@ -946,25 +949,7 @@ async def get_camera_health_history(
     Raises:
         HTTPException: If camera not found or not accessible
     """
-    # Get camera and verify access
-    result = await db.execute(
-        select(Camera).where(Camera.id == camera_id)
-    )
-    camera = result.scalar_one_or_none()
-
-    if not camera:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Camera not found",
-        )
-
-    if camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this camera"
-        )
-
-    await _check_camera_in_scope(db, current_user, camera)
+    camera, _ = await load_visible_camera(db, current_user, camera_id, accessible_project_ids)
 
     # Calculate date range
     if end_date is None:
@@ -1352,6 +1337,7 @@ async def delete_camera(
     _, files = await _delete_camera_cascade(db, camera)
     await db.commit()
     background_tasks.add_task(delete_image_files, files)
+    delete_reference_files([camera])
 
 
 @router.post(

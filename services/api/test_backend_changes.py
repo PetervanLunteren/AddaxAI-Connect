@@ -29,7 +29,7 @@ def test_imports():
         print("  ✓ Project access dependency")
 
         # Test image processing
-        from utils.image_processing import process_and_upload_project_image, delete_project_images
+        from utils.image_processing import save_uploaded_image, delete_uploaded_images
         print("  ✓ Image processing utilities")
 
         # Test routers

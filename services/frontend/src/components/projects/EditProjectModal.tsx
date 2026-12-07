@@ -17,6 +17,7 @@ import {
   DialogFooter,
 } from '../ui/Dialog';
 import { Button } from '../ui/Button';
+import { AuthenticatedImage } from '../AuthenticatedImage';
 import { projectsApi } from '../../api/projects';
 import type { Project } from '../../api/types';
 
@@ -218,7 +219,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
               ) : showCurrentImage ? (
                 // Current image
                 <div className="relative">
-                  <img
+                  <AuthenticatedImage
                     src={currentImageUrl}
                     alt="Current project image"
                     className="w-full h-48 object-cover rounded-md border"
