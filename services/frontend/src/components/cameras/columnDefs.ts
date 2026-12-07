@@ -49,7 +49,7 @@ export const cameraColumnPrefs = makeColumnPrefs<ColumnId>('cameras-visible-colu
   { id: 'last_image', label: 'Last image', defaultVisible: true, sortable: true },
   { id: 'rejected', label: 'Rejected files', defaultVisible: false, sortable: true },
   { id: 'unplaced', label: 'Without site', defaultVisible: false, sortable: true },
-  { id: 'location', label: 'Location', defaultVisible: false, sortable: true },
+  { id: 'location', label: 'Last GPS reading', defaultVisible: false, sortable: true },
   { id: 'notes', label: 'Notes', defaultVisible: false, sortable: false },
   { id: 'sim_expiry', label: 'SIM expiry', defaultVisible: false, sortable: true },
   { id: 'last_maintenance', label: 'Last service', defaultVisible: false, sortable: true },

@@ -11,7 +11,7 @@ export interface Camera {
   tags?: string[];
   notes?: string | null;
   // The camera's current site (from its most recent deployment), or null.
-  current_site: { id: number; name: string } | null;
+  current_site: { id: number; name: string; latitude: number; longitude: number } | null;
   // Health/operational data (visible to all)
   location: { lat: number; lon: number } | null;
   battery_percentage: number | null;

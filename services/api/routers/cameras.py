@@ -49,7 +49,7 @@ class CameraResponse(BaseModel):
     tags: Optional[List[str]] = None
     notes: Optional[str] = None
     location: Optional[dict] = None  # {lat, lon} from the latest daily report (GPS health signal)
-    current_site: Optional[dict] = None  # {id, name} of the camera's current deployment site
+    current_site: Optional[dict] = None  # {id, name, latitude, longitude} of the camera's current deployment site
     battery_percentage: Optional[int] = None
     temperature: Optional[int] = None
     signal_quality: Optional[int] = None
@@ -315,7 +315,9 @@ async def camera_responses(
     if camera_ids:
         site_rows = await db.execute(
             text(f"""
-                SELECT cur.camera_id, s.id AS site_id, s.name AS site_name
+                SELECT cur.camera_id, s.id AS site_id, s.name AS site_name,
+                       ST_Y(s.location::geometry) AS latitude,
+                       ST_X(s.location::geometry) AS longitude
                 FROM ({CURRENT_DEPLOYMENTS_SQL}) cur
                 LEFT JOIN sites s ON s.id = cur.site_id
                 WHERE cur.camera_id = ANY(:cam_ids)
@@ -326,6 +328,7 @@ async def camera_responses(
             if r["site_id"] is not None:
                 current_site_map[r["camera_id"]] = {
                     "id": r["site_id"], "name": r["site_name"],
+                    "latitude": r["latitude"], "longitude": r["longitude"],
                 }
 
     tz = ZoneInfo(await get_server_timezone(db))

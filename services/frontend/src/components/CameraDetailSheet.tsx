@@ -2,7 +2,7 @@
  * Camera detail side panel
  *
  * Shows full camera details in a slide-out panel with tabs:
- * - Overview: Status, site, health metrics, activity, location (all users)
+ * - Overview: A map of the site, status, health metrics, activity, location (all users)
  * - History: Health history charts (all users)
  * - Deployments: Where this camera has been over time (all users). Project
  *   admins set deployments there and see the corrections
@@ -10,7 +10,7 @@
  *   (all users, hidden for site-restricted viewers who get no count)
  * - Details: Camera id, custom fields, remarks, tags, SIM, reference (admins)
  * An action card at the top of the body holds "Images" (everyone) and,
- * for server admins, "Delete" (the page owns the confirm dialog).
+ * for project admins, "Retire or delete" (the page owns the confirm dialog).
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -43,6 +43,7 @@ import type { Camera } from '../api/types';
 import { formatDateTime } from '../utils/datetime';
 import { getSignalLabel } from '../utils/camera-colors';
 import { CameraStatusBadge } from './CameraStatusBadge';
+import { SiteLocationMiniMap } from './sites/SiteLocationMiniMap';
 import { formatSimExpiryStatus, simExpiryClass } from '../utils/sim-expiry';
 import { useToast } from './ui/Toaster';
 
@@ -450,6 +451,14 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
 
                 {/* Health metrics, read-only */}
                 <div className="rounded-lg border p-4 space-y-2 text-sm">
+                  {/* Where the camera is, or was: the pin of its site, the
+                      same map as the site panel. */}
+                  {camera.current_site && (
+                    <SiteLocationMiniMap
+                      latitude={camera.current_site.latitude}
+                      longitude={camera.current_site.longitude}
+                    />
+                  )}
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Camera ID</span>
                     <span>{camera.device_id || '-'}</span>
@@ -545,7 +554,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     <span>{formatDateTime(camera.last_image_timestamp, 'Never')}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Location</span>
+                    <span className="text-muted-foreground">Last GPS reading</span>
                     {noReports ? (
                       <span>N/A</span>
                     ) : camera.location ? (

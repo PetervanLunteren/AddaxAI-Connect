@@ -502,7 +502,7 @@ export const CamerasPage: React.FC = () => {
     {
       kind: 'select',
       key: 'location',
-      label: 'Location',
+      label: 'Last GPS reading',
       primary: false,
       options: [
         { value: 'known', label: 'Known' },

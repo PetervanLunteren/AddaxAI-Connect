@@ -5,15 +5,18 @@ The current deployment is the one that started last (shared/deployment_queries.p
 given as SQL text and as a SQLAlchemy expression. Both must say the same, also
 after an old SD card gave an older deployment a higher number.
 """
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 from sqlalchemy import select, text
 
 from deployment_db import (
-    at, deployments, execute, HOME, make_camera, make_image, make_project, make_site, offset, rebuild, rows,
+    at, deployments, execute, HOME, make_camera, make_deployment, make_image, make_project, make_site, offset,
+    rebuild, rows,
 )
+from routers.cameras import camera_responses
 from shared.database import engine
+from shared.models import Camera
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL, current_deployments
 
 FAR = offset(HOME, east_m=5000)
@@ -89,3 +92,18 @@ def test_the_last_photo_follows_a_deleted_photo(sd_card_camera):
     last = {r["site_id"]: r["last_photo_at"] for r in rows(
         "SELECT site_id, last_photo_at FROM deployments WHERE camera_id = :c", c=cam)}
     assert last == {far: at(3), home: at(21)}
+
+
+@pytest.mark.asyncio
+async def test_the_camera_answer_carries_the_pin_of_its_site(session):
+    # The camera panel draws its map from this, without asking for the site.
+    project = make_project()
+    home = make_site(project, "Home", HOME)
+    cam = make_camera("PIN", project)
+    make_deployment(cam, 1, home, date(2026, 3, 1), None, HOME)
+
+    [out] = await camera_responses(session, [await session.get(Camera, cam)], {project})
+    assert out.current_site == {
+        "id": home, "name": "Home",
+        "latitude": pytest.approx(HOME[0]), "longitude": pytest.approx(HOME[1]),
+    }
