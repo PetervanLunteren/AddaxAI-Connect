@@ -1,62 +1,62 @@
-model_class,class,order,family,genus,species
-aardvark,mammalia,tubulidentata,orycteropodidae,orycteropus,afer
-african buffalo,mammalia,artiodactyla,bovidae,syncerus,caffer
-african elephant,mammalia,proboscidea,elephantidae,loxodonta,cyclotis
-african golden cat,mammalia,carnivora,felidae,caracal,aurata
-agile mangabey,mammalia,primates,cercopithecidae,cercocebus,agilis
-baboon,mammalia,primates,cercopithecidae,papio,
-bird of prey,aves,accipitriformes,,,
-black guineafowl,aves,galliformes,numididae,agelastes,niger
-black-and-white colobus,mammalia,primates,cercopithecidae,colobus,guereza
-black-legged mongoose,mammalia,carnivora,herpestidae,bdeogale,nigripes
-blue duiker,mammalia,artiodactyla,bovidae,philantomba,monticola
-blue monkey,mammalia,primates,cercopithecidae,cercopithecus,mitis
-bushbuck,mammalia,artiodactyla,bovidae,tragelaphus,scriptus
-bushpig,mammalia,artiodactyla,suidae,potamochoerus,larvatus
-casqued hornbill,aves,bucerotiformes,bucerotidae,bycanistes,subcylindricus
-cattle,mammalia,artiodactyla,bovidae,bos,taurus
-chimpanzee,mammalia,primates,hominidae,pan,troglodytes
-civet,mammalia,carnivora,viverridae,civettictis,civetta
-crane,aves,gruiformes,gruidae,balearica,pavonina
-dog,mammalia,carnivora,canidae,canis,lupus familiaris
-dove,aves,columbiformes,columbidae,,
-duck,aves,anseriformes,anatidae,,
-francolin,aves,galliformes,phasianidae,pternistis,
-galago,mammalia,primates,galagidae,,
-genet,mammalia,carnivora,viverridae,genetta,
-goat,mammalia,artiodactyla,bovidae,capra,hircus
-gorilla,mammalia,primates,hominidae,gorilla,gorilla
-grey-cheeked mangabey,mammalia,primates,cercopithecidae,lophocebus,albigena
-guineafowl,aves,galliformes,numididae,,
-hippopotamus,mammalia,artiodactyla,hippopotamidae,hippopotamus,amphibius
-honey badger,mammalia,carnivora,mustelidae,mellivora,capensis
-hornbill,aves,bucerotiformes,bucerotidae,,
-hyrax,mammalia,hyracoidea,procaviidae,dendrohyrax,
-leopard,mammalia,carnivora,felidae,panthera,pardus
-lhoests monkey,mammalia,primates,cercopithecidae,allochrocebus,lhoesti
-mandrill,mammalia,primates,cercopithecidae,mandrillus,sphinx
-mongoose,mammalia,carnivora,herpestidae,,
-moustached monkey,mammalia,primates,cercopithecidae,cercopithecus,cephus
-nkulengu rail,aves,gruiformes,rallidae,himantornis,haematopus
-otter,mammalia,carnivora,mustelidae,aonyx,congicus
-pangolin,mammalia,pholidota,manidae,,
-passeriform,aves,passeriformes,,,
-pelecaniform,aves,pelecaniformes,,,
-porcupine,mammalia,rodentia,hystricidae,atherurus,africanus
-potto,mammalia,primates,lorisidae,perodicticus,potto
-red colobus,mammalia,primates,cercopithecidae,piliocolobus,
-red duiker,mammalia,artiodactyla,bovidae,cephalophus,
-red-capped mangabey,mammalia,primates,cercopithecidae,cercocebus,torquatus
-red-tailed monkey,mammalia,primates,cercopithecidae,cercopithecus,ascanius
-rockfowl,aves,passeriformes,picathartidae,picathartes,oreas
-rodent,mammalia,rodentia,,,
-serval,mammalia,carnivora,felidae,leptailurus,serval
-side-striped jackal,mammalia,carnivora,canidae,canis,adustus
-sitatunga,mammalia,artiodactyla,bovidae,tragelaphus,spekii
-spot-nosed monkey,mammalia,primates,cercopithecidae,cercopithecus,nictitans
-spotted hyena,mammalia,carnivora,hyaenidae,crocuta,crocuta
-squirrel,mammalia,rodentia,sciuridae,,
-turaco,aves,musophagiformes,musophagidae,,
-warthog,mammalia,artiodactyla,suidae,phacochoerus,africanus
-water chevrotain,mammalia,artiodactyla,tragulidae,hyemoschus,aquaticus
-yellow-backed duiker,mammalia,artiodactyla,bovidae,cephalophus,silvicultor
+model_class,class,order,family,genus,species,taxon_id
+aardvark,mammalia,tubulidentata,orycteropodidae,orycteropus,afer,col:74ZNF
+african buffalo,mammalia,artiodactyla,bovidae,syncerus,caffer,col:7B7J7
+african elephant,mammalia,proboscidea,elephantidae,loxodonta,cyclotis,col:3W9KX
+african golden cat,mammalia,carnivora,felidae,caracal,aurata,col:CFJ2J
+agile mangabey,mammalia,primates,cercopithecidae,cercocebus,agilis,col:SSSY
+baboon,mammalia,primates,cercopithecidae,papio,,col:6DGR
+bird of prey,aves,accipitriformes,,,,col:MB
+black guineafowl,aves,galliformes,numididae,agelastes,niger,col:5TPWW
+black-and-white colobus,mammalia,primates,cercopithecidae,colobus,guereza,col:5ZN3P
+black-legged mongoose,mammalia,carnivora,herpestidae,bdeogale,nigripes,col:5WFLV
+blue duiker,mammalia,artiodactyla,bovidae,philantomba,monticola,col:4G5BY
+blue monkey,mammalia,primates,cercopithecidae,cercopithecus,mitis,col:STFF
+bushbuck,mammalia,artiodactyla,bovidae,tragelaphus,scriptus,col:57VQS
+bushpig,mammalia,artiodactyla,suidae,potamochoerus,larvatus,col:4M3GT
+casqued hornbill,aves,bucerotiformes,bucerotidae,bycanistes,subcylindricus,col:NZM7
+cattle,mammalia,artiodactyla,bovidae,bos,taurus,col:MLQ5
+chimpanzee,mammalia,primates,hominidae,pan,troglodytes,col:4C92G
+civet,mammalia,carnivora,viverridae,civettictis,civetta,col:VMQL
+crane,aves,gruiformes,gruidae,balearica,pavonina,col:KGTM
+dog,mammalia,carnivora,canidae,canis,lupus familiaris,col:5G6ZJ
+dove,aves,columbiformes,columbidae,,,col:8GD
+duck,aves,anseriformes,anatidae,,,col:9H6K5
+francolin,aves,galliformes,phasianidae,pternistis,,col:63R4N
+galago,mammalia,primates,galagidae,,,col:6245B
+genet,mammalia,carnivora,viverridae,genetta,,col:CFTMR
+goat,mammalia,artiodactyla,bovidae,capra,hircus,col:QS68
+gorilla,mammalia,primates,hominidae,gorilla,gorilla,col:3H3C9
+grey-cheeked mangabey,mammalia,primates,cercopithecidae,lophocebus,albigena,col:3W2S8
+guineafowl,aves,galliformes,numididae,,,col:DFV
+hippopotamus,mammalia,artiodactyla,hippopotamidae,hippopotamus,amphibius,col:3M2JB
+honey badger,mammalia,carnivora,mustelidae,mellivora,capensis,col:3ZLBF
+hornbill,aves,bucerotiformes,bucerotidae,,,col:7FH
+hyrax,mammalia,hyracoidea,procaviidae,dendrohyrax,,col:4323
+leopard,mammalia,carnivora,felidae,panthera,pardus,col:4CGXR
+lhoests monkey,mammalia,primates,cercopithecidae,allochrocebus,lhoesti,col:BVHG
+mandrill,mammalia,primates,cercopithecidae,mandrillus,sphinx,col:3XTLH
+mongoose,mammalia,carnivora,herpestidae,,,col:624SY
+moustached monkey,mammalia,primates,cercopithecidae,cercopithecus,cephus,col:5XKBR
+nkulengu rail,aves,gruiformes,rallidae,himantornis,haematopus,col:3LXZH
+otter,mammalia,carnivora,mustelidae,aonyx,congicus,col:F65F
+pangolin,mammalia,pholidota,manidae,,,col:CDL
+passeriform,aves,passeriformes,,,,col:3RL
+pelecaniform,aves,pelecaniformes,,,,col:3RZ
+porcupine,mammalia,rodentia,hystricidae,atherurus,africanus,col:68924
+potto,mammalia,primates,lorisidae,perodicticus,potto,col:4F78J
+red colobus,mammalia,primates,cercopithecidae,piliocolobus,,col:6QFS
+red duiker,mammalia,artiodactyla,bovidae,cephalophus,,col:3KGD
+red-capped mangabey,mammalia,primates,cercopithecidae,cercocebus,torquatus,col:SSTF
+red-tailed monkey,mammalia,primates,cercopithecidae,cercopithecus,ascanius,col:STDP
+rockfowl,aves,passeriformes,picathartidae,picathartes,oreas,col:4HPYK
+rodent,mammalia,rodentia,,,,col:3Z5
+serval,mammalia,carnivora,felidae,leptailurus,serval,col:3THH7
+side-striped jackal,mammalia,carnivora,canidae,canis,adustus,col:QLX4
+sitatunga,mammalia,artiodactyla,bovidae,tragelaphus,spekii,col:57VQT
+spot-nosed monkey,mammalia,primates,cercopithecidae,cercopithecus,nictitans,col:STFM
+spotted hyena,mammalia,carnivora,hyaenidae,crocuta,crocuta,col:ZL56
+squirrel,mammalia,rodentia,sciuridae,,,col:G48
+turaco,aves,musophagiformes,musophagidae,,,col:CZR
+warthog,mammalia,artiodactyla,suidae,phacochoerus,africanus,col:4FKFT
+water chevrotain,mammalia,artiodactyla,tragulidae,hyemoschus,aquaticus,col:6MKHY
+yellow-backed duiker,mammalia,artiodactyla,bovidae,cephalophus,silvicultor,col:SDRT

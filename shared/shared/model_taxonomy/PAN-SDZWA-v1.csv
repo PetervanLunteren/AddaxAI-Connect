@@ -1,54 +1,54 @@
-model_class,class,order,family,genus,species
-empty,,,,,
-small mammal,mammalia,,,,
-reptile,reptilia,,,,
-bolivian squirrel,mammalia,rodentia,sciuridae,sciurus,ignitus
-pacarana,mammalia,rodentia,dinomyidae,dinomys,branickii
-brown agouti,mammalia,rodentia,dasyproctidae,dasyprocta,variegata
-black agouti,mammalia,rodentia,dasyproctidae,dasyprocta,fuliginosa
-mountain paca,mammalia,rodentia,cuniculidae,cuniculus,taczanowskii
-lowland paca,mammalia,rodentia,cuniculidae,cuniculus,paca
-human,mammalia,primates,hominidae,homo,sapiens
-tamandua,mammalia,pilosa,myrmecophagidae,tamandua,
-giant anteater,mammalia,pilosa,myrmecophagidae,myrmecophaga,tridactyla
-lowland tapir,mammalia,perissodactyla,tapiridae,tapirus,terrestris
-mountain tapir,mammalia,perissodactyla,tapiridae,tapirus,pinchaque
-forest rabbit,mammalia,lagomorpha,leporidae,sylvilagus,brasiliensis
-andean white-eared opossum,mammalia,didelphimorphia,didelphidae,didelphis,pernigra
-common opossum,mammalia,didelphimorphia,didelphidae,didelphis,marsupialis
-other opossum,mammalia,didelphimorphia,didelphidae,,
-giant armadillo,mammalia,cingulata,dasypodidae,priodontes,maximus
-long-nosed armadillo,mammalia,cingulata,dasypodidae,dasypus,novemcinctus
-southern naked-tailed armadillo,mammalia,cingulata,dasypodidae,cabassous,unicinctus
-andean bear,mammalia,carnivora,ursidae,tremarctos,ornatus
-highland coati,mammalia,carnivora,procyonidae,nasuella,olivacea
-south american coati,mammalia,carnivora,procyonidae,nasua,nasua
-long-tailed weasel,mammalia,carnivora,mustelidae,mustela,frenata
-grison,mammalia,carnivora,mustelidae,galictis,
-tayra,mammalia,carnivora,mustelidae,eira,barbara
-molinas hog-nosed skunk,mammalia,carnivora,mephitidae,conepatus,chinga
-puma,mammalia,carnivora,felidae,puma,concolor
-jaguarundi,mammalia,carnivora,felidae,herpailurus,yagouaroundi
-jaguar,mammalia,carnivora,felidae,panthera,onca
-margay,mammalia,carnivora,felidae,leopardus,wiedii
-oncilla,mammalia,carnivora,felidae,leopardus,tigrinus
-ocelot,mammalia,carnivora,felidae,leopardus,pardalis
-bush dog,mammalia,carnivora,canidae,speothos,venaticus
-andean fox,mammalia,carnivora,canidae,lycalopex,culpaeus
-domestic dog,mammalia,carnivora,canidae,canis,lupus familiaris
-short-eared dog,mammalia,carnivora,canidae,atelocynus,microtis
-white-lipped peccary,mammalia,artiodactyla,tayassuidae,tayassu,pecari
-collared peccary,mammalia,artiodactyla,tayassuidae,pecari,tajacu
-northern pudu,mammalia,artiodactyla,cervidae,pudu,mephistophiles
-white-tailed deer,mammalia,artiodactyla,cervidae,odocoileus,virginianus
-little red brocket deer,mammalia,artiodactyla,cervidae,mazama,rufina
-dwarf brocket deer,mammalia,artiodactyla,cervidae,mazama,chunyi
-red brocket deer,mammalia,artiodactyla,cervidae,mazama,americana
-cow,mammalia,artiodactyla,bovidae,bos,taurus
-tinamou,aves,tinamiformes,tinamidae,,
-pale-winged trumpeter,aves,gruiformes,psophiidae,psophia,leucoptera
-andean guan,aves,galliformes,cracidae,penelope,montagnii
-spixs guan,aves,galliformes,cracidae,penelope,jacquacu
-razor-billed curassow,aves,galliformes,cracidae,mitu,tuberosum
-sickle-winged guan,aves,galliformes,cracidae,chamaepetes,goudotii
-unknown bird,aves,,,,
+model_class,class,order,family,genus,species,taxon_id
+empty,,,,,,
+small mammal,mammalia,,,,,col:6224G
+reptile,reptilia,,,,,col:RP
+bolivian squirrel,mammalia,rodentia,sciuridae,sciurus,ignitus,col:4VNDD
+pacarana,mammalia,rodentia,dinomyidae,dinomys,branickii,col:3695D
+brown agouti,mammalia,rodentia,dasyproctidae,dasyprocta,variegata,col:C3KG2
+black agouti,mammalia,rodentia,dasyproctidae,dasyprocta,fuliginosa,col:349QY
+mountain paca,mammalia,rodentia,cuniculidae,cuniculus,taczanowskii,col:6BQ98
+lowland paca,mammalia,rodentia,cuniculidae,cuniculus,paca,col:6BPX8
+human,mammalia,primates,hominidae,homo,sapiens,col:6MB3T
+tamandua,mammalia,pilosa,myrmecophagidae,tamandua,,col:7S99
+giant anteater,mammalia,pilosa,myrmecophagidae,myrmecophaga,tridactyla,col:45B2F
+lowland tapir,mammalia,perissodactyla,tapiridae,tapirus,terrestris,col:54TGS
+mountain tapir,mammalia,perissodactyla,tapiridae,tapirus,pinchaque,col:54TGN
+forest rabbit,mammalia,lagomorpha,leporidae,sylvilagus,brasiliensis,col:53N8R
+andean white-eared opossum,mammalia,didelphimorphia,didelphidae,didelphis,pernigra,col:6D58Q
+common opossum,mammalia,didelphimorphia,didelphidae,didelphis,marsupialis,col:35WKD
+other opossum,mammalia,didelphimorphia,didelphidae,,,col:98X
+giant armadillo,mammalia,cingulata,dasypodidae,priodontes,maximus,col:4MF3Z
+long-nosed armadillo,mammalia,cingulata,dasypodidae,dasypus,novemcinctus,col:349W8
+southern naked-tailed armadillo,mammalia,cingulata,dasypodidae,cabassous,unicinctus,col:P43P
+andean bear,mammalia,carnivora,ursidae,tremarctos,ornatus,col:5832V
+highland coati,mammalia,carnivora,procyonidae,nasuella,olivacea,col:45STC
+south american coati,mammalia,carnivora,procyonidae,nasua,nasua,col:45STB
+long-tailed weasel,mammalia,carnivora,mustelidae,mustela,frenata,col:44QWP
+grison,mammalia,carnivora,mustelidae,galictis,,col:4LW8
+tayra,mammalia,carnivora,mustelidae,eira,barbara,col:38VYB
+molinas hog-nosed skunk,mammalia,carnivora,mephitidae,conepatus,chinga,col:XLCB
+puma,mammalia,carnivora,felidae,puma,concolor,col:4QHKG
+jaguarundi,mammalia,carnivora,felidae,herpailurus,yagouaroundi,col:CFYBG
+jaguar,mammalia,carnivora,felidae,panthera,onca,col:4CGXQ
+margay,mammalia,carnivora,felidae,leopardus,wiedii,col:3T78F
+oncilla,mammalia,carnivora,felidae,leopardus,tigrinus,col:6P8MM
+ocelot,mammalia,carnivora,felidae,leopardus,pardalis,col:3T78D
+bush dog,mammalia,carnivora,canidae,speothos,venaticus,col:4YJ85
+andean fox,mammalia,carnivora,canidae,lycalopex,culpaeus,col:3WJ93
+domestic dog,mammalia,carnivora,canidae,canis,lupus familiaris,col:5G6ZJ
+short-eared dog,mammalia,carnivora,canidae,atelocynus,microtis,col:J8SQ
+white-lipped peccary,mammalia,artiodactyla,tayassuidae,tayassu,pecari,col:55297
+collared peccary,mammalia,artiodactyla,tayassuidae,pecari,tajacu,col:6TW4J
+northern pudu,mammalia,artiodactyla,cervidae,pudu,mephistophiles,col:4QFSH
+white-tailed deer,mammalia,artiodactyla,cervidae,odocoileus,virginianus,col:48NBQ
+little red brocket deer,mammalia,artiodactyla,cervidae,mazama,rufina,col:3YJ7Y
+dwarf brocket deer,mammalia,artiodactyla,cervidae,mazama,chunyi,col:3YJ7S
+red brocket deer,mammalia,artiodactyla,cervidae,mazama,americana,col:3YJ7P
+cow,mammalia,artiodactyla,bovidae,bos,taurus,col:MLQ5
+tinamou,aves,tinamiformes,tinamidae,,,col:H9S
+pale-winged trumpeter,aves,gruiformes,psophiidae,psophia,leucoptera,col:4PLBS
+andean guan,aves,galliformes,cracidae,penelope,montagnii,col:76H2D
+spixs guan,aves,galliformes,cracidae,penelope,jacquacu,col:76H2B
+razor-billed curassow,aves,galliformes,cracidae,mitu,tuberosum,col:43RT5
+sickle-winged guan,aves,galliformes,cracidae,chamaepetes,goudotii,col:TKKZ
+unknown bird,aves,,,,,col:V2

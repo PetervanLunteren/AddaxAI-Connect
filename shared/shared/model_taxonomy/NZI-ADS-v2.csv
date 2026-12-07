@@ -1,25 +1,25 @@
-model_class,class,order,family,genus,species,variant
-caprid,mammalia,artiodactyla,bovidae,,,
-lizard,reptilia,squamata,,,,
-other bird,aves,,,,,
-bat,mammalia,chiroptera,,,,
-moth,insecta,lepidoptera,,,,
-rodent,mammalia,rodentia,muridae,,,
-deer,mammalia,artiodactyla,cervidae,,,
-mustelid,mammalia,carnivora,mustelidae,,,
-lagomorph,mammalia,lagomorpha,leporidae,,,
-sealion,mammalia,carnivora,otariidae,phocarctos,hookeri,
-cat,mammalia,carnivora,felidae,felis,catus,
-possum,mammalia,diprotodontia,phalangeridae,trichosurus,vulpecula,
-horse,mammalia,perissodactyla,equidae,equus,caballus,
-cow,mammalia,artiodactyla,bovidae,bos,taurus,
-weka,aves,gruiformes,rallidae,gallirallus,australis,
-kakapo,aves,psittaciformes,psittacidae,strigops,habroptila,
-kea,aves,psittaciformes,psittacidae,nestor,notabilis,
-kiwi,aves,apterygiformes,apterygidae,apteryx,,
-wallaby,mammalia,diprotodontia,macropodidae,,,
-dog,mammalia,carnivora,canidae,canis,familiaris,
-hedgehog,mammalia,erinaceomorpha,erinaceidae,erinaceus,europaeus,
-takahe,aves,gruiformes,rallidae,porphyrio,hochstetteri,
-pig,mammalia,artiodactyla,suidae,sus,scrofa,
-false detection,,,,,,
+model_class,class,order,family,genus,species,variant,taxon_id
+caprid,mammalia,artiodactyla,bovidae,,,,col:622G9
+lizard,reptilia,squamata,,,,,col:45C
+other bird,aves,,,,,,col:V2
+bat,mammalia,chiroptera,,,,,col:XC
+moth,insecta,lepidoptera,,,,,col:B6L67
+rodent,mammalia,rodentia,muridae,,,,col:624PH
+deer,mammalia,artiodactyla,cervidae,,,,col:7XR
+mustelid,mammalia,carnivora,mustelidae,,,,col:L299D
+lagomorph,mammalia,lagomorpha,leporidae,,,,col:BX2
+sealion,mammalia,carnivora,otariidae,phocarctos,hookeri,,col:4GK6L
+cat,mammalia,carnivora,felidae,felis,catus,,col:3DXV3
+possum,mammalia,diprotodontia,phalangeridae,trichosurus,vulpecula,,col:7D574
+horse,mammalia,perissodactyla,equidae,equus,caballus,,col:7TKN2
+cow,mammalia,artiodactyla,bovidae,bos,taurus,,col:MLQ5
+weka,aves,gruiformes,rallidae,gallirallus,australis,,col:3F6WY
+kakapo,aves,psittaciformes,psittacidae,strigops,habroptila,,col:5326S
+kea,aves,psittaciformes,psittacidae,nestor,notabilis,,col:4793F
+kiwi,aves,apterygiformes,apterygidae,apteryx,,,col:62CRB
+wallaby,mammalia,diprotodontia,macropodidae,,,,col:CBD
+dog,mammalia,carnivora,canidae,canis,familiaris,,col:QLXF
+hedgehog,mammalia,erinaceomorpha,erinaceidae,erinaceus,europaeus,,col:3B2C2
+takahe,aves,gruiformes,rallidae,porphyrio,hochstetteri,,col:4LZ56
+pig,mammalia,artiodactyla,suidae,sus,scrofa,,col:53HGR
+false detection,,,,,,,

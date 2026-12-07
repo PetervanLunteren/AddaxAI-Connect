@@ -1,40 +1,40 @@
-model_class,class,order,family,genus,species,variant
-false detection,,,,,,
-passerine,aves,passeriformes,,,,
-sandpiper,aves,charadriiformes,scolopacidae,,,
-black bear,mammalia,carnivora,ursidae,ursus,americanus,
-grizzly,mammalia,carnivora,ursidae,ursus,arctos,
-polar bear,mammalia,carnivora,ursidae,ursus,maritimus,
-weasel,mammalia,carnivora,mustelidae,mustela,,
-arctic hare,mammalia,lagomorpha,leporidae,lepus,arcticus,
-snowshoe hare,mammalia,lagomorpha,leporidae,lepus,americanus,
-red squirrel,mammalia,rodentia,sciuridae,tamiasciurus,hudsonicus,
-moose,mammalia,artiodactyla,cervidae,alces,alces,
-ptarmigan,aves,galliformes,phasianidae,lagopus,lagopus,
-spruce grouse,aves,galliformes,phasianidae,canachites,canadensis,
-golden plover,aves,charadriiformes,charadriidae,pluvialis,,
-bald eagle,aves,accipitriformes,accipitridae,haliaeetus,leucocephalus,
-golden eagle,aves,accipitriformes,accipitridae,aquila,chrysaetos,
-glaucous gull,aves,charadriiformes,laridae,larus,hyperboreus,
-herring gull,aves,charadriiformes,laridae,larus,argentatus,
-parasitic jaeger,aves,charadriiformes,stercorariidae,stercorarius,parasiticus,
-whimbrel,aves,charadriiformes,scolopacidae,numenius,phaeopus,
-canada jay,aves,passeriformes,corvidae,perisoreus,canadensis,
-raven,aves,passeriformes,corvidae,corvus,corax,
-snow bunting,aves,passeriformes,calcariidae,plectrophenax,nivalis,
-snow goose,aves,anseriformes,anatidae,anser,caerulescens,
-lemming,mammalia,rodentia,cricetidae,,,
-pine marten,mammalia,carnivora,mustelidae,martes,americana,
-wolverine,mammalia,carnivora,mustelidae,gulo,gulo,
-wolf,mammalia,carnivora,canidae,canis,lupus,
-red fox adult,mammalia,carnivora,canidae,vulpes,vulpes,adult
-red fox juvenile,mammalia,carnivora,canidae,vulpes,vulpes,juvenile
-arctic fox adult,mammalia,carnivora,canidae,vulpes,lagopus,adult
-arctic fox juvenile,mammalia,carnivora,canidae,vulpes,lagopus,juvenile
-caribou,mammalia,artiodactyla,cervidae,rangifer,tarandus,
-canada goose,aves,anseriformes,anatidae,branta,canadensis,
-snowy owl,aves,strigiformes,strigidae,bubo,scandiacus,
-northern harrier,aves,accipitriformes,accipitridae,circus,hudsonius,
-swan,aves,anseriformes,anatidae,cygnus,,
-crane,aves,gruiformes,gruidae,antigone,canadensis,
-american robin,aves,passeriformes,turdidae,turdus,migratorius,
+model_class,class,order,family,genus,species,variant,taxon_id
+false detection,,,,,,,
+passerine,aves,passeriformes,,,,,col:3RL
+sandpiper,aves,charadriiformes,scolopacidae,,,,col:G4X
+black bear,mammalia,carnivora,ursidae,ursus,americanus,,col:7F2KC
+grizzly,mammalia,carnivora,ursidae,ursus,arctos,,col:7F2KB
+polar bear,mammalia,carnivora,ursidae,ursus,maritimus,,col:7F2J9
+weasel,mammalia,carnivora,mustelidae,mustela,,,col:5VXQ
+arctic hare,mammalia,lagomorpha,leporidae,lepus,arcticus,,col:7229C
+snowshoe hare,mammalia,lagomorpha,leporidae,lepus,americanus,,col:6PPXC
+red squirrel,mammalia,rodentia,sciuridae,tamiasciurus,hudsonicus,,col:54MTK
+moose,mammalia,artiodactyla,cervidae,alces,alces,,col:BHC3
+ptarmigan,aves,galliformes,phasianidae,lagopus,lagopus,,col:3RXR6
+spruce grouse,aves,galliformes,phasianidae,canachites,canadensis,,col:QJ6S
+golden plover,aves,charadriiformes,charadriidae,pluvialis,,,col:6T7B
+bald eagle,aves,accipitriformes,accipitridae,haliaeetus,leucocephalus,,col:3JBJW
+golden eagle,aves,accipitriformes,accipitridae,aquila,chrysaetos,,col:FZLP
+glaucous gull,aves,charadriiformes,laridae,larus,hyperboreus,,col:3SBQG
+herring gull,aves,charadriiformes,laridae,larus,argentatus,,col:3SBPN
+parasitic jaeger,aves,charadriiformes,stercorariidae,stercorarius,parasiticus,,col:52D8N
+whimbrel,aves,charadriiformes,scolopacidae,numenius,phaeopus,,col:483T6
+canada jay,aves,passeriformes,corvidae,perisoreus,canadensis,,col:4F45V
+raven,aves,passeriformes,corvidae,corvus,corax,,col:YNHG
+snow bunting,aves,passeriformes,calcariidae,plectrophenax,nivalis,,col:77QJ8
+snow goose,aves,anseriformes,anatidae,anser,caerulescens,,col:66XWS
+lemming,mammalia,rodentia,cricetidae,,,,col:8P5
+pine marten,mammalia,carnivora,mustelidae,martes,americana,,col:3Y9VR
+wolverine,mammalia,carnivora,mustelidae,gulo,gulo,,col:3HLZN
+wolf,mammalia,carnivora,canidae,canis,lupus,,col:QLXL
+red fox adult,mammalia,carnivora,canidae,vulpes,vulpes,adult,col:5BSG3
+red fox juvenile,mammalia,carnivora,canidae,vulpes,vulpes,juvenile,col:5BSG3
+arctic fox adult,mammalia,carnivora,canidae,vulpes,lagopus,adult,col:7G4SC
+arctic fox juvenile,mammalia,carnivora,canidae,vulpes,lagopus,juvenile,col:7G4SC
+caribou,mammalia,artiodactyla,cervidae,rangifer,tarandus,,col:4RF6J
+canada goose,aves,anseriformes,anatidae,branta,canadensis,,col:5WRC3
+snowy owl,aves,strigiformes,strigidae,bubo,scandiacus,,col:NKTJ
+northern harrier,aves,accipitriformes,accipitridae,circus,hudsonius,,col:CTVJX
+swan,aves,anseriformes,anatidae,cygnus,,,col:9H7JC
+crane,aves,gruiformes,gruidae,antigone,canadensis,,col:CND6Y
+american robin,aves,passeriformes,turdidae,turdus,migratorius,,col:59PMB

@@ -1,136 +1,136 @@
-model_class,class,order,family,genus,species
-lace goanna,reptilia,squamata,varanidae,varanus,varius
-black-headed and tree goanna sp,reptilia,squamata,varanidae,varanus,tristis
-heath monitor,reptilia,squamata,varanidae,varanus,rosenbergi
-mertens' water goanna,reptilia,squamata,varanidae,varanus,mertensi
-yellow-spotted and sand goanna sp,reptilia,squamata,varanidae,varanus,gouldii
-black-palmed goanna,reptilia,squamata,varanidae,varanus,glebopalma
-kimberley rock goanna,reptilia,squamata,varanidae,varanus,glauerti
-bluetongue sp,reptilia,squamata,scincidae,tiliqua,
-skink sp,reptilia,squamata,scincidae,,
-dragon sp,reptilia,squamata,agamidae,,
-kimberley rock-rat,mammalia,rodentia,muridae,zyzomys,woodwardi
-central rock-rat,mammalia,rodentia,muridae,zyzomys,pedunculatus
-common rock-rat,mammalia,rodentia,muridae,zyzomys,argurus
-giant white-tailed rat,mammalia,rodentia,muridae,uromys,caudimaculatus
-long-haired rat,mammalia,rodentia,muridae,rattus,villosissimus
-pale field-rat,mammalia,rodentia,muridae,rattus,tunneyi
-canefield rat,mammalia,rodentia,muridae,rattus,sordidus
-black rat,mammalia,rodentia,muridae,rattus,rattus
-bush rat,mammalia,rodentia,muridae,rattus,fuscipes
-delicate mouse,mammalia,rodentia,muridae,pseudomys,delicatulus
-hopping mouse,mammalia,rodentia,muridae,notomys,
-house mouse,mammalia,rodentia,muridae,mus,musculus
-golden-backed tree-rat,mammalia,rodentia,muridae,mesembriomys,macrurus
-black-footed tree-rat,mammalia,rodentia,muridae,mesembriomys,gouldii
-grassland melomys,mammalia,rodentia,muridae,melomys,burtoni
-greater stick-nest rat,mammalia,rodentia,muridae,leporillus,conditor
-water rat,mammalia,rodentia,muridae,hydromys,chrysogaster
-horse and donkey sp,mammalia,perissodactyla,equidae,,
-greater bilby,mammalia,peramelemorphia,thylacomyidae,macrotis,lagotis
-shark bay bandicoot,mammalia,peramelemorphia,peramelidae,perameles,bougainville
-short-nosed bandicoot sp,mammalia,peramelemorphia,peramelidae,isoodon,
-short-beaked echidna,mammalia,monotremata,tachyglossidae,tachyglossus,aculeatus
-hare and rabbit sp,mammalia,lagomorpha,leporidae,,
-wombat sp,mammalia,diprotodontia,vombatidae,,
-glider sp,mammalia,diprotodontia,pseudocheiridae,,
-long-nosed potoroo,mammalia,diprotodontia,potoroidae,potorous,tridactylus
-northern bettong,mammalia,diprotodontia,potoroidae,bettongia,tropica
-brush-tailed bettong,mammalia,diprotodontia,potoroidae,bettongia,penicillata
-burrowing bettong,mammalia,diprotodontia,potoroidae,bettongia,lesueur
-rufus bettong,mammalia,diprotodontia,potoroidae,aepyprymnus,rufescens
-koala,mammalia,diprotodontia,phascolarctidae,phascolarctos,cinereus
-scaly-tailed possum,mammalia,diprotodontia,phalangeridae,wyulda,squamicaudata
-brushtail possum sp,mammalia,diprotodontia,phalangeridae,trichosurus,
-swamp wallaby,mammalia,diprotodontia,macropodidae,wallabia,bicolor
-red-legged pademelon,mammalia,diprotodontia,macropodidae,thylogale,stigmatica
-eastern short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,wilkinsi
-mount claro rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,sharmani
-mareeba rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,mareeba
-nabarlek,mammalia,diprotodontia,macropodidae,petrogale,concinna
-monjon,mammalia,diprotodontia,macropodidae,petrogale,burbidgei
-black-footed rock wallaby,mammalia,diprotodontia,macropodidae,petrogale,
-northern nail-tailed wallaby,mammalia,diprotodontia,macropodidae,onychogalea,unguifera
-bridled nailtail wallaby,mammalia,diprotodontia,macropodidae,onychogalea,fraenata
-red-necked wallaby,mammalia,diprotodontia,macropodidae,notamacropus,rufogriseus
-whip-tailed wallaby,mammalia,diprotodontia,macropodidae,notamacropus,parryi
-red kangaroo,mammalia,diprotodontia,macropodidae,osphranter,rufus
-common wallaroo,mammalia,diprotodontia,macropodidae,osphranter,robustus
-antilopine wallaroo,mammalia,diprotodontia,macropodidae,osphranter,antilopinus
-tammar wallaby,mammalia,diprotodontia,macropodidae,notamacropus,eugenii
-black-striped wallaby,mammalia,diprotodontia,macropodidae,notamacropus,dorsalis
-agile wallaby,mammalia,diprotodontia,macropodidae,notamacropus,agilis
-rufous hare-wallaby,mammalia,diprotodontia,macropodidae,lagorchestes,hirsutus
-spectacled hare-wallaby,mammalia,diprotodontia,macropodidae,lagorchestes,conspicillatus
-musky rat-kangaroo,mammalia,diprotodontia,hypsiprymnodontidae,hypsiprymnodon,moschatus
-pygmy possum sp,mammalia,diprotodontia,burramyidae,,
-numbat,mammalia,dasyuromorphia,myrmecobiidae,myrmecobius,fasciatus
-dunnart sp,mammalia,dasyuromorphia,dasyuridae,sminthopsis,
-pseudantechinus sp,mammalia,dasyuromorphia,dasyuridae,pseudantechinus,
-brush-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,tapoatafa
-red-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,calura
-quoll sp,mammalia,dasyuromorphia,dasyuridae,dasyurus,
-swamp antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,minimus
-yellow-footed antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,flavipes
-domestic cat,mammalia,carnivora,felidae,felis,catus
-red fox,mammalia,carnivora,canidae,vulpes,vulpes
-dingo,mammalia,carnivora,canidae,canis,dingo
-pig,mammalia,artiodactyla,suidae,sus,scrofa
-deer sp,mammalia,artiodactyla,cervidae,,
-goat,mammalia,artiodactyla,bovidae,capra,hircus
-swamp buffalo,mammalia,artiodactyla,bovidae,bubalus,arnee
-cattle,mammalia,artiodactyla,bovidae,bos,taurus
-freshwater crocodile,reptilia,crocodylia,crocodylidae,crocodylus,johnstoni
-nocturnal predatory bird sp,aves,strigiformes,,,
-parrot sp,aves,psittaciformes,,,
-willie wagtail,aves,passeriformes,rhipiduridae,rhipidura,leucophrys
-great bowerbird,aves,passeriformes,ptilonorhynchidae,chlamydera,nuchalis
-chestnut quail-thrush,aves,passeriformes,psophodidae,cinclosoma,castanotum
-babbler sp,aves,passeriformes,pomatostomidae,,
-grey shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,harmonica
-crested bellbird,aves,passeriformes,oreoicidae,oreoica,gutturalis
-magpie-lark,aves,passeriformes,monarchidae,grallina,cyanoleuca
-miner bird sp,aves,passeriformes,meliphagidae,manorina,
-spiny-cheeked honeyeater,aves,passeriformes,meliphagidae,acanthagenys,rufogularis
-honeyeater sp,aves,passeriformes,meliphagidae,,
-wren sp,aves,passeriformes,maluridae,,
-finch sp,aves,passeriformes,estrildidae,,
-currawong sp,aves,passeriformes,cracticidae,strepera,
-australian magpie,aves,passeriformes,cracticidae,gymnorhina,tibicen
-butcherbird sp,aves,passeriformes,cracticidae,cracticus,
-corvid sp,aves,passeriformes,corvidae,,
-white-winged chough,aves,passeriformes,corcoracidae,corcorax,melanoramphos
-rufous treecreeper,aves,passeriformes,climacteridae,climacteris,rufus
-australian bustard,aves,otidiformes,otididae,ardeotis,australis
-buff-banded rail,aves,gruiformes,rallidae,hypotaenidia,philippensis
-quail sp,aves,galliformes,phasianidae,coturnix,
-malleefowl,aves,galliformes,megapodiidae,leipoa,ocellata
-australian brush-turkey,aves,galliformes,megapodiidae,alectura,lathami
-pheasant coucal,aves,cuculiformes,cuculidae,centropus,phasianinus
-kookaburra sp,aves,coraciiformes,alcedinidae,dacelo,
-common bronzewing,aves,columbiformes,columbidae,phaps,chalcoptera
-white-quilled rock-pigeon,aves,columbiformes,columbidae,petrophassa,albipennis
-crested pigeon,aves,columbiformes,columbidae,ocyphaps,lophotes
-western partridge pigeon,aves,columbiformes,columbidae,geophaps,smithii
-spinifex pigeon,aves,columbiformes,columbidae,geophaps,plumifera
-peaceful dove,aves,columbiformes,columbidae,geopelia,placida
-bar-shouldered dove,aves,columbiformes,columbidae,geopelia,humeralis
-diamond dove,aves,columbiformes,columbidae,geopelia,cuneata
-brown-capped emerald-dove,aves,columbiformes,columbidae,chalcophaps,indica
-bush stone-curlew,aves,charadriiformes,burhinidae,burhinus,grallarius
-emu,aves,casuariiformes,dromaiidae,dromaius,novaehollandiae
-duck sp,aves,anseriformes,anatidae,,
-diurnal raptor sp,aves,accipitriformes,,,
-small bird sp,aves,,,,
-wetland bird sp,aves,,,,
-cane toad,amphibia,anura,bufonidae,rhinella,marina
-frog sp,amphibia,anura,,,
-banded hare-wallaby,mammalia,diprotodontia,macropodidae,lagostrophus,fasciatus
-brush-tailed dasyurid sp,mammalia,dasyuromorphia,dasyuridae,dasycercus,blythi
-central short-tailed mouse,mammalia,rodentia,muridae,leggadina,forresti
-grey kangaroo sp,mammalia,diprotodontia,macropodidae,macropus,
-long-nosed bandicoot sp,mammalia,peramelemorphia,peramelidae,perameles,
-ring-tailed possum sp,mammalia,diprotodontia,pseudocheiridae,pseudocheirus,
-ridge-tailed goanna,reptilia,squamata,varanidae,varanus,acanthurus
-western short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,brachyotis
-kimberley ta-ta lizard,reptilia,squamata,agamidae,lophognathus,gilberti
+model_class,class,order,family,genus,species,taxon_id
+lace goanna,reptilia,squamata,varanidae,varanus,varius,col:7FG9C
+black-headed and tree goanna sp,reptilia,squamata,varanidae,varanus,tristis,col:7FG9F
+heath monitor,reptilia,squamata,varanidae,varanus,rosenbergi,col:7FG6T
+mertens' water goanna,reptilia,squamata,varanidae,varanus,mertensi,col:7FG7Q
+yellow-spotted and sand goanna sp,reptilia,squamata,varanidae,varanus,gouldii,col:7FG7M
+black-palmed goanna,reptilia,squamata,varanidae,varanus,glebopalma,col:7FG7B
+kimberley rock goanna,reptilia,squamata,varanidae,varanus,glauerti,col:7FFVB
+bluetongue sp,reptilia,squamata,scincidae,tiliqua,,col:7WXB
+skink sp,reptilia,squamata,scincidae,,,col:G43
+dragon sp,reptilia,squamata,agamidae,,,col:64B
+kimberley rock-rat,mammalia,rodentia,muridae,zyzomys,woodwardi,col:5DDTH
+central rock-rat,mammalia,rodentia,muridae,zyzomys,pedunculatus,col:5DDTG
+common rock-rat,mammalia,rodentia,muridae,zyzomys,argurus,col:5DDTD
+giant white-tailed rat,mammalia,rodentia,muridae,uromys,caudimaculatus,col:7DXVN
+long-haired rat,mammalia,rodentia,muridae,rattus,villosissimus,col:4RM7W
+pale field-rat,mammalia,rodentia,muridae,rattus,tunneyi,col:4RM7R
+canefield rat,mammalia,rodentia,muridae,rattus,sordidus,col:4RM7D
+black rat,mammalia,rodentia,muridae,rattus,rattus,col:4RM6W
+bush rat,mammalia,rodentia,muridae,rattus,fuscipes,col:6WSWL
+delicate mouse,mammalia,rodentia,muridae,pseudomys,delicatulus,col:6WFL4
+hopping mouse,mammalia,rodentia,muridae,notomys,,col:65FF
+house mouse,mammalia,rodentia,muridae,mus,musculus,col:44NK3
+golden-backed tree-rat,mammalia,rodentia,muridae,mesembriomys,macrurus,col:3ZY6L
+black-footed tree-rat,mammalia,rodentia,muridae,mesembriomys,gouldii,col:3ZY6K
+grassland melomys,mammalia,rodentia,muridae,melomys,burtoni,col:3ZMWP
+greater stick-nest rat,mammalia,rodentia,muridae,leporillus,conditor,col:3TG4S
+water rat,mammalia,rodentia,muridae,hydromys,chrysogaster,col:3N7RM
+horse and donkey sp,mammalia,perissodactyla,equidae,,,col:9TL
+greater bilby,mammalia,peramelemorphia,thylacomyidae,macrotis,lagotis,col:3XC4Y
+shark bay bandicoot,mammalia,peramelemorphia,peramelidae,perameles,bougainville,col:76RLJ
+short-nosed bandicoot sp,mammalia,peramelemorphia,peramelidae,isoodon,,col:55K9
+short-beaked echidna,mammalia,monotremata,tachyglossidae,tachyglossus,aculeatus,col:54CMZ
+hare and rabbit sp,mammalia,lagomorpha,leporidae,,,col:BX2
+wombat sp,mammalia,diprotodontia,vombatidae,,,col:HV8
+glider sp,mammalia,diprotodontia,pseudocheiridae,,,col:F85
+long-nosed potoroo,mammalia,diprotodontia,potoroidae,potorous,tridactylus,col:6VVC8
+northern bettong,mammalia,diprotodontia,potoroidae,bettongia,tropica,col:LP3F
+brush-tailed bettong,mammalia,diprotodontia,potoroidae,bettongia,penicillata,col:68JYM
+burrowing bettong,mammalia,diprotodontia,potoroidae,bettongia,lesueur,col:LP3D
+rufus bettong,mammalia,diprotodontia,potoroidae,aepyprymnus,rufescens,col:64ZM3
+koala,mammalia,diprotodontia,phascolarctidae,phascolarctos,cinereus,col:4FVNB
+scaly-tailed possum,mammalia,diprotodontia,phalangeridae,wyulda,squamicaudata,col:7G6RT
+brushtail possum sp,mammalia,diprotodontia,phalangeridae,trichosurus,,col:6483W
+swamp wallaby,mammalia,diprotodontia,macropodidae,wallabia,bicolor,col:7G6MC
+red-legged pademelon,mammalia,diprotodontia,macropodidae,thylogale,stigmatica,col:56Q7N
+eastern short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,wilkinsi,col:KQB9S
+mount claro rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,sharmani,col:6V6BN
+mareeba rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,mareeba,col:776PY
+nabarlek,mammalia,diprotodontia,macropodidae,petrogale,concinna,col:76V29
+monjon,mammalia,diprotodontia,macropodidae,petrogale,burbidgei,col:6V6Q9
+black-footed rock wallaby,mammalia,diprotodontia,macropodidae,petrogale,,col:6M4W
+northern nail-tailed wallaby,mammalia,diprotodontia,macropodidae,onychogalea,unguifera,col:49R7C
+bridled nailtail wallaby,mammalia,diprotodontia,macropodidae,onychogalea,fraenata,col:74LX7
+red-necked wallaby,mammalia,diprotodontia,macropodidae,notamacropus,rufogriseus,col:DJ4DD
+whip-tailed wallaby,mammalia,diprotodontia,macropodidae,notamacropus,parryi,col:KQB99
+red kangaroo,mammalia,diprotodontia,macropodidae,osphranter,rufus,col:KQB98
+common wallaroo,mammalia,diprotodontia,macropodidae,osphranter,robustus,col:F9PGX
+antilopine wallaroo,mammalia,diprotodontia,macropodidae,osphranter,antilopinus,col:F8BLG
+tammar wallaby,mammalia,diprotodontia,macropodidae,notamacropus,eugenii,col:F9PGY
+black-striped wallaby,mammalia,diprotodontia,macropodidae,notamacropus,dorsalis,col:KQB9G
+agile wallaby,mammalia,diprotodontia,macropodidae,notamacropus,agilis,col:KQB9B
+rufous hare-wallaby,mammalia,diprotodontia,macropodidae,lagorchestes,hirsutus,col:3RXRG
+spectacled hare-wallaby,mammalia,diprotodontia,macropodidae,lagorchestes,conspicillatus,col:3RXRF
+musky rat-kangaroo,mammalia,diprotodontia,hypsiprymnodontidae,hypsiprymnodon,moschatus,col:6MT3Q
+pygmy possum sp,mammalia,diprotodontia,burramyidae,,,col:7GS
+numbat,mammalia,dasyuromorphia,myrmecobiidae,myrmecobius,fasciatus,col:73TBD
+dunnart sp,mammalia,dasyuromorphia,dasyuridae,sminthopsis,,col:63SBZ
+pseudantechinus sp,mammalia,dasyuromorphia,dasyuridae,pseudantechinus,,col:63R96
+brush-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,tapoatafa,col:4FVN8
+red-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,calura,col:4FVN7
+quoll sp,mammalia,dasyuromorphia,dasyuridae,dasyurus,,col:425X
+swamp antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,minimus,col:66XSN
+yellow-footed antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,flavipes,col:66XSM
+domestic cat,mammalia,carnivora,felidae,felis,catus,col:3DXV3
+red fox,mammalia,carnivora,canidae,vulpes,vulpes,col:5BSG3
+dingo,mammalia,carnivora,canidae,canis,dingo,col:699TX
+pig,mammalia,artiodactyla,suidae,sus,scrofa,col:53HGR
+deer sp,mammalia,artiodactyla,cervidae,,,col:7XR
+goat,mammalia,artiodactyla,bovidae,capra,hircus,col:QS68
+swamp buffalo,mammalia,artiodactyla,bovidae,bubalus,arnee,col:NKLM
+cattle,mammalia,artiodactyla,bovidae,bos,taurus,col:MLQ5
+freshwater crocodile,reptilia,crocodylia,crocodylidae,crocodylus,johnstoni,col:C6Q4M
+nocturnal predatory bird sp,aves,strigiformes,,,,col:466
+parrot sp,aves,psittaciformes,,,,col:3X7
+willie wagtail,aves,passeriformes,rhipiduridae,rhipidura,leucophrys,col:78SZH
+great bowerbird,aves,passeriformes,ptilonorhynchidae,chlamydera,nuchalis,col:69X2X
+chestnut quail-thrush,aves,passeriformes,psophodidae,cinclosoma,castanotum,col:VDPC
+babbler sp,aves,passeriformes,pomatostomidae,,,col:627L5
+grey shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,harmonica,col:X4Y3
+crested bellbird,aves,passeriformes,oreoicidae,oreoica,gutturalis,col:74SK8
+magpie-lark,aves,passeriformes,monarchidae,grallina,cyanoleuca,col:3H5QH
+miner bird sp,aves,passeriformes,meliphagidae,manorina,,col:5KY4
+spiny-cheeked honeyeater,aves,passeriformes,meliphagidae,acanthagenys,rufogularis,col:8SZJ
+honeyeater sp,aves,passeriformes,meliphagidae,,,col:CKJ
+wren sp,aves,passeriformes,maluridae,,,col:624L2
+finch sp,aves,passeriformes,estrildidae,,,col:623Q5
+currawong sp,aves,passeriformes,cracticidae,strepera,,col:7P5F
+australian magpie,aves,passeriformes,cracticidae,gymnorhina,tibicen,col:6L7RT
+butcherbird sp,aves,passeriformes,cracticidae,cracticus,,col:3V4R
+corvid sp,aves,passeriformes,corvidae,,,col:8L6
+white-winged chough,aves,passeriformes,corcoracidae,corcorax,melanoramphos,col:6B2TT
+rufous treecreeper,aves,passeriformes,climacteridae,climacteris,rufus,col:W5WS
+australian bustard,aves,otidiformes,otididae,ardeotis,australis,col:GCMQ
+buff-banded rail,aves,gruiformes,rallidae,hypotaenidia,philippensis,col:CNWVY
+quail sp,aves,galliformes,phasianidae,coturnix,,col:9JJCS
+malleefowl,aves,galliformes,megapodiidae,leipoa,ocellata,col:6P76F
+australian brush-turkey,aves,galliformes,megapodiidae,alectura,lathami,col:BM6N
+pheasant coucal,aves,cuculiformes,cuculidae,centropus,phasianinus,col:SB7T
+kookaburra sp,aves,coraciiformes,alcedinidae,dacelo,,col:3Z8C
+common bronzewing,aves,columbiformes,columbidae,phaps,chalcoptera,col:76X2M
+white-quilled rock-pigeon,aves,columbiformes,columbidae,petrophassa,albipennis,col:776DB
+crested pigeon,aves,columbiformes,columbidae,ocyphaps,lophotes,col:74HFL
+western partridge pigeon,aves,columbiformes,columbidae,geophaps,smithii,col:3FQVY
+spinifex pigeon,aves,columbiformes,columbidae,geophaps,plumifera,col:3FQVW
+peaceful dove,aves,columbiformes,columbidae,geopelia,placida,col:3FQSH
+bar-shouldered dove,aves,columbiformes,columbidae,geopelia,humeralis,col:6KC24
+diamond dove,aves,columbiformes,columbidae,geopelia,cuneata,col:3FQSD
+brown-capped emerald-dove,aves,columbiformes,columbidae,chalcophaps,longirostris,col:TGJP
+bush stone-curlew,aves,charadriiformes,burhinidae,burhinus,grallarius,col:9HCZQ
+emu,aves,casuariiformes,dromaiidae,dromaius,novaehollandiae,col:37PLM
+duck sp,aves,anseriformes,anatidae,,,col:9H6K5
+diurnal raptor sp,aves,accipitriformes,,,,col:MB
+small bird sp,aves,,,,,col:V2
+wetland bird sp,aves,,,,,col:V2
+cane toad,amphibia,anura,bufonidae,rhinella,marina,col:4S7NY
+frog sp,amphibia,anura,,,,col:PW
+banded hare-wallaby,mammalia,diprotodontia,macropodidae,lagostrophus,fasciatus,col:3RXTV
+brush-tailed dasyurid sp,mammalia,dasyuromorphia,dasyuridae,dasycercus,blythi,col:DTCQ4
+central short-tailed mouse,mammalia,rodentia,muridae,leggadina,forresti,col:6P7PK
+grey kangaroo sp,mammalia,diprotodontia,macropodidae,macropus,,col:639VN
+long-nosed bandicoot sp,mammalia,peramelemorphia,peramelidae,perameles,,col:6KZB
+ring-tailed possum sp,mammalia,diprotodontia,pseudocheiridae,pseudocheirus,,col:6ZJY
+ridge-tailed goanna,reptilia,squamata,varanidae,varanus,acanthurus,col:7FGCJ
+western short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,brachyotis,col:6V6PX
+kimberley ta-ta lizard,reptilia,squamata,agamidae,lophognathus,gilberti,col:3W3HH

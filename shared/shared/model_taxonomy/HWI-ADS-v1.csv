@@ -1,16 +1,16 @@
-model_class,class,order,family,genus,species
-bird,aves,,,,
-rodent,mammalia,rodentia,,,
-mongoose,mammalia,carnivora,herpestidae,herpestes,javanicus
-cat,mammalia,carnivora,felidae,felis,catus
-donkey,mammalia,perissodactyla,equidae,equus,asinus
-axis deer,mammalia,artiodactyla,cervidae,axis,axis
-mule deer,mammalia,artiodactyla,cervidae,odocoileus,hemionus
-cow,mammalia,artiodactyla,bovidae,bos,taurus
-goat,mammalia,artiodactyla,bovidae,capra,hircus
-horse,mammalia,perissodactyla,equidae,equus,ferus
-rock wallaby,mammalia,diprotodontia,macropodidae,notamacropus,
-dog,mammalia,carnivora,canidae,canis,lupus
-wild pig,mammalia,artiodactyla,suidae,sus,scrofa
-false detection,,,,,
-sheep,mammalia,artiodactyla,bovidae,ovis,aries
+model_class,class,order,family,genus,species,taxon_id
+bird,aves,,,,,col:V2
+rodent,mammalia,rodentia,,,,col:3Z5
+mongoose,mammalia,carnivora,herpestidae,herpestes,javanicus,col:3L2WG
+cat,mammalia,carnivora,felidae,felis,catus,col:3DXV3
+donkey,mammalia,perissodactyla,equidae,equus,asinus,col:7TKMV
+axis deer,mammalia,artiodactyla,cervidae,axis,axis,col:K49Z
+mule deer,mammalia,artiodactyla,cervidae,odocoileus,hemionus,col:48NBP
+cow,mammalia,artiodactyla,bovidae,bos,taurus,col:MLQ5
+goat,mammalia,artiodactyla,bovidae,capra,hircus,col:QS68
+horse,mammalia,perissodactyla,equidae,equus,ferus,col:6FYC2
+rock wallaby,mammalia,diprotodontia,macropodidae,petrogale,penicillata,col:6V6BL
+dog,mammalia,carnivora,canidae,canis,lupus,col:QLXL
+wild pig,mammalia,artiodactyla,suidae,sus,scrofa,col:53HGR
+false detection,,,,,,
+sheep,mammalia,artiodactyla,bovidae,ovis,aries,col:4B9VF

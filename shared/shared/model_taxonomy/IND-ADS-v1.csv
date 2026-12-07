@@ -1,41 +1,41 @@
-model_class,class,order,family,genus,species
-livestock,mammalia,artiodactyla,bovidae,,
-dog,mammalia,carnivora,canidae,canis,lupus familiaris
-wolf,mammalia,carnivora,canidae,canis,lupus
-birds,aves,,,,
-bats,mammalia,chiroptera,,,
-porcupine,mammalia,rodentia,hystricidae,hystrix,
-sloth bear,mammalia,carnivora,ursidae,melursus,ursinus
-ratel,mammalia,carnivora,mustelidae,mellivora,capensis
-ruddy mongoose,mammalia,carnivora,herpestidae,herpestes,smithii
-indian grey mongoose,mammalia,carnivora,herpestidae,herpestes,edwardsi
-dhole,mammalia,carnivora,canidae,cuon,alpinus
-small indian civet,mammalia,carnivora,viverridae,viverricula,indica
-palm civet,mammalia,carnivora,viverridae,paradoxurus,
-rusty spotted cat,mammalia,carnivora,felidae,prionailurus,rubiginosus
-feral cat,mammalia,carnivora,felidae,felis,catus
-jungle cat,mammalia,carnivora,felidae,felis,chaus
-langur,mammalia,primates,cercopithecidae,semnopithecus,
-rhesus macaque,mammalia,primates,cercopithecidae,macaca,mulatta
-bonnet macaque,mammalia,primates,cercopithecidae,macaca,radiata
-hare,mammalia,lagomorpha,leporidae,lepus,
-pangolin,mammalia,pholidota,manidae,manis,
-chital,mammalia,artiodactyla,cervidae,axis,axis
-muntjac,mammalia,artiodactyla,cervidae,muntiacus,
-gaur,mammalia,artiodactyla,bovidae,bos,gaurus
-blackbuck,mammalia,artiodactyla,bovidae,antilope,cervicapra
-nilgai,mammalia,artiodactyla,bovidae,boselaphus,tragocamelus
-four horned antelope,mammalia,artiodactyla,bovidae,tetracerus,quadricornis
-monitor lizards,reptilia,squamata,varanidae,varanus,
-jackal,mammalia,carnivora,canidae,canis,aureus
-fox,mammalia,carnivora,canidae,vulpes,
-tiger,mammalia,carnivora,felidae,panthera,tigris
-leopard,mammalia,carnivora,felidae,panthera,pardus
-elephant,mammalia,proboscidea,elephantidae,elephas,maximus
-chinkara,mammalia,artiodactyla,bovidae,gazella,bennettii
-sambar,mammalia,artiodactyla,cervidae,rusa,unicolor
-hyena,mammalia,carnivora,hyaenidae,hyaena,
-wild pig,mammalia,artiodactyla,suidae,sus,scrofa
-otter,mammalia,carnivora,mustelidae,lutra,
-peafowl,aves,galliformes,phasianidae,pavo,cristatus
-false detection,,,,,
+model_class,class,order,family,genus,species,taxon_id
+livestock,mammalia,artiodactyla,bovidae,,,col:622G9
+dog,mammalia,carnivora,canidae,canis,lupus familiaris,col:5G6ZJ
+wolf,mammalia,carnivora,canidae,canis,lupus,col:QLXL
+birds,aves,,,,,col:V2
+bats,mammalia,chiroptera,,,,col:XC
+porcupine,mammalia,rodentia,hystricidae,hystrix,,col:537R
+sloth bear,mammalia,carnivora,ursidae,melursus,ursinus,col:6QY9D
+ratel,mammalia,carnivora,mustelidae,mellivora,capensis,col:3ZLBF
+ruddy mongoose,mammalia,carnivora,herpestidae,herpestes,smithii,col:3L2WL
+indian grey mongoose,mammalia,carnivora,herpestidae,herpestes,edwardsi,col:CH5BG
+dhole,mammalia,carnivora,canidae,cuon,alpinus,col:6C3NM
+small indian civet,mammalia,carnivora,viverridae,viverricula,indica,col:5BMZX
+palm civet,mammalia,carnivora,viverridae,paradoxurus,,col:63KGY
+rusty spotted cat,mammalia,carnivora,felidae,prionailurus,rubiginosus,col:4MF7F
+feral cat,mammalia,carnivora,felidae,felis,catus,col:3DXV3
+jungle cat,mammalia,carnivora,felidae,felis,chaus,col:3DXV4
+langur,mammalia,primates,cercopithecidae,semnopithecus,,col:7FH7
+rhesus macaque,mammalia,primates,cercopithecidae,macaca,mulatta,col:3WWNQ
+bonnet macaque,mammalia,primates,cercopithecidae,macaca,radiata,col:3WWP2
+hare,mammalia,lagomorpha,leporidae,lepus,,col:5DJG
+pangolin,mammalia,pholidota,manidae,manis,,col:5KWK
+chital,mammalia,artiodactyla,cervidae,axis,axis,col:K49Z
+muntjac,mammalia,artiodactyla,cervidae,muntiacus,,col:5VRH
+gaur,mammalia,artiodactyla,bovidae,bos,gaurus,col:MLPV
+blackbuck,mammalia,artiodactyla,bovidae,antilope,cervicapra,col:67LD3
+nilgai,mammalia,artiodactyla,bovidae,boselaphus,tragocamelus,col:5WP29
+four horned antelope,mammalia,artiodactyla,bovidae,tetracerus,quadricornis,col:7BQXD
+monitor lizards,reptilia,squamata,varanidae,varanus,,col:85WS
+jackal,mammalia,carnivora,canidae,canis,aureus,col:QLX7
+fox,mammalia,carnivora,canidae,vulpes,,col:87C5
+tiger,mammalia,carnivora,felidae,panthera,tigris,col:4CGXS
+leopard,mammalia,carnivora,felidae,panthera,pardus,col:4CGXR
+elephant,mammalia,proboscidea,elephantidae,elephas,maximus,col:398D9
+chinkara,mammalia,artiodactyla,bovidae,gazella,bennettii,col:3FG38
+sambar,mammalia,artiodactyla,cervidae,rusa,unicolor,col:4TQSL
+hyena,mammalia,carnivora,hyaenidae,hyaena,,col:4ZCG
+wild pig,mammalia,artiodactyla,suidae,sus,scrofa,col:53HGR
+otter,mammalia,carnivora,mustelidae,lutra,,col:62Y4Q
+peafowl,aves,galliformes,phasianidae,pavo,cristatus,col:6TWGZ
+false detection,,,,,,

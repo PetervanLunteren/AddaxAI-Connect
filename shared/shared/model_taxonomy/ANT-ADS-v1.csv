@@ -1,141 +1,141 @@
-model_class,class,order,family,genus,species
-dingo,mammalia,carnivora,canidae,canis,lupus dingo
-bird sp,aves,,,,
-frog sp,amphibia,anura,,,
-owl sp,aves,strigiformes,,,
-rodent sp,mammalia,rodentia,,,
-kingfisher sp,aves,coraciiformes,alcedinidae,,
-gecko sp,reptilia,squamata,gekkonidae,,
-skink sp,reptilia,squamata,scincidae,,
-dragon sp,reptilia,squamata,agamidae,,
-quail spp,aves,galliformes,phasianidae,,
-short-beaked echidna,mammalia,monotremata,tachyglossidae,tachyglossus,aculeatus
-cat,mammalia,carnivora,felidae,felis,catus
-northern brown bandicoot,mammalia,peramelemorphia,peramelidae,isoodon,macrourus
-northern quoll,mammalia,dasyuromorphia,dasyuridae,dasyurus,hallucatus
-fawn antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,bellus
-sandstone pseudantechinus,mammalia,dasyuromorphia,dasyuridae,pseudantechinus,bilarni
-dunnart sp,mammalia,dasyuromorphia,dasyuridae,sminthopsis,
-red-cheeked dunnart,mammalia,dasyuromorphia,dasyuridae,sminthopsis,virginiae
-planigale sp,mammalia,dasyuromorphia,dasyuridae,planigale,maculata
-brush-tailed rabbit-rat,mammalia,rodentia,muridae,conilurus,penicillatus
-pseudomys sp,mammalia,rodentia,muridae,pseudomys,
-black-footed tree-rat,mammalia,rodentia,muridae,mesembriomys,gouldii
-water-rat,mammalia,rodentia,muridae,hydromys,chrysogaster
-northern hopping mouse,mammalia,rodentia,muridae,notomys,aquilo
-grassland melomys,mammalia,rodentia,muridae,melomys,burtoni
-rattus sp,mammalia,rodentia,muridae,rattus,
-pale field-rat,mammalia,rodentia,muridae,rattus,tunneyi
-dusky rat,mammalia,rodentia,muridae,rattus,colletti
-black rat,mammalia,rodentia,muridae,rattus,rattus
-rock-rat sp,mammalia,rodentia,muridae,zyzomys,
-arnhem rock-rat,mammalia,rodentia,muridae,zyzomys,maini
-common rock-rat,mammalia,rodentia,muridae,zyzomys,argurus
-rock ringtail possum,mammalia,diprotodontia,pseudocheiridae,petropseudes,dahli
-rock-wallaby sp,mammalia,diprotodontia,macropodidae,petrogale,
-northern nailtail wallaby,mammalia,diprotodontia,macropodidae,onychogalea,unguifera
-northern brushtail possum,mammalia,diprotodontia,phalangeridae,trichosurus,vulpecula
-horse,mammalia,perissodactyla,equidae,equus,caballus
-donkey,mammalia,perissodactyla,equidae,equus,asinus
-rusa deer,mammalia,artiodactyla,cervidae,rusa,timorensis
-cow,mammalia,artiodactyla,bovidae,bos,
-banteng,mammalia,artiodactyla,bovidae,bos,javanicus
-northern brown snake,reptilia,squamata,elapidae,pseudonaja,nuchalis
-northern bluetongue,reptilia,squamata,scincidae,tiliqua,scincoides
-frill-neck lizard,reptilia,squamata,agamidae,chlamydosaurus,kingii
-gilbert's dragon,reptilia,squamata,agamidae,lophognathus,gilberti
-kimberley rock goanna,reptilia,squamata,varanidae,varanus,glauerti
-mertens' water goanna,reptilia,squamata,varanidae,varanus,mertensi
-yellow-spotted goanna,reptilia,squamata,varanidae,varanus,panoptes
-black-palmed goanna,reptilia,squamata,varanidae,varanus,glebopalma
-spotted tree goanna,reptilia,squamata,varanidae,varanus,scalaris
-goanna sp,reptilia,squamata,varanidae,varanus,
-brown quail,aves,galliformes,phasianidae,synoicus,ypsilophorus
-chestnut rail,aves,gruiformes,rallidae,eulabeornis,castaneoventris
-red-backed button-quail,aves,charadriiformes,turnicidae,turnix,maculosus
-chestnut-backed button-quail,aves,charadriiformes,turnicidae,turnix,castanotus
-rainbow bee-eater,aves,coraciiformes,meropidae,merops,ornatus
-blue-winged kookaburra,aves,coraciiformes,alcedinidae,dacelo,leachii
-forest kingfisher,aves,coraciiformes,alcedinidae,todiramphus,macleayii
-northern rosella,aves,psittaciformes,psittacidae,platycercus,venustus
-red-winged parrot,aves,psittaciformes,psittacidae,aprosmictus,erythropterus
-little corella,aves,psittaciformes,psittacidae,cacatua,sanguinea
-sulphur-crested cockatoo,aves,psittaciformes,psittacidae,cacatua,galerita
-red-tailed black cockatoo,aves,psittaciformes,psittacidae,calyptorhynchus,banksii
-whistling kite,aves,accipitriformes,accipitridae,haliastur,sphenurus
-black-breasted buzzard,aves,accipitriformes,accipitridae,hamirostra,melanosternon
-collared sparrowhawk,aves,accipitriformes,accipitridae,accipiter,cirrocephalus
-brown goshawk,aves,accipitriformes,accipitridae,accipiter,fasciatus
-black bittern,aves,pelecaniformes,ardeidae,botaurus,
-peregrine falcon,aves,falconiformes,falconidae,falco,peregrinus
-brown falcon,aves,falconiformes,falconidae,falco,berigora
-bush stone-curlew,aves,charadriiformes,burhinidae,burhinus,grallarius
-orange-footed scrubfowl,aves,galliformes,megapodiidae,megapodius,reinwardt
-little shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,megarhyncha
-sandstone shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,woodwardi
-grey shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,harmonica
-torresian crow,aves,passeriformes,corvidae,corvus,orru
-striated pardalote,aves,passeriformes,pardalotidae,pardalotus,striatus
-leaden flycatcher,aves,passeriformes,monarchidae,myiagra,rubecula
-magpie-lark,aves,passeriformes,monarchidae,grallina,cyanoleuca
-blue-faced honeyeater,aves,passeriformes,meliphagidae,entomyzon,cyanotis
-friarbird sp,aves,passeriformes,meliphagidae,philemon,
-little friarbird,aves,passeriformes,meliphagidae,philemon,citreogularis
-silver-crowned friarbird,aves,passeriformes,meliphagidae,philemon,argenticeps
-brown honeyeater,aves,passeriformes,meliphagidae,lichmera,indistincta
-yellow-throated miner,aves,passeriformes,meliphagidae,manorina,flavigula
-white-throated grasswren,aves,passeriformes,maluridae,amytornis,woodwardi
-pied butcherbird,aves,passeriformes,cracticidae,cracticus,nigrogularis
-grey butcherbird,aves,passeriformes,cracticidae,cracticus,torquatus
-rainbow pitta,aves,passeriformes,pittidae,pitta,iris
-grey-crowned babbler,aves,passeriformes,pomatostomidae,pomatostomus,temporalis
-rufous songlark,aves,passeriformes,locustellidae,cincloramphus,mathewsi
-crimson finch,aves,passeriformes,estrildidae,neochmia,phaeton
-great bowerbird,aves,passeriformes,ptilonorhynchidae,chlamydera,nuchalis
-common bronzewing,aves,columbiformes,columbidae,phaps,chalcoptera
-spinifex pigeon,aves,columbiformes,columbidae,geophaps,plumifera
-eastern partridge pigeon,aves,columbiformes,columbidae,geophaps,smithii
-bar-shouldered dove,aves,columbiformes,columbidae,geopelia,humeralis
-diamond dove,aves,columbiformes,columbidae,geopelia,cuneata
-peaceful dove,aves,columbiformes,columbidae,geopelia,placida
-emerald dove,aves,columbiformes,columbidae,chalcophaps,indica
-chestnut-quilled rock-pigeon,aves,columbiformes,columbidae,petrophassa,rufipennis
-australian owlet-nightjar,aves,apodiformes,aegothelidae,aegotheles,cristatus
-tawny frogmouth,aves,caprimulgiformes,podargidae,podargus,strigoides
-australian boobook,aves,strigiformes,strigidae,ninox,novaeseelandiae
-antilopine wallaroo,mammalia,diprotodontia,macropodidae,osphranter,antilopinus
-wallaroo sp,mammalia,diprotodontia,macropodidae,osphranter,
-eastern short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,wilkinsi
-australian pipit,aves,passeriformes,motacillidae,anthus,australis
-pallid cuckoo,aves,cuculiformes,cuculidae,heteroscenes,pallidus
-cane toad,amphibia,anura,bufonidae,rhinella,marina
-delicate mouse,mammalia,rodentia,muridae,pseudomys,delicatulus
-western chestnut mouse,mammalia,rodentia,muridae,pseudomys,nanus
-carpet python,reptilia,squamata,pythonidae,morelia,spilota variegata
-wedge-tailed eagle,aves,accipitriformes,accipitridae,aquila,audax
-long-tailed finch,aves,passeriformes,estrildidae,poephila,acuticauda
-willie wagtail,aves,passeriformes,rhipiduridae,rhipidura,leucophrys
-northern fantail,aves,passeriformes,rhipiduridae,rhipidura,rufiventris
-pheasant coucal,aves,cuculiformes,cuculidae,centropus,phasianinus
-masked owl,aves,strigiformes,tytonidae,tyto,novaehollandiae
-northern brush-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,pirata
-rufous whistler,aves,passeriformes,pachycephalidae,pachycephala,rufiventris
-grey whistler,aves,passeriformes,pachycephalidae,pachycephala,simplex
-banded honeyeater,aves,passeriformes,meliphagidae,cissomela,pectoralis
-singing honeyeater,aves,passeriformes,meliphagidae,gavicalis,virescens
-buffalo,mammalia,artiodactyla,bovidae,bubalus,bubalis
-pig,mammalia,artiodactyla,suidae,sus,scrofa
-yellow-tinted honeyeater,aves,passeriformes,meliphagidae,ptilotula,flavescens
-savanna glider,mammalia,diprotodontia,petauridae,petaurus,
-sand goanna,reptilia,squamata,varanidae,varanus,gouldii
-black-tailed goanna,reptilia,squamata,varanidae,varanus,tristis
-dusky myzomela,aves,passeriformes,meliphagidae,myzomela,obscura
-radjah shelduck,aves,anseriformes,anatidae,radjah,radjah
-double-barred finch,aves,passeriformes,estrildidae,stizoptera,bichenovii
-mangrove robin,aves,passeriformes,petroicidae,peneoenanthe,pulverulenta
-snake sp,reptilia,squamata,,,
-agile wallaby,mammalia,diprotodontia,macropodidae,notamacropus,agilis
-black wallaroo,mammalia,diprotodontia,macropodidae,osphranter,bernardus
-common wallaroo,mammalia,diprotodontia,macropodidae,osphranter,robustus
-black-spotted ridge-tailed goanna,reptilia,squamata,varanidae,varanus,insulanicus
-false detection,,,,,
+model_class,class,order,family,genus,species,taxon_id
+dingo,mammalia,carnivora,canidae,canis,lupus dingo,col:5G6ZH
+bird sp,aves,,,,,col:V2
+frog sp,amphibia,anura,,,,col:PW
+owl sp,aves,strigiformes,,,,col:466
+rodent sp,mammalia,rodentia,,,,col:3Z5
+kingfisher sp,aves,coraciiformes,alcedinidae,,,col:66F
+gecko sp,reptilia,squamata,gekkonidae,,,col:6247T
+skink sp,reptilia,squamata,scincidae,,,col:G43
+dragon sp,reptilia,squamata,agamidae,,,col:64B
+quail spp,aves,galliformes,phasianidae,,,col:625WG
+short-beaked echidna,mammalia,monotremata,tachyglossidae,tachyglossus,aculeatus,col:54CMZ
+cat,mammalia,carnivora,felidae,felis,catus,col:3DXV3
+northern brown bandicoot,mammalia,peramelemorphia,peramelidae,isoodon,macrourus,col:6MYH4
+northern quoll,mammalia,dasyuromorphia,dasyuridae,dasyurus,hallucatus,col:6CF7J
+fawn antechinus,mammalia,dasyuromorphia,dasyuridae,antechinus,bellus,col:5V9SM
+sandstone pseudantechinus,mammalia,dasyuromorphia,dasyuridae,pseudantechinus,bilarni,col:4NKKG
+dunnart sp,mammalia,dasyuromorphia,dasyuridae,sminthopsis,,col:63SBZ
+red-cheeked dunnart,mammalia,dasyuromorphia,dasyuridae,sminthopsis,virginiae,col:4XWZM
+planigale sp,mammalia,dasyuromorphia,dasyuridae,planigale,maculata,col:4JJYZ
+brush-tailed rabbit-rat,mammalia,rodentia,muridae,conilurus,penicillatus,col:XM78
+pseudomys sp,mammalia,rodentia,muridae,pseudomys,,col:72RG
+black-footed tree-rat,mammalia,rodentia,muridae,mesembriomys,gouldii,col:3ZY6K
+water-rat,mammalia,rodentia,muridae,hydromys,chrysogaster,col:3N7RM
+northern hopping mouse,mammalia,rodentia,muridae,notomys,aquilo,col:74BCP
+grassland melomys,mammalia,rodentia,muridae,melomys,burtoni,col:3ZMWP
+rattus sp,mammalia,rodentia,muridae,rattus,,col:63QK6
+pale field-rat,mammalia,rodentia,muridae,rattus,tunneyi,col:4RM7R
+dusky rat,mammalia,rodentia,muridae,rattus,colletti,col:4RM4D
+black rat,mammalia,rodentia,muridae,rattus,rattus,col:4RM6W
+rock-rat sp,mammalia,rodentia,muridae,zyzomys,,col:8BG9
+arnhem rock-rat,mammalia,rodentia,muridae,zyzomys,maini,col:7GK4B
+common rock-rat,mammalia,rodentia,muridae,zyzomys,argurus,col:5DDTD
+rock ringtail possum,mammalia,diprotodontia,pseudocheiridae,petropseudes,dahli,col:6V6GV
+rock-wallaby sp,mammalia,diprotodontia,macropodidae,petrogale,,col:6M4W
+northern nailtail wallaby,mammalia,diprotodontia,macropodidae,onychogalea,unguifera,col:49R7C
+northern brushtail possum,mammalia,diprotodontia,phalangeridae,trichosurus,vulpecula,col:7D574
+horse,mammalia,perissodactyla,equidae,equus,caballus,col:7TKN2
+donkey,mammalia,perissodactyla,equidae,equus,asinus,col:7TKMV
+rusa deer,mammalia,artiodactyla,cervidae,rusa,timorensis,col:4TQSK
+cow,mammalia,artiodactyla,bovidae,bos,,col:3BQW
+banteng,mammalia,artiodactyla,bovidae,bos,javanicus,col:MLPY
+northern brown snake,reptilia,squamata,elapidae,pseudonaja,nuchalis,col:4P4LY
+northern bluetongue,reptilia,squamata,scincidae,tiliqua,scincoides,col:56X27
+frill-neck lizard,reptilia,squamata,agamidae,chlamydosaurus,kingii,col:69WST
+gilbert's dragon,reptilia,squamata,agamidae,lophognathus,gilberti,col:3W3HH
+kimberley rock goanna,reptilia,squamata,varanidae,varanus,glauerti,col:7FFVB
+mertens' water goanna,reptilia,squamata,varanidae,varanus,mertensi,col:7FG7Q
+yellow-spotted goanna,reptilia,squamata,varanidae,varanus,panoptes,col:7FG6D
+black-palmed goanna,reptilia,squamata,varanidae,varanus,glebopalma,col:7FG7B
+spotted tree goanna,reptilia,squamata,varanidae,varanus,scalaris,col:7FG73
+goanna sp,reptilia,squamata,varanidae,varanus,,col:85WS
+brown quail,aves,galliformes,phasianidae,synoicus,ypsilophorus,col:53Y2V
+chestnut rail,aves,gruiformes,rallidae,eulabeornis,castaneoventris,col:3C9D6
+red-backed button-quail,aves,charadriiformes,turnicidae,turnix,maculosus,col:59Q42
+chestnut-backed button-quail,aves,charadriiformes,turnicidae,turnix,castanotus,col:59Q3W
+rainbow bee-eater,aves,coraciiformes,meropidae,merops,ornatus,col:3ZW5K
+blue-winged kookaburra,aves,coraciiformes,alcedinidae,dacelo,leachii,col:33SWZ
+forest kingfisher,aves,coraciiformes,alcedinidae,todiramphus,macleayii,col:7CG72
+northern rosella,aves,psittaciformes,psittacidae,platycercus,venustus,col:4JP8L
+red-winged parrot,aves,psittaciformes,psittacidae,aprosmictus,erythropterus,col:FX6K
+little corella,aves,psittaciformes,psittacidae,cacatua,sanguinea,col:P57L
+sulphur-crested cockatoo,aves,psittaciformes,psittacidae,cacatua,galerita,col:P57C
+red-tailed black cockatoo,aves,psittaciformes,psittacidae,calyptorhynchus,banksii,col:Q6YB
+whistling kite,aves,accipitriformes,accipitridae,haliastur,sphenurus,col:3JBL4
+black-breasted buzzard,aves,accipitriformes,accipitridae,hamirostra,melanosternon,col:3JHQ5
+collared sparrowhawk,aves,accipitriformes,accipitridae,accipiter,cirrocephalus,col:64FV6
+brown goshawk,aves,accipitriformes,accipitridae,accipiter,fasciatus,col:93V2
+black bittern,aves,pelecaniformes,ardeidae,botaurus,,col:3BT5
+peregrine falcon,aves,falconiformes,falconidae,falco,peregrinus,col:3DTGL
+brown falcon,aves,falconiformes,falconidae,falco,berigora,col:3DTFR
+bush stone-curlew,aves,charadriiformes,burhinidae,burhinus,grallarius,col:9HCZQ
+orange-footed scrubfowl,aves,galliformes,megapodiidae,megapodius,reinwardt,col:3YWV8
+little shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,megarhyncha,col:X4Y4
+sandstone shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,woodwardi,col:X4Y8
+grey shrike-thrush,aves,passeriformes,pachycephalidae,colluricincla,harmonica,col:X4Y3
+torresian crow,aves,passeriformes,corvidae,corvus,orru,col:YNJC
+striated pardalote,aves,passeriformes,pardalotidae,pardalotus,striatus,col:4DJG5
+leaden flycatcher,aves,passeriformes,monarchidae,myiagra,rubecula,col:452N8
+magpie-lark,aves,passeriformes,monarchidae,grallina,cyanoleuca,col:3H5QH
+blue-faced honeyeater,aves,passeriformes,meliphagidae,entomyzon,cyanotis,col:6FG4J
+friarbird sp,aves,passeriformes,meliphagidae,philemon,,col:6NCL
+little friarbird,aves,passeriformes,meliphagidae,philemon,citreogularis,col:4G5RL
+silver-crowned friarbird,aves,passeriformes,meliphagidae,philemon,argenticeps,col:4G5RH
+brown honeyeater,aves,passeriformes,meliphagidae,lichmera,indistincta,col:729R9
+yellow-throated miner,aves,passeriformes,meliphagidae,manorina,flavigula,col:6R6KF
+white-throated grasswren,aves,passeriformes,maluridae,amytornis,woodwardi,col:D9Q6
+pied butcherbird,aves,passeriformes,cracticidae,cracticus,nigrogularis,col:Z4CW
+grey butcherbird,aves,passeriformes,cracticidae,cracticus,torquatus,col:Z4CY
+rainbow pitta,aves,passeriformes,pittidae,pitta,iris,col:4JBYC
+grey-crowned babbler,aves,passeriformes,pomatostomidae,pomatostomus,temporalis,col:4LQYG
+rufous songlark,aves,passeriformes,locustellidae,cincloramphus,mathewsi,col:VDP8
+crimson finch,aves,passeriformes,estrildidae,neochmia,phaeton,col:73WH9
+great bowerbird,aves,passeriformes,ptilonorhynchidae,chlamydera,nuchalis,col:69X2X
+common bronzewing,aves,columbiformes,columbidae,phaps,chalcoptera,col:76X2M
+spinifex pigeon,aves,columbiformes,columbidae,geophaps,plumifera,col:3FQVW
+eastern partridge pigeon,aves,columbiformes,columbidae,geophaps,smithii,col:3FQVY
+bar-shouldered dove,aves,columbiformes,columbidae,geopelia,humeralis,col:6KC24
+diamond dove,aves,columbiformes,columbidae,geopelia,cuneata,col:3FQSD
+peaceful dove,aves,columbiformes,columbidae,geopelia,placida,col:3FQSH
+emerald dove,aves,columbiformes,columbidae,chalcophaps,indica,col:TGJN
+chestnut-quilled rock-pigeon,aves,columbiformes,columbidae,petrophassa,rufipennis,col:776DC
+australian owlet-nightjar,aves,apodiformes,aegothelidae,aegotheles,cristatus,col:64WVG
+tawny frogmouth,aves,caprimulgiformes,podargidae,podargus,strigoides,col:4KPK7
+australian boobook,aves,strigiformes,strigidae,ninox,novaeseelandiae,col:73ZSC
+antilopine wallaroo,mammalia,diprotodontia,macropodidae,osphranter,antilopinus,col:F8BLG
+wallaroo sp,mammalia,diprotodontia,macropodidae,osphranter,,col:KT5SD
+eastern short-eared rock-wallaby,mammalia,diprotodontia,macropodidae,petrogale,wilkinsi,col:KQB9S
+australian pipit,aves,passeriformes,motacillidae,anthus,australis,col:5VKDR
+pallid cuckoo,aves,cuculiformes,cuculidae,heteroscenes,pallidus,col:CNVC2
+cane toad,amphibia,anura,bufonidae,rhinella,marina,col:4S7NY
+delicate mouse,mammalia,rodentia,muridae,pseudomys,delicatulus,col:6WFL4
+western chestnut mouse,mammalia,rodentia,muridae,pseudomys,nanus,col:78FKS
+carpet python,reptilia,squamata,pythonidae,morelia,spilota variegata,col:7HH3D
+wedge-tailed eagle,aves,accipitriformes,accipitridae,aquila,audax,col:FZLN
+long-tailed finch,aves,passeriformes,estrildidae,poephila,acuticauda,col:77SYT
+willie wagtail,aves,passeriformes,rhipiduridae,rhipidura,leucophrys,col:78SZH
+northern fantail,aves,passeriformes,rhipiduridae,rhipidura,rufiventris,col:78SZL
+pheasant coucal,aves,cuculiformes,cuculidae,centropus,phasianinus,col:SB7T
+masked owl,aves,strigiformes,tytonidae,tyto,novaehollandiae,col:59ZW5
+northern brush-tailed phascogale,mammalia,dasyuromorphia,dasyuridae,phascogale,pirata,col:DTCPS
+rufous whistler,aves,passeriformes,pachycephalidae,pachycephala,rufiventris,col:4BQDD
+grey whistler,aves,passeriformes,pachycephalidae,pachycephala,simplex,col:4BQDG
+banded honeyeater,aves,passeriformes,meliphagidae,cissomela,pectoralis,col:8TQTK
+singing honeyeater,aves,passeriformes,meliphagidae,gavicalis,virescens,col:8TQTQ
+buffalo,mammalia,artiodactyla,bovidae,bubalus,bubalis,col:NKLN
+pig,mammalia,artiodactyla,suidae,sus,scrofa,col:53HGR
+yellow-tinted honeyeater,aves,passeriformes,meliphagidae,ptilotula,flavescens,col:8TQV7
+savanna glider,mammalia,diprotodontia,petauridae,petaurus,,col:6LZ9
+sand goanna,reptilia,squamata,varanidae,varanus,gouldii,col:7FG7M
+black-tailed goanna,reptilia,squamata,varanidae,varanus,tristis,col:7FG9F
+dusky myzomela,aves,passeriformes,meliphagidae,myzomela,obscura,col:45HW2
+radjah shelduck,aves,anseriformes,anatidae,radjah,radjah,col:9HM6N
+double-barred finch,aves,passeriformes,estrildidae,stizoptera,bichenovii,col:T2KBK
+mangrove robin,aves,passeriformes,petroicidae,peneoenanthe,pulverulenta,col:76H3Q
+snake sp,reptilia,squamata,,,,col:45C
+agile wallaby,mammalia,diprotodontia,macropodidae,notamacropus,agilis,col:KQB9B
+black wallaroo,mammalia,diprotodontia,macropodidae,osphranter,bernardus,col:KQB97
+common wallaroo,mammalia,diprotodontia,macropodidae,osphranter,robustus,col:F9PGX
+black-spotted ridge-tailed goanna,reptilia,squamata,varanidae,varanus,insulanicus,col:C8NQP
+false detection,,,,,,

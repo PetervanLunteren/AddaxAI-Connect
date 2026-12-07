@@ -129,8 +129,15 @@ class TestTaxonomy:
         # "empty" and "vehicle" rows have every taxon column blank
         assert taxonomy("SWUSA-SDZWA-v3")["vehicle"] == {"scientific_name": None, "taxon_rank": None, "taxon_id": None}
 
-    def test_a_file_without_taxon_ids(self):
-        assert taxonomy("SWUSA-SDZWA-v3")["bobcat"]["taxon_id"] is None
+    def test_every_model_file_has_taxon_ids(self):
+        # A Catalogue of Life id per class, None only for a row whose name
+        # found no exact match (and for rows without a taxon).
+        for model in CLASSIFICATION_MODELS.values():
+            if model.kind != FIXED:
+                continue
+            ids = [info["taxon_id"] for info in taxonomy(model.id).values()]
+            assert any(ids), model.id
+            assert all(taxon_id.startswith("col:") for taxon_id in ids if taxon_id), model.id
 
 
 class TestFitsInMemory:
