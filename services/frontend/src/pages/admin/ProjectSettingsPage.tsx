@@ -535,10 +535,10 @@ export const ProjectSettingsPage: React.FC = () => {
     setClassificationOverrides({});
   };
 
-  const speciesOptions: Option[] = (availableSpeciesData?.species ?? []).map(species => ({
-    label: normalizeLabel(species),
-    value: species
-  }));
+  // Sorted by the shown name, which is not the model's order in another language
+  const speciesOptions: Option[] = (availableSpeciesData?.species ?? [])
+    .map(species => ({ label: normalizeLabel(species), value: species }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   const isSaving = saveStatus === 'saving';
 

@@ -16,6 +16,7 @@ screens, the alerts, the reports and the exports cannot drift apart. The
 frontend gets the same map with the project and does the same lookup in
 normalizeLabel (services/frontend/src/utils/labels.ts).
 """
+import unicodedata
 from functools import lru_cache
 
 from shared.classification_models import FIXED, get_model, normalise_label, taxonomy_rows
@@ -100,3 +101,11 @@ def label_names(model_id: str, language: str) -> dict[str, str]:
 def display_name(label: str, names: dict[str, str]) -> str:
     """The name to show for a stored label, given label_names of its project."""
     return names.get(label.lower()) or format_label(label)
+
+
+def name_order(name: str) -> str:
+    """Sort key for shown names, so a list reads alphabetically in any
+    language: case and accents do not count ("Écureuil" sorts with the E,
+    not after "Vache"), like localeCompare in the browser."""
+    decomposed = unicodedata.normalize("NFKD", name.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))

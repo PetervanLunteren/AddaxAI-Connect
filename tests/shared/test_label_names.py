@@ -14,6 +14,7 @@ from shared.label_names import (
     format_label,
     label_names,
     languages,
+    name_order,
 )
 from shared.taxonomy import UNKNOWN_ANIMAL
 
@@ -96,3 +97,14 @@ class TestDisplayName:
         # The spatial export pools its species in lowercase, a verified
         # label can carry capitals.
         assert display_name("Red_Deer", label_names(DEEPFAUNE_ID, "fr")) == "Cerf"
+
+
+class TestNameOrder:
+    def test_accents_and_case_do_not_count(self):
+        names = ["Vache", "Écureuil", "chat", "Équidé", "Daim"]
+        assert sorted(names, key=name_order) == ["chat", "Daim", "Écureuil", "Équidé", "Vache"]
+
+    def test_a_french_list_reads_alphabetically(self):
+        names = label_names(DEEPFAUNE_ID, "fr")
+        shown = sorted((names[label] for label in class_labels(DEEPFAUNE_ID)), key=name_order)
+        assert shown.index("Écureuil") < shown.index("Loup") < shown.index("Vache")

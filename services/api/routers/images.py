@@ -25,7 +25,7 @@ from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
 from shared.classification_threshold import classification_passes_threshold, effective_classification_threshold
 from shared.independence_filter import NON_WILDLIFE_LABELS
-from shared.label_names import display_name, label_names
+from shared.label_names import display_name, label_names, name_order
 from utils.image_filters import (
     confidence_range_clauses,
     date_range_clauses,
@@ -392,15 +392,16 @@ async def get_species(
         if project_row:
             names = label_names(*project_row)
 
-    # Convert to label/value format for react-select
-    options = [
-        SpeciesOption(
-            label=display_name(species, names),
-            value=species
-        )
-        for species in species_list
-        if species  # Filter out any null/empty values
-    ]
+    # Convert to label/value format for react-select, in the order of the
+    # shown names, which is not the order of the labels in another language
+    options = sorted(
+        (
+            SpeciesOption(label=display_name(species, names), value=species)
+            for species in species_list
+            if species  # Filter out any null/empty values
+        ),
+        key=lambda option: name_order(option.label),
+    )
 
     # Add "Empty" as a special label (always available, not from DB)
     options.append(SpeciesOption(label=display_name("empty", names), value="empty"))
