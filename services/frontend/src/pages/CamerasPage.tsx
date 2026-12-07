@@ -980,8 +980,8 @@ export const CamerasPage: React.FC = () => {
           <Button variant="outline" size="sm" onClick={() => setPlanCameraIds(Array.from(selectedCameraIds))}>
             Plan service
           </Button>
-          <Button variant="destructive" size="sm" onClick={() => setShowBulkDelete(true)}>
-            Delete
+          <Button variant="outline" size="sm" onClick={() => setShowBulkDelete(true)}>
+            Retire or delete
           </Button>
         </BulkActionBar>
       )}

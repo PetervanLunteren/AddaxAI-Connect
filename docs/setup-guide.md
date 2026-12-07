@@ -57,7 +57,7 @@ Once connected, images will be picked up and processed automatically. Results sh
 
 ### Taking a camera out of a project
 
-Select the camera on the Cameras tab and choose Delete. The dialog gives two options.
+Select the camera on the Cameras tab and choose Retire or delete. The dialog gives two options.
 
 - "Retire, keep the data." The camera stays in the project as a retired camera. Its photos, labels, deployments, health and service history stay, its current deployment is closed at its last photo, and its open service tasks are removed. The Camera ID is free again, so you can register the same device in another project, or in this one, and it starts there with a clean history. This is the option for a camera that moves to another project, is stolen, or breaks.
 - "Delete the camera and all its data." Everything the camera recorded disappears, including the stored photo files. This cannot be undone.
@@ -68,7 +68,7 @@ A retired camera that still uploads is treated as an unknown camera until it is 
 
 A camera belongs to one project at a time, and its Camera ID cannot be registered twice while it is in service. To move a device:
 
-1. In the old project, select the camera on the Cameras tab, choose Delete, and pick "Retire, keep the data". The old project keeps every photo and all history of that camera, shown under a retired camera.
+1. In the old project, select the camera on the Cameras tab, choose Retire or delete, and pick "Retire, keep the data". The old project keeps every photo and all history of that camera, shown under a retired camera.
 2. In the new project, add the camera with the same Camera ID, by hand or by CSV. It starts there with a clean history. Nothing changes on the camera itself; its next upload lands in the new project.
 
 Photos do not move with the camera. The old project keeps what the camera recorded there, the new project collects what it records from now on.

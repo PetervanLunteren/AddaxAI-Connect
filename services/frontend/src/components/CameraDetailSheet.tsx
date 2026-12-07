@@ -27,7 +27,7 @@ import {
   XCircle,
   Upload,
   Images,
-  Trash2,
+  Archive,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody, SheetFooter } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -304,11 +304,10 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     {canAdmin && onDeleteRequested && (
                       <Button
                         variant="outline"
-                        className="text-destructive hover:text-destructive"
                         onClick={() => onDeleteRequested({ id: camera.id, name: camera.name })}
                       >
-                        <Trash2 className="h-4 w-4 mr-2" />
-                        Delete
+                        <Archive className="h-4 w-4 mr-2" />
+                        Retire or delete
                       </Button>
                     )}
                   </div>

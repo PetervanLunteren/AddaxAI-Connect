@@ -123,18 +123,20 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
 
   if (result) {
     const retired = result.retired_cameras > 0;
+    // From the answer, not from cameraIds: the parent emptied its selection.
+    const one = result.retired_cameras + result.deleted_cameras === 1;
     return (
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent onClose={handleClose}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-green-600">
               <CheckCircle className="h-5 w-5" />
-              <DialogTitle>{retired ? 'Cameras retired' : 'Cameras deleted successfully'}</DialogTitle>
+              <DialogTitle>{`${one ? 'Camera' : 'Cameras'} ${retired ? 'retired' : 'deleted'}`}</DialogTitle>
             </div>
             <DialogDescription>
               {retired
-                ? 'The cameras stay in the project as retired, with everything they recorded. Their Camera IDs are free to register again.'
-                : 'The cameras and all associated data have been permanently removed.'}
+                ? `${one ? 'The camera stays' : 'The cameras stay'} in the project as retired, with everything ${one ? 'it' : 'they'} recorded. ${one ? 'Its Camera ID is' : 'Their Camera IDs are'} free to register again.`
+                : `${one ? 'The camera' : 'The cameras'} and all associated data have been permanently removed.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -189,7 +191,7 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
       value: 'retire',
       title: `Retire the ${noun}, keep the data`,
       detail:
-        `The ${noun} ${many ? 'stay' : 'stays'} in the project as retired. Photos, labels, placements, health and service history stay. The Camera ID is free to register again, in this project or another one.`,
+        `For ${many ? 'cameras that are' : 'a camera that is'} stolen, lost, broken or moving to another project. ${many ? 'They stay' : 'It stays'} in the project as retired and no longer ${many ? 'count' : 'counts'} as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.`,
     },
     {
       value: 'delete',
