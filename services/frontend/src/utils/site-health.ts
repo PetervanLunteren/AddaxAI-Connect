@@ -5,6 +5,8 @@
  * currently deployed there. The map colours each site by its WORST camera, so
  * a single dead or low camera shows up at a glance. Cameras link to a site
  * through their current deployment, exposed on the camera as `current_site`.
+ * A retired camera keeps its last site but stands there no more, so it does
+ * not count: a site with only retired cameras is a site without a camera.
  *
  * Reuses the camera colour thresholds so a site dot and a camera row speak the
  * same colour language.
@@ -22,34 +24,33 @@ import {
 // overlay camera health.
 export type SiteColorMode = ColorByMetric | 'none';
 
+type LiveStatus = Exclude<Camera['status'], 'retired'>;
+
 export interface SiteHealth {
-  worstStatus: Camera['status'] | null;
+  worstStatus: LiveStatus | null;
   minBattery: number | null;
   minSignal: number | null;
   cameraCount: number;
 }
 
 // Higher number = more in need of attention. Inactive (was reporting, now
-// silent) outranks never_reported (newly placed) outranks active. A retired
-// camera ranks below everything: it left on purpose, so it never colours a
-// site that still has a live camera, and a site with only retired cameras
-// shows grey.
-const STATUS_SEVERITY: Record<Camera['status'], number> = {
+// silent) outranks never_reported (newly placed) outranks active.
+const STATUS_SEVERITY: Record<LiveStatus, number> = {
   inactive: 3,
   never_reported: 2,
   active: 1,
-  retired: 0,
 };
 
 /**
  * Group project cameras by their current site and reduce each group to its
- * worst-case health. Cameras with no site are skipped (they are not at a place).
+ * worst-case health. Cameras with no site and retired cameras are skipped
+ * (they are not at a place).
  */
 export function buildSiteHealth(cameras: Camera[]): Map<number, SiteHealth> {
   const bySite = new Map<number, SiteHealth>();
   for (const cam of cameras) {
     const siteId = cam.current_site?.id;
-    if (siteId == null) continue;
+    if (siteId == null || cam.status === 'retired') continue;
 
     const cur =
       bySite.get(siteId) ??
@@ -75,7 +76,7 @@ export function buildSiteHealth(cameras: Camera[]): Map<number, SiteHealth> {
 /**
  * Colour for a site marker. `none` returns the plain place colour; a health
  * mode returns the worst-camera colour, or unknown grey when the site has no
- * camera reporting that metric.
+ * camera, or none reporting that metric.
  */
 export function getSiteColor(
   health: SiteHealth | undefined,

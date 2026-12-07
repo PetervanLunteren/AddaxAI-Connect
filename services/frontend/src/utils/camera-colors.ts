@@ -95,7 +95,7 @@ export function getSignalLabel(csq: number | null): string {
 }
 
 /**
- * Legend items for each color-by metric
+ * Legend items for each color-by metric, on the sites map
  */
 export interface LegendItem {
   color: string;
@@ -109,7 +109,8 @@ export function getLegendItems(colorBy: ColorByMetric): LegendItem[] {
         { color: STATUS_COLORS.active, label: 'Active' },
         { color: STATUS_COLORS.inactive, label: 'Inactive' },
         { color: STATUS_COLORS.never_reported, label: 'No live signal yet' },
-        { color: STATUS_COLORS.retired, label: 'Retired' },
+        // A site, not a camera: grey is a site where no camera stands now.
+        { color: UNKNOWN_COLOR, label: 'No camera' },
       ];
     case 'battery':
       return [
