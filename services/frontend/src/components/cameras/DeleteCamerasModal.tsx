@@ -67,7 +67,8 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
   } = useQuery({
     queryKey: ['camera-delete-preview', cameraIds],
     queryFn: () => camerasApi.deletePreview(cameraIds),
-    enabled: open && cameraIds.length > 0,
+    // Not once the action is done: the cameras may be gone by then.
+    enabled: open && cameraIds.length > 0 && result == null,
     staleTime: 0,
   });
 

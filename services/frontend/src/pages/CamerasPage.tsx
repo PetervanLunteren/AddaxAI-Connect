@@ -1092,13 +1092,13 @@ export const CamerasPage: React.FC = () => {
         onDeleteRequested={(cam) => setCameraToDelete(cam)}
       />
 
-      {/* Delete one camera, requested from its detail sheet. */}
+      {/* Retire or delete one camera, requested from its detail sheet. The
+          dialog stays open after the action, to show what was done. */}
       <DeleteCamerasModal
         open={cameraToDelete != null}
         onClose={() => setCameraToDelete(null)}
         cameraIds={cameraToDelete ? [cameraToDelete.id] : []}
         onDeleted={() => {
-          setCameraToDelete(null);
           setShowDetailSheet(false);
           setSelectedCamera(null);
         }}
