@@ -733,7 +733,7 @@ export const ProjectSettingsPage: React.FC = () => {
               <SettingRow
                 title="Species names"
                 titleFor="label-language"
-                description="The language of the species names, on every screen, in alerts, reports and exports. Original shows the names of the model. You can change this at any time."
+                description="The language of the species names for everyone in this project, on every screen, in alerts, reports and exports. Original shows the names the model was trained with. You can change this at any time."
               >
                 <Select
                   id="label-language"
