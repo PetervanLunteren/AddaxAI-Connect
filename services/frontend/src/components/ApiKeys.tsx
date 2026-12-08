@@ -36,7 +36,7 @@ const API_DOCS_URL = 'https://connect.addaxai.com/api/';
 
 // The permissions a key can have, in the order of the dialog. The server
 // knows the same names (SCOPES in auth/api_keys.py) and refuses any other.
-const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string }[] = [
+const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string; warning?: string }[] = [
   {
     scope: 'cameras:read',
     label: 'Cameras',
@@ -47,6 +47,12 @@ const PERMISSIONS: { scope: string; label: string; detail: string; needs?: strin
     label: 'Camera locations',
     detail: 'Also read where each camera stands, with the site name and the coordinates.',
     needs: 'cameras:read',
+  },
+  {
+    scope: 'cameras:add',
+    label: 'Add cameras',
+    detail: 'Register new cameras. The key cannot change or remove a camera.',
+    warning: 'Whoever holds this key decides where the photos of the cameras it adds go.',
   },
 ];
 
@@ -124,14 +130,14 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
             <DialogTitle>Create API key</DialogTitle>
             <DialogDescription>
               {projectId === null
-                ? 'Another platform reads this server with the key.'
-                : 'Another platform reads this project with the key.'}
+                ? 'Another platform reaches this server with the key.'
+                : 'Another platform reaches this project with the key.'}
             </DialogDescription>
           </DialogHeader>
 
           {projectId === null && (
             <Callout variant="warning">
-              A server key reads every project on this server, also projects that are added later.
+              A server key works in every project on this server, also in projects that are added later.
             </Callout>
           )}
 
@@ -163,6 +169,9 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
                     onChange={(on) => toggle(permission.scope, on)}
                   />
                   <p className="ml-8 text-xs text-muted-foreground">{permission.detail}</p>
+                  {permission.warning && scopes.includes(permission.scope) && (
+                    <Callout variant="warning" className="ml-8 mt-2">{permission.warning}</Callout>
+                  )}
                 </div>
               ))}
             </div>
@@ -326,7 +335,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
         <div className="mt-8">
           <h2 className="text-lg font-semibold">Server keys</h2>
           <p className="text-sm text-muted-foreground mt-1 mb-4">
-            A server admin made these keys for the whole server. They can read this project too.
+            A server admin made these keys for the whole server. They work in this project too.
           </p>
           <Card>
             <CardContent className="pt-6">
