@@ -39,12 +39,12 @@ const API_DOCS_URL = 'https://connect.addaxai.com/api/';
 const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string; warning?: string }[] = [
   {
     scope: 'cameras:read',
-    label: 'Cameras',
+    label: 'Read camera details',
     detail: 'Read the cameras with their status, battery, SD card, SIM expiry, tags and custom fields.',
   },
   {
     scope: 'locations:read',
-    label: 'Camera locations',
+    label: 'Read camera locations',
     detail: 'Also read where each camera stands, with the site name and the coordinates.',
     needs: 'cameras:read',
   },
@@ -301,7 +301,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
                   <TableRow key={key.id}>
                     <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
                     <TableCell className="font-mono text-xs whitespace-nowrap">aac_…{key.key_hint}</TableCell>
-                    <TableCell className="whitespace-nowrap">{permissionNames(key.scopes)}</TableCell>
+                    <TableCell>{permissionNames(key.scopes)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
                       <Clip text={key.created_by ?? '—'} />
                     </TableCell>
@@ -352,7 +352,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
                   {serverKeys.map((key, index) => (
                     <TableRow key={index}>
                       <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
-                      <TableCell className="whitespace-nowrap">{permissionNames(key.scopes)}</TableCell>
+                      <TableCell>{permissionNames(key.scopes)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                         {formatDate(key.expires_at, 'Never')}
                       </TableCell>

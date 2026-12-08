@@ -13,7 +13,7 @@ You need to be a project admin.
 5. Choose when the key expires.
 6. Click Create key and copy the key. It is not shown again.
 
-There are three permissions. Cameras gives the status, battery, SD card, SIM expiry date, tags and custom fields of every camera in the project. Custom fields hold whatever your project keeps there, often the number of the SIM card. Camera locations adds where each camera stands, with the site name and the coordinates. Add cameras lets the other platform register new cameras in the project, so nobody has to import them by hand. It can't change or remove a camera.
+There are three permissions. Read camera details gives the status, battery, SD card, SIM expiry date, tags and custom fields of every camera in the project. Custom fields hold whatever your project keeps there, often the number of the SIM card. Read camera locations adds where each camera stands, with the site name and the coordinates. Add cameras lets the other platform register new cameras in the project, so nobody has to import them by hand. It can't change or remove a camera.
 
 A key stops working on the day it expires. Two weeks before, a line shows up under Needs attention. To replace a key, make a new one, put it in the other platform and then revoke the old one.
 
@@ -54,7 +54,7 @@ curl -H "Authorization: Bearer aac_your_key" \
 }
 ```
 
-`site` and `gps` are only filled for a key with the Camera locations permission. Times are the camera's own clock, in the timezone of the server. Retired cameras are not in the list. With a server key, add `?project_id=4` to get one project.
+`site` and `gps` are only filled for a key with the Read camera locations permission. Times are the camera's own clock, in the timezone of the server. Retired cameras are not in the list. With a server key, add `?project_id=4` to get one project.
 
 ### Add cameras
 
