@@ -1306,6 +1306,18 @@ that breaks a reader goes in `/api/v2`. So before adding an endpoint:
   `ApiKeys.tsx`. Name it `thing:read`, and keep the list short: a scope
   nobody can explain in one line is too fine.
 
+One scope writes: `cameras:add`, for `POST /api/v1/cameras`. It adds
+cameras by the rules of the form and the CSV import, through the same two
+helpers (`camera_in_service` and `new_camera` in `routers/cameras.py`),
+and it never changes, moves or removes a camera. That limit is the point:
+Connect stays the owner of the camera list, and another platform cannot
+get into an argument with it about what a camera is. A camera that is in
+the project already answers `exists` and is left as it was, so a caller
+can send its whole list again. Each camera is inserted in a savepoint of
+its own, so two calls at the same moment cannot break each other. A
+request to update or remove cameras with a key is a new decision, not a
+small extension of this one.
+
 Not built on purpose: a rate limit per key (nginx limits every address on
 `/api/`, and a key cannot be guessed), editing a key (revoke it and make a
 new one), and an audit table (create and revoke are log lines).

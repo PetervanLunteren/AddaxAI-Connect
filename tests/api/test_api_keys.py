@@ -18,7 +18,7 @@ from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from auth.api_keys import (  # noqa: E402
-    ACTIVE, CAMERAS_READ, EXPIRED, EXPIRING, EXPIRING_DAYS, KEY_PREFIX, LOCATIONS_READ,
+    ACTIVE, CAMERAS_ADD, CAMERAS_READ, EXPIRED, EXPIRING, EXPIRING_DAYS, KEY_PREFIX, LOCATIONS_READ,
     hash_key, key_status, new_key, require_scope, scopes_error,
 )
 from auth.users import get_jwt_strategy  # noqa: E402
@@ -58,6 +58,8 @@ def test_key_status_at_its_limits(expires_in, status):
 def test_scopes_that_can_be_saved():
     assert scopes_error([CAMERAS_READ]) is None
     assert scopes_error([CAMERAS_READ, LOCATIONS_READ]) is None
+    # Adding cameras stands alone: a key can add without reading.
+    assert scopes_error([CAMERAS_ADD]) is None
 
 
 def test_scopes_that_cannot_be_saved():
@@ -126,6 +128,7 @@ def test_the_reference_lists_only_the_public_routes():
     assert client.get("/api/v1/docs").status_code == 200
     schema = client.get("/api/v1/openapi.json").json()
     assert set(schema["paths"]) == {"/cameras"}
+    assert set(schema["paths"]["/cameras"]) == {"get", "post"}
     # The address a reader calls is under /api/v1, and the key is in the schema.
     assert schema["servers"] == [{"url": "/api/v1"}]
     assert "HTTPBearer" in schema["components"]["securitySchemes"]

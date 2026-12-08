@@ -11,18 +11,24 @@ This is a promise to other people's code. A field can be added. A field
 that is out is never renamed, removed or given another meaning. A change
 that breaks a reader goes in /api/v2.
 """
-from typing import Dict, List, Optional
+from datetime import date
+from typing import Annotated, Dict, List, Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.version import __version__
 from shared.database import get_async_session
+from shared.logger import get_logger
 from shared.models import ApiKey, Camera, Project
-from auth.api_keys import CAMERAS_READ, LOCATIONS_READ, require_scope
-from routers.cameras import camera_responses
+from auth.api_keys import CAMERAS_ADD, CAMERAS_READ, LOCATIONS_READ, require_scope
+from routers.cameras import camera_in_service, camera_responses, device_id_in_use_detail, new_camera
+from utils.tags import tag_length_error
+
+logger = get_logger("api.v1")
 
 v1_app = FastAPI(
     title="AddaxAI Connect API",
@@ -81,6 +87,20 @@ class CameraList(BaseModel):
     cameras: List[CameraOut]
 
 
+def project_for(key: ApiKey, asked: Optional[int]) -> Optional[int]:
+    """The project a request is about. A project key works in its own project
+    and nowhere else. A server key (no project) works in the one that is
+    asked for, or in all of them when none is (None)."""
+    if key.project_id is None:
+        return asked
+    if asked not in (None, key.project_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This API key cannot be used for that project",
+        )
+    return key.project_id
+
+
 @v1_app.get("/cameras", response_model=CameraList, summary="List cameras")
 async def list_cameras(
     project_id: Optional[int] = Query(None, description="Only the cameras of this project"),
@@ -93,14 +113,7 @@ async def list_cameras(
 
     `site` and `gps` need the permission `locations:read`.
     """
-    # A project key reads its own project, a server key (no project) reads all.
-    if key.project_id is not None:
-        if project_id not in (None, key.project_id):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="This API key cannot read that project",
-            )
-        project_id = key.project_id
+    project_id = project_for(key, project_id)
 
     query = (
         select(Camera, Project.name)
@@ -141,3 +154,103 @@ async def list_cameras(
         )
         for (camera, project_name), row in zip(found, rows)
     ])
+
+
+# --- Adding cameras ---
+
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+MAX_CAMERAS_PER_CALL = 500
+
+
+class NewCamera(BaseModel):
+    # What the camera reports with. 50 is the width of the column.
+    camera_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    sim_expiry_date: Optional[date] = None
+    tags: List[ShortText] = Field(default_factory=list, max_length=20)
+    custom_fields: Dict[ShortText, Annotated[str, StringConstraints(max_length=500)]] = Field(
+        default_factory=dict, max_length=50)
+
+
+class AddCameras(BaseModel):
+    project_id: Optional[int] = Field(None, description="Needed with a server key. A project key adds to its own project.")
+    cameras: List[NewCamera] = Field(min_length=1, max_length=MAX_CAMERAS_PER_CALL)
+
+
+class AddResult(BaseModel):
+    camera_id: str
+    # added: the camera is new in the project. exists: it was there already
+    # and is left as it was. refused: it is not added, see reason.
+    result: Literal["added", "exists", "refused"]
+    id: Optional[int] = None  # of the camera in this project, when added or exists
+    reason: Optional[str] = None
+
+
+class AddCamerasResponse(BaseModel):
+    project: ProjectRef
+    results: List[AddResult]
+
+
+@v1_app.post("/cameras", response_model=AddCamerasResponse, summary="Add cameras")
+async def add_cameras(
+    body: AddCameras,
+    key: ApiKey = Depends(require_scope(CAMERAS_ADD)),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """
+    Add cameras to a project, so it accepts their photos. One result per
+    camera, in the order they were sent.
+
+    A camera that is in the project already is left as it was and answered
+    with `exists`, so the same list can be sent again. Nothing here changes,
+    moves or removes a camera.
+    """
+    project_id = project_for(key, body.project_id)
+    if project_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A server key needs a project_id to add cameras to",
+        )
+    project = await db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    results: List[AddResult] = []
+    for new in body.cameras:
+        if error := tag_length_error(new.tags):
+            results.append(AddResult(camera_id=new.camera_id, result="refused", reason=error))
+            continue
+
+        existing = await camera_in_service(db, new.camera_id)
+        if existing is None:
+            camera = new_camera(
+                project_id, new.camera_id, custom_fields=new.custom_fields,
+                tags=new.tags, sim_expiry_date=new.sim_expiry_date,
+            )
+            try:
+                # A savepoint per camera. When another request adds the same
+                # id at the same moment, the unique index refuses this one
+                # and only this row is undone.
+                async with db.begin_nested():
+                    db.add(camera)
+                results.append(AddResult(camera_id=new.camera_id, result="added", id=camera.id))
+                continue
+            except IntegrityError:
+                existing = await camera_in_service(db, new.camera_id)
+                if existing is None:
+                    raise
+
+        if existing.project_id == project_id:
+            results.append(AddResult(camera_id=new.camera_id, result="exists", id=existing.id))
+        else:
+            # No user, so the sentence does not name the other project.
+            results.append(AddResult(
+                camera_id=new.camera_id, result="refused",
+                reason=await device_id_in_use_detail(db, existing, None, project_id),
+            ))
+
+    await db.commit()
+    logger.info(
+        "Cameras added with an API key", api_key_id=key.id, project_id=project_id,
+        added=sum(1 for r in results if r.result == "added"), sent=len(results),
+    )
+    return AddCamerasResponse(project=ProjectRef(id=project.id, name=project.name), results=results)

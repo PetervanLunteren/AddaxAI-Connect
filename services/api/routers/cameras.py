@@ -995,6 +995,38 @@ async def get_camera_health_history(
     )
 
 
+async def camera_in_service(db: AsyncSession, device_id: str) -> Optional[Camera]:
+    """The camera in service that reports with this id, if there is one. A
+    retired camera does not count, that is how a device moves to another
+    project."""
+    result = await db.execute(
+        select(Camera).where(Camera.device_id == device_id, Camera.retired_at.is_(None))
+    )
+    return result.scalar_one_or_none()
+
+
+def new_camera(
+    project_id: int,
+    device_id: str,
+    notes: str = '',
+    custom_fields: Optional[dict] = None,
+    tags: Optional[List[str]] = None,
+    sim_expiry_date: Optional[date] = None,
+) -> Camera:
+    """A camera as it starts in a project. The one place that builds the row,
+    for the form, the CSV import and the public API (v1.py)."""
+    return Camera(
+        device_id=device_id,
+        notes=notes,
+        custom_fields=custom_fields or {},
+        tags=normalize_tags(tags),
+        project_id=project_id,
+        status='inventory',
+        config={},
+        sim_expiry_date=sim_expiry_date,
+    )
+
+
 async def device_id_in_use_detail(
     db: AsyncSession, existing: Camera, user: Optional[User], project_id: int,
 ) -> str:
@@ -1054,13 +1086,7 @@ async def create_camera(
             detail=f"Project admin access required for project {request.project_id}",
         )
 
-    # Check if device ID already exists on a camera in service. A retired
-    # camera does not block, that is how a device moves to another project.
-    result = await db.execute(
-        select(Camera).where(Camera.device_id == request.device_id, Camera.retired_at.is_(None))
-    )
-    existing_camera = result.scalar_one_or_none()
-
+    existing_camera = await camera_in_service(db, request.device_id)
     if existing_camera:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -1082,16 +1108,9 @@ async def create_camera(
     if error := tag_length_error(request.tags):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
 
-    # Create camera
-    camera = Camera(
-        device_id=request.device_id,
-        notes=request.notes or '',
-        custom_fields=request.custom_fields or {},
-        tags=normalize_tags(request.tags) if request.tags else [],
-        project_id=request.project_id,
-        status='inventory',
-        config={},
-        sim_expiry_date=request.sim_expiry_date,
+    camera = new_camera(
+        request.project_id, request.device_id, request.notes or '',
+        request.custom_fields, request.tags, request.sim_expiry_date,
     )
 
     db.add(camera)
@@ -1413,12 +1432,7 @@ async def import_cameras_csv(
             failed_count += 1
             continue
 
-        # Check if device ID already exists on a camera in service
-        result = await db.execute(
-            select(Camera).where(Camera.device_id == device_id, Camera.retired_at.is_(None))
-        )
-        existing_camera = result.scalar_one_or_none()
-
+        existing_camera = await camera_in_service(db, device_id)
         if existing_camera:
             results.append(CameraImportRow(
                 row_number=idx,
@@ -1460,15 +1474,7 @@ async def import_cameras_csv(
 
         # Create camera
         try:
-            camera = Camera(
-                device_id=device_id,
-                notes=notes,
-                custom_fields=custom_fields if custom_fields else {},
-                project_id=project_id,
-                status='inventory',
-                config={},
-                sim_expiry_date=sim_expiry_date,
-            )
+            camera = new_camera(project_id, device_id, notes, custom_fields, sim_expiry_date=sim_expiry_date)
 
             db.add(camera)
             await db.flush()  # Flush to get the ID

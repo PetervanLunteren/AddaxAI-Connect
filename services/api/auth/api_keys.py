@@ -36,7 +36,10 @@ KEY_PREFIX = "aac_"
 # (services/frontend/src/components/ApiKeys.tsx).
 CAMERAS_READ = "cameras:read"
 LOCATIONS_READ = "locations:read"
-SCOPES = {CAMERAS_READ, LOCATIONS_READ}
+# The one scope that writes. It adds cameras and nothing else: a key never
+# changes, moves or removes one, so Connect stays the owner of the list.
+CAMERAS_ADD = "cameras:add"
+SCOPES = {CAMERAS_READ, LOCATIONS_READ, CAMERAS_ADD}
 
 # A key that ends within this many days is "expiring": the page and Needs
 # attention warn about it.
