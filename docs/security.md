@@ -12,6 +12,10 @@ Every user can add [two-factor login](two-factor.md): a code from an authenticat
 
 Over FTPS. A camera must log in over an encrypted connection, a login without encryption is refused. The certificate comes from Let's Encrypt and renews itself. Whether the photo itself is encrypted as well depends on the camera.
 
+## Can other systems read my data?
+
+Only with an [API key](api.md) that an admin made in the app. A key reads camera details, and their locations only when the admin allows that. It can't read photos and it can't change anything. A key belongs to one project, or to the whole server when a server admin made it. The server stores only a hash of the key, so nobody can read it back. Every key can have an end date and can be revoked at any moment.
+
 ## What can be reached from the internet?
 
 The website (ports 80 and 443, where 80 only redirects to the encrypted 443), the camera uploads (port 21 and the range 40000 to 50000), and server access over SSH (port 22). A firewall blocks everything else. The database, the message queue and the photo storage are not reachable from the internet. SSH only accepts keys, no passwords. After five failed SSH logins an address is blocked for an hour. The app pages only run the app's own scripts, so a script injected from somewhere else does not run.

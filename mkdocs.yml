@@ -68,6 +68,7 @@ nav:
   - Integrations:
     - EarthRanger: integrations/earthranger.md
     - Sensing Clues: integrations/sensingclues.md
+    - API keys: api.md
   - Running your server:
     - Operations and monitoring: operations.md
     - Update guide: update-guide.md
