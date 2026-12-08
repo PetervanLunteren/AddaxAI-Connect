@@ -115,6 +115,14 @@ def test_the_public_api_asks_for_a_key():
     assert client.get("/api/v1/cameras", headers={"Authorization": "Bearer eyJhbGciOi"}).status_code == 401
 
 
+def test_a_slash_too_many_is_not_redirected():
+    """Behind nginx a redirect would point at http, and a client that follows
+    it could send its key unencrypted. So a wrong path is a 404."""
+    client, _ = mounted()
+    answer = client.get("/api/v1/cameras/", follow_redirects=False)
+    assert answer.status_code == 404
+
+
 def test_the_parent_middleware_wraps_the_public_api():
     """The request log and the database session of main.py are middleware of
     the parent. They must see a request to the mounted app too."""

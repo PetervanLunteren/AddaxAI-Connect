@@ -78,6 +78,14 @@ async def test_a_server_key_reads_every_project(session):
     assert [c.camera_id for c in await cameras(session, key(), project_id=texel)] == ["T1"]
 
 
+async def test_a_project_that_does_not_exist_is_not_an_empty_one(session):
+    """A typo in project_id must not look like a project without cameras."""
+    make_camera("G1", make_project("Griend"))
+    with pytest.raises(HTTPException) as refused:
+        await cameras(session, key(), project_id=9999)
+    assert refused.value.status_code == 404
+
+
 async def test_the_place_needs_the_location_permission(session):
     project = make_project()
     _, site = placed_camera("CAM", project)

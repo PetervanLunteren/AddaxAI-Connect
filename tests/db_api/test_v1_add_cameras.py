@@ -86,13 +86,6 @@ async def test_a_retired_camera_does_not_block(session):
     assert outcome(await add(session, key(texel), "MOVED")) == [("MOVED", "added")]
 
 
-async def test_a_long_tag_refuses_that_camera_only(session):
-    project = make_project()
-    results = await add(session, key(project), "A", tags=["x" * 51])
-    assert outcome(results) == [("A", "refused")]
-    assert outcome(await add(session, key(project), "B")) == [("B", "added")]
-
-
 async def test_two_requests_at_once(session, monkeypatch):
     """Both look, both see no camera, both insert. The unique index refuses
     the second, and it answers as if it had looked a moment later."""
@@ -143,8 +136,17 @@ async def test_a_server_key_names_the_project(session):
     [{"camera_id": "A", "custom_fields": {str(i): "v" for i in range(51)}}],
     [{"camera_id": "A", "custom_fields": {"k": "v" * 501}}],
     [{"camera_id": "A", "sim_expiry_date": "next year"}],
+    [{"camera_id": "A", "tags": ["x" * 51]}],  # the limit of the tag field in the app
+    [{"camera_id": "A", "custom_fields": {"Serial": 12345}}],  # a value is text
+    [{"camera_id": "A", "notes": "not a field of the API"}],
+    [{"camera_id": "A", "sim_expiry": "2027-03-01"}],  # a misspelled field is refused, not dropped
     [{"camera_id": str(i)} for i in range(501)],
 ])
 async def test_what_a_call_may_hold(cameras):
     with pytest.raises(ValidationError):
         AddCameras(cameras=cameras)
+
+
+async def test_an_unknown_field_next_to_the_cameras_is_refused():
+    with pytest.raises(ValidationError):
+        AddCameras(cameras=[{"camera_id": "A"}], project=1)

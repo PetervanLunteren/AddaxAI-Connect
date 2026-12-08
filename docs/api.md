@@ -76,7 +76,7 @@ curl -X POST https://your-server.example/api/v1/cameras \
 }
 ```
 
-Every camera gets its own result. `added` means the camera is new in the project. `exists` means it was there already and is left as it was, so you can send the same list again. `refused` comes with a reason, for example a camera ID that is in use in another project. Only `camera_id` is needed, and a call holds at most 500 cameras. With a server key, send the `project_id` along in the body.
+Every camera gets its own result. `added` means the camera is new in the project. `exists` means it was there already and is left as it was, so you can send the same list again. `refused` comes with a reason, for example a camera ID that is in use in another project. Only `camera_id` is needed, and a call holds at most 500 cameras. Custom field values are text, so send a number in quotes. With a server key, send the `project_id` along in the body.
 
 ### Fields and errors
 
