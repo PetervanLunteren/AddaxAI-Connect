@@ -4,6 +4,9 @@
 # Increased from 100r/m to 600r/m (10 requests per second) for better user experience with concurrent thumbnail loading
 limit_req_zone $binary_remote_addr zone=api_limit:10m rate=600r/m;
 limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;
+# Over a limit is 429 "too many requests", not nginx's default 503: a client
+# of the public API waits on a 429, and reads a 503 as a broken server.
+limit_req_status 429;
 
 # Upstream for FastAPI backend
 upstream api_backend {
