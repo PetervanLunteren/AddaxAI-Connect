@@ -10,6 +10,7 @@ use_test_database() must run before anything imports shared.database: it
 points DATABASE_URL at the throwaway database, and refuses any other, because
 every test empties the tables.
 """
+import hashlib
 import inspect
 import math
 import os
@@ -142,6 +143,21 @@ def set_health(camera_id: int, battery: Optional[float] = None, sd: Optional[flo
     report = {"battery_percentage": battery, "sd_utilization_percentage": sd}
     execute("UPDATE cameras SET config = CAST(:c AS json) WHERE id = :i",
             c=json.dumps({"last_health_report": report}), i=camera_id)
+
+
+def make_api_key(project_id: Optional[int], key: str = "aac_test", scopes: tuple = ("cameras:read",),
+                 expires_in_days: Optional[float] = None) -> int:
+    """An API key of a project, or of the server when project_id is None,
+    stored as the API stores it: a SHA-256 of `key`."""
+    return execute(
+        """INSERT INTO api_keys (project_id, name, key_hash, key_hint, scopes, expires_at)
+           VALUES (:p, :n, :h, :hint, CAST(:s AS json),
+                   CASE WHEN CAST(:d AS float) IS NULL THEN NULL
+                        ELSE now() + make_interval(secs => CAST(:d AS float) * 86400) END)
+           RETURNING id""",
+        p=project_id, n=key, h=hashlib.sha256(key.encode()).hexdigest(), hint=key[-4:],
+        s=json.dumps(list(scopes)), d=expires_in_days,
+    )
 
 
 def make_rejection(camera_id: Optional[int], project_id: Optional[int], days_ago: float = 0) -> int:

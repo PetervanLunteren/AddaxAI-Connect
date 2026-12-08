@@ -44,9 +44,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.classification_models import SPECIESNET, get_model
 from shared.deployment_queries import SHORT_TRIP_SQL
 from shared.models import (
-    Camera, CameraServiceTask, Project, ProjectIntegration, ProjectMembership, Rejection,
+    ApiKey, Camera, CameraServiceTask, Project, ProjectIntegration, ProjectMembership, Rejection,
     TelegramConfig, TodoDismissal, User,
 )
+from auth.api_keys import ACTIVE, key_status
 from routers.cameras import camera_responses
 from routers.health import collect_services_health
 from utils.latest_release import newer_release
@@ -122,6 +123,18 @@ def _item(kind: str, keys, **extra) -> Optional[TodoItem]:
     return TodoItem(kind=kind, count=len(keys), keys=keys, **extra) if keys else None
 
 
+async def _ending_keys(db: AsyncSession, project_ids: Optional[List[int]]) -> List:
+    """The API keys that end soon or have ended, of these projects, or of the
+    server when project_ids is None. An ended key stays until it is revoked:
+    that is when the platform that used it stopped working."""
+    scope = ApiKey.project_id.is_(None) if project_ids is None else ApiKey.project_id.in_(project_ids)
+    keys = (await db.execute(
+        select(ApiKey.id, ApiKey.project_id, ApiKey.expires_at).where(scope).order_by(ApiKey.id)
+    )).all()
+    now = datetime.now(timezone.utc)
+    return [k for k in keys if key_status(k.expires_at, now) != ACTIVE]
+
+
 Lines = Dict[Optional[int], Tuple[str, List[TodoItem]]]  # project id (None: server) -> (name, items)
 
 
@@ -179,7 +192,9 @@ async def _lines(user: User, db: AsyncSession) -> Lines:
     # Admin lines: what only a project admin can fix.
     suspicious: List = []
     failing: List = []
+    ending_keys: List = []
     if admin_ids:
+        ending_keys = await _ending_keys(db, admin_ids)
         suspicious = (await db.execute(text(SUSPICIOUS_MOVES_SQL), {"project_ids": admin_ids})).all()
         failing = (await db.execute(
             select(ProjectIntegration.project_id, ProjectIntegration.kind)
@@ -198,6 +213,7 @@ async def _lines(user: User, db: AsyncSession) -> Lines:
         for row in failing:
             if row.project_id == pid:
                 add(pid, _item('integration_error', [row.kind], target=row.kind))
+        add(pid, _item('api_keys_expiring', [k.id for k in ending_keys if k.project_id == pid]))
         # SpeciesNet ignores the species list, so only a fixed-class model
         # asks for one.
         if get_model(project.classification_model).kind != SPECIESNET and not project.included_species:
@@ -234,6 +250,7 @@ async def _server_items(user: User, db: AsyncSession) -> List[TodoItem]:
         None if telegram else _item('telegram_not_set_up', ['telegram']),
         # The tag is the key, so a dismissed line turns loud at the next release.
         _item('update_available', [release] if release else []),
+        _item('api_keys_expiring', [k.id for k in await _ending_keys(db, None)]),
     ]
     return [item for item in server if item is not None]
 

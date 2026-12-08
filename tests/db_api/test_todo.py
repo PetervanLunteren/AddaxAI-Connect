@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from deployment_db import (
-    HOME, at, execute, rows, make_camera, make_deployment, make_image, make_member, make_project,
+    HOME, at, execute, rows, make_api_key, make_camera, make_deployment, make_image, make_member, make_project,
     make_rejection, make_site, make_task, make_user, set_health,
 )
 from utils.todo import todo_for
@@ -413,3 +413,30 @@ async def test_unknown_files_turn_loud_with_a_new_file(session):
     make_rejection(None, None)
     [line] = await items_of(session, admin)
     assert (line.count, line.quiet, line.new) == (2, False, 1)
+
+
+# API keys
+
+
+async def test_api_keys_that_end_soon_or_have_ended(session):
+    """A key that ended stays in the line until it is revoked: that is when
+    the platform that used it stopped working."""
+    griend, texel = make_project("Griend"), make_project("Texel")
+    make_api_key(griend, "aac_fine", expires_in_days=15)
+    make_api_key(griend, "aac_for_ever")
+    make_api_key(griend, "aac_soon", expires_in_days=13)
+    make_api_key(griend, "aac_ended", expires_in_days=-30)
+    make_api_key(texel, "aac_texel", expires_in_days=1)
+    make_api_key(None, "aac_server", expires_in_days=1)
+
+    admin = member(griend, "project-admin")
+    assert await lines(session, admin, griend) == {"api_keys_expiring": 2}
+    # The server's keys are the server admin's.
+    assert await lines(session, admin) == {}
+    assert await lines(session, server_admin()) == {"api_keys_expiring": 1}
+
+
+async def test_api_keys_are_not_a_viewers_business(session):
+    project = make_project()
+    make_api_key(project, "aac_soon", expires_in_days=1)
+    assert await lines(session, member(project), project) == {}

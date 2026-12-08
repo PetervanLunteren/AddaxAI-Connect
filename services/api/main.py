@@ -16,7 +16,8 @@ from shared.logger import get_logger
 from shared.storage import StorageObjectNotFound
 from auth.routes import get_auth_router
 from routers import admin, classification_models, logs, cameras, site_groups, camera_reference_images, service, images, image_admin, statistics, projects, devtools, ingestion_monitoring, project_images, project_taxonomy, project_documents, notifications, reminders, camera_alert_rules, detection_alert_rules, scheduled_reports, theft_watch_rules, users, export, species, bulk_upload, sites, deployments, live_feed, integrations
-from routers import health as health_router, todo as todo_router
+from routers import health as health_router, todo as todo_router, api_keys
+from v1 import v1_app
 from middleware.logging import RequestLoggingMiddleware
 
 # Enable PIL to load truncated images from camera traps
@@ -199,3 +200,9 @@ app.include_router(integrations.router)
 app.include_router(live_feed.router)
 app.include_router(health_router.router)
 app.include_router(todo_router.router)
+app.include_router(api_keys.project_router)
+app.include_router(api_keys.server_router)
+
+# The public API, for other platforms with an API key. An app of its own, so
+# its reference (/api/v1/docs) lists only its routes. See v1.py.
+app.mount("/api/v1", v1_app)

@@ -242,6 +242,7 @@ addaxai-connect/
 │   │
 │   ├── api/                           # FastAPI backend
 │   │   ├── main.py                    # Entry point (FastAPI app, middleware, route registration)
+│   │   ├── v1.py                      # The public API for other platforms (/api/v1), an app of its own
 │   │   ├── alembic/                   # Database migrations
 │   │   │   └── versions/              # Migration files (chronological)
 │   │   ├── alembic.ini
@@ -253,6 +254,7 @@ addaxai-connect/
 │   │   │   ├── invitations.py         # create_invitation, the one place a pending invitation is made
 │   │   │   ├── two_factor.py          # Two-factor login rules: secret, codes, recovery codes, tokens, login outcome
 │   │   │   ├── two_factor_routes.py   # Two-factor routes: code step, setup, enable, disable, admin reset
+│   │   │   ├── api_keys.py            # API keys: what a key is, its scopes, and the check at the door of /api/v1
 │   │   │   ├── rate_limit.py          # Login throttle per address, wrong two-factor codes per account
 │   │   │   ├── stamps.py              # Whole-second stamps that login tokens are compared against
 │   │   │   ├── permissions.py         # Role checks
@@ -264,6 +266,7 @@ addaxai-connect/
 │   │   │   └── logging.py             # Request logging and correlation IDs
 │   │   ├── routers/                   # API route handlers
 │   │   │   ├── admin.py               # Server admin endpoints
+│   │   │   ├── api_keys.py            # The API keys pages: make, list and revoke keys, per project and for the server
 │   │   │   ├── cameras.py             # Camera CRUD
 │   │   │   ├── site_groups.py         # Merged sites (site groups) for the independence interval
 │   │   │   ├── camera_reference_images.py # Reference images per camera
@@ -1247,6 +1250,73 @@ What they share:
   pilot, point it at `https://test-api-wildlifenl.uu.nl` in host_vars.
 - No default rule is seeded on connect, unlike Sensing Clues: what goes to
   an open data platform is picked on purpose.
+
+## API keys and the public API
+
+The integrations above send data out. This is the other way: another
+platform reads from Connect with an API key. The user documentation is
+`docs/api.md`.
+
+Two rules keep keys apart from people, and neither has an exception:
+
+- **A key works only on `/api/v1`, and `/api/v1` accepts nothing but a
+  key.** A key starts with `aac_` and is not a JWT, so every route of the
+  web app refuses it without knowing about keys. No route accepts both.
+- **A key cannot manage keys.** The routes of the API keys pages
+  (`routers/api_keys.py`) take a logged-in admin.
+
+Where things are:
+
+- **What a key is**: `auth/api_keys.py`. The scopes (`SCOPES`), making and
+  hashing a key, `key_status` (active, expiring, expired) and the check at
+  the door (`authenticate`, with `api_key` and `require_scope` as the
+  dependencies around it). `key_status` is the one rule for the page, for
+  Needs attention and for the door.
+- **The table**: `api_keys`. A key belongs to a project, or to the whole
+  server when `project_id` is NULL, and never to a person: it keeps
+  working when the admin who made it leaves. Only a SHA-256 of the key is
+  kept, which is enough for 32 random bytes (the same reasoning as the
+  recovery codes). Revoking deletes the row; the log line is what is left.
+- **The pages**: `routers/api_keys.py`, two routers on the same three
+  functions. A project admin also gets the server keys, in a short form
+  without who made them or when they were used.
+- **The public API**: `v1.py`, a FastAPI app of its own that `main.py`
+  mounts on `/api/v1`. Its reference at `/api/v1/docs` lists only its own
+  routes, and `/api/docs` does not list them. The middleware of the main
+  app (request log, database session) wraps it; its exception handlers
+  and dependency overrides do not.
+- **The browser**: `components/ApiKeys.tsx` is the body of both pages. It
+  has the words for each scope.
+
+The camera list is built from `camera_responses` (`routers/cameras.py`),
+the rows of the Cameras page, so another platform sees the health people
+see. A project key filters on its project, a server key does not filter.
+`site` and `gps` are only filled for a key with `locations:read`.
+
+**`/api/v1` is a promise to other people's code.** A field can be added.
+A field that is out is never renamed, removed or given another meaning,
+and a list that is complete today does not get pages tomorrow. A change
+that breaks a reader goes in `/api/v2`. So before adding an endpoint:
+
+- Give it its own response model in `v1.py`, never a model of the web app.
+  Those change with the pages.
+- An endpoint that can grow large (detections, images) gets a cursor from
+  its first day.
+- A new scope is one name in `SCOPES` and one entry in `PERMISSIONS` in
+  `ApiKeys.tsx`. Name it `thing:read`, and keep the list short: a scope
+  nobody can explain in one line is too fine.
+
+Not built on purpose: a rate limit per key (nginx limits every address on
+`/api/`, and a key cannot be guessed), editing a key (revoke it and make a
+new one), and an audit table (create and revoke are log lines).
+
+`scripts/restore.sh` deletes the keys on a dev server, as it does with the
+integration rows: a key that a platform holds for production would open
+the restored copy too.
+
+The request log cannot say which key asked, because the route runs in
+another task than the middleware. `authenticate` writes its own line,
+"API key used", with the key id and the same `request_id`.
 
 ## Photos without a site
 

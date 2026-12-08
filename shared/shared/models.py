@@ -1204,3 +1204,27 @@ class ProjectIntegration(Base):
     events_sent = Column(Integer, nullable=False, server_default="0")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), nullable=True)
+
+
+class ApiKey(Base):
+    """
+    A key another platform reads the public API with (/api/v1, see
+    services/api/auth/api_keys.py). It belongs to a project, or to the whole
+    server when project_id is NULL, and never to a person: it keeps working
+    when the admin who made it leaves. Only a SHA-256 of the key is kept, so
+    a copy of the database lets nobody in. key_hint is its last four
+    characters, to tell keys apart on the page. Revoking a key deletes its
+    row.
+    """
+    __tablename__ = "api_keys"
+
+    id = Column(Integer, primary_key=True)
+    project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=True, index=True)
+    name = Column(String(100), nullable=False)
+    key_hash = Column(String(64), nullable=False, unique=True)
+    key_hint = Column(String(4), nullable=False)
+    scopes = Column(JSON, nullable=False)  # list of auth.api_keys.SCOPES
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=True)  # NULL: no expiry
+    last_used_at = Column(DateTime(timezone=True), nullable=True)

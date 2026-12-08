@@ -188,6 +188,11 @@ if [ "$ENVIRONMENT" = "development" ]; then
   log "Dev server: clearing restored integration rows (EarthRanger keys, Sensing Clues accounts, WildlifeNL logins) so dev cannot post to real destinations"
   docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
     -c 'DELETE FROM project_integrations;' > /dev/null
+  # API keys. A key that another platform holds for the source server would
+  # open the copy of that server's data here too.
+  log "Dev server: clearing restored API keys so a key of the source server does not work here"
+  docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
+    -c 'DELETE FROM api_keys;' > /dev/null
   # Two-factor login. The authenticator secrets are encrypted with a key
   # derived from the source server's JWT_SECRET, so no code would ever be
   # accepted here, and a project that requires two-factor would force every
