@@ -89,7 +89,7 @@ export const AccountMenu: React.FC = () => {
     },
     {
       icon: KeyRound,
-      label: 'API keys',
+      label: 'Server API keys',
       onClick: () => handleNavigate('/server/api-keys'),
     },
   ];

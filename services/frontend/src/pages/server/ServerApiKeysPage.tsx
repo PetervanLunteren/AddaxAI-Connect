@@ -14,8 +14,8 @@ export const ServerApiKeysPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title="API keys"
-      description="Let another platform read every project on this server. A key for one project is made in that project."
+      title="Server API keys"
+      description="These keys work in every project on this server. A key for one project is made in that project, under Integrations."
       action={
         <Button size="sm" onClick={() => setCreateOpen(true)} className="self-start whitespace-nowrap">
           <Plus className="h-4 w-4 mr-2" />

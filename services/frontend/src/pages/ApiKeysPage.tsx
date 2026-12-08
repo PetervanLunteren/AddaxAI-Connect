@@ -19,7 +19,7 @@ export const ApiKeysPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold mb-0">API keys</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Let another platform read this project. Each key has its own permissions and end date.
+            These keys work in this project only. Each key has its own permissions and end date.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)} className="self-start whitespace-nowrap">

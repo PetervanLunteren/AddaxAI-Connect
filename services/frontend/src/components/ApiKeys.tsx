@@ -14,8 +14,9 @@ import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { apiKeyKeys, apiKeysApi } from '../api/apiKeys';
+import { apiErrorMessage } from '../api/client';
 import type { ApiKeyCreateRequest } from '../api/apiKeys';
-import type { ApiKey, ApiKeyCreated, ApiKeyStatus } from '../api/types';
+import type { ApiKey, ApiKeyCreated, ApiKeyStatus, ServerApiKey } from '../api/types';
 import { formatDate, formatRelative } from '../utils/datetime';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
@@ -36,7 +37,7 @@ const API_DOCS_URL = 'https://connect.addaxai.com/api/';
 
 // The permissions a key can have, in the order of the dialog. The server
 // knows the same names (SCOPES in auth/api_keys.py) and refuses any other.
-const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string; warning?: string }[] = [
+const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string }[] = [
   {
     scope: 'cameras:read',
     label: 'Read camera details',
@@ -52,12 +53,19 @@ const PERMISSIONS: { scope: string; label: string; detail: string; needs?: strin
     scope: 'cameras:add',
     label: 'Add cameras',
     detail: 'Register new cameras. The key cannot change or remove a camera.',
-    warning: 'Whoever holds this key decides where the photos of the cameras it adds go.',
   },
 ];
 
-const permissionNames = (scopes: string[]): string =>
-  PERMISSIONS.filter((p) => scopes.includes(p.scope)).map((p) => p.label).join(', ');
+// What a key may do is the point of the table, so it is shown in full, one
+// permission per line. Cutting it off would hide it, and a hover text does
+// not exist on a touch screen.
+const PermissionList: React.FC<{ scopes: string[] }> = ({ scopes }) => (
+  <ul className="space-y-0.5">
+    {PERMISSIONS.filter((p) => scopes.includes(p.scope)).map((p) => (
+      <li key={p.scope} className="whitespace-nowrap">{p.label}</li>
+    ))}
+  </ul>
+);
 
 const EXPIRY_OPTIONS = [
   { days: '30', label: '30 days' },
@@ -79,7 +87,64 @@ const KeyStatus: React.FC<{ status: ApiKeyStatus }> = ({ status }) => {
   return <>Active</>;
 };
 
-const errorDetail = (error: any): string => error?.response?.data?.detail || 'Unknown error';
+const DATE_CELL = 'text-sm text-muted-foreground whitespace-nowrap';
+
+/** The table of keys. With `onRevoke` these are keys the viewer manages, and
+ *  the table also says who made each one and when it was used. Without it,
+ *  they are the server keys a project admin may only know about. */
+const KeyTable: React.FC<{ keys: (ApiKey | ServerApiKey)[]; onRevoke?: (key: ApiKey) => void }> = ({
+  keys, onRevoke,
+}) => (
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Name</TableHead>
+        <TableHead>Permissions</TableHead>
+        {onRevoke && (
+          <>
+            <TableHead>Created by</TableHead>
+            <TableHead>Created</TableHead>
+            <TableHead>Last used</TableHead>
+          </>
+        )}
+        <TableHead>Expires</TableHead>
+        <TableHead>Status</TableHead>
+        {onRevoke && <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>}
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {keys.map((key, index) => {
+        // Only a key the viewer manages comes with its id and history.
+        const managed = onRevoke && 'id' in key ? key : null;
+        return (
+          <TableRow key={managed?.id ?? index}>
+            <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
+            <TableCell><PermissionList scopes={key.scopes} /></TableCell>
+            {managed && (
+              <>
+                <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
+                  <Clip text={managed.created_by ?? '—'} />
+                </TableCell>
+                <TableCell className={DATE_CELL}>{formatDate(managed.created_at)}</TableCell>
+                <TableCell className={DATE_CELL}>{formatRelative(managed.last_used_at)}</TableCell>
+              </>
+            )}
+            <TableCell className={DATE_CELL}>{formatDate(key.expires_at, 'Never')}</TableCell>
+            <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
+            {managed && (
+              <TableCell className="text-right">
+                <RowActionsMenu
+                  rowLabel={managed.name}
+                  actions={[{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke?.(managed), destructive: true }]}
+                />
+              </TableCell>
+            )}
+          </TableRow>
+        );
+      })}
+    </TableBody>
+  </Table>
+);
 
 const INPUT_CLASS =
   'w-full mt-1 px-3 py-2 border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary';
@@ -104,7 +169,7 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.list(projectId) });
       onCreated(key);
     },
-    onError: (error) => toast.error(`The key was not created. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`The key was not created. ${apiErrorMessage(error)}`),
   });
 
   // Unticking a permission also unticks the ones that need it.
@@ -169,9 +234,6 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
                     onChange={(on) => toggle(permission.scope, on)}
                   />
                   <p className="ml-8 text-xs text-muted-foreground">{permission.detail}</p>
-                  {permission.warning && scopes.includes(permission.scope) && (
-                    <Callout variant="warning" className="ml-8 mt-2">{permission.warning}</Callout>
-                  )}
                 </div>
               ))}
             </div>
@@ -217,7 +279,7 @@ const NewKeyDialog: React.FC<{ created: ApiKeyCreated; onDone: () => void }> = (
       <DialogHeader>
         <DialogTitle className="leading-snug">
           Copy the key for{' '}
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-base font-medium">{created.name}</code>
+          <code className="px-1.5 py-0.5 bg-muted rounded">{created.name}</code>
         </DialogTitle>
       </DialogHeader>
       <p className="text-sm text-gray-700">
@@ -271,7 +333,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
       setRevoking(null);
       toast.success(`${key.name} revoked`);
     },
-    onError: (error) => toast.error(`The key was not revoked. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`The key was not revoked. ${apiErrorMessage(error)}`),
   });
 
   const keys = attentionFirst(data?.keys ?? []);
@@ -290,49 +352,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
               <p className="text-muted-foreground">No API keys yet.</p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Key</TableHead>
-                  <TableHead>Permissions</TableHead>
-                  <TableHead>Created by</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Last used</TableHead>
-                  <TableHead>Expires</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {keys.map((key) => (
-                  <TableRow key={key.id}>
-                    <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
-                    <TableCell className="font-mono text-xs whitespace-nowrap">aac_…{key.key_hint}</TableCell>
-                    <TableCell>{permissionNames(key.scopes)}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
-                      <Clip text={key.created_by ?? '—'} />
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                      {formatDate(key.created_at)}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                      {formatRelative(key.last_used_at)}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                      {formatDate(key.expires_at, 'Never')}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
-                    <TableCell className="text-right">
-                      <RowActionsMenu
-                        rowLabel={key.name}
-                        actions={[{ label: 'Revoke', icon: Trash2, onClick: () => setRevoking(key), destructive: true }]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <KeyTable keys={keys} onRevoke={setRevoking} />
           )}
         </CardContent>
       </Card>
@@ -347,28 +367,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
           </p>
           <Card>
             <CardContent className="pt-6">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Permissions</TableHead>
-                    <TableHead>Expires</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {serverKeys.map((key, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
-                      <TableCell>{permissionNames(key.scopes)}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                        {formatDate(key.expires_at, 'Never')}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <KeyTable keys={serverKeys} />
             </CardContent>
           </Card>
         </div>
