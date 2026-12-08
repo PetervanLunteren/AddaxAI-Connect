@@ -35,6 +35,7 @@ import {
   Footprints,
   Rabbit,
   Wrench,
+  KeyRound,
 } from 'lucide-react';
 import { useProject } from '../../contexts/ProjectContext';
 import { cn } from '../../lib/utils';
@@ -86,13 +87,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { to: `/projects/${projectId}/insights/naive-occupancy`, icon: BarChart3, label: 'Naive occupancy' },
   ];
 
-  // Integrations - outbound connections to other platforms, one page each.
-  // Project level, so project admins only. Every integration is listed
-  // whether it is set up or not, so people discover what exists.
+  // Integrations - connections to other platforms, one page each. First the
+  // platforms this project sends to, then API keys, with which a platform
+  // reads from it. Project level, so project admins only. Every integration
+  // is listed whether it is set up or not, so people discover what exists.
   const integrationItems = [
     { to: `/projects/${projectId}/integrations/earthranger`, icon: Radio, label: 'EarthRanger' },
     { to: `/projects/${projectId}/integrations/sensingclues`, icon: Footprints, label: 'Sensing Clues' },
     { to: `/projects/${projectId}/integrations/wildlifenl`, icon: Rabbit, label: 'WildlifeNL' },
+    { to: `/projects/${projectId}/api-keys`, icon: KeyRound, label: 'API keys' },
   ];
 
   // Admin tools - visible to project admins and server admins. Deployments

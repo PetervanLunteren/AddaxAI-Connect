@@ -8,7 +8,7 @@
  * To add a nudge: count it in utils/todo.py, then give its kind a line here.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Activity, CardSim, Camera, CircleArrowUp, Footprints, Rabbit, Radio, Settings, Upload, Wrench } from 'lucide-react';
+import { Activity, CardSim, Camera, CircleArrowUp, Footprints, KeyRound, Rabbit, Radio, Settings, Upload, Wrench } from 'lucide-react';
 import type { TodoItem } from '../api/todo';
 
 export type TodoGroup = 'you' | 'project' | 'server';
@@ -66,6 +66,11 @@ export function todoLine(item: TodoItem, projectId: number | null, userId: numbe
       return line('project', integration?.icon ?? Radio, `${integration?.name ?? 'An integration'} is failing`,
         `${p}/integrations/${item.target}`, { broken: true });
     }
+    case 'api_keys_expiring':
+      // The same line for the keys of a project and for those of the server.
+      return line(projectId === null ? 'server' : 'project', KeyRound,
+        `${plural(n, 'API key', 'API keys')} expiring or expired`,
+        projectId === null ? '/server/api-keys' : `${p}/api-keys`);
     case 'choose_species':
       return line('project', Settings, 'Choose the species for this project', `${p}/settings`);
     case 'inactive':

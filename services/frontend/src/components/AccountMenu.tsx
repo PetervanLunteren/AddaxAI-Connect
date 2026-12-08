@@ -8,7 +8,7 @@
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen } from 'lucide-react';
+import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen, KeyRound } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../hooks/useAuth';
 import { useProject } from '../contexts/ProjectContext';
@@ -86,6 +86,11 @@ export const AccountMenu: React.FC = () => {
       icon: Upload,
       label: 'File management',
       onClick: () => handleNavigate('/server/file-management'),
+    },
+    {
+      icon: KeyRound,
+      label: 'API keys',
+      onClick: () => handleNavigate('/server/api-keys'),
     },
   ];
 

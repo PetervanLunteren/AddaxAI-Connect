@@ -861,3 +861,37 @@ export interface TaxonomyUploadResponse extends TaxonomyMappingResponse {
   // What the upload removed, because its label is no longer in the list
   impact: LabelChangeImpact;
 }
+
+// API keys: what another platform reads the public API (/api/v1) with.
+// The server says when a key counts as expiring (auth/api_keys.py).
+export type ApiKeyStatus = 'active' | 'expiring' | 'expired';
+
+export interface ApiKey {
+  id: number;
+  name: string;
+  key_hint: string; // the last four characters of the key
+  scopes: string[];
+  created_by: string | null; // email, null when that user is gone
+  created_at: string;
+  expires_at: string | null; // null: no expiry
+  last_used_at: string | null;
+  status: ApiKeyStatus;
+}
+
+// The key itself, in the answer to creating it and never again.
+export interface ApiKeyCreated extends ApiKey {
+  key: string;
+}
+
+// A server key as a project admin sees it: that it exists and what it may do.
+export interface ServerApiKey {
+  name: string;
+  scopes: string[];
+  expires_at: string | null;
+  status: ApiKeyStatus;
+}
+
+export interface ApiKeyList {
+  keys: ApiKey[];
+  server_keys?: ServerApiKey[]; // only in the list of a project
+}

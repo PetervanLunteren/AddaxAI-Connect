@@ -49,6 +49,7 @@ const GLOBAL_ROUTES = [
   '/server/settings',
   '/server/telegram-config',
   '/server/health',
+  '/server/api-keys',
 ];
 const PROJECT_ROUTES = [
   'dashboard',
@@ -73,6 +74,7 @@ const PROJECT_ROUTES = [
   'integrations/earthranger',
   'integrations/sensingclues',
   'integrations/wildlifenl',
+  'api-keys',
   'manage-images',
   'bulk-upload',
 ];
