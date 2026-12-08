@@ -50,7 +50,7 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | A yes or no confirmation | `ConfirmDialog` | the browser `confirm()` |
 | A delete dialog | `ImpactBox` for what the action does, `ConfirmWordField` under it, `ChoiceCards` for options with the safer one first and preselected | a red `div` of your own |
 | A status label in a table or settings row | `StatusPill` | a label that is true for every row |
-| Actions of one table row | a table of records (cameras, sites, uploads) opens a slide-out on a row click, with its actions there. `RowActionsMenu` only for a list whose rows have nothing more to show, such as users | a row of bare icon buttons, or one action in two places |
+| Actions of one table row | a table of records (cameras, sites, uploads) opens a slide-out on a row click, with its actions there. `RowActionsMenu` only for a list whose rows have nothing more to show, such as users. It shows one action as its own icon with a hover text, and more in a three-dot menu | a row of bare icon buttons, or one action in two places |
 | Selecting rows in a table | `BulkActionBar` with `useBulkSelection`, `SelectAllCheckbox` and `SortableHeader` | |
 | Sorting a table in the browser | `SortableHeader` with `nextSort` and `compareValues` (`lib/table-sort.ts`) | a sort toggle of your own |
 | Filters of one value each, remembered per page | `useStringFilters` (`lib/use-persisted-filter-params.ts`) with `FilterBar` | |

@@ -1,9 +1,12 @@
 /**
- * The three-dot menu at the end of a table row, for the actions on that row.
+ * The actions at the end of a table row.
  *
- * Each action shows its icon and a word, so nobody has to guess what a bare
- * icon does. Use it when a row has actions of its own. Tables where a click on
- * the row opens a panel (Cameras, Sites, Service) do not need it.
+ * One action is its own icon button, with its word as hover text: a menu
+ * holding one item is a click for nothing. More actions go in a three-dot
+ * menu, where each shows its icon and a word, so nobody has to guess what a
+ * row of bare icons does. Use it when a row has actions of its own. Tables
+ * where a click on the row opens a panel (Cameras, Sites, Service) do not
+ * need it.
  *
  * Built on the Popover, which renders outside the table. A menu inside the
  * table would be cut off by the table's scroll container on the last rows.
@@ -34,6 +37,25 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, rowLabe
 
   // A row with nothing to do gets no button
   if (actions.length === 0) return null;
+
+  if (actions.length === 1) {
+    const [action] = actions;
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        className={cn(
+          'tap-target h-8 w-8 p-0 text-muted-foreground',
+          action.destructive && 'hover:text-destructive',
+        )}
+        title={action.label}
+        aria-label={`${action.label}, ${rowLabel}`}
+        onClick={action.onClick}
+      >
+        <action.icon className="h-4 w-4" />
+      </Button>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
