@@ -12,7 +12,7 @@
  */
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Trash2 } from 'lucide-react';
+import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { apiKeyKeys, apiKeysApi } from '../api/apiKeys';
 import type { ApiKeyCreateRequest } from '../api/apiKeys';
 import type { ApiKey, ApiKeyCreated, ApiKeyStatus } from '../api/types';
@@ -215,22 +215,30 @@ const NewKeyDialog: React.FC<{ created: ApiKeyCreated; onDone: () => void }> = (
   <Dialog open onOpenChange={() => undefined}>
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Copy the key for {created.name}</DialogTitle>
+        <DialogTitle className="leading-snug">
+          Copy the key for{' '}
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-base font-medium">{created.name}</code>
+        </DialogTitle>
       </DialogHeader>
       <p className="text-sm text-gray-700">
-        Copy this key now and keep it somewhere safe, for example in a password manager. It is not
-        shown again.
+        Copy this key now and put it in the other platform. It is not shown again.
       </p>
       <div className="flex items-center gap-1 rounded-md border bg-gray-50 px-3 py-1">
         <code className="min-w-0 flex-1 break-all font-mono text-xs">{created.key}</code>
         <CopyButton text={created.key} />
       </div>
-      <p className="text-sm text-muted-foreground">
-        The other platform sends the key with every request.{' '}
-        <a href={API_DOCS_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+      <div className="text-sm">
+        <p className="text-muted-foreground">The other platform sends the key with every request.</p>
+        <a
+          href={API_DOCS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex items-center gap-1 text-primary hover:underline"
+        >
           How to use the API
+          <ExternalLink className="h-3.5 w-3.5" />
         </a>
-      </p>
+      </div>
       <DialogFooter>
         <Button type="button" onClick={onDone}>Done</Button>
       </DialogFooter>
