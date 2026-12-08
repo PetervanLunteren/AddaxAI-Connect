@@ -12,7 +12,7 @@
  */
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
+import { ExternalLink, Loader2, Lock, Trash2 } from 'lucide-react';
 import { apiKeyKeys, apiKeysApi } from '../api/apiKeys';
 import { apiErrorMessage } from '../api/client';
 import type { ApiKeyCreateRequest } from '../api/apiKeys';
@@ -89,20 +89,22 @@ const KeyStatus: React.FC<{ status: ApiKeyStatus }> = ({ status }) => {
 
 const DATE_CELL = 'text-sm text-muted-foreground whitespace-nowrap';
 
+const SERVER_KEY_HINT = 'Managed by a server admin';
+
 /** The table of keys. On a project page (`projectId`) it also lists the
- *  server keys, since they work in the project too: a column says which is
- *  which, and a server key has no menu there. A key is revoked on the page
- *  it belongs to. */
+ *  server keys, since they work in the project too. To a project admin a
+ *  server key is a key like any other, except that they cannot revoke it:
+ *  it has a lock where the menu would be. A key is revoked on the page it
+ *  belongs to. */
 const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (key: ApiKey) => void }> = ({
   keys, projectId, onRevoke,
 }) => {
-  const inProject = projectId !== null;
+  const locked = (key: ApiKey) => projectId !== null && key.server_wide;
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          {inProject && <TableHead>Works in</TableHead>}
           <TableHead>Permissions</TableHead>
           <TableHead>Created by</TableHead>
           <TableHead>Created</TableHead>
@@ -116,9 +118,6 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
         {keys.map((key) => (
           <TableRow key={key.id}>
             <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
-            {inProject && (
-              <TableCell className="whitespace-nowrap">{key.server_wide ? 'All projects' : 'This project'}</TableCell>
-            )}
             <TableCell><PermissionList scopes={key.scopes} /></TableCell>
             <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
               <Clip text={key.created_by ?? '—'} />
@@ -128,14 +127,21 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
             <TableCell className={DATE_CELL}>{formatDate(key.expires_at, 'Never')}</TableCell>
             <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
             <TableCell className="text-right">
-              <RowActionsMenu
-                rowLabel={key.name}
-                actions={
-                  inProject && key.server_wide
-                    ? []
-                    : [{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke(key), destructive: true }]
-                }
-              />
+              {locked(key) ? (
+                <span
+                  className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground"
+                  title={SERVER_KEY_HINT}
+                  aria-label={SERVER_KEY_HINT}
+                  role="img"
+                >
+                  <Lock className="h-4 w-4" />
+                </span>
+              ) : (
+                <RowActionsMenu
+                  rowLabel={key.name}
+                  actions={[{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke(key), destructive: true }]}
+                />
+              )}
             </TableCell>
           </TableRow>
         ))}
