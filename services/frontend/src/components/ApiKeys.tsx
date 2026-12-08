@@ -117,9 +117,9 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
       <TableBody>
         {keys.map((key) => (
           <TableRow key={key.id}>
-            <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
+            <TableCell className="font-medium max-w-[20rem]"><Clip text={key.name} /></TableCell>
             <TableCell><PermissionList scopes={key.scopes} /></TableCell>
-            <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
+            <TableCell className="text-sm text-muted-foreground max-w-[20rem]">
               <Clip text={key.created_by ?? '—'} />
             </TableCell>
             <TableCell className={DATE_CELL}>{formatDate(key.created_at)}</TableCell>
