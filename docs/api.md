@@ -23,7 +23,7 @@ Open the menu at the end of the row and click Revoke. The key stops working at o
 
 ## Server keys
 
-A server admin can make a key for the whole server, under Server API keys in the account menu. A server key works in every project on the server, also in projects that are added later. Project admins see these keys on their own API keys page, under Server keys.
+A server admin can make a key for the whole server, under Server API keys in the account menu. A server key works in every project on the server, also in projects that are added later. Project admins see these keys on their own API keys page, marked All projects. Only a server admin can revoke them.
 
 ## Use the key
 

@@ -1278,8 +1278,9 @@ Where things are:
   kept, which is enough for 32 random bytes (the same reasoning as the
   recovery codes). Revoking deletes the row; the log line is what is left.
 - **The pages**: `routers/api_keys.py`, two routers on the same three
-  functions. A project admin also gets the server keys, in a short form
-  without who made them or when they were used.
+  functions. The list of a project also holds the server keys, marked
+  `server_wide`, because they work in the project too. A key is revoked
+  through the router it belongs to.
 - **The public API**: `v1.py`, a FastAPI app of its own that `main.py`
   mounts on `/api/v1`. Its reference at `/api/v1/docs` lists only its own
   routes, and `/api/docs` does not list them. The middleware of the main

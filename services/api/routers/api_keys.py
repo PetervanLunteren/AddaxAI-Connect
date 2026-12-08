@@ -4,7 +4,8 @@ public API with (/api/v1). What a key is lives in auth/api_keys.py.
 
 Two routers, one for a project and one for the whole server, on the same
 three functions. A project admin manages the keys of their project and sees
-which server keys can read it too. A server admin manages the server keys.
+the server keys too, since those work in the project as well. A server admin
+manages the server keys.
 
 These routes take a logged-in admin, never a key: a key cannot make keys.
 """
@@ -43,23 +44,11 @@ class ApiKeyOut(BaseModel):
     expires_at: Optional[datetime] = None
     last_used_at: Optional[datetime] = None
     status: str  # active | expiring | expired, see auth.api_keys.key_status
-
-
-class ServerKeyOut(BaseModel):
-    """A server key as a project admin sees it: that it exists and what it
-    may do. Who made it and when it was used is the server admin's business."""
-    name: str
-    scopes: List[str]
-    expires_at: Optional[datetime] = None
-    status: str
+    server_wide: bool  # a key of the whole server, not of one project
 
 
 class ApiKeyList(BaseModel):
     keys: List[ApiKeyOut]
-
-
-class ProjectApiKeyList(ApiKeyList):
-    server_keys: List[ServerKeyOut]
 
 
 class ApiKeyCreate(BaseModel):
@@ -85,6 +74,7 @@ def _out(key: ApiKey, created_by: Optional[str], now: datetime) -> ApiKeyOut:
         expires_at=key.expires_at,
         last_used_at=key.last_used_at,
         status=key_status(key.expires_at, now),
+        server_wide=key.project_id is None,
     )
 
 
@@ -144,21 +134,17 @@ async def _revoke(db: AsyncSession, project_id: Optional[int], key_id: int, user
 
 # --- A project's keys ---
 
-@project_router.get("", response_model=ProjectApiKeyList)
+@project_router.get("", response_model=ApiKeyList)
 async def list_project_keys(
     project_id: int,
     user: User = Depends(require_project_admin_access),
     db: AsyncSession = Depends(get_async_session),
 ):
-    """The keys of this project, and the server keys that can read it too."""
-    server_keys = await _list(db, None)
-    return ProjectApiKeyList(
-        keys=await _list(db, project_id),
-        server_keys=[
-            ServerKeyOut(name=k.name, scopes=k.scopes, expires_at=k.expires_at, status=k.status)
-            for k in server_keys
-        ],
-    )
+    """Every key that works in this project: its own, then the server keys.
+    A project admin sees who else can reach the project, with who made each
+    key and when it was last used. Revoking a server key stays with the
+    server admin (revoke_project_key answers 404 for one)."""
+    return ApiKeyList(keys=await _list(db, project_id) + await _list(db, None))
 
 
 @project_router.post("", response_model=ApiKeyCreated, status_code=status.HTTP_201_CREATED)

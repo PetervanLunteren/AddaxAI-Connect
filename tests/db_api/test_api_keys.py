@@ -89,21 +89,23 @@ async def test_no_keys_on_a_demo_server(session, monkeypatch):
     assert scalar("SELECT count(*) FROM api_keys") == 0
 
 
-async def test_a_project_lists_its_own_keys_and_the_server_keys_in_short(session):
+async def test_a_project_lists_every_key_that_works_in_it(session):
+    """Its own keys first, then the server keys: a project admin sees who
+    else can reach the project, and who made that key."""
     griend, texel = make_project("Griend"), make_project("Texel")
-    admin = person(make_user(), "peter@example.org")
+    admin = person(make_user("peter@example.org"), "peter@example.org")
     await create_project_key(project_id=griend, body=new("Griend key"), user=admin, db=session)
     await create_project_key(project_id=texel, body=new("Texel key"), user=admin, db=session)
     await create_server_key(body=new("Fleet", days=None), user=admin, db=session)
 
-    listed = await list_project_keys(project_id=griend, user=admin, db=session)
+    listed = (await list_project_keys(project_id=griend, user=admin, db=session)).keys
 
-    assert [k.name for k in listed.keys] == ["Griend key"]
-    # That a server key exists and what it may do, not who made it or its use.
-    assert [k.model_dump() for k in listed.server_keys] == [
-        {"name": "Fleet", "scopes": [CAMERAS_READ], "expires_at": None, "status": "active"},
+    assert [(k.name, k.server_wide, k.created_by) for k in listed] == [
+        ("Griend key", False, "peter@example.org"),
+        ("Fleet", True, "peter@example.org"),
     ]
-    assert [k.name for k in (await list_server_keys(user=admin, db=session)).keys] == ["Fleet"]
+    of_server = (await list_server_keys(user=admin, db=session)).keys
+    assert [(k.name, k.server_wide) for k in of_server] == [("Fleet", True)]
 
 
 # Revoking

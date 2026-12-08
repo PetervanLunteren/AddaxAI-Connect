@@ -16,7 +16,7 @@ import { ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { apiKeyKeys, apiKeysApi } from '../api/apiKeys';
 import { apiErrorMessage } from '../api/client';
 import type { ApiKeyCreateRequest } from '../api/apiKeys';
-import type { ApiKey, ApiKeyCreated, ApiKeyStatus, ServerApiKey } from '../api/types';
+import type { ApiKey, ApiKeyCreated, ApiKeyStatus } from '../api/types';
 import { formatDate, formatRelative } from '../utils/datetime';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
@@ -89,62 +89,60 @@ const KeyStatus: React.FC<{ status: ApiKeyStatus }> = ({ status }) => {
 
 const DATE_CELL = 'text-sm text-muted-foreground whitespace-nowrap';
 
-/** The table of keys. With `onRevoke` these are keys the viewer manages, and
- *  the table also says who made each one and when it was used. Without it,
- *  they are the server keys a project admin may only know about. */
-const KeyTable: React.FC<{ keys: (ApiKey | ServerApiKey)[]; onRevoke?: (key: ApiKey) => void }> = ({
-  keys, onRevoke,
-}) => (
-  <Table>
-    <TableHeader>
-      <TableRow>
-        <TableHead>Name</TableHead>
-        <TableHead>Permissions</TableHead>
-        {onRevoke && (
-          <>
-            <TableHead>Created by</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead>Last used</TableHead>
-          </>
-        )}
-        <TableHead>Expires</TableHead>
-        <TableHead>Status</TableHead>
-        {onRevoke && <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>}
-      </TableRow>
-    </TableHeader>
-    <TableBody>
-      {keys.map((key, index) => {
-        // Only a key the viewer manages comes with its id and history.
-        const managed = onRevoke && 'id' in key ? key : null;
-        return (
-          <TableRow key={managed?.id ?? index}>
+/** The table of keys. On a project page (`projectId`) it also lists the
+ *  server keys, since they work in the project too: a column says which is
+ *  which, and a server key has no menu there. A key is revoked on the page
+ *  it belongs to. */
+const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (key: ApiKey) => void }> = ({
+  keys, projectId, onRevoke,
+}) => {
+  const inProject = projectId !== null;
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          {inProject && <TableHead>Works in</TableHead>}
+          <TableHead>Permissions</TableHead>
+          <TableHead>Created by</TableHead>
+          <TableHead>Created</TableHead>
+          <TableHead>Last used</TableHead>
+          <TableHead>Expires</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {keys.map((key) => (
+          <TableRow key={key.id}>
             <TableCell className="font-medium max-w-[14rem]"><Clip text={key.name} /></TableCell>
-            <TableCell><PermissionList scopes={key.scopes} /></TableCell>
-            {managed && (
-              <>
-                <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
-                  <Clip text={managed.created_by ?? '—'} />
-                </TableCell>
-                <TableCell className={DATE_CELL}>{formatDate(managed.created_at)}</TableCell>
-                <TableCell className={DATE_CELL}>{formatRelative(managed.last_used_at)}</TableCell>
-              </>
+            {inProject && (
+              <TableCell className="whitespace-nowrap">{key.server_wide ? 'All projects' : 'This project'}</TableCell>
             )}
+            <TableCell><PermissionList scopes={key.scopes} /></TableCell>
+            <TableCell className="text-sm text-muted-foreground max-w-[14rem]">
+              <Clip text={key.created_by ?? '—'} />
+            </TableCell>
+            <TableCell className={DATE_CELL}>{formatDate(key.created_at)}</TableCell>
+            <TableCell className={DATE_CELL}>{formatRelative(key.last_used_at)}</TableCell>
             <TableCell className={DATE_CELL}>{formatDate(key.expires_at, 'Never')}</TableCell>
             <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
-            {managed && (
-              <TableCell className="text-right">
-                <RowActionsMenu
-                  rowLabel={managed.name}
-                  actions={[{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke?.(managed), destructive: true }]}
-                />
-              </TableCell>
-            )}
+            <TableCell className="text-right">
+              <RowActionsMenu
+                rowLabel={key.name}
+                actions={
+                  inProject && key.server_wide
+                    ? []
+                    : [{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke(key), destructive: true }]
+                }
+              />
+            </TableCell>
           </TableRow>
-        );
-      })}
-    </TableBody>
-  </Table>
-);
+        ))}
+      </TableBody>
+    </Table>
+  );
+};
 
 const INPUT_CLASS =
   'w-full mt-1 px-3 py-2 border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary';
@@ -337,7 +335,6 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
   });
 
   const keys = attentionFirst(data?.keys ?? []);
-  const serverKeys = attentionFirst(data?.server_keys ?? []);
 
   return (
     <>
@@ -352,26 +349,10 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
               <p className="text-muted-foreground">No API keys yet.</p>
             </div>
           ) : (
-            <KeyTable keys={keys} onRevoke={setRevoking} />
+            <KeyTable keys={keys} projectId={projectId} onRevoke={setRevoking} />
           )}
         </CardContent>
       </Card>
-
-      {/* On a project page: the keys of the server reach this project too.
-          The project admin sees that they exist, not who uses them. */}
-      {serverKeys.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-lg font-semibold">Server keys</h2>
-          <p className="text-sm text-muted-foreground mt-1 mb-4">
-            A server admin made these keys for the whole server. They work in this project too.
-          </p>
-          <Card>
-            <CardContent className="pt-6">
-              <KeyTable keys={serverKeys} />
-            </CardContent>
-          </Card>
-        </div>
-      )}
 
       {createOpen && (
         <CreateKeyDialog

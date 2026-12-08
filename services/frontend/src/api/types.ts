@@ -876,6 +876,7 @@ export interface ApiKey {
   expires_at: string | null; // null: no expiry
   last_used_at: string | null;
   status: ApiKeyStatus;
+  server_wide: boolean; // a key of the whole server, not of one project
 }
 
 // The key itself, in the answer to creating it and never again.
@@ -883,15 +884,7 @@ export interface ApiKeyCreated extends ApiKey {
   key: string;
 }
 
-// A server key as a project admin sees it: that it exists and what it may do.
-export interface ServerApiKey {
-  name: string;
-  scopes: string[];
-  expires_at: string | null;
-  status: ApiKeyStatus;
-}
-
+// The list of a project also holds the server keys: they work there too.
 export interface ApiKeyList {
   keys: ApiKey[];
-  server_keys?: ServerApiKey[]; // only in the list of a project
 }
