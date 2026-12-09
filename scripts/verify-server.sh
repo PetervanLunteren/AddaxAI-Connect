@@ -326,6 +326,7 @@ ENDPOINTS='
 /api/statistics/timeline?project_id={p}
 /api/statistics/independence-summary?project_id={p}
 /api/statistics/performance?project_id={p}
+/api/statistics/threshold-check?project_id={p}&mode=detection&current=0.5
 /api/statistics/pipeline-status
 /api/statistics/last-update?project_id={p}
 /api/projects/{p}/deployments

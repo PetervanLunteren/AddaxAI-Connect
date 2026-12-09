@@ -106,3 +106,27 @@ class TestSiteAccumulation:
         # classification thresholds configured the second stays visible.
         assert ai == {"fox": 1}
         assert site_acc[(10, "North ridge")]["empty"] == 1
+
+    def test_images_that_are_the_same_case_each_count(self):
+        # Equal images are paired once and counted as often as they occur.
+        # The same case at another site, and with the labels in another
+        # order, must still land where it belongs.
+        two_foxes = lambda dep: _image(  # noqa: E731
+            dep, [_obs("fox", 2)], [_det(species="fox"), _det(category="person")],
+        )
+        human, ai, matrix, site_acc = _run([
+            two_foxes(1), two_foxes(1), two_foxes(1), two_foxes(2),
+            _image(1, [_obs("fox"), _obs("fox")], [_det(category="person"), _det(species="fox")]),
+            _image(1, [], []),
+        ])
+        assert human == {"fox": 10}
+        assert ai == {"fox": 5, "person": 5}
+        assert matrix == {("fox", "fox"): 5, ("fox", "person"): 5, ("empty", "empty"): 1}
+        # Four fox images with one agreement each, and the empty image, which
+        # the AI got right too.
+        assert site_acc[(10, "North ridge")] == {
+            "images": 5, "subjects": 9, "correct": 5, "empty": 1,
+        }
+        assert site_acc[(11, "South bridge")] == {
+            "images": 1, "subjects": 2, "correct": 1, "empty": 0,
+        }

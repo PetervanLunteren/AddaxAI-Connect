@@ -2902,8 +2902,45 @@ def pair_verified_images(
     database. site_by_deployment maps a deployment id to (site_id,
     site_name); images without a resolved site land on the (None, None)
     key, fail closed like everywhere else.
+
+    Images are counted per case first, and each distinct case is paired
+    once. Most images are the same case, one fox seen and one fox predicted
+    at one site, and the threshold check runs this function 21 times, so
+    pairing image by image took 15 seconds on 27,000 images.
     """
     from collections import Counter, defaultdict
+
+    # (site, human labels, AI labels) -> number of images
+    cases: Counter = Counter()
+    for image in images:
+        # ----- Human side: species -> number of individuals -----
+        # Sum HumanObservation.count for every observation row on this image.
+        image_human: Dict[str, int] = {}
+        for obs in image.human_observations:
+            image_human[obs.species] = image_human.get(obs.species, 0) + obs.count
+
+        # ----- AI side: one label per visible detection -----
+        # "Visible" = passes detection_threshold AND (for animals) passes the
+        # per-species classification_threshold. Mirrors images.py:785-808.
+        image_ai: List[str] = []
+        for d in image.detections:
+            if d.confidence < detection_threshold:
+                continue
+            if d.category in ("person", "vehicle"):
+                image_ai.append(d.category)
+            elif d.category == "animal" and d.classifications:
+                cls = d.classifications[0]
+                cls_thresh = effective_classification_threshold(
+                    classification_thresholds, cls.species,
+                )
+                if cls.confidence >= cls_thresh:
+                    image_ai.append(cls.species)
+
+        cases[(
+            site_by_deployment.get(image.deployment_id, (None, None)),
+            tuple(sorted(image_human.items())),
+            tuple(sorted(image_ai)),
+        )] += 1
 
     human_counts: Counter = Counter()  # aggregate: human instances by species
     ai_counts: Counter = Counter()     # aggregate: AI instances by species
@@ -2912,44 +2949,25 @@ def pair_verified_images(
         lambda: {"images": 0, "subjects": 0, "correct": 0, "empty": 0}
     )
 
-    for image in images:
-        # ----- Human side: species -> number of individuals -----
-        # Sum HumanObservation.count for every observation row on this image.
-        image_human: Counter = Counter()
-        for obs in image.human_observations:
-            image_human[obs.species] += obs.count
-
-        # ----- AI side: label -> number of visible detections -----
-        # "Visible" = passes detection_threshold AND (for animals) passes the
-        # per-species classification_threshold. Mirrors images.py:785-808.
-        image_ai: Counter = Counter()
-        for d in image.detections:
-            if d.confidence < detection_threshold:
-                continue
-            if d.category in ("person", "vehicle"):
-                image_ai[d.category] += 1
-            elif d.category == "animal" and d.classifications:
-                cls = d.classifications[0]
-                cls_thresh = effective_classification_threshold(
-                    classification_thresholds, cls.species,
-                )
-                if cls.confidence < cls_thresh:
-                    continue
-                image_ai[cls.species] += 1
-
-        human_counts.update(image_human)
-        ai_counts.update(image_ai)
+    for (site, human_key, ai_key), n_images in cases.items():
+        case_human = dict(human_key)
+        case_ai = Counter(ai_key)
+        for species, count in case_human.items():
+            human_counts[species] += count * n_images
+        for label, count in case_ai.items():
+            ai_counts[label] += count * n_images
         # One cell per subject, so an image holding a person and a car adds
         # two agreements instead of one agreement and one false error.
-        pairs = pair_image_labels(image_human, image_ai)
-        matrix_counts.update(pairs)
+        pairs = pair_image_labels(case_human, case_ai)
+        for pair in pairs:
+            matrix_counts[pair] += n_images
 
-        acc = site_acc[site_by_deployment.get(image.deployment_id, (None, None))]
-        acc["images"] += 1
-        acc["subjects"] += len(pairs)
-        acc["correct"] += sum(1 for gt, pred in pairs if gt == pred)
-        if not image_human:
-            acc["empty"] += 1
+        acc = site_acc[site]
+        acc["images"] += n_images
+        acc["subjects"] += len(pairs) * n_images
+        acc["correct"] += sum(1 for gt, pred in pairs if gt == pred) * n_images
+        if not case_human:
+            acc["empty"] += n_images
 
     return human_counts, ai_counts, matrix_counts, site_acc
 
@@ -3204,7 +3222,10 @@ async def get_threshold_check(
         )
 
     images = await _load_verified_images(db, project_id)
-    support, steps, suggested = threshold_check(
+    # Seconds of pure calculation on a large project, so off the event loop,
+    # or this worker answers nobody else meanwhile.
+    support, steps, suggested = await asyncio.to_thread(
+        threshold_check,
         images, project.detection_threshold, project.classification_thresholds,
         mode, current, species,
     )
@@ -3309,8 +3330,9 @@ async def get_performance(
     by_site.sort(key=lambda r: r.verified_images, reverse=True)
 
     # Build aggregate rows, sorted by max(human, ai) descending so the most
-    # prominent species sit at the top of the table.
-    all_species = set(human_counts) | set(ai_counts)
+    # prominent species sit at the top of the table. By name first, so equal
+    # counts keep one order: a set comes out differently in every worker.
+    all_species = sorted(set(human_counts) | set(ai_counts))
     aggregate_rows = [
         PerformanceAggregateRow(
             species=species,
