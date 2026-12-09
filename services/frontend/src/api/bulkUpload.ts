@@ -9,8 +9,8 @@
 import apiClient from './client';
 import type { ScanEntry } from '../workers/bulkScanWorker';
 
-// The camera to compare a scan with. A registered camera in profile mode,
-// or the chosen site's bulk camera in manual mode.
+// The camera to compare a scan with: a registered camera, or for an upload
+// to a site that names no camera, the photos without a camera at that site.
 export type DuplicateTarget = { camera_id: number } | { site_id: number };
 
 export interface BulkUploadManifest {
@@ -147,9 +147,11 @@ export const bulkUploadApi = {
     body: {
       folder_name: string;
       // Exactly one of device_id (Mode A, profile-matched camera) or site_id
-      // (Mode B, manual site + synthetic camera).
+      // (Mode B, a chosen site). camera_id goes with site_id only: the
+      // camera chosen for the upload. Without it the photos have no camera.
       device_id?: string;
       site_id?: number;
+      camera_id?: number;
       total_files: number;
       total_bytes: number;
       manifest: BulkUploadManifest;

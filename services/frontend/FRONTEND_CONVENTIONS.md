@@ -59,6 +59,8 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | A deployment shown as a card | `DeploymentCards`, or `DeploymentJourney` for the card alone | drawing a deployment by hand |
 | A deployment in a table | a row of `deploymentRows` with its `DeploymentStatus` pill | |
 | Choosing a site in a form | `SiteField` (`components/sites/`), with `SitePickMap` as its map | another site chooser |
+| Choosing the camera of an upload | `CameraField` (`components/cameras/`) | another camera chooser |
+| Adding a camera | `AddCameraDialog` (`components/cameras/`) | a second add camera form |
 | A link to a filtered Images or Curation page | `imagesHref`, `curationHref` (`lib/panel-links.ts`) | building the link by hand |
 | A small link or icon button on touch screens | the `tap-target` class | |
 

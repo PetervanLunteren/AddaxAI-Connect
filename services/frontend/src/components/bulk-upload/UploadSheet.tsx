@@ -6,9 +6,8 @@
  * - what can be done with it now, as buttons;
  * - everything the table shows, and more: status with its progress (time
  *   left, uploads ahead), when, site, photo days, photos,
- *   folder, clock correction, who. The camera only for an upload whose
- *   photos find their site by GPS: an upload to a chosen site has a made-up
- *   camera that means nothing to anyone;
+ *   folder, camera, clock correction, who. An upload to a chosen site that
+ *   named no camera reads "Not known";
  * - what came of it, one count per line (resultLines). The Log has the
  *   same per photo.
  *
@@ -29,6 +28,7 @@ import { formatDateTime } from '../../utils/datetime';
 import { downloadBlob } from '../../utils/download';
 import { Button } from '../ui/Button';
 import { Callout } from '../ui/Callout';
+import { cameraLabel } from '../deployments/format';
 import { DetailRow } from '../ui/DetailRow';
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '../ui/Sheet';
 import { useToast } from '../ui/Toaster';
@@ -146,7 +146,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             <DetailRow label="Last photo"><DayText value={row.lastPhoto} /></DetailRow>
             <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>
             <DetailRow label="Folder">{row.folder}</DetailRow>
-            <DetailRow label="Camera">{row.siteId === null && row.camera}</DetailRow>
+            <DetailRow label="Camera">{cameraLabel(row.camera)}</DetailRow>
             <DetailRow label="Clock correction">
               {row.timeOffsetSeconds !== 0 && formatOffset(row.timeOffsetSeconds)}
             </DetailRow>

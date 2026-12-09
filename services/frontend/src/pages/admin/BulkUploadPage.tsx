@@ -33,6 +33,8 @@ import { useToast } from '../../components/ui/Toaster';
 import { apiErrorMessage } from '../../api/client';
 import { sitesApi } from '../../api/sites';
 import { SiteField } from '../../components/sites/SiteField';
+import { CameraField } from '../../components/cameras/CameraField';
+import type { Camera } from '../../api/types';
 import { ClockOffsetDialog } from '../../components/ClockOffsetDialog';
 import { UploadsTable } from '../../components/bulk-upload/UploadsTable';
 import { TERMINAL_STATUSES, formatDateRange } from '../../components/bulk-upload/upload-rows';
@@ -336,9 +338,11 @@ function manifestsLookCompatible(job: BulkUploadJob, entries: ScanEntry[]): bool
 
 interface UploadContext {
   // Exactly one of device_id (Mode A, profile-matched camera) or site_id
-  // (Mode B, manual site + synthetic camera).
+  // (Mode B, a chosen site). With a site, camera is the camera chosen for
+  // it; without one the photos have no camera.
   device_id?: string;
   site_id?: number;
+  camera?: Camera;
   folder_name: string;
   manifest: BulkUploadManifest;
   // Paths of the files the server found already in the project. The
@@ -492,6 +496,7 @@ const BulkUploadModal: React.FC<{
                   folderName: ctx.folder_name,
                   deviceId: ctx.device_id,
                   siteId: ctx.site_id,
+                  camera: ctx.camera,
                   manifest: ctx.manifest,
                   excludedPaths: ctx.excluded_paths,
                   timeOffsetSeconds: ctx.time_offset_seconds,
@@ -836,6 +841,7 @@ const ReviewStep: React.FC<{
 }> = ({ projectId, folderName, entries: rawEntries, files, initialSiteId, onBack, onCancel, onConfirm }) => {
   const toast = useToast();
   const [siteId, setSiteId] = useState<string>(initialSiteId === null ? '' : String(initialSiteId));
+  const [camera, setCamera] = useState<Camera | null>(null);
   const [timeOffset, setTimeOffset] = useState(0);
   const [showClockOffset, setShowClockOffset] = useState(false);
 
@@ -915,13 +921,14 @@ const ReviewStep: React.FC<{
   });
 
   // Which files are already in the project, decided by the server. Runs for
-  // a registered camera (profile mode) or, once a site is picked, for that
-  // site's bulk camera (manual mode). A camera that does not exist yet has
-  // no images, so there is nothing to ask.
+  // a registered camera (profile mode) or, once a site is picked, for the
+  // camera chosen with it, else for the photos without a camera at that
+  // site. A camera that does not exist yet has no images, so there is
+  // nothing to ask.
   const duplicateTarget: DuplicateTarget | null =
     profile?.mode === 'profile'
       ? (profile.camera_registered && profile.camera_id ? { camera_id: profile.camera_id } : null)
-      : (siteId ? { site_id: Number(siteId) } : null);
+      : camera ? { camera_id: camera.id } : (siteId ? { site_id: Number(siteId) } : null);
   const {
     data: skipPaths,
     isError: duplicatesFailed,
@@ -1008,6 +1015,7 @@ const ReviewStep: React.FC<{
     }
     onConfirm({
       site_id: Number(siteId),
+      camera: camera ?? undefined,
       folder_name: folderName,
       manifest,
       excluded_paths: excludedPaths,
@@ -1109,12 +1117,20 @@ const ReviewStep: React.FC<{
           {initialSiteId !== null && ' These photos follow this camera, not the site you came from.'}
         </Callout>
       ) : (
-        <SiteField
-          projectId={projectId}
-          value={siteId ? Number(siteId) : null}
-          onChange={(id) => setSiteId(id === null ? '' : String(id))}
-          caption="The place they were taken. All photos in one upload must be from a single site and a single camera."
-        />
+        <>
+          <SiteField
+            projectId={projectId}
+            value={siteId ? Number(siteId) : null}
+            onChange={(id) => setSiteId(id === null ? '' : String(id))}
+            caption="The place they were taken. All photos in one upload must be from a single site and a single camera."
+          />
+          <CameraField
+            projectId={projectId}
+            value={camera}
+            onChange={setCamera}
+            caption="The camera that took them, if you keep a list of your cameras. Only cameras that never sent photos themselves are listed."
+          />
+        </>
       )}
 
       {duplicatesFailed && (

@@ -757,7 +757,12 @@ Three layers:
 2. **Statements** (`deployment_statements`): "this camera stood at this site
    from this moment to this moment", by a person, by an upload to a chosen
    site, or carried over from before phase 2. Never edited. A newer one wins
-   where two overlap, and taking one back sets `removed_at`.
+   where two overlap, and taking one back sets `removed_at`. An upload to a
+   chosen site states it for the camera of its job: the camera a person
+   chose in the form, else the placeholder of the site (see Placeholder
+   cameras). Only cameras that never sent anything can be chosen
+   (`_camera_for_site_upload` in `routers/bulk_upload.py`), because the
+   statement would overrule the GPS of a camera that sends.
 3. **Deployments**: the result, per camera.
 
 The rules:

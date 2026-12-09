@@ -29,6 +29,7 @@ import {
 import { apiErrorMessage } from '../api/client';
 import type { ScanEntry } from '../workers/bulkScanWorker';
 import { queryClient } from './query-client';
+import type { Camera } from '../api/types';
 
 const UPLOAD_CONCURRENCY = 4;
 const UPLOAD_RETRIES = 3;
@@ -63,9 +64,11 @@ interface BeginNewArgs extends Callbacks {
   projectId: number;
   folderName: string;
   // Exactly one of deviceId (Mode A, profile-matched camera) or siteId
-  // (Mode B, manual site + synthetic camera).
+  // (Mode B, a chosen site). With a site, camera is the camera chosen for
+  // it; without one the photos have no camera.
   deviceId?: string;
   siteId?: number;
+  camera?: Camera;
   manifest: BulkUploadManifest;
   // Paths of files already in the project, left out of the upload.
   excludedPaths: string[];
@@ -181,7 +184,7 @@ export function queuedSummary(item: Queued) {
   return {
     projectId: args.projectId,
     folder: args.folderName,
-    camera: args.deviceId ?? null,
+    camera: args.deviceId ?? args.camera?.name ?? null,
     photos: planUpload(args.entries, args.excludedPaths).length,
   };
 }
@@ -218,6 +221,7 @@ async function runNewUpload(args: BeginNewArgs): Promise<string | null> {
       folder_name: args.folderName,
       device_id: args.deviceId,
       site_id: args.siteId,
+      camera_id: args.camera?.id,
       total_files: toSend.length,
       total_bytes: totalBytes,
       manifest: args.manifest,
