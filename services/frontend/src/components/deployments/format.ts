@@ -40,3 +40,17 @@ export const placeName = (name: string | null | undefined) => name || 'no site';
 // upload. An upload to a chosen site that named no camera has none: the
 // server sends null and the text is the same everywhere, never a link.
 export const cameraLabel = (name: string | null | undefined) => name || 'Not known';
+
+// The options of a camera filter: the project's cameras, plus every chosen id
+// that is not among them. Such an id is the camera of an upload that named
+// none, reached through a link of its deployment card, and it reads as
+// everywhere else instead of as a bare number.
+export const cameraFilterOptions = (
+  cameras: { id: number; name: string }[],
+  chosenIds: string[],
+) => [
+  ...cameras.map((c) => ({ label: c.name, value: String(c.id) })),
+  ...chosenIds
+    .filter((id) => id !== '' && !cameras.some((c) => String(c.id) === id))
+    .map((id) => ({ label: cameraLabel(null), value: id })),
+];

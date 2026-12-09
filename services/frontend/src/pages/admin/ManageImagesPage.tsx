@@ -54,7 +54,7 @@ import { bulkUploadApi } from '../../api/bulkUpload';
 import { formatDateTime } from '../../utils/datetime';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../../lib/panel-links';
-import { cameraLabel } from '../../components/deployments/format';
+import { cameraFilterOptions, cameraLabel } from '../../components/deployments/format';
 
 type SortColumn = 'filename' | 'camera_name' | 'captured_at';
 
@@ -626,10 +626,7 @@ export const ManageImagesPage: React.FC = () => {
       kind: 'select',
       key: 'camera_id',
       label: 'Camera',
-      options: (cameras ?? []).map((cam) => ({
-        value: String(cam.id),
-        label: cam.name,
-      })),
+      options: cameraFilterOptions(cameras ?? [], [cameraFilter]),
       primary: false,
     },
     {

@@ -31,7 +31,7 @@ import { useProject } from '../contexts/ProjectContext';
 import { useModalImageNavigation } from '../hooks/useModalImageNavigation';
 import { useUnplacedPhotos } from '../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../lib/panel-links';
-import { cameraLabel } from '../components/deployments/format';
+import { cameraFilterOptions, cameraLabel } from '../components/deployments/format';
 import type { ImageListItem } from '../api/types';
 
 const FILTER_SCHEMA: FilterSchema = {
@@ -320,19 +320,12 @@ export const ImagesPage: React.FC = () => {
   const unplaced = useUnplacedPhotos(projectId);
   const offerNoSite = !!unplaced || siteIdValues.includes(NO_SITE);
 
-  // A chosen camera that is not in the list is the camera of an upload that
-  // named none (the photos link of its deployment card). It is kept while
-  // chosen, under the name it has everywhere.
+  // Joined, so the options only change when the chosen cameras do.
   const chosenCameraIds = cameraIdValues.join(',');
-  const cameraOptions = useMemo(() => {
-    if (!cameras) return [];
-    const listed = cameras.map((c) => ({ label: c.name, value: String(c.id) }));
-    const unnamed = chosenCameraIds
-      .split(',')
-      .filter((id) => id !== '' && !cameras.some((c) => String(c.id) === id))
-      .map((id) => ({ label: cameraLabel(null), value: id }));
-    return [...listed, ...unnamed];
-  }, [cameras, chosenCameraIds]);
+  const cameraOptions = useMemo(
+    () => cameraFilterOptions(cameras ?? [], chosenCameraIds.split(',')),
+    [cameras, chosenCameraIds],
+  );
 
   const filterFields = useMemo<FilterFieldDef[]>(
     () => [
