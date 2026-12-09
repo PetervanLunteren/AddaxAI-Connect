@@ -2,13 +2,13 @@
 Statistics endpoints for dashboard metrics and charts.
 """
 import asyncio
+from dataclasses import dataclass, field
 from typing import List, Literal, Optional, Any, Dict, Tuple
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select, func, and_, desc, text, exists
 from pydantic import BaseModel
 
@@ -70,7 +70,6 @@ from utils.detection_filtering import (
 from utils.timeline import get_deployment_timeline
 from shared.independence_filter import (
     get_independent_species_counts,
-    get_independent_event_counts,
     get_independent_hourly_activity,
     get_independent_daily_trend,
     get_independent_detection_rate_counts,
@@ -2406,14 +2405,9 @@ async def get_independence_summary(
         site_ids=site_id_list,
     )
 
-    # Get independence-filtered counts (sum of MaxN per event) and event counts
+    # Independence-filtered counts: per species the sum of MaxN per event
+    # (count) and the number of events, from one run of the event query.
     indep_counts = await get_independent_species_counts(
-        db=db,
-        project_ids=accessible_project_ids,
-        interval_minutes=interval,
-        site_ids=site_id_list,
-    )
-    event_counts = await get_independent_event_counts(
         db=db,
         project_ids=accessible_project_ids,
         interval_minutes=interval,
@@ -2422,7 +2416,7 @@ async def get_independence_summary(
 
     # Build lookups
     indep_lookup = {c['species']: c['count'] for c in indep_counts}
-    event_lookup = {c['species']: c['count'] for c in event_counts}
+    event_lookup = {c['species']: c['events'] for c in indep_counts}
 
     # Merge: use raw species list as base (it has all species)
     species_list = []
@@ -2960,45 +2954,95 @@ def pair_verified_images(
     return human_counts, ai_counts, matrix_counts, site_acc
 
 
+@dataclass(slots=True)
+class VerifiedDetection:
+    """A detection as pair_verified_images reads it."""
+    confidence: float
+    category: Optional[str]
+    classifications: list = field(default_factory=list)  # rows with species, confidence
+
+
+@dataclass(slots=True)
+class VerifiedImage:
+    """A verified image as pair_verified_images reads it."""
+    deployment_id: Optional[int]
+    human_observations: list = field(default_factory=list)  # rows with species, count
+    detections: List[VerifiedDetection] = field(default_factory=list)
+
+
 async def _load_verified_images(
     db: AsyncSession,
     project_id: int,
     site_id_list: Optional[List[int]] = None,
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
-) -> list:
+) -> List[VerifiedImage]:
     """
     Verified, classified, non-hidden images of a project with their
-    detections and human observations eagerly loaded, in one query. The
-    input of every comparison between the AI and the validators. Site and
-    date filters apply when set.
+    detections and human observations. The input of every comparison
+    between the AI and the validators. Site and date filters apply when set.
+
+    Plain columns and not ORM objects, on purpose. A project holds tens of
+    thousands of verified images, and building a full Image, Detection and
+    Classification object for each took 8 of the 10 seconds of the
+    performance page on a project with 27,000 of them. load_only did not
+    help, the cost is per object and not per column.
     """
-    query = (
-        select(Image)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(
-            Camera.project_id == project_id,
-            Image.is_verified == True,
-            Image.status == "classified",
-            Image.is_hidden == False,
-        )
-        .options(
-            selectinload(Image.human_observations),
-            selectinload(Image.detections).selectinload(Detection.classifications),
-        )
-    )
+    conditions = [
+        Camera.project_id == project_id,
+        Image.is_verified == True,
+        Image.status == "classified",
+        Image.is_hidden == False,
+    ]
     if site_id_list:
-        query = query.where(_site_image_condition(site_id_list))
+        conditions.append(_site_image_condition(site_id_list))
     if start_date is not None:
-        query = query.where(
+        conditions.append(
             Image.captured_at >= datetime.combine(start_date, datetime.min.time())
         )
     if end_date is not None:
-        query = query.where(
+        conditions.append(
             Image.captured_at <= datetime.combine(end_date, datetime.max.time())
         )
-    result = await db.execute(query)
-    return result.scalars().unique().all()
+    image_rows = (
+        select(Image.id, Image.deployment_id)
+        .join(Camera, Image.camera_id == Camera.id)
+        .where(*conditions)
+    )
+    image_ids = image_rows.with_only_columns(Image.id)
+
+    images: Dict[int, VerifiedImage] = {
+        row.id: VerifiedImage(deployment_id=row.deployment_id)
+        for row in (await db.execute(image_rows)).all()
+    }
+
+    observation_rows = await db.execute(
+        select(HumanObservation.image_id, HumanObservation.species, HumanObservation.count)
+        .where(HumanObservation.image_id.in_(image_ids))
+    )
+    for row in observation_rows.all():
+        images[row.image_id].human_observations.append(row)
+
+    detections: Dict[int, VerifiedDetection] = {}
+    detection_rows = await db.execute(
+        select(Detection.id, Detection.image_id, Detection.confidence, Detection.category)
+        .where(Detection.image_id.in_(image_ids))
+    )
+    for row in detection_rows.all():
+        detection = VerifiedDetection(confidence=row.confidence, category=row.category)
+        detections[row.id] = detection
+        images[row.image_id].detections.append(detection)
+
+    classification_rows = await db.execute(
+        select(Classification.detection_id, Classification.species, Classification.confidence)
+        .join(Detection, Detection.id == Classification.detection_id)
+        .where(Detection.image_id.in_(image_ids))
+        .order_by(Classification.id)
+    )
+    for row in classification_rows.all():
+        detections[row.detection_id].classifications.append(row)
+
+    return list(images.values())
 
 
 # Thresholds tried by the threshold check, 0% to 95% in 5% steps. At 100%
