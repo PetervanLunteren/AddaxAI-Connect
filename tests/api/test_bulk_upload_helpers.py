@@ -11,7 +11,7 @@ import sys
 from typing import Optional
 
 import pytest
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import BaseModel, ValidationError
 
 from shared.bulk_dedup import safe_basename as _safe_basename
 from shared.camera_profiles import identify_camera_profile
@@ -292,30 +292,14 @@ class TestScanProfileResolution:
         assert _resolve_scan_mode([])["mode"] == "manual"
 
 
-# --- copy of CreateBulkUploadRequest's exactly-one-target rule ---
-class _CreateReq(BaseModel):
-    folder_name: str = Field(min_length=1, max_length=255)
-    device_id: Optional[str] = Field(default=None, max_length=50)
-    site_id: Optional[int] = None
-    total_files: int = Field(ge=1)
-    total_bytes: int = Field(ge=0)
-
-    @model_validator(mode="after")
-    def _exactly_one_target(self) -> "_CreateReq":
-        if bool(self.device_id) == bool(self.site_id):
-            raise ValueError(
-                "Provide exactly one of device_id (profile mode) or site_id (manual mode)"
-            )
-        return self
-
-
 class TestCreateRequestTargetValidation:
-    """Exactly one of device_id / site_id must be set on a create request."""
+    """Exactly one of device_id / site_id must be set on a create request,
+    and a chosen camera only goes with a site."""
 
     def _make(self, **kwargs):
         base = {"folder_name": "trip", "total_files": 1, "total_bytes": 1}
         base.update(kwargs)
-        return _CreateReq(**base)
+        return TestBulkFileRules._router().CreateBulkUploadRequest(**base)
 
     def test_device_id_only_ok(self):
         assert self._make(device_id="WF1").device_id == "WF1"
@@ -330,6 +314,17 @@ class TestCreateRequestTargetValidation:
     def test_neither_rejected(self):
         with pytest.raises(ValidationError):
             self._make()
+
+    def test_camera_with_site_ok(self):
+        assert self._make(site_id=7, camera_id=3).camera_id == 3
+
+    def test_camera_with_device_id_rejected(self):
+        with pytest.raises(ValidationError):
+            self._make(device_id="WF1", camera_id=3)
+
+    def test_camera_alone_rejected(self):
+        with pytest.raises(ValidationError):
+            self._make(camera_id=3)
 
 
 class TestModeSelection:

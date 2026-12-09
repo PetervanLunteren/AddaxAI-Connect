@@ -35,6 +35,7 @@ from shared.bulk_dedup import files_already_present, safe_basename
 from shared.bulk_jobs import BULK_IMAGE_EXTENSIONS, BULK_MAX_FILE_MB
 from shared.camera_names import shown_name, shown_name_of
 from shared.camera_profiles import identify_camera_profile
+from shared.camera_status import camera_status
 from shared.database import get_async_session
 from shared.logger import get_logger
 from shared.models import BulkUploadJob, Camera, Deployment, Image, Project, Site, User
@@ -43,6 +44,7 @@ from shared.storage import BUCKET_BULK_UPLOAD_STAGING, StorageClient
 from auth.permissions import require_project_admin_access
 from routers.cameras import device_id_in_use_detail
 from routers.image_admin import delete_images_by_ids
+from utils.camera_recency import fetch_camera_recency
 from utils.image_delete import delete_image_files
 from utils.spreadsheet import SafeCsvWriter
 
@@ -139,11 +141,14 @@ class CreateBulkUploadRequest(BaseModel):
       camera is resolved (and auto-created within this project if new), and
       each image's site + deployment are resolved from its own GPS, like FTPS.
     - **site_id (Mode B):** no profile matched, so the whole batch is pinned to
-      one user-chosen site via a synthetic per-site camera.
+      one user-chosen site. `camera_id` names the camera of the project it
+      came from. Without it the photos go to the placeholder camera of the
+      site, which is no camera to the user.
     """
     folder_name: str = Field(min_length=1, max_length=255)
     device_id: Optional[str] = Field(default=None, max_length=50)
     site_id: Optional[int] = None
+    camera_id: Optional[int] = None
     total_files: int = Field(ge=1, le=MAX_FILES_PER_JOB)
     # Sum of the byte sizes of the files about to be uploaded. Used to
     # refuse a job up front when it would not fit on the local data disk.
@@ -164,6 +169,8 @@ class CreateBulkUploadRequest(BaseModel):
             raise ValueError(
                 "Provide exactly one of device_id (profile mode) or site_id (manual mode)"
             )
+        if self.camera_id is not None and not self.site_id:
+            raise ValueError("camera_id only goes with site_id (manual mode)")
         return self
 
 
@@ -210,8 +217,9 @@ class ScannedFile(BaseModel):
 class CheckDuplicatesRequest(BaseModel):
     """
     Which scanned files are already in the project. Exactly one of
-    `camera_id` (a registered camera, profile mode) or `site_id` (the
-    site's bulk camera, manual mode) names the camera to compare with.
+    `camera_id` (a registered camera) or `site_id` (the placeholder camera
+    of that site, for an upload that names none) names the camera to compare
+    with.
     """
     camera_id: Optional[int] = None
     site_id: Optional[int] = None
@@ -655,6 +663,40 @@ async def _get_or_create_synthetic_camera(
     )
 
 
+async def _camera_for_site_upload(db: AsyncSession, project_id: int, camera_id: int) -> Camera:
+    """
+    The camera a person chose for an upload to a site. It must be a camera of
+    the project that never sent anything itself: status `never_reported`, the
+    same rule and the same two values as the camera list, so the form and the
+    server offer and accept the same cameras.
+
+    A camera that sends is found from its photos (Mode A) and never needs
+    choosing. And the upload states where the camera stood for the days of the
+    card, which would overrule what the GPS of a sending camera says.
+    A retired camera reads `retired`, so it is refused by the same rule.
+    """
+    camera = (
+        await db.execute(
+            select(Camera).where(Camera.id == camera_id, Camera.project_id == project_id)
+        )
+    ).scalar_one_or_none()
+    recency = await fetch_camera_recency(db, [camera_id])
+    if (
+        camera is None
+        or camera.is_placeholder
+        or camera_status(
+            recency.last_report_arrival.get(camera_id),
+            recency.last_image_arrival.get(camera_id),
+            retired_at=camera.retired_at,
+        ) != "never_reported"
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Choose a camera of this project that never sent photos itself",
+        )
+    return camera
+
+
 @router.post("/jobs", status_code=status.HTTP_201_CREATED, response_model=BulkUploadJobResponse)
 async def create_bulk_upload_job(
     project_id: int,
@@ -692,7 +734,8 @@ async def create_bulk_upload_job(
     _check_disk_headroom(body.total_bytes)
 
     # Resolve the target camera. Mode A uses the profile-matched device_id (auto
-    # -created if new); Mode B uses a synthetic per-site camera and pins the site.
+    # -created if new); Mode B pins the site and uses the chosen camera, or the
+    # placeholder camera of the site when none was chosen.
     manifest = dict(body.manifest or {})
     if body.device_id:
         camera = await _get_or_create_camera_by_device_id(
@@ -712,7 +755,11 @@ async def create_bulk_upload_job(
                 status_code=400,
                 detail="Site does not belong to this project",
             )
-        camera = await _get_or_create_synthetic_camera(db, project_id, body.site_id)
+        camera = (
+            await _camera_for_site_upload(db, project_id, body.camera_id)
+            if body.camera_id is not None
+            else await _get_or_create_synthetic_camera(db, project_id, body.site_id)
+        )
         # The chosen site rides along in the manifest so the worker can pin the
         # batch to it after the queue hop, without a dedicated column.
         manifest["site_id"] = body.site_id
