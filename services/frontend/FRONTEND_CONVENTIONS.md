@@ -62,7 +62,7 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | A link to a filtered Images or Curation page | `imagesHref`, `curationHref` (`lib/panel-links.ts`) | building the link by hand |
 | A small link or icon button on touch screens | the `tap-target` class | |
 
-- **Deployment wording** (days, spans, distances, the name of a site or camera) comes from `components/deployments/format.ts`, never formatted per file.
+- **Deployment wording** (days, spans, distances, the name of a site or camera) comes from `components/deployments/format.ts`, never formatted per file. A camera name can be null, for an upload that named no camera: print it with `cameraLabel` ("Not known") and give it no link.
 - **After any change to a deployment**, call `invalidateDeployments` (`api/deployments.ts`) and build query keys with `deploymentKeys`, so a new screen refreshes without being listed anywhere.
 - **Photos without a site.** A view that leaves them out says so as one part of its card's info line (`useNoSiteText`), never as a callout. Exports ask once, at the download that leaves them out.
 - **Numbers in a table of records are left-aligned**, like the text beside them. Only a table of figures to compare, like per-class performance, right-aligns them.

@@ -9,6 +9,7 @@ from sqlalchemy import select, func, and_, or_, desc, cast, extract, text
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
+from shared.camera_names import shown_name_of
 from shared.models import User, Image, Camera, Detection, Classification, Project, HumanObservation, Deployment, Site
 from shared.database import get_async_session
 from shared.storage import StorageClient, StorageObjectNotFound
@@ -84,7 +85,7 @@ class ImageListItemResponse(BaseModel):
     uuid: str
     filename: str
     camera_id: int
-    camera_name: str
+    camera_name: Optional[str]  # None for an upload that named no camera
     site_name: Optional[str] = None  # place the image was taken, via its deployment
     captured_at: str
     status: str
@@ -149,7 +150,7 @@ class ImageDetailResponse(BaseModel):
     uuid: str
     filename: str
     camera_id: int
-    camera_name: str
+    camera_name: Optional[str]  # None for an upload that named no camera
     captured_at: str
     storage_path: str
     status: str
@@ -973,7 +974,7 @@ async def list_images(
             uuid=image.uuid,
             filename=image.filename,
             camera_id=image.camera_id,
-            camera_name=camera.device_id,
+            camera_name=shown_name_of(camera),
             site_name=site_name_by_deployment.get(image.deployment_id),
             captured_at=image.captured_at.isoformat(),
             status=image.status,
@@ -1203,7 +1204,7 @@ async def get_image(
         uuid=image.uuid,
         filename=image.filename,
         camera_id=image.camera_id,
-        camera_name=camera.device_id or f"Camera {camera.id}",
+        camera_name=shown_name_of(camera),
         captured_at=image.captured_at.isoformat(),
         storage_path=image.storage_path,
         status=image.status,

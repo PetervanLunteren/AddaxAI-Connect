@@ -116,6 +116,16 @@ async def test_retired_and_never_reported_cameras_never_count(session):
     assert await lines(session, server_admin(), project) == {}
 
 
+async def test_a_placeholder_camera_gives_no_camera_lines(session):
+    """The camera of an upload that named none is not on the Cameras page, so
+    its photos without a site are no line either."""
+    project = make_project()
+    placeholder = make_camera("bulk-cam-7", project, placeholder=True)
+    make_image(placeholder, None, at(1))  # a photo without a deployment
+
+    assert await lines(session, server_admin(), project) == {}
+
+
 # Admin lines
 
 

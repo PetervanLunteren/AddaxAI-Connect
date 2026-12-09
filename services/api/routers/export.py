@@ -1008,7 +1008,7 @@ async def _build_camera_rows(
 ) -> tuple[list, list]:
     cameras_query = (
         select(Camera)
-        .where(Camera.project_id == project_id)
+        .where(Camera.project_id == project_id, Camera.is_placeholder.is_(False))
         .order_by(Camera.device_id)
     )
     if site_scope is not None:

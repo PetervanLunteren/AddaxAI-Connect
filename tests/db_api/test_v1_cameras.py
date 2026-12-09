@@ -65,6 +65,14 @@ async def test_a_project_key_reads_only_its_project(session):
     assert refused.value.status_code == 403
 
 
+async def test_an_upload_that_named_no_camera_is_no_camera(session):
+    griend = make_project("Griend")
+    make_camera("G1", griend)
+    make_camera("bulk-cam-7", griend, placeholder=True)
+
+    assert [c.camera_id for c in await cameras(session, key(griend))] == ["G1"]
+
+
 async def test_a_server_key_reads_every_project(session):
     griend, texel = make_project("Griend"), make_project("Texel")
     make_camera("G1", griend)

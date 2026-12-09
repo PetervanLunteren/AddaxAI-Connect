@@ -152,7 +152,9 @@ async def _lines(user: User, db: AsyncSession) -> Lines:
 
     # Cameras, as the Cameras page shows them to this user.
     cameras = (await db.execute(
-        select(Camera).where(Camera.project_id.in_(project_ids)).order_by(Camera.id)
+        select(Camera)
+        .where(Camera.project_id.in_(project_ids), Camera.is_placeholder.is_(False))
+        .order_by(Camera.id)
     )).scalars().all() if project_ids else []
     open_ids = {pid for pid, m in by_project.items() if m.site_ids is None}
     rows = await camera_responses(db, cameras, open_ids)

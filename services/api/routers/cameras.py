@@ -426,7 +426,7 @@ async def list_cameras(
     # frontend re-sorts client-side, this only fixes the unsorted default.
     query = (
         select(Camera)
-        .where(Camera.project_id.in_(accessible_project_ids))
+        .where(Camera.project_id.in_(accessible_project_ids), Camera.is_placeholder.is_(False))
         .order_by(Camera.device_id, Camera.id)
     )
     if site_scope is not None:
@@ -458,6 +458,7 @@ async def get_camera_tags(
 
     query = select(Camera.tags).where(
         Camera.project_id.in_(accessible_project_ids),
+        Camera.is_placeholder.is_(False),
         Camera.tags.isnot(None),
     )
     if site_scope is not None:
@@ -527,7 +528,7 @@ class BulkDeleteResponse(BaseModel):
 class CameraDeletePreviewItem(BaseModel):
     """What one camera holds. Shown before a delete or retire is confirmed."""
     camera_id: int
-    name: str
+    name: Optional[str]  # None for an upload that named no camera
     images: int
     verified_images: int
     # Open service tasks go in both modes, so the dialog names them too.
@@ -575,7 +576,7 @@ async def camera_delete_counts(
     items = [
         CameraDeletePreviewItem(
             camera_id=camera.id,
-            name=_camera_label(camera),
+            name=None if camera.is_placeholder else _camera_label(camera),
             images=counts.get(camera.id, (0, 0))[0],
             verified_images=counts.get(camera.id, (0, 0))[1],
             open_tasks=open_tasks.get(camera.id, 0),

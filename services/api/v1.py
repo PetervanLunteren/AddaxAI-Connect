@@ -119,7 +119,8 @@ async def list_cameras(
 ):
     """
     The cameras the key may read, with their health. Retired cameras are left
-    out, so a `camera_id` is in the list once.
+    out, so a `camera_id` is in the list once. An upload that named no camera
+    is no camera and is not in the list.
 
     `site` and `gps` need the permission `locations:read`.
     """
@@ -128,7 +129,7 @@ async def list_cameras(
     query = (
         select(Camera, Project.name)
         .join(Project, Project.id == Camera.project_id)
-        .where(Camera.retired_at.is_(None))
+        .where(Camera.retired_at.is_(None), Camera.is_placeholder.is_(False))
         .order_by(Camera.device_id, Camera.id)
     )
     if project is not None:

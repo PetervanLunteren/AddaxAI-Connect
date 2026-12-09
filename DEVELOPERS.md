@@ -1307,6 +1307,9 @@ that breaks a reader goes in `/api/v2`. So before adding an endpoint:
   `ApiKeys.tsx`. Name it `thing:read`, and keep the list short: a scope
   nobody can explain in one line is too fine.
 
+`GET /api/v1/cameras` leaves placeholder cameras out, like every camera
+list (see Placeholder cameras).
+
 One scope writes: `cameras:add`, for `POST /api/v1/cameras`. It adds
 cameras by the rules of the form and the CSV import, through the same two
 helpers (`camera_in_service` and `new_camera` in `routers/cameras.py`),
@@ -1374,6 +1377,43 @@ deployment in the camera panel). The rule for those photos:
 - Not counted: photos of a deployment whose site was deleted (they have a
   deployment and no site). The rebuild always gives a site, so this is
   rare; the Map's About text names it.
+
+## Placeholder cameras
+
+A bulk upload to a chosen site that names no camera still needs a camera
+row, because photos and deployments hang on one. It gets the placeholder of
+that site: device id `bulk-cam-<site id>`, one per site, reused, marked
+`cameras.is_placeholder` (`_get_or_create_synthetic_camera` in
+`routers/bulk_upload.py`). The rule, since 9 December 2026: on screen and in
+messages a placeholder is no camera.
+
+- **Lists and counts leave it out**, with the plain condition
+  `Camera.is_placeholder.is_(False)` or `NOT c.is_placeholder`: the camera
+  list (and with it every picker, filter and the map colours), tags, To do,
+  the camera totals, the camera count of a site, the cameras export,
+  `GET /api/v1/cameras`, the email report and the excessive images alert.
+- **It has no name.** Where a camera stands as the camera of a photo, a
+  deployment or an upload, the API sends null, by the one rule in
+  `shared/shared/camera_names.py` (as SQL text, as expression and for a
+  loaded row). The front end prints "Not known" through `cameraLabel`
+  (`components/deployments/format.ts`) and gives no link.
+- **Export files keep the device id**, because a file needs an id: Camtrap
+  DP, observations, spatial.
+- **Its photos, deployments and effort are untouched.** They are real
+  survey data of the site.
+
+Left alone on purpose: the single camera routes by id (Edit on its
+deployment card reads them), the project delete preview (it lists the
+placeholder with its photo count and no name, or it would understate what is
+destroyed), and the alert scans, which never fire for a camera that never
+reported.
+
+Known limits. A placeholder's photos without a site are in no "photos have
+no site yet" number; they arise only when Edit shortens its deployment or the
+worker stops before the statement, and show as "No site" on the upload's row.
+An upload without a camera cannot be split over two sites afterwards, that
+took Add deployment in the camera panel: delete its photos and upload in two
+parts. Photos never move from a placeholder to a camera registered later.
 
 ## Needs attention (To do)
 

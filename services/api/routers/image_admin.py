@@ -20,6 +20,7 @@ from sqlalchemy import select, func, and_, desc, asc, update
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 
+from shared.camera_names import shown_name
 from shared.models import User, Image, Camera, Project, Deployment, Site, BulkUploadJob
 from shared.database import AsyncSessionLocal, get_async_session
 from shared.storage import StorageClient, StorageObjectNotFound, BUCKET_RAW_IMAGES
@@ -104,7 +105,7 @@ class AdminImageListItemResponse(BaseModel):
     uuid: str
     filename: str
     camera_id: int
-    camera_name: str
+    camera_name: Optional[str]  # None for an upload that named no camera
     site_name: Optional[str] = None  # place the image was taken, via its deployment
     captured_at: str
     status: str
@@ -406,7 +407,7 @@ async def list_all_images(
     sort_column_map = {
         "captured_at": Image.captured_at,
         "filename": Image.filename,
-        "camera_name": Camera.device_id,
+        "camera_name": shown_name,
     }
     sort_col = sort_column_map.get(sort_by, Image.captured_at)
     order = desc(sort_col) if sort_dir == "desc" else asc(sort_col)
@@ -414,7 +415,7 @@ async def list_all_images(
     # Data query
     offset = (page - 1) * limit
     data_query = (
-        _filtered(filters, Image, Camera.device_id.label("camera_name"))
+        _filtered(filters, Image, shown_name.label("camera_name"))
         .order_by(order)
         .offset(offset)
         .limit(limit)

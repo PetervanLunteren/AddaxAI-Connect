@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from shared.camera_names import shown_name
 from shared.models import User, Image, Camera, Project, Rejection
 from shared.database import get_async_session
 from shared.logger import get_logger
@@ -101,7 +102,7 @@ async def get_live_feed(
     # Latest images for the project's cameras, by server arrival time. A
     # hidden photo is gone from every view but Curation.
     images_query = (
-        select(Image, Camera.device_id)
+        select(Image, shown_name)
         .join(Camera, Image.camera_id == Camera.id)
         .where(Camera.project_id == project_id, Image.is_hidden == False)
         .order_by(Image.ingested_at.desc())

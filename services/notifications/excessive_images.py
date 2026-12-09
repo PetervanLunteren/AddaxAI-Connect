@@ -264,6 +264,7 @@ def _get_cameras_over_threshold(
             FROM images i
             JOIN cameras c ON i.camera_id = c.id
             WHERE c.project_id = :project_id
+              AND NOT c.is_placeholder
               AND i.captured_at >= :start_of_day
               AND i.captured_at < :end_of_day
             GROUP BY c.id

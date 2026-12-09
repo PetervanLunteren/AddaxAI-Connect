@@ -16,6 +16,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.database import get_async_session
+from shared.camera_names import SHOWN_NAME_SQL, shown_name
 from shared.deployment_queries import SHORT_TRIP_SQL
 from shared.effort import days_sql
 from shared.logger import get_logger
@@ -85,7 +86,7 @@ async def list_deployments(
         await db.execute(
             text(f"""
                 SELECT d.id, d.camera_id,
-                       c.device_id AS camera_label,
+                       {SHOWN_NAME_SQL} AS camera_label,
                        d.site_id, s.name AS site_name,
                        ST_Y(d.location::geometry) AS lat,
                        ST_X(d.location::geometry) AS lon,
@@ -133,7 +134,7 @@ class StatementItem(BaseModel):
     """One correction in force: a decision about where the camera stood."""
     id: int
     camera_id: int
-    camera_label: str
+    camera_label: Optional[str]  # None for an upload that named no camera
     site_id: int
     site_name: str
     from_date: str
@@ -182,7 +183,7 @@ async def list_statements(
     """The project's corrections in force, newest first, for the Deployments
     page and the deployment cards."""
     rows = (await db.execute(
-        select(DeploymentStatement, Camera.device_id, Site.name, User.email)
+        select(DeploymentStatement, shown_name, Site.name, User.email)
         .join(Camera, Camera.id == DeploymentStatement.camera_id)
         .join(Site, Site.id == DeploymentStatement.site_id)
         .outerjoin(User, User.id == DeploymentStatement.created_by_user_id)

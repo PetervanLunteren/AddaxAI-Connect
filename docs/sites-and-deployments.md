@@ -82,6 +82,10 @@ The app can't place photos without GPS, so they have no site, and Needs attentio
 
 *A camera without GPS. Set site gives its photos a site.*
 
+### Photos without a camera
+
+An SD card can be uploaded to a site without saying which camera it came from, see [upload an SD card](upload-sd-card.md). Those photos have a site and a deployment like any other. Their camera reads "Not known", and they are in no camera list or count.
+
 ### A camera stops adding GPS
 
 A camera can stop adding GPS to its photos, for example after a firmware error. Its photos then stay at the site where it last had GPS, which is right as long as it doesn't move. When it does move, treat it as [a camera without GPS](#a-camera-without-gps).

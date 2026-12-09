@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.bulk_dedup import files_already_present, safe_basename
 from shared.bulk_jobs import BULK_IMAGE_EXTENSIONS, BULK_MAX_FILE_MB
+from shared.camera_names import shown_name, shown_name_of
 from shared.camera_profiles import identify_camera_profile
 from shared.database import get_async_session
 from shared.logger import get_logger
@@ -123,7 +124,8 @@ class BulkUploadJobResponse(BaseModel):
     # Where the upload's photos are today: the names of their sites, sorted.
     # Empty while it has no photos in the project.
     sites: List[str] = []
-    # Some of its photos have no site (they show in Needs attention).
+    # Some of its photos have no site (they show in Needs attention, unless
+    # the upload named no camera).
     photos_without_site: bool = False
 
 
@@ -747,7 +749,7 @@ async def create_bulk_upload_job(
 
     return _job_to_response(
         job,
-        camera_name=camera.device_id,
+        camera_name=shown_name_of(camera),
         created_by_email=user.email,
     )
 
@@ -889,7 +891,7 @@ async def finalize_bulk_upload(
     queue.publish({"job_uuid": job_uuid})
 
     camera_name = (
-        await db.execute(select(Camera.device_id).where(Camera.id == job.camera_id))
+        await db.execute(select(shown_name).where(Camera.id == job.camera_id))
     ).scalar_one_or_none()
 
     logger.info(
@@ -948,7 +950,7 @@ async def cancel_bulk_upload(
     camera_name = None
     if job.camera_id:
         camera_name = (
-            await db.execute(select(Camera.device_id).where(Camera.id == job.camera_id))
+            await db.execute(select(shown_name).where(Camera.id == job.camera_id))
         ).scalar_one_or_none()
 
     return _job_to_response(
@@ -1048,7 +1050,7 @@ async def list_bulk_upload_jobs(
     await _expire_orphan_jobs(db, project_id)
     rows = (
         await db.execute(
-            select(BulkUploadJob, Camera.device_id, User.email)
+            select(BulkUploadJob, shown_name, User.email)
             .outerjoin(Camera, BulkUploadJob.camera_id == Camera.id)
             .join(User, BulkUploadJob.created_by_user_id == User.id)
             .where(BulkUploadJob.project_id == project_id)
@@ -1179,7 +1181,7 @@ async def get_bulk_upload_job(
     """Single job, used by the frontend for live progress polling."""
     row = (
         await db.execute(
-            select(BulkUploadJob, Camera.device_id, User.email)
+            select(BulkUploadJob, shown_name, User.email)
             .outerjoin(Camera, BulkUploadJob.camera_id == Camera.id)
             .join(User, BulkUploadJob.created_by_user_id == User.id)
             .where(

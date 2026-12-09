@@ -15,6 +15,7 @@ from shared.models import (
     Image, Camera, CameraHealthReport, Detection, Classification, Project, HumanObservation,
     Deployment, Site
 )
+from shared.camera_names import shown_name
 from shared.camera_status import camera_status, is_low_battery, is_sd_nearly_full
 from shared.counted_images import branch_filters, counted_image_filters
 from shared.classification_threshold import classification_passes_threshold
@@ -77,7 +78,11 @@ def get_overview_stats(
     # images in the counts above but are not cameras anyone maintains.
     total_cameras = db.execute(
         select(func.count(Camera.id))
-        .where(Camera.project_id == project_id, Camera.retired_at.is_(None))
+        .where(
+            Camera.project_id == project_id,
+            Camera.retired_at.is_(None),
+            Camera.is_placeholder.is_(False),
+        )
     ).scalar_one()
 
     # Every species with the first time it was seen (all-time).
@@ -265,7 +270,11 @@ def get_camera_health_summary(db: Session, project_id: int) -> Dict[str, Any]:
         - high_sd_cameras: List of {'name': str, 'sd_percent': int}
     """
     cameras = db.execute(
-        select(Camera).where(Camera.project_id == project_id, Camera.retired_at.is_(None))
+        select(Camera).where(
+            Camera.project_id == project_id,
+            Camera.retired_at.is_(None),
+            Camera.is_placeholder.is_(False),
+        )
     ).scalars().all()
 
     total = len(cameras)
@@ -399,7 +408,7 @@ def get_notable_detections(
             Classification.species,
             Classification.confidence.label('classification_confidence'),
             Detection.confidence.label('detection_confidence'),
-            Camera.device_id.label('camera_name'),
+            shown_name.label('camera_name'),
             Site.name.label('site_name'),
             Image.captured_at,
             Image.uuid.label('image_uuid')
@@ -424,12 +433,12 @@ def get_notable_detections(
     rows = db.execute(query).all()
 
     # Lead with the site (the place); fall back to the device id when the image
-    # has no resolved site.
+    # has no resolved site, and to the text for an upload that named no camera.
     return [
         {
             'species': row.species,
             'camera': row.camera_name,
-            'site': row.site_name or row.camera_name,
+            'site': row.site_name or row.camera_name or 'Not known',
             'timestamp': row.captured_at.isoformat() if row.captured_at else None,
             'confidence': round(row.classification_confidence * 100, 1),
             'image_uuid': row.image_uuid

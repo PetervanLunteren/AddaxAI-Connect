@@ -224,7 +224,7 @@ async def get_overview(
     total_images = total_images_result.scalar_one()
 
     # Total cameras (filtered by project, and by site when a site filter is set)
-    cam_conditions = [Camera.project_id.in_(accessible_project_ids)]
+    cam_conditions = [Camera.project_id.in_(accessible_project_ids), Camera.is_placeholder.is_(False)]
     if site_id_list:
         cam_conditions.append(_cameras_at_sites_condition(site_id_list))
     total_cameras_result = await db.execute(

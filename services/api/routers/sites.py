@@ -29,6 +29,7 @@ from shared.models import (
 )
 from auth.permissions import require_project_access, require_project_admin_access
 from auth.project_access import get_site_scope
+from shared.camera_names import SHOWN_NAME_SQL
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
 from shared.geo import RECOMPUTE_SITE_LOCATION_SQL
 from utils.csv_upload import read_csv_upload
@@ -67,7 +68,7 @@ class DeploymentSummary(BaseModel):
     id: int
     deployment_number: int
     camera_id: int
-    camera_name: str
+    camera_name: Optional[str]  # None for an upload that named no camera
     # The deployment's own GPS point, used as the default when creating a new
     # site from this deployment.
     latitude: Optional[float] = None
@@ -146,8 +147,8 @@ async def _build_detail(db: AsyncSession, project_id: int, site_id: int) -> Site
 
     dep_rows = (
         await db.execute(
-            text("""
-                SELECT d.id, d.deployment_number, d.camera_id, c.device_id AS camera_name,
+            text(f"""
+                SELECT d.id, d.deployment_number, d.camera_id, {SHOWN_NAME_SQL} AS camera_name,
                        d.start_date, d.end_date,
                        ST_Y(d.location::geometry) AS lat,
                        ST_X(d.location::geometry) AS lon,
@@ -156,7 +157,7 @@ async def _build_detail(db: AsyncSession, project_id: int, site_id: int) -> Site
                 JOIN cameras c ON c.id = d.camera_id
                 LEFT JOIN images i ON i.deployment_id = d.id
                 WHERE d.site_id = :site_id
-                GROUP BY d.id, c.device_id
+                GROUP BY d.id, c.device_id, c.is_placeholder
                 ORDER BY c.device_id, d.start_at, d.id
             """),
             {"site_id": site_id},
@@ -188,7 +189,9 @@ async def _build_detail(db: AsyncSession, project_id: int, site_id: int) -> Site
         notes=head["notes"],
         tags=head["tags"],
         camera_count=(await db.execute(text(f"""
-            SELECT count(*) FROM ({CURRENT_DEPLOYMENTS_SQL}) cur WHERE cur.site_id = :site_id
+            SELECT count(*) FROM ({CURRENT_DEPLOYMENTS_SQL}) cur
+            JOIN cameras c ON c.id = cur.camera_id AND NOT c.is_placeholder
+            WHERE cur.site_id = :site_id
         """), {"site_id": site_id})).scalar_one(),
         deployment_count=len(deployments),
         image_count=sum(d.image_count for d in deployments),
@@ -223,7 +226,9 @@ async def list_sites(
                 LEFT JOIN images i ON i.deployment_id = d.id
                 LEFT JOIN (
                     SELECT cur.site_id, count(*) AS cameras
-                    FROM ({CURRENT_DEPLOYMENTS_SQL}) cur GROUP BY cur.site_id
+                    FROM ({CURRENT_DEPLOYMENTS_SQL}) cur
+                    JOIN cameras c ON c.id = cur.camera_id AND NOT c.is_placeholder
+                    GROUP BY cur.site_id
                 ) here ON here.site_id = s.id
                 WHERE s.project_id = :project_id{scope_sql}
                 GROUP BY s.id

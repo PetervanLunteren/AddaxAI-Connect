@@ -99,6 +99,15 @@ class TestCounts:
         assert items[0].name == "Camera 9"
 
     @pytest.mark.asyncio
+    async def test_a_placeholder_is_listed_without_a_name(self):
+        """The project delete dialog still counts its photos; the front end
+        prints the text for an upload that named no camera."""
+        db = _FakeSession([(9, 12, 0)])
+        placeholder = Camera(id=9, device_id="bulk-cam-7", project_id=1, is_placeholder=True)
+        items = await camera_delete_counts(db, [placeholder])
+        assert (items[0].name, items[0].images) == (None, 12)
+
+    @pytest.mark.asyncio
     async def test_empty_selection_runs_no_query(self):
         db = _FakeSession()
         assert await camera_delete_counts(db, []) == []
