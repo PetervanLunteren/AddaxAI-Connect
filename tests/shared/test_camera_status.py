@@ -2,7 +2,7 @@
 
 The bug these guard against: the status used to read health reports only,
 so a camera model that sends no daily report (INSTAR) stayed on
-"No live signal yet" forever while it delivered photos every day.
+"No live signal" forever while it delivered photos every day.
 """
 from datetime import date, datetime, timedelta, timezone
 

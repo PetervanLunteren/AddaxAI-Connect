@@ -22,7 +22,7 @@ import type {
   HeatmapPoint,
   TimelineResponse,
 } from '../../api/types';
-import { STATUS_COLORS } from '../../utils/camera-colors';
+import { STATUS_COLORS, STATUS_LABELS } from '../../utils/camera-colors';
 import {
   AXIS_TEXT,
   ChartTooltip,
@@ -519,10 +519,7 @@ export function DeploymentTimelineChart({
 }
 
 function labelForStatus(status: string): string {
-  if (status === 'active') return 'Active';
-  if (status === 'inactive') return 'Inactive';
-  if (status === 'never_reported') return 'No live signal yet';
-  return status;
+  return (STATUS_LABELS as Record<string, string>)[status] ?? status;
 }
 
 function heatmapCellTooltip(cellMs: number, count: number, weekly: boolean): string {

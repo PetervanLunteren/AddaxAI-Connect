@@ -6,7 +6,7 @@ Photos from an SD card go through the same analysis as the photos a camera sends
 
 1. Click Bulk upload. Or open a site on the Sites page and click Upload, then that site is already chosen.
 2. Drop the folder from the SD card in the window, or click to pick it. One upload holds the photos of one camera. A card with several folders goes up in one go when you drop the folder that holds them, or all of them together.
-3. Check the numbers and the sample photos. A camera the app knows is found from its photos. For any other camera, pick the site where the photos were taken. If you keep a list of your cameras, also pick the camera, or add it with New camera. Only cameras that never sent photos themselves are listed. Without a camera the photos still get their site, and their camera reads "Not known".
+3. Check the numbers and the sample photos. A camera the app knows is found from its photos. For any other camera, pick the site where the photos were taken. If you keep a list of your cameras, also pick the camera, or add it with New camera. Only cameras with no live signal are listed. Without a camera the photos still get their site, and their camera reads "Not known".
 4. Click Upload and keep the tab open until the upload is done. You stay logged in while it runs.
 
 Then the analysis runs on the server and you can close the tab. When the job is done, click it and choose Review in curation to check the results. A click on any upload shows its details and what you can do with it. An upload takes JPEG photos of up to 50 MB each, up to 20,000 at a time.

@@ -15,10 +15,13 @@ export const STATUS_COLORS = {
   retired: '#9ca3af',
 } as const;
 
+// The one place for the status names. No live signal covers a camera that
+// has yet to send its first photo and one that never will, such as a camera
+// whose SD cards are uploaded.
 export const STATUS_LABELS = {
   active: 'Active',
   inactive: 'Inactive',
-  never_reported: 'No live signal yet',
+  never_reported: 'No live signal',
   retired: 'Retired',
 } as const;
 
@@ -106,9 +109,9 @@ export function getLegendItems(colorBy: ColorByMetric): LegendItem[] {
   switch (colorBy) {
     case 'status':
       return [
-        { color: STATUS_COLORS.active, label: 'Active' },
-        { color: STATUS_COLORS.inactive, label: 'Inactive' },
-        { color: STATUS_COLORS.never_reported, label: 'No live signal yet' },
+        { color: STATUS_COLORS.active, label: STATUS_LABELS.active },
+        { color: STATUS_COLORS.inactive, label: STATUS_LABELS.inactive },
+        { color: STATUS_COLORS.never_reported, label: STATUS_LABELS.never_reported },
         // A site, not a camera: grey is a site where no camera stands now.
         { color: UNKNOWN_COLOR, label: 'No camera' },
       ];

@@ -692,7 +692,7 @@ async def _camera_for_site_upload(db: AsyncSession, project_id: int, camera_id: 
     ):
         raise HTTPException(
             status_code=400,
-            detail="Choose a camera of this project that never sent photos itself",
+            detail="Choose a camera of this project with no live signal",
         )
     return camera
 

@@ -104,7 +104,7 @@ import {
 } from '../components/BulkEditDialogs';
 import { DeleteCamerasModal } from '../components/cameras/DeleteCamerasModal';
 import { ALERT_COLOR } from '../components/map/marker-style';
-import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimestampColor } from '../utils/camera-colors';
+import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimestampColor, STATUS_LABELS } from '../utils/camera-colors';
 import { useToast } from '../components/ui/Toaster';
 import { cameraColumnPrefs, type ColumnId } from '../components/cameras/columnDefs';
 import { formatRelative } from '../utils/datetime';
@@ -385,10 +385,10 @@ export const CamerasPage: React.FC = () => {
       key: 'status',
       label: 'Status',
       options: [
-        { value: 'active', label: 'Active' },
-        { value: 'inactive', label: 'Inactive' },
-        { value: 'never_reported', label: 'No live signal yet' },
-        { value: 'retired', label: 'Retired' },
+        { value: 'active', label: STATUS_LABELS.active },
+        { value: 'inactive', label: STATUS_LABELS.inactive },
+        { value: 'never_reported', label: STATUS_LABELS.never_reported },
+        { value: 'retired', label: STATUS_LABELS.retired },
       ],
     },
     {

@@ -3,8 +3,8 @@
  * of cameras with "New camera" next to it. Optional. "Not known" is the
  * default, and then the photos have no camera.
  *
- * Only cameras that never sent anything themselves are listed (status
- * never_reported), the same rule the server checks. A camera that sends is
+ * Only cameras with no live signal are listed (status never_reported), the
+ * same rule the server checks. A camera that sends is
  * found from its photos and never needs choosing here.
  *
  * It loads the cameras itself and holds the Add camera window; a camera made

@@ -1128,7 +1128,7 @@ const ReviewStep: React.FC<{
             projectId={projectId}
             value={camera}
             onChange={setCamera}
-            caption="The camera that took them, if you keep a list of your cameras. Only cameras that never sent photos themselves are listed."
+            caption="Optional. Only cameras with no live signal are listed."
           />
         </>
       )}
