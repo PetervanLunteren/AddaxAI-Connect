@@ -69,6 +69,7 @@ import { formatDate, formatDateTime, formatDateTimeSeconds } from '../utils/date
 import { TagInput } from './TagInput';
 import { Select } from './ui/Select';
 import { cameraPanelHref, imageHref } from '../lib/panel-links';
+import { cameraLabel } from './deployments/format';
 
 // Pipeline stage in words the reader can act on. The raw values come from
 // the workers ("classified", "detected") and mean nothing outside the code.
@@ -1206,14 +1207,18 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
           width="w-[300px]"
         >
           <DetailRow label="Camera">
-            <button
-              type="button"
-              onClick={openCamera}
-              className="hover:text-primary transition-colors"
-              title="Open this camera"
-            >
-              {imageDetail.camera_name}
-            </button>
+            {imageDetail.camera_name ? (
+              <button
+                type="button"
+                onClick={openCamera}
+                className="hover:text-primary transition-colors"
+                title="Open this camera"
+              >
+                {imageDetail.camera_name}
+              </button>
+            ) : (
+              cameraLabel(null)
+            )}
           </DetailRow>
           <DetailRow label="Site">{imageDetail.site?.name}</DetailRow>
           {/* The site pin, not this photo's own EXIF fix. The pin is a

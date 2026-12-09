@@ -9,7 +9,7 @@ export interface AdminImageListItem {
   uuid: string;
   filename: string;
   camera_id: number;
-  camera_name: string;
+  camera_name: string | null;
   site_name: string | null;
   captured_at: string;
   status: string;

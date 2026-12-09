@@ -73,7 +73,7 @@ const SORT: Record<Column, (row: DeploymentRow) => string | number> = {
   status: statusOrder,
 };
 
-const cameraOf = (row: DeploymentRow) => cameraLabel(row.deployment.camera_label, row.deployment.camera_id);
+const cameraOf = (row: DeploymentRow) => cameraLabel(row.deployment.camera_label);
 
 // A site in a cell: its name, cut to fit, and the Unnamed marker of the
 // Sites page while it still has its automatic name.
@@ -143,8 +143,9 @@ export const DeploymentsPage: React.FC = () => {
     const cameras = new Map<string, string>();
     const siteNames = new Map<string, string>();
     for (const row of rows) {
-      cameras.set(String(row.deployment.camera_id), cameraOf(row));
       const d = row.deployment;
+      // A deployment without a camera name is of no camera to choose.
+      if (d.camera_label) cameras.set(String(d.camera_id), d.camera_label);
       if (d.site_id != null) siteNames.set(String(d.site_id), d.site_name ?? '');
     }
     const sorted = (m: Map<string, string>) =>

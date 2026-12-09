@@ -18,12 +18,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, Images, Info, MapPin, Pencil } from 'lucide-react';
-import { daySpan, siteLabel } from './deployments/format';
+import { cameraLabel, daySpan, siteLabel } from './deployments/format';
 
 export interface JourneyItem {
   id: number;
   siteName: string | null;
-  cameraName: string;
+  cameraName: string | null;
   // The camera's and the site's panels, when the card may link there (not
   // in the Edit deployment form: leaving it would lose the edit).
   cameraHref?: string;
@@ -103,9 +103,9 @@ export const DeploymentJourney: React.FC<Props> = ({ items, emptyText, onEdit, f
             </div>
             <Row icon={Camera}>
               {it.cameraHref ? (
-                <Link to={it.cameraHref} className="hover:text-foreground hover:underline">{it.cameraName}</Link>
+                <Link to={it.cameraHref} className="hover:text-foreground hover:underline">{cameraLabel(it.cameraName)}</Link>
               ) : (
-                it.cameraName
+                cameraLabel(it.cameraName)
               )}
             </Row>
             <Row icon={Calendar}>

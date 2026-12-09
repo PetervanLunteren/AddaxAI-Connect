@@ -36,4 +36,7 @@ export const metresLabel = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${
 export const siteLabel = (name: string | null | undefined) => name || 'No site';
 export const placeName = (name: string | null | undefined) => name || 'no site';
 
-export const cameraLabel = (label: string | null | undefined, cameraId: number) => label || `Camera ${cameraId}`;
+// A camera's name where it stands as the camera of a photo, deployment or
+// upload. An upload to a chosen site that named no camera has none: the
+// server sends null and the text is the same everywhere, never a link.
+export const cameraLabel = (name: string | null | undefined) => name || 'Not known';

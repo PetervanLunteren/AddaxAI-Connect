@@ -55,7 +55,7 @@ export interface SetDeploymentPrefill {
 interface Props {
   projectId: number;
   cameraId: number;
-  cameraName: string;
+  cameraName: string | null;
   prefill: SetDeploymentPrefill;
   // Add deployment only: the days of the camera's first and last photo
   // without a site, for the hints under the two days.
@@ -72,7 +72,7 @@ const inputClass = 'w-full px-3 py-2 border rounded-md text-sm';
 const FIRST_DAY = '2000-01-01';
 const settable = (day: string) => day >= FIRST_DAY && day <= today();
 
-const card = (cameraName: string) => (d: CameraDeployment): JourneyItem => ({
+const card = (cameraName: string | null) => (d: CameraDeployment): JourneyItem => ({
   id: d.id,
   siteName: d.site_name,
   cameraName,
@@ -177,9 +177,11 @@ export const SetDeploymentDialog: React.FC<Props> = ({
           <DialogHeader>
             <DialogTitle>{editing ? 'Edit deployment' : 'Add deployment'}</DialogTitle>
             <DialogDescription>
-              {editing
-                ? `Camera ${cameraName} at one site, from a first day to a last day.`
-                : `Where camera ${cameraName} stood, from a first day to a last day.`}
+              {cameraName === null
+                ? 'One camera at one site, from a first day to a last day.'
+                : editing
+                  ? `Camera ${cameraName} at one site, from a first day to a last day.`
+                  : `Where camera ${cameraName} stood, from a first day to a last day.`}
             </DialogDescription>
           </DialogHeader>
           <form

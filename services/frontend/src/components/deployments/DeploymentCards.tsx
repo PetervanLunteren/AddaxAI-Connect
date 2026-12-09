@@ -40,7 +40,7 @@ import { SetDeploymentDialog } from './SetDeploymentDialog';
 export interface DeploymentCardData {
   id: number;
   cameraId: number;
-  cameraName: string;
+  cameraName: string | null; // null = an upload that named no camera
   siteId: number | null;
   siteName: string | null;
   startDate: string | null; // YYYY-MM-DD
@@ -164,7 +164,7 @@ export const DeploymentCards: React.FC<Props> = ({
     id: d.id,
     siteName: d.siteName,
     cameraName: d.cameraName,
-    cameraHref: cameraPanelHref(projectId, d.cameraId),
+    cameraHref: d.cameraName === null ? undefined : cameraPanelHref(projectId, d.cameraId),
     siteHref: d.siteId !== null ? sitePanelHref(projectId, d.siteId) : undefined,
     imagesHref: imagesHref(projectId, { cameraId: d.cameraId, firstDay: d.startDate, lastDay: d.endDate }),
     detailsHref: canEdit && !inOwnPanel ? deploymentPanelHref(projectId, d.id) : undefined,

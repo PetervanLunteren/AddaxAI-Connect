@@ -54,6 +54,7 @@ import { bulkUploadApi } from '../../api/bulkUpload';
 import { formatDateTime } from '../../utils/datetime';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../../lib/panel-links';
+import { cameraLabel } from '../../components/deployments/format';
 
 type SortColumn = 'filename' | 'camera_name' | 'captured_at';
 
@@ -918,7 +919,7 @@ export const ManageImagesPage: React.FC = () => {
                   {image.filename}
                 </TableCell>
                 <TableCell className="text-sm">{image.site_name ?? '—'}</TableCell>
-                <TableCell className="text-sm">{image.camera_name}</TableCell>
+                <TableCell className="text-sm">{cameraLabel(image.camera_name)}</TableCell>
                 <TableCell className="text-sm whitespace-nowrap">
                   {formatDateTime(image.captured_at)}
                 </TableCell>

@@ -16,6 +16,7 @@ import { imagesApi } from '../../api/images';
 import { normalizeLabel } from '../../utils/labels';
 import { DetectionCrop } from './DetectionCrop';
 import { ImageDetailModal } from '../ImageDetailModal';
+import { cameraLabel } from '../deployments/format';
 
 interface LastDetectionCardProps {
   projectId?: number;
@@ -109,7 +110,7 @@ export const LastDetectionCard: React.FC<LastDetectionCardProps> = ({
           <p className="text-base font-semibold text-white drop-shadow">Last detection</p>
           <p className="text-xs text-white/90 drop-shadow">
             {species}
-            {confidence} · {image.site_name ?? image.camera_name} · {formatWhen(image.captured_at)}
+            {confidence} · {image.site_name ?? cameraLabel(image.camera_name)} · {formatWhen(image.captured_at)}
           </p>
         </div>
         <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow">

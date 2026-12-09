@@ -18,6 +18,7 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 import type { CameraDeletePreviewItem } from '../api/cameras';
 import { ImpactBox, type ImpactSection } from './ui/ImpactBox';
+import { cameraLabel } from './deployments/format';
 
 export type ImpactMode = 'delete' | 'retire';
 
@@ -105,7 +106,7 @@ export const DeleteImpactList: React.FC<DeleteImpactListProps> = ({
 
   const rows = (items ?? []).map((item) => ({
     key: item.camera_id,
-    name: item.name,
+    name: cameraLabel(item.name),
     detail: (
       <>
         {plural(item.images, 'image')}

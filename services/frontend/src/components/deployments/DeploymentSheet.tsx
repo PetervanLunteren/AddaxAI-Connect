@@ -40,7 +40,7 @@ import type { SitePin } from '../sites/SiteMarkersLayer';
 import { DeploymentCards } from './DeploymentCards';
 import { DeploymentStatus } from './DeploymentStatus';
 import { DeploymentsMap, type MapArrow } from './DeploymentsMap';
-import { cameraLabel, dayLabel, metresLabel, placeName, siteLabel } from './format';
+import { dayLabel, metresLabel, placeName, siteLabel } from './format';
 import { SUSPICIOUS_REASON, type DeploymentRow } from './rows';
 
 interface Props {
@@ -97,7 +97,7 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
             deployments={[{
               id: d.id,
               cameraId: d.camera_id,
-              cameraName: cameraLabel(d.camera_label, d.camera_id),
+              cameraName: d.camera_label,
               siteId: d.site_id,
               siteName: d.site_name,
               startDate: d.start_date,

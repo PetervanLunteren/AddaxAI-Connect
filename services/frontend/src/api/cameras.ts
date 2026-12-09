@@ -48,7 +48,7 @@ export interface BulkUpdateResponse {
 /** One row of the delete confirmation, what this camera holds. */
 export interface CameraDeletePreviewItem {
   camera_id: number;
-  name: string;
+  name: string | null;
   images: number;
   verified_images: number;
   // Open service tasks go in both modes, retire and delete.

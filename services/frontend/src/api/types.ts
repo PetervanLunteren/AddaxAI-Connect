@@ -89,7 +89,7 @@ export interface ImageListItem {
   uuid: string;
   filename: string;
   camera_id: number;
-  camera_name: string;
+  camera_name: string | null;
   site_name: string | null;
   captured_at: string;
   status: string;
@@ -208,7 +208,7 @@ export interface ImageDetail {
   uuid: string;
   filename: string;
   camera_id: number;
-  camera_name: string;
+  camera_name: string | null;
   camera_location: { lat: number; lon: number } | null;
   site: { name: string; lat: number; lon: number } | null;
   captured_at: string;

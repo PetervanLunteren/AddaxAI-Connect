@@ -31,6 +31,7 @@ import { useProject } from '../contexts/ProjectContext';
 import { useModalImageNavigation } from '../hooks/useModalImageNavigation';
 import { useUnplacedPhotos } from '../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../lib/panel-links';
+import { cameraLabel } from '../components/deployments/format';
 import type { ImageListItem } from '../api/types';
 
 const FILTER_SCHEMA: FilterSchema = {
@@ -319,6 +320,20 @@ export const ImagesPage: React.FC = () => {
   const unplaced = useUnplacedPhotos(projectId);
   const offerNoSite = !!unplaced || siteIdValues.includes(NO_SITE);
 
+  // A chosen camera that is not in the list is the camera of an upload that
+  // named none (the photos link of its deployment card). It is kept while
+  // chosen, under the name it has everywhere.
+  const chosenCameraIds = cameraIdValues.join(',');
+  const cameraOptions = useMemo(() => {
+    if (!cameras) return [];
+    const listed = cameras.map((c) => ({ label: c.name, value: String(c.id) }));
+    const unnamed = chosenCameraIds
+      .split(',')
+      .filter((id) => id !== '' && !cameras.some((c) => String(c.id) === id))
+      .map((id) => ({ label: cameraLabel(null), value: id }));
+    return [...listed, ...unnamed];
+  }, [cameras, chosenCameraIds]);
+
   const filterFields = useMemo<FilterFieldDef[]>(
     () => [
       {
@@ -374,7 +389,7 @@ export const ImagesPage: React.FC = () => {
         key: 'camera_ids',
         label: 'Cameras',
         primary: false,
-        options: (cameras ?? []).map((c) => ({ label: c.name, value: String(c.id) })),
+        options: cameraOptions,
         placeholder: 'All cameras',
         summary: (n) => `${n} cameras`,
       },
@@ -481,7 +496,7 @@ export const ImagesPage: React.FC = () => {
         chipLabel: (v) => `AI predicted ${normalizeLabel(v).toLowerCase()}`,
       },
     ],
-    [cameras, sites, offerNoSite, tagOptions, imageTagOptions, speciesOptions, speciesLoading, validators, overview, selectedProject],
+    [cameraOptions, sites, offerNoSite, tagOptions, imageTagOptions, speciesOptions, speciesLoading, validators, overview, selectedProject],
   );
 
   // Set species context using the full species list for consistent colors app-wide
@@ -731,7 +746,7 @@ export const ImagesPage: React.FC = () => {
                     {/* Site (falls back to the device id when unresolved) */}
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="h-3 w-3" />
-                      <span className="truncate">{image.site_name ?? image.camera_name}</span>
+                      <span className="truncate">{image.site_name ?? cameraLabel(image.camera_name)}</span>
                     </div>
 
                     {/* Timestamp */}

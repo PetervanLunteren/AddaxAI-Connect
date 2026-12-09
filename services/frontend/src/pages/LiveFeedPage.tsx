@@ -17,6 +17,7 @@ import { AuthenticatedImage } from '../components/AuthenticatedImage';
 import { Button } from '../components/ui/Button';
 import { rejectionReasonLabel as reasonLabel } from '../utils/rejectionReason';
 import { ALERT_COLOR } from '../components/map/marker-style';
+import { cameraLabel } from '../components/deployments/format';
 
 // Status colours follow the repo convention: teal done, light teal in flight,
 // the shared alert red for failure or rejection.
@@ -180,7 +181,7 @@ const FocusMeta: React.FC<{ item: LiveFeedItem }> = ({ item }) => (
   <div className="w-full rounded-lg border p-4 lg:w-80 lg:shrink-0">
     <dl className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
       <dt className="text-muted-foreground">Camera</dt>
-      <dd className="col-span-2 break-all">{item.device_id ?? 'Unknown'}</dd>
+      <dd className="col-span-2 break-all">{cameraLabel(item.device_id)}</dd>
       <dt className="text-muted-foreground">File</dt>
       <dd className="col-span-2 break-all">{item.filename}</dd>
       {item.captured_at && (

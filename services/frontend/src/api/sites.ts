@@ -29,7 +29,7 @@ export interface DeploymentSummary {
   id: number;
   deployment_number: number;
   camera_id: number;
-  camera_name: string;
+  camera_name: string | null;
   latitude: number | null;
   longitude: number | null;
   start_date: string | null;

@@ -61,7 +61,7 @@ export interface SetDeploymentResponse {
 export interface Correction {
   id: number;
   camera_id: number;
-  camera_label: string;
+  camera_label: string | null;
   site_id: number;
   site_name: string;
   from_date: string; // YYYY-MM-DD
