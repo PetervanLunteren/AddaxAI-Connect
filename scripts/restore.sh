@@ -203,6 +203,15 @@ if [ "$ENVIRONMENT" = "development" ]; then
     -c 'UPDATE projects SET require_two_factor = false;' > /dev/null
 fi
 
+# A loaded dump has no planner statistics. Autovacuum collects them for the
+# large tables within a minute, but a small table such as cameras stays below
+# its threshold, and Postgres then guesses. One such guess made a query ten
+# times slower on a restored copy. After the migrations and the clean-up
+# above, so the statistics describe the data as it now is.
+log "Collecting planner statistics"
+docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
+  -c 'ANALYZE;' > /dev/null
+
 # Whole-mirror retries, on top of mc's own per-object --retry. Pulling tens of
 # thousands of objects over the public internet will hit the occasional dropped
 # connection, and one dropped object used to abort the entire restore and leave
