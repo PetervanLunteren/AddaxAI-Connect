@@ -747,7 +747,9 @@ FROM (
     SELECT i.deployment_id, i.captured_at AS ts, LOWER(ho.species) AS species
     FROM human_observations ho
     INNER JOIN images i ON ho.image_id = i.id
+    INNER JOIN cameras c ON i.camera_id = c.id
     WHERE {verified_scope} AND i.is_hidden = FALSE
+      AND c.project_id = ANY(:project_ids)
       AND i.captured_at >= CAST(:start_dt AS timestamp)
       AND i.captured_at <= CAST(:end_dt AS timestamp)
       AND LOWER(ho.species) NOT IN ('person', 'vehicle')
@@ -759,6 +761,7 @@ FROM (
     INNER JOIN cameras c ON i.camera_id = c.id
     INNER JOIN projects p ON c.project_id = p.id
     WHERE {ai_scope} AND i.is_hidden = FALSE
+      AND c.project_id = ANY(:project_ids)
       AND i.captured_at >= CAST(:start_dt AS timestamp)
       AND i.captured_at <= CAST(:end_dt AS timestamp)
       AND d.confidence >= p.detection_threshold

@@ -632,7 +632,7 @@ async def fetch_site_buckets(
     # For unverified images: count Detection/Classification with threshold
     # {verified_scope} and {ai_scope} are the is_verified predicates of the
     # label source, filled in below.
-    query_sql = """
+    photo_counts_sql = """
         WITH verified_counts AS (
             -- Counts from human observations (verified images only)
             SELECT
@@ -729,8 +729,21 @@ async def fetch_site_buckets(
                 SELECT deployment_id, species, detection_count FROM pv_counts
             ) combined
             GROUP BY deployment_id, species
-        ),
-        deployment_info AS (
+        )
+    """
+    # With an independence interval the counts come from the event query
+    # further down, and pool_map_rows drops these. Counting photo by photo
+    # first took 2.3 of the map's 3.5 seconds on a project with 55,000
+    # photos, so then the counts stay empty and only the deployments are read.
+    no_counts_sql = """
+        WITH combined_counts AS (
+            SELECT NULL::integer AS deployment_id, NULL::text AS species,
+                   0 AS detection_count
+            WHERE FALSE
+        )
+    """
+    deployments_sql = """
+        , deployment_info AS (
             -- Get deployment metadata. The two extra WHERE clauses below are
             -- defense in depth: the ingestion path now rejects invalid GPS
             -- and clamps same-day relocations, but we still skip Null Island
@@ -777,8 +790,9 @@ async def fetch_site_buckets(
     """
 
     # Execute query
+    counts_sql = no_counts_sql if interval > 0 else photo_counts_sql
     result = await db.execute(
-        text(query_sql.format(
+        text((counts_sql + deployments_sql).format(
             verified_scope=scope.verified_sql, ai_scope=scope.ai_sql,
             trap_days=effort.days_sql("cdp", "CAST(:start_date AS date)", "CAST(:end_date AS date)"),
         )),
