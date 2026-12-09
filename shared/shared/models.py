@@ -148,6 +148,12 @@ class Camera(Base):
     # the delete endpoints with keep_data, never by ingestion.
     retired_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Placeholder: made by a bulk upload to a chosen site that named no camera
+    # (device_id bulk-cam-<site id>). It carries the photos and deployments of
+    # such uploads and is no camera to the user: lists and counts leave it
+    # out, and it has no name on screen (shared/camera_names.py).
+    is_placeholder = Column(Boolean, nullable=False, server_default='false')
+
     # Health metrics (from daily reports)
     battery_percent = Column(Integer, nullable=True)
     sd_used_mb = Column(Integer, nullable=True)

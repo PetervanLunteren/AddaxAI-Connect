@@ -99,10 +99,10 @@ def make_project(name: str = "Griend", model: str = "SPECIESNET-v4-0-1-A-v1") ->
     )
 
 
-def make_camera(device_id: str, project_id: Optional[int]) -> int:
+def make_camera(device_id: str, project_id: Optional[int], placeholder: bool = False) -> int:
     return execute(
-        "INSERT INTO cameras (device_id, project_id) VALUES (:d, :p) RETURNING id",
-        d=device_id, p=project_id,
+        "INSERT INTO cameras (device_id, project_id, is_placeholder) VALUES (:d, :p, :ph) RETURNING id",
+        d=device_id, p=project_id, ph=placeholder,
     )
 
 

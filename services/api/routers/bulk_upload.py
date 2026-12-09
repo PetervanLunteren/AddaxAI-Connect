@@ -589,12 +589,13 @@ async def check_duplicates(
 
 
 def synthetic_device_id(site_id: int) -> str:
-    """Device id of the per-site camera that manual (no-profile) uploads use."""
+    """Device id of the placeholder camera of a site."""
     return f"bulk-cam-{site_id}"
 
 
 async def _get_or_create_camera_by_device_id(
     db: AsyncSession, project_id: int, device_id: str, user: Optional[User] = None,
+    placeholder: bool = False,
 ) -> Camera:
     """
     Return the project's camera for this device_id, creating it if needed.
@@ -624,6 +625,7 @@ async def _get_or_create_camera_by_device_id(
         project_id=project_id,
         status="inventory",
         config={},
+        is_placeholder=placeholder,
     )
     db.add(camera)
     await db.flush()
@@ -640,13 +642,14 @@ async def _get_or_create_synthetic_camera(
     db: AsyncSession, project_id: int, site_id: int
 ) -> Camera:
     """
-    Return the synthetic per-site camera used by manual (no-profile) bulk
-    uploads. The device_id is `bulk-cam-{site_id}`: it reads as a camera id
-    (which it is), and keying it on the site means one camera per site, reused
-    on later uploads to the same site so re-imports never spawn phantom cameras.
+    Return the placeholder camera of a site, for an upload to a chosen site
+    that names no camera. The device_id is `bulk-cam-{site_id}`: keying it on
+    the site means one per site, reused on later uploads to the same site so
+    re-imports never spawn more. Marked `is_placeholder`, so it is no camera
+    to the user.
     """
     return await _get_or_create_camera_by_device_id(
-        db, project_id, synthetic_device_id(site_id)
+        db, project_id, synthetic_device_id(site_id), placeholder=True
     )
 
 
