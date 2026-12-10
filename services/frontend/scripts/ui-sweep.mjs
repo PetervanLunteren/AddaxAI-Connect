@@ -63,6 +63,7 @@ const PROJECT_ROUTES = [
   'insights/activity-overlap',
   'insights/group-size',
   'insights/deployment-timeline',
+  'insights/trend',
   'insights/map',
   'insights/confusion-matrix',
   'insights/per-class-performance',

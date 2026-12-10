@@ -1,0 +1,378 @@
+/**
+ * Trend: the detection rate over time, with its uncertainty.
+ *
+ * The site is the sampling unit. Each site gets its own rate, and a line is
+ * the mean of those rates per week or month with a 95% confidence band. The
+ * maths runs server-side (utils/rate_trend.py in the API) and this page is
+ * purely presentational. The desktop AddaxAI has the same page with the same
+ * statistic, keep the two in step.
+ *
+ * Lines chooses what a line is: every species in the filter summed, one line
+ * per species in one chart, or one chart per species. The last one gives each
+ * species its own y-axis, for a rare species next to a common one.
+ */
+import React, { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+import { useProject } from '../../contexts/ProjectContext';
+import { sitesApi } from '../../api/sites';
+import { imagesApi } from '../../api/images';
+import { statisticsApi } from '../../api/statistics';
+import type { RateTrendResponse, TrendPeriodSize } from '../../api/types';
+import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
+import { RateTrendChart, seriesLabel, trendEmptyText } from '../../components/plots/RateTrendChart';
+import { useNoSiteText } from '../../components/sites/NoSiteNote';
+import { Callout } from '../../components/ui/Callout';
+import { CardCaption } from '../../components/ui/CardCaption';
+import {
+  FilterBar,
+  type DisplayControlDef,
+  type FilterFieldDef,
+  type FilterValue,
+} from '../../components/ui/FilterBar';
+import {
+  filtersFromSearchParams,
+  filtersToSearchParams,
+  type FilterSchema,
+} from '../../lib/filter-url';
+import { LABELS_FIELD, LABELS_SCHEMA, labelSourceLabel, labelSourceParam } from '../../lib/labels-filter';
+import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
+import { normalizeLabel } from '../../utils/labels';
+
+const FILTER_SCHEMA: FilterSchema = {
+  species: 'string[]',
+  date_from: 'date',
+  date_to: 'date',
+  tags: 'string[]',
+  site_ids: 'string[]',
+  ...LABELS_SCHEMA,
+  lines: 'string',
+  period: 'string',
+};
+
+// The default is the value left out of the URL. First option is the default.
+const LINES_OPTIONS = [
+  { value: 'summed', label: 'Summed' },
+  { value: 'species', label: 'Per species' },
+  { value: 'charts', label: 'One chart per species' },
+];
+type Lines = 'summed' | 'species' | 'charts';
+
+const PERIOD_OPTIONS = [
+  { value: 'week', label: 'Weekly' },
+  { value: 'month', label: 'Monthly' },
+];
+
+// More lines than this cannot be told apart. The server refuses them too
+// (MAX_SPECIES_LINES in utils/rate_trend.py).
+const MAX_SPECIES_LINES = 4;
+
+const REFERENCES: PlotReference[] = [
+  {
+    citation:
+      'Rovero, F., & Marshall, A. R. (2009). Camera trapping photographic rate as an index ' +
+      'of density in forest ungulates. Journal of Applied Ecology, 46(5), 1011-1017.',
+    url: 'https://doi.org/10.1111/j.1365-2664.2009.01705.x',
+  },
+  {
+    citation:
+      'Sweetapple, P., & Hickling, G. (2024). Animal pests: camera trap catch indices for ' +
+      'deer and goats, version 1.0 (DOCCM-7605340). Department of Conservation, New Zealand.',
+    url: 'https://www.doc.govt.nz/globalassets/documents/science-and-technical/inventory-monitoring/camera-trap-catch-indices-for-deer-goats.pdf',
+  },
+];
+
+const MESSAGE_BOX = 'rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground';
+
+export const TrendPage: React.FC = () => {
+  const { selectedProject } = useProject();
+  const projectId = selectedProject?.id;
+
+  const [searchParams, setSearchParams] = usePersistedFilterParams('trend', FILTER_SCHEMA);
+  const parsed = filtersFromSearchParams(searchParams, FILTER_SCHEMA);
+
+  const speciesValues = Array.isArray(parsed.species) ? parsed.species : [];
+  const startDate = (parsed.date_from as string) || null;
+  const endDate = (parsed.date_to as string) || null;
+  const tagValues = Array.isArray(parsed.tags) ? parsed.tags : [];
+  const siteIdValues = Array.isArray(parsed.site_ids) ? parsed.site_ids : [];
+  const labelSource = labelSourceParam(parsed.labels);
+  const lines: Lines = parsed.lines === 'species' || parsed.lines === 'charts' ? parsed.lines : 'summed';
+  // Until the user picks one, the server chooses week or month from the span
+  // of the data.
+  const pickedPeriod: TrendPeriodSize | undefined =
+    parsed.period === 'week' || parsed.period === 'month' ? parsed.period : undefined;
+
+  // Every label, people and vehicles included: whether visitors change what
+  // the animals do is a question this page is for.
+  const { data: allSpeciesList } = useQuery({
+    queryKey: ['species', projectId],
+    queryFn: () => imagesApi.getSpecies(projectId),
+    enabled: projectId !== undefined,
+  });
+  const { data: sites } = useQuery({
+    queryKey: ['sites', projectId],
+    queryFn: () => sitesApi.list(projectId!),
+    enabled: projectId !== undefined,
+  });
+  const { data: tagOptions } = useQuery({
+    queryKey: ['site-tags', projectId],
+    queryFn: () => sitesApi.getTags(projectId!),
+    enabled: projectId !== undefined,
+  });
+
+  const speciesOptions = useMemo(
+    () =>
+      (allSpeciesList ?? [])
+        .filter((s) => String(s.value).toLowerCase() !== 'empty')
+        .map((s) => ({ value: String(s.value), label: normalizeLabel(String(s.value)) })),
+    [allSpeciesList],
+  );
+
+  const filterValues = useMemo<Record<string, FilterValue>>(
+    () => ({
+      species: speciesValues.length > 0 ? speciesValues : undefined,
+      date_from: startDate ?? undefined,
+      date_to: endDate ?? undefined,
+      tags: tagValues.length > 0 ? tagValues : undefined,
+      site_ids: siteIdValues.length > 0 ? siteIdValues : undefined,
+      labels: labelSource,
+    }),
+    [speciesValues, startDate, endDate, tagValues, siteIdValues, labelSource],
+  );
+
+  const writeAll = (next: Record<string, FilterValue | undefined>) => {
+    const merged: Record<string, FilterValue | undefined> = {
+      ...filterValues,
+      lines: lines === 'summed' ? undefined : lines,
+      period: pickedPeriod,
+      ...next,
+    };
+    setSearchParams(filtersToSearchParams(merged, FILTER_SCHEMA), { replace: true });
+  };
+  const onFilterChange = (patch: Record<string, FilterValue>) => writeAll(patch);
+  const onClearAll = () =>
+    writeAll({
+      species: undefined,
+      date_from: undefined,
+      date_to: undefined,
+      tags: undefined,
+      site_ids: undefined,
+      labels: undefined,
+    });
+  const onDisplayChange = (key: string, value: string) =>
+    writeAll({ [key]: key === 'lines' && value === 'summed' ? undefined : value });
+
+  const siteIdsFromTags = useMemo(() => {
+    if (tagValues.length === 0 && siteIdValues.length === 0) return undefined;
+    const ids = new Set<string>(siteIdValues);
+    if (tagValues.length > 0 && sites) {
+      const tagSet = new Set(tagValues);
+      for (const s of sites) {
+        if (s.tags?.some((tag) => tagSet.has(tag))) ids.add(String(s.id));
+      }
+    }
+    return ids.size === 0 ? '0' : Array.from(ids).join(',');
+  }, [tagValues, siteIdValues, sites]);
+
+  const filterFields = useMemo<FilterFieldDef[]>(
+    () => [
+      {
+        kind: 'multi-select',
+        key: 'species',
+        label: 'Species',
+        options: speciesOptions,
+        placeholder: 'All species',
+        summary: (n) => `${n} species`,
+      },
+      {
+        kind: 'multi-select',
+        key: 'site_ids',
+        label: 'Sites',
+        options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
+        placeholder: 'All sites',
+        summary: (n) => `${n} sites`,
+      },
+      {
+        kind: 'multi-select',
+        key: 'tags',
+        label: 'Site tags',
+        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
+        placeholder: 'Any tags',
+        summary: (n) => `${n} tags`,
+      },
+      {
+        kind: 'date-range',
+        fromKey: 'date_from',
+        toKey: 'date_to',
+        label: 'Date range',
+      },
+      LABELS_FIELD,
+    ],
+    [speciesOptions, sites, tagOptions],
+  );
+
+  const displayControls = useMemo<DisplayControlDef[]>(
+    () => [
+      { key: 'lines', label: 'Lines', options: LINES_OPTIONS },
+      { key: 'period', label: 'Period', options: PERIOD_OPTIONS },
+    ],
+    [],
+  );
+
+  // A line per species needs a short list of them. With none or too many
+  // the page says so instead of drawing a part of the selection.
+  const perSpecies = lines !== 'summed';
+  const canDraw = !perSpecies || (speciesValues.length >= 1 && speciesValues.length <= MAX_SPECIES_LINES);
+
+  const { data, isLoading } = useQuery<RateTrendResponse>({
+    queryKey: [
+      'statistics',
+      'rate-trend',
+      projectId,
+      speciesValues.join(','),
+      startDate,
+      endDate,
+      siteIdsFromTags,
+      labelSource ?? 'merged',
+      pickedPeriod ?? 'auto',
+      perSpecies,
+    ],
+    queryFn: () =>
+      statisticsApi.getRateTrend(projectId!, {
+        species: speciesValues.length > 0 ? speciesValues.join(',') : undefined,
+        start_date: startDate ?? undefined,
+        end_date: endDate ?? undefined,
+        site_ids: siteIdsFromTags,
+        source: labelSource,
+        granularity: pickedPeriod,
+        per_species: perSpecies,
+      }),
+    enabled: projectId !== undefined && canDraw,
+  });
+
+  const periodSize: TrendPeriodSize = pickedPeriod ?? data?.granularity ?? 'week';
+  const displayValues = { lines, period: periodSize };
+
+  // Photos without a site are not in this rate: a rate needs a site.
+  const noSite = useNoSiteText(
+    projectId,
+    ['is not in these rates', 'are not in these rates'],
+    siteIdsFromTags !== undefined,
+  );
+
+  const emptyText = data ? trendEmptyText(data.series[0]?.periods ?? [], periodSize) : null;
+
+  return (
+    <InsightsPageLayout
+      title="Trend"
+      subtitle="Detection rate over time, with its uncertainty"
+    >
+      <FilterBar
+        fields={filterFields}
+        values={filterValues}
+        onChange={onFilterChange}
+        onClearAll={onClearAll}
+        displayControls={displayControls}
+        displayValues={displayValues}
+        onDisplayChange={onDisplayChange}
+      />
+
+      {!canDraw ? (
+        <Callout variant="info">
+          Pick one to {MAX_SPECIES_LINES} species to draw a line for each, or set Lines to Summed.
+        </Callout>
+      ) : isLoading || !data ? (
+        <div className={MESSAGE_BOX}>Working out the rate of every site</div>
+      ) : emptyText ? (
+        <div className={MESSAGE_BOX}>{emptyText}</div>
+      ) : (
+        <>
+          {lines === 'charts' && data.series.length > 1 ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {data.series.map((s, i) => (
+                <RateTrendChart
+                  key={s.species}
+                  series={[s]}
+                  periodSize={periodSize}
+                  colorOffset={i}
+                  title={seriesLabel(s)}
+                  className="h-64"
+                />
+              ))}
+            </div>
+          ) : (
+            <RateTrendChart series={data.series} periodSize={periodSize} />
+          )}
+
+          <CardCaption
+            parts={[
+              labelSourceLabel(labelSource),
+              data.metadata.independence_interval_minutes > 0
+                ? `Independence interval ${data.metadata.independence_interval_minutes} min`
+                : 'No independence interval, every image counts as its own event',
+              noSite,
+            ]}
+          />
+        </>
+      )}
+
+      <PlotExplainer
+        plotKey="trend"
+        what={
+          <>
+            <p>
+              Each site gets its own detection rate. A line is the average of those site
+              rates per week or month, and the band around it shows how sure that average
+              is. With more sites, or sites that agree, the band is narrower. Hover a point
+              for its dates, its 95% confidence interval and the number of sites behind it.
+            </p>
+            <p>
+              Lines, under Display, chooses what a line is. <em>Summed</em> draws one line
+              for every species in the filter together. <em>Per species</em> draws a line
+              for each of up to {MAX_SPECIES_LINES} species. <em>One chart per species</em>{' '}
+              gives each its own chart and scale, for a rare species next to a common one.
+            </p>
+            <p>
+              The rate is an index of how often animals pass the cameras, not a count of
+              them. It can track density closely (Rovero &amp; Marshall 2009), but it also
+              rises and falls with how active animals are, for example between seasons.
+            </p>
+          </>
+        }
+        how={
+          <>
+            <p>
+              Per site, rate = detections / trap-nights × 100. A detection counts
+              individuals, the largest group seen in each independent event. A trap-night
+              is one day a camera stood at the site, so two cameras at one site are two
+              trap-nights a day. A site with trap-nights and no detections is a rate of
+              zero. Sites in a merged group count as one site.
+            </p>
+            <p>
+              Then the mean and standard deviation across the n sites, and the 95%
+              confidence interval = mean ± t × SD / √n, with t from Student's distribution
+              for n − 1 degrees of freedom, the method of New Zealand's camera trap catch
+              index (Sweetapple &amp; Hickling 2024). The lower bound stops at zero. With
+              few sites the interval is wide and rough, so read the number of sites next
+              to it.
+            </p>
+            <p>
+              A site counts in a week or month when it was active on at least 80% of its
+              days, so a camera that started or stopped partway does not distort the
+              period. A period without such a site is a gap, not a zero, and so is a week
+              or month the date range cuts short. Photos without a site are left out.
+            </p>
+            <p>
+              The average of the site rates differs from the single rate on the dashboard
+              when sites ran for different lengths of time. Here every site weighs the
+              same.
+            </p>
+          </>
+        }
+        references={REFERENCES}
+      />
+    </InsightsPageLayout>
+  );
+};

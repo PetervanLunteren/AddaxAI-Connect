@@ -52,6 +52,7 @@ import { PerClassPerformancePage } from './pages/insights/PerClassPerformancePag
 import { ActivityOverlapPage } from './pages/insights/ActivityOverlapPage';
 import { GroupSizePage } from './pages/insights/GroupSizePage';
 import { DeploymentTimelinePage } from './pages/insights/DeploymentTimelinePage';
+import { TrendPage } from './pages/insights/TrendPage';
 
 function App() {
   return (
@@ -188,6 +189,7 @@ function App() {
                 <Route path="insights/activity-overlap" element={<ActivityOverlapPage />} />
                 <Route path="insights/group-size" element={<GroupSizePage />} />
                 <Route path="insights/deployment-timeline" element={<DeploymentTimelinePage />} />
+                <Route path="insights/trend" element={<TrendPage />} />
                 <Route path="insights/map" element={<InsightsMapPage />} />
                 <Route path="insights/confusion-matrix" element={<ConfusionMatrixPage />} />
                 <Route path="insights/per-class-performance" element={<PerClassPerformancePage />} />

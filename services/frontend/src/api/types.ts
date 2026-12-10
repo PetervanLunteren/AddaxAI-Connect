@@ -662,6 +662,49 @@ export interface GroupSizeFilters {
   source?: LabelSource;
 }
 
+// The Trend page: the mean of the site rates per week or month. Mirrors
+// RateTrend* in routers/statistics.py.
+export type TrendPeriodSize = 'week' | 'month';
+
+export interface RateTrendPeriod {
+  period: string;  // "2024-W03" or "2024-01"
+  start: string;   // YYYY-MM-DD
+  end: string;
+  n_sites: number;
+  // Per 100 trap-nights. mean is null for a gap: no site ran long enough.
+  mean: number | null;
+  sd: number | null;
+  ci_low: number | null;
+  ci_high: number | null;
+}
+
+export interface RateTrendSeries {
+  // null for the line that sums every species in the filter.
+  species: string | null;
+  periods: RateTrendPeriod[];
+}
+
+export interface RateTrendResponse {
+  granularity: TrendPeriodSize;
+  first_date: string | null;
+  last_date: string | null;
+  series: RateTrendSeries[];
+  metadata: {
+    source: LabelSource;
+    independence_interval_minutes: number;
+  };
+}
+
+export interface RateTrendFilters {
+  species?: string;   // comma-separated
+  start_date?: string;  // YYYY-MM-DD
+  end_date?: string;    // YYYY-MM-DD
+  site_ids?: string;    // comma-separated site IDs
+  source?: LabelSource;
+  granularity?: TrendPeriodSize;  // left out, the server picks from the span
+  per_species?: boolean;  // one line per species instead of their sum
+}
+
 export interface NaiveOccupancyPoint {
   species: string;
   sites_detected: number;

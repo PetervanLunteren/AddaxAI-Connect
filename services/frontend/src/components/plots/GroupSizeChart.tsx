@@ -31,6 +31,7 @@ import {
 } from 'chart.js';
 import type { GroupSizeSpecies } from '../../api/types';
 import { normalizeLabel } from '../../utils/labels';
+import { SERIES_COLORS } from '../../utils/series-colors';
 
 /** Below this many events a distribution is too thin to read much into. */
 export const LOW_EVENT_COUNT = 20;
@@ -41,11 +42,6 @@ export const LOW_EVENT_COUNT = 20;
 const BAR_FILL = 'rgba(15, 96, 100, 0.18)';
 const BAR_BORDER = '#0f6064';
 const BAR_BORDER_WIDTH = 1.25;
-// Fixed order, from the four-value palette in FRONTEND_CONVENTIONS.md. Assigned
-// by position in the selection, never generated, so colours stay stable. Left
-// solid: four hues have to stay apart from each other, lightening them would
-// push them together.
-const SERIES_COLORS = ['#0f6064', '#ff8945', '#71b7ba', '#882000'];
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Legend, Tooltip);
 

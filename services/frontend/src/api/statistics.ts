@@ -5,6 +5,8 @@ import apiClient from './client';
 import type {
   GroupSizeFilters,
   GroupSizeResponse,
+  RateTrendFilters,
+  RateTrendResponse,
   StatisticsOverview,
   TimelineDataPoint,
   SpeciesCount,
@@ -236,6 +238,29 @@ export const statisticsApi = {
       : '/api/statistics/group-size';
 
     const response = await apiClient.get<GroupSizeResponse>(url);
+    return response.data;
+  },
+
+  /**
+   * The Trend page: the mean of the site rates per week or month, as one
+   * summed line or one line per species.
+   */
+  getRateTrend: async (
+    projectId: number,
+    filters?: RateTrendFilters,
+  ): Promise<RateTrendResponse> => {
+    const params = new URLSearchParams({ project_id: projectId.toString() });
+    if (filters?.species) params.append('species', filters.species);
+    if (filters?.start_date) params.append('start_date', filters.start_date);
+    if (filters?.end_date) params.append('end_date', filters.end_date);
+    if (filters?.site_ids) params.append('site_ids', filters.site_ids);
+    if (filters?.source) params.append('source', filters.source);
+    if (filters?.granularity) params.append('granularity', filters.granularity);
+    if (filters?.per_species) params.append('per_species', 'true');
+
+    const response = await apiClient.get<RateTrendResponse>(
+      `/api/statistics/rate-trend?${params.toString()}`,
+    );
     return response.data;
   },
 
