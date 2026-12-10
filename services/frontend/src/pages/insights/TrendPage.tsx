@@ -281,7 +281,7 @@ export const TrendPage: React.FC = () => {
 
       {!canDraw ? (
         <Callout variant="info">
-          Pick one to {MAX_SPECIES_LINES} species to draw a line for each, or set Lines to Summed.
+          Pick one to four species to draw a line for each, or set Lines to Summed.
         </Callout>
       ) : isLoading || !data ? (
         <div className={MESSAGE_BOX}>Working out the rate of every site</div>
@@ -331,7 +331,7 @@ export const TrendPage: React.FC = () => {
             <p>
               Lines, under Display, chooses what a line is. <em>Summed</em> draws one line
               for every species in the filter together. <em>Per species</em> draws a line
-              for each of up to {MAX_SPECIES_LINES} species. <em>One chart per species</em>{' '}
+              for each of up to four species. <em>One chart per species</em>{' '}
               gives each its own chart and scale, for a rare species next to a common one.
             </p>
             <p>
