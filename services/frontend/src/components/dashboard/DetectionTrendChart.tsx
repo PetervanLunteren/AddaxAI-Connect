@@ -3,6 +3,7 @@
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -24,6 +25,7 @@ import { statisticsApi } from '../../api/statistics';
 import type { LabelSource } from '../../api/types';
 import { formatDateShort, formatMonth } from '../../utils/datetime';
 import type { DateRange } from './DateRangeFilter';
+import { HOVER_PILL } from './hover-pill';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -42,6 +44,8 @@ interface DetectionTrendChartProps {
   // full project lifetime instead of collapsing to a single dot.
   projectFirstDate?: string | null;
   projectLastDate?: string | null;
+  /** The Trend page with the same filters, for the pill shown on hover. */
+  insightsHref?: string;
 }
 
 type Granularity = 'day' | 'week' | 'month';
@@ -133,6 +137,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   source,
   projectFirstDate,
   projectLastDate,
+  insightsHref,
 }) => {
   // Photos without a site are not in this rate: trap-nights need a site.
   const noSite = useNoSiteText(
@@ -373,11 +378,22 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     // Flex column so the plot can take whatever height the card is given.
     // Beside the photo wall the card stretches, and a fixed-height chart left
     // 200px of white under it.
-    <Card className="flex h-full flex-col">
+    <Card className="group flex h-full flex-col">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <CardTitle className="text-lg">Detection trend</CardTitle>
           <div className="flex items-center gap-2">
+            {/* In the header, not bottom-right like the other cards: there it
+                would sit on the info line and the last dates of the axis. */}
+            {insightsHref && (
+              <Link
+                to={insightsHref}
+                aria-label="Open the trend with these filters"
+                className={HOVER_PILL}
+              >
+                Open trend
+              </Link>
+            )}
             <Select
               value={granularity}
               onValueChange={(v) => setGranularity(v as Granularity)}

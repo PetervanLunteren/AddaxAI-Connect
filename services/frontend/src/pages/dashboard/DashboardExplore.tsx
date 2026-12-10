@@ -61,10 +61,10 @@ export const DashboardExplore: React.FC = () => {
   // not a sighting with a group size, and a zero would look like a bug.
   const showSummaryTiles = !species || isWildlifeLabel(species);
 
-  // Keys and encoding match the insights map page schema exactly, so the
-  // mini map's click-through opens the full map with the same filters
-  // already applied. Species is single-select here and multi there, hence
-  // the one-element array.
+  // Keys and encoding match the schemas of the insights map and the Trend
+  // page exactly, so the click-through of the mini map and of the trend
+  // card opens the full page with the same filters already applied. Species
+  // is single-select here and multi there, hence the one-element array.
   const mapSearch = filtersToSearchParams(
     {
       species: species ? [species] : undefined,
@@ -88,6 +88,8 @@ export const DashboardExplore: React.FC = () => {
   // through to the projects overview redirect.
   const mapBase = `/projects/${projectId}/insights/map`;
   const mapHref = mapSearch.toString() ? `${mapBase}?${mapSearch.toString()}` : mapBase;
+  const trendBase = `/projects/${projectId}/insights/trend`;
+  const trendHref = mapSearch.toString() ? `${trendBase}?${mapSearch.toString()}` : trendBase;
 
   // The activity overlap insight is per-species, so the activity card links
   // out only when a single species is chosen. species_a seeds that page with
@@ -171,6 +173,7 @@ export const DashboardExplore: React.FC = () => {
             source={labelSource}
             projectFirstDate={overview?.first_image_date ?? null}
             projectLastDate={overview?.last_image_date ?? null}
+            insightsHref={trendHref}
           />
           {/* Sex, age class and behaviour share one card now. Separately they
               were three near-empty charts filling half the page. */}

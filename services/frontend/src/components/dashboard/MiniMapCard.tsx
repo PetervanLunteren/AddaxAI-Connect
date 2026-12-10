@@ -17,6 +17,7 @@
  */
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { HOVER_PILL } from './hover-pill';
 import { useQuery } from '@tanstack/react-query';
 import { MapContainer, CircleMarker } from 'react-leaflet';
 import { latLngBounds } from 'leaflet';
@@ -181,7 +182,7 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
         aria-label="Open the full map with these filters"
         className="absolute inset-0 z-10 flex items-end justify-end p-4"
       >
-        <span className="pointer-events-none rounded-full border bg-background/90 px-3 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+        <span className={`pointer-events-none ${HOVER_PILL}`}>
           Open the full map
         </span>
       </Link>

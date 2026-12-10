@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { HOVER_PILL } from './hover-pill';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { HourlyActivityPoint, LabelSource, SunBands } from '../../api/types';
@@ -288,7 +289,7 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ date
         <Link
           to={insightsHref}
           aria-label="Open the activity overlap with these filters"
-          className="absolute bottom-4 right-4 z-10 rounded-full border bg-background/90 px-3 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+          className={`absolute bottom-4 right-4 z-10 ${HOVER_PILL}`}
         >
           Compare in insights
         </Link>

@@ -28,6 +28,9 @@ import { SERIES_COLORS } from '../../utils/series-colors';
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
 const RATE_UNIT = 'per 100 trap-nights';
+// Two decimals, like the dashboard trend card and the map: a rare species
+// sits well below 1 and would read as 0.0 with one.
+const formatRate = (value: number) => value.toFixed(2);
 // 0.18 as a hex alpha, the wash every pale fill in the app uses.
 const BAND_ALPHA = '2e';
 // The line and the two band edges of a series, in the order they are drawn.
@@ -73,10 +76,13 @@ export const RateTrendChart: React.FC<Props> = ({
 }) => {
   const periods = series[0].periods;
 
+  // A week is named by its first day. Without a year while every week is in
+  // one year, with it once the range crosses a year.
+  const oneYear = periods[0].start.slice(0, 4) === periods[periods.length - 1].start.slice(0, 4);
+  const weekLabel = oneYear ? formatDateShort : formatDate;
+
   const data: ChartData<'line'> = {
-    labels: periods.map((p) =>
-      periodSize === 'month' ? formatMonth(p.start) : formatDateShort(p.start),
-    ),
+    labels: periods.map((p) => (periodSize === 'month' ? formatMonth(p.start) : weekLabel(p.start))),
     datasets: series.flatMap((s, i) => {
       const color = SERIES_COLORS[(colorOffset + i) % SERIES_COLORS.length];
       const edge = {
@@ -119,7 +125,9 @@ export const RateTrendChart: React.FC<Props> = ({
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: {
-        display: series.length > 1,
+        // A species line says which species it is, also when it is alone.
+        // The summed line has no name to give.
+        display: series.some((s) => s.species !== null),
         position: 'top',
         align: 'end',
         labels: {
@@ -142,13 +150,13 @@ export const RateTrendChart: React.FC<Props> = ({
           },
           label: (item) => {
             const p = periodOf(item.datasetIndex, item.dataIndex);
-            return `${item.dataset.label} ${(p.mean ?? 0).toFixed(1)} ${RATE_UNIT}`;
+            return `${item.dataset.label} ${formatRate(p.mean ?? 0)} ${RATE_UNIT}`;
           },
           afterLabel: (item) => {
             const p = periodOf(item.datasetIndex, item.dataIndex);
             const sites = `${p.n_sites} ${p.n_sites === 1 ? 'site' : 'sites'}`;
             if (p.ci_low === null || p.ci_high === null) return sites;
-            return `95% interval ${p.ci_low.toFixed(1)} to ${p.ci_high.toFixed(1)}, ${sites}`;
+            return `95% interval ${formatRate(p.ci_low)} to ${formatRate(p.ci_high)}, ${sites}`;
           },
         },
       },
