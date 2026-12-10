@@ -17,6 +17,14 @@ from shared.classification_threshold import CLASSIFICATION_THRESHOLD_FILTER_SQL
 from shared.label_source import DEFAULT_LABEL_SOURCE, label_scope
 
 
+# The place a deployment stands at, as a text key: sites in a "Merged sites"
+# group share one ('g<group_id>'), every other site is its own ('s<site_id>').
+# NULL without a site. Reads the aliases `s` (sites) and `dep` (deployments).
+# One definition, for the pooling below and for the effort of the Trend page
+# (services/api/utils/rate_trend.py), so events and effort agree on the place.
+PLACE_POOL_SQL = "COALESCE('g' || s.site_group_id, 's' || dep.site_id)"
+
+
 # Base CTE that computes independent events from raw observations.
 # Parameters: :project_ids, :interval (minutes), plus optional filter params.
 #
@@ -49,11 +57,7 @@ img_counts AS (
 -- a camera moving between sites is attributed to the site it stood at.
 with_pool AS (
     SELECT ic.*,
-           COALESCE(
-               'g' || s.site_group_id,
-               's' || dep.site_id,
-               'c' || ic.camera_id
-           ) as pool_id
+           COALESCE(__PLACE_POOL__, 'c' || ic.camera_id) as pool_id
     FROM img_counts ic
     LEFT JOIN deployments dep ON ic.deployment_id = dep.id
     LEFT JOIN sites s ON dep.site_id = s.id
@@ -89,7 +93,7 @@ events AS (
     FROM with_events
     GROUP BY pool_id, species, event_id
 )
-"""
+""".replace("__PLACE_POOL__", PLACE_POOL_SQL)
 
 
 # The unverified half of raw_obs. Kept separate so it can be left out entirely
@@ -429,6 +433,46 @@ async def get_independent_daily_trend(
 
     result = await db.execute(text(query), params)
     return [{"date": row.date.isoformat(), "count": row.count} for row in result.all()]
+
+
+async def get_independent_place_daily_counts(
+    db: AsyncSession,
+    project_ids: List[int],
+    interval_minutes: int,
+    species_filter: Optional[List[str]] = None,
+    start_date: Optional[datetime] = None,
+    end_date: Optional[datetime] = None,
+    site_ids: Optional[List[int]] = None,
+    source: str = DEFAULT_LABEL_SOURCE,
+) -> List[dict]:
+    """
+    Detections per place, day and species, for the Trend page.
+
+    The place is the pool the events were grouped in (PLACE_POOL_SQL), so a
+    merged site group is one place. Photos without a site pool per camera
+    ('c<id>') and are left out: they have no place to hold a rate. The count
+    is the one the dashboard trend sums, the individuals of each event.
+
+    Returns list of {place: str, day: date, species: str (lowercase), count: int}.
+    """
+    cte_sql, params = _build_cte(species_filter, start_date, end_date, site_ids, source=source)
+    params["project_ids"] = project_ids
+    params["interval"] = interval_minutes
+
+    query = f"""
+    {cte_sql}
+    SELECT pool_id as place, DATE(event_start) as day, LOWER(species) as species,
+           SUM(event_count)::int as count
+    FROM events
+    WHERE pool_id NOT LIKE 'c%'
+    GROUP BY pool_id, DATE(event_start), LOWER(species)
+    """
+
+    result = await db.execute(text(query), params)
+    return [
+        {"place": row.place, "day": row.day, "species": row.species, "count": row.count}
+        for row in result.all()
+    ]
 
 
 async def get_independent_detection_rate_counts(

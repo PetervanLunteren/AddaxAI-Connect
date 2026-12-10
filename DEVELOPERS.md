@@ -308,6 +308,7 @@ addaxai-connect/
 │   │       ├── taxonomy_lookup.py     # Scientific name per label (exports, rule options, WildlifeNL rule check)
 │   │       ├── project_labels.py      # The species name fields of a project answer
 │   │       ├── preferred_counts.py    # Preferred per-image counts
+│   │       ├── rate_trend.py          # The Trend page: mean of the site rates per week or month, with its interval
 │   │       ├── image_processing.py    # Image helpers
 │   │       ├── sun_time.py            # Sunrise/sunset times
 │   │       ├── taxonomy_csv.py        # Parse and store a project's taxonomy mapping CSV
@@ -1519,6 +1520,54 @@ The API side gets the timestamps from `fetch_camera_recency` in
 `services/api/utils/camera_recency.py`, which returns both clocks in two
 grouped queries. The camera alert rules and the theft watch define contact the
 same way, so all of them agree.
+
+## Trend page
+
+Insights > Trend draws the detection rate over time with its uncertainty.
+The desktop AddaxAI has the same page with the same statistic
+(`backend/app/api/crud/rate_trend.py` there). A change to a rule below goes
+into both, so the two apps keep showing the same thing.
+
+The rules, in `services/api/utils/rate_trend.py`:
+
+- **The place is the sampling unit.** A site, or a "Merged sites" group as
+  one place. `PLACE_POOL_SQL` in `shared/shared/independence_filter.py` is
+  the one definition, used by the event grouping and by the effort query, so
+  events and effort cannot disagree on the place.
+- **Per place and period, rate = detections / trap-nights × 100.** A
+  detection counts individuals, the sum the dashboard trend uses. Effort is
+  `shared/shared/effort.py`, and cameras at one place on the same day add up.
+  A place with effort and no detections is a rate of 0.
+- **A place counts in a period when it was active on at least 80% of its
+  days** (`MIN_ACTIVE_SHARE`), counted over the whole calendar period even
+  where the date filter cuts it. A period without such a place is a gap, not
+  a zero.
+- **Per period: mean, SD and 95% interval** over the places, mean ± t × SD /
+  √n with t from Student's distribution, the lower bound stopped at 0. One
+  place gives a mean only.
+- **Periods are ISO weeks and calendar months**, never days: a site rate
+  over one day is a 0 or a spike.
+- **Photos and deployments without a site are left out.**
+- **Always independent events**, with an interval of 0 for a project that
+  sets none, as Group size does.
+
+`GET /api/statistics/rate-trend` returns `series`, one per line. Without
+`per_species` that is one series with `species` null, every species in the
+filter summed. With it, one series per species in the filter, which must
+hold 1 to 4 (`MAX_SPECIES_LINES`). The effort side is the same for every
+series and is computed once.
+
+The page (`pages/insights/TrendPage.tsx`) has one display control for this,
+Lines: Summed, Per species, One chart per species. The last two are the same
+request, drawn differently.
+
+Two things differ from the desktop app on purpose: effort and events follow
+this app's own rules, and t comes from scipy where the desktop reads a table
+rounded to three decimals, so the interval differs in the second decimal.
+
+The maths is tested without a database in `tests/api/test_rate_trend.py`,
+with the cases and numbers of the desktop app, and the endpoint in
+`tests/db_api/test_rate_trend.py`.
 
 ## Rejected files
 

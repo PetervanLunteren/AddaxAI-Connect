@@ -2,6 +2,7 @@
 Statistics endpoints for dashboard metrics and charts.
 """
 import asyncio
+import dataclasses
 from dataclasses import dataclass, field
 from typing import List, Literal, Optional, Any, Dict, Tuple
 from datetime import date, datetime, timedelta, timezone
@@ -68,11 +69,20 @@ from utils.detection_filtering import (
     has_visible_person_or_vehicle,
 )
 from utils.timeline import get_deployment_timeline
+from utils.rate_trend import (
+    MAX_SPECIES_LINES,
+    Granularity,
+    effort_span,
+    fetch_place_nights,
+    pick_granularity,
+    trend_series,
+)
 from shared.independence_filter import (
     get_independent_species_counts,
     get_independent_hourly_activity,
     get_independent_daily_trend,
     get_independent_detection_rate_counts,
+    get_independent_place_daily_counts,
     get_group_size_distribution,
     summarize_group_sizes,
 )
@@ -1239,6 +1249,128 @@ async def get_detection_trend(
         DetectionTrendPoint(date=d['date'], count=d['count'])
         for d in daily_data
     ]
+
+
+class RateTrendPeriod(BaseModel):
+    """One week or month of a Trend line. Rates are per 100 trap-nights.
+    mean is null for a gap: no place ran long enough in the period."""
+    period: str  # "2024-W03" or "2024-01"
+    start: date
+    end: date
+    n_sites: int
+    mean: Optional[float]
+    sd: Optional[float]
+    ci_low: Optional[float]
+    ci_high: Optional[float]
+
+
+class RateTrendSeries(BaseModel):
+    """One line. species is null for the line that sums every species in
+    the filter."""
+    species: Optional[str]
+    periods: List[RateTrendPeriod]
+
+
+class RateTrendMetadata(BaseModel):
+    source: LabelSource
+    independence_interval_minutes: int
+
+
+class RateTrendResponse(BaseModel):
+    granularity: Granularity
+    # First and last day with camera effort in the selection.
+    first_date: Optional[date]
+    last_date: Optional[date]
+    series: List[RateTrendSeries]
+    metadata: RateTrendMetadata
+
+
+@router.get(
+    "/rate-trend",
+    response_model=RateTrendResponse,
+)
+async def get_rate_trend(
+    project_id: int = Query(..., description="The project"),
+    species: Optional[str] = Query(None, description="Comma-separated species names"),
+    start_date: Optional[date] = Query(None, description="Filter from this date"),
+    end_date: Optional[date] = Query(None, description="Filter to this date"),
+    site_ids: Optional[str] = Query(None, description="Comma-separated site IDs"),
+    source: LabelSource = _source_param(),
+    granularity: Optional[Granularity] = Query(
+        None, description="week or month. Left out, the span of the effort decides."
+    ),
+    per_species: bool = Query(
+        False, description="One line per species in the filter instead of their sum"
+    ),
+    accessible_project_ids: List[int] = Depends(get_accessible_project_ids),
+    db: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(current_verified_user),
+):
+    """
+    The Trend page: per week or month, the mean of the detection rates of
+    the sites, with its 95% confidence interval. See utils/rate_trend.py
+    for the rules.
+
+    Always counts independent events, with an interval of 0 for a project
+    that sets none, so a detection means one thing on the page.
+    """
+    accessible_project_ids = narrow_to_project(accessible_project_ids, project_id)
+    site_id_list = await _scoped_site_ids(current_user, project_id, db, site_ids)
+    species_list = [s.strip().lower() for s in species.split(',') if s.strip()] if species else None
+    if per_species and not 1 <= len(species_list or []) <= MAX_SPECIES_LINES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"A line per species needs 1 to {MAX_SPECIES_LINES} species",
+        )
+    interval = await _get_independence_interval(db, project_id)
+
+    nights = await fetch_place_nights(
+        db, accessible_project_ids, site_id_list, start_date, end_date,
+    )
+    span = effort_span(nights)
+    metadata = RateTrendMetadata(source=source, independence_interval_minutes=interval)
+    if span is None:
+        return RateTrendResponse(
+            granularity=granularity or "week", first_date=None, last_date=None,
+            series=[], metadata=metadata,
+        )
+
+    rows = await get_independent_place_daily_counts(
+        db=db,
+        project_ids=accessible_project_ids,
+        interval_minutes=interval,
+        species_filter=species_list,
+        start_date=datetime.combine(start_date, datetime.min.time()) if start_date else None,
+        end_date=datetime.combine(end_date, datetime.max.time()) if end_date else None,
+        site_ids=site_id_list,
+        source=source,
+    )
+    counts = {(r["place"], r["day"], r["species"]): r["count"] for r in rows}
+
+    granularity = granularity or pick_granularity(*span)
+    series = trend_series(
+        nights, counts, span, granularity, start_date, end_date,
+        species_list if per_species else None,
+    )
+    return RateTrendResponse(
+        granularity=granularity,
+        first_date=span[0],
+        last_date=span[1],
+        series=[
+            RateTrendSeries(
+                species=name,
+                periods=[
+                    RateTrendPeriod(
+                        period=p.period, start=p.start, end=p.end,
+                        **dataclasses.asdict(p.stats),
+                    )
+                    for p in periods
+                ],
+            )
+            for name, periods in series
+        ],
+        metadata=metadata,
+    )
 
 
 class TrapEffortPoint(BaseModel):
