@@ -9,7 +9,8 @@
  *
  * Lines chooses what a line is: every species in the filter summed, one line
  * per species in one chart, or one chart per species. The last one gives each
- * species its own y-axis, for a rare species next to a common one.
+ * species its own y-axis, for a rare species next to a common one. It sits in
+ * the filter bar, Period under Display.
  */
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -51,9 +52,10 @@ const FILTER_SCHEMA: FilterSchema = {
   period: 'string',
 };
 
-// The default is the value left out of the URL. First option is the default.
+// Summed is the default: the empty value of the field, so it stays out of the
+// URL and off the chip row, and Clear all returns to it.
+const LINES_DEFAULT_LABEL = 'Summed';
 const LINES_OPTIONS = [
-  { value: 'summed', label: 'Summed' },
   { value: 'species', label: 'Per species' },
   { value: 'charts', label: 'One chart per species' },
 ];
@@ -138,14 +140,14 @@ export const TrendPage: React.FC = () => {
       tags: tagValues.length > 0 ? tagValues : undefined,
       site_ids: siteIdValues.length > 0 ? siteIdValues : undefined,
       labels: labelSource,
+      lines: lines === 'summed' ? undefined : lines,
     }),
-    [speciesValues, startDate, endDate, tagValues, siteIdValues, labelSource],
+    [speciesValues, startDate, endDate, tagValues, siteIdValues, labelSource, lines],
   );
 
   const writeAll = (next: Record<string, FilterValue | undefined>) => {
     const merged: Record<string, FilterValue | undefined> = {
       ...filterValues,
-      lines: lines === 'summed' ? undefined : lines,
       period: pickedPeriod,
       ...next,
     };
@@ -160,9 +162,9 @@ export const TrendPage: React.FC = () => {
       tags: undefined,
       site_ids: undefined,
       labels: undefined,
+      lines: undefined,
     });
-  const onDisplayChange = (key: string, value: string) =>
-    writeAll({ [key]: key === 'lines' && value === 'summed' ? undefined : value });
+  const onDisplayChange = (key: string, value: string) => writeAll({ [key]: value });
 
   const siteIdsFromTags = useMemo(() => {
     if (tagValues.length === 0 && siteIdValues.length === 0) return undefined;
@@ -186,6 +188,15 @@ export const TrendPage: React.FC = () => {
         placeholder: 'All species',
         summary: (n) => `${n} species`,
       },
+      // What a line is. Not a filter, but the main choice of the page, so it
+      // sits in the bar like Metric on the Map. Site tags make room in More.
+      {
+        kind: 'select',
+        key: 'lines',
+        label: 'Lines',
+        placeholder: LINES_DEFAULT_LABEL,
+        options: LINES_OPTIONS,
+      },
       {
         kind: 'multi-select',
         key: 'site_ids',
@@ -201,6 +212,7 @@ export const TrendPage: React.FC = () => {
         options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
         placeholder: 'Any tags',
         summary: (n) => `${n} tags`,
+        primary: false,
       },
       {
         kind: 'date-range',
@@ -214,10 +226,7 @@ export const TrendPage: React.FC = () => {
   );
 
   const displayControls = useMemo<DisplayControlDef[]>(
-    () => [
-      { key: 'lines', label: 'Lines', options: LINES_OPTIONS },
-      { key: 'period', label: 'Period', options: PERIOD_OPTIONS },
-    ],
+    () => [{ key: 'period', label: 'Period', options: PERIOD_OPTIONS }],
     [],
   );
 
@@ -253,7 +262,7 @@ export const TrendPage: React.FC = () => {
   });
 
   const periodSize: TrendPeriodSize = pickedPeriod ?? data?.granularity ?? 'week';
-  const displayValues = { lines, period: periodSize };
+  const displayValues = { period: periodSize };
 
   // Photos without a site are not in this rate: a rate needs a site.
   const noSite = useNoSiteText(
@@ -288,9 +297,9 @@ export const TrendPage: React.FC = () => {
       ) : emptyText ? (
         <div className={MESSAGE_BOX}>{emptyText}</div>
       ) : (
-        <>
+        <div className="rounded-lg border bg-card p-4">
           {lines === 'charts' && data.series.length > 1 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-4">
               {data.series.map((s, i) => (
                 <RateTrendChart
                   key={s.species}
@@ -307,6 +316,7 @@ export const TrendPage: React.FC = () => {
           )}
 
           <CardCaption
+            className="mt-3"
             parts={[
               labelSourceLabel(labelSource),
               data.metadata.independence_interval_minutes > 0
@@ -315,7 +325,7 @@ export const TrendPage: React.FC = () => {
               noSite,
             ]}
           />
-        </>
+        </div>
       )}
 
       <PlotExplainer
@@ -329,7 +339,7 @@ export const TrendPage: React.FC = () => {
               for its dates, its 95% confidence interval and the number of sites behind it.
             </p>
             <p>
-              Lines, under Display, chooses what a line is. <em>Summed</em> draws one line
+              Lines chooses what a line is. <em>Summed</em> draws one line
               for every species in the filter together. <em>Per species</em> draws a line
               for each of up to four species. <em>One chart per species</em>{' '}
               gives each its own chart and scale, for a rare species next to a common one.

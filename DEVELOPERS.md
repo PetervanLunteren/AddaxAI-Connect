@@ -1557,9 +1557,11 @@ filter summed. With it, one series per species in the filter, which must
 hold 1 to 4 (`MAX_SPECIES_LINES`). The effort side is the same for every
 series and is computed once.
 
-The page (`pages/insights/TrendPage.tsx`) has one display control for this,
-Lines: Summed, Per species, One chart per species. The last two are the same
-request, drawn differently.
+The page (`pages/insights/TrendPage.tsx`) has one control for this, Lines:
+Summed, Per species, One chart per species. The last two are the same
+request, drawn differently. Lines is not a filter, but it is the main choice
+of the page, so it sits in the filter bar like Metric on the Map, and Site
+tags make room in More. Period is under Display.
 
 Two things differ from the desktop app on purpose: effort and events follow
 this app's own rules, and t comes from scipy where the desktop reads a table

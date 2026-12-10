@@ -1,7 +1,8 @@
 /**
  * The Trend chart: one line per series with its 95% confidence band.
  *
- * Render-only: the page owns the filters, the layout and the PlotExplainer.
+ * Render-only: the page owns the filters, the card around the chart and the
+ * PlotExplainer.
  * Each series is three datasets, the two edges of its band and its line.
  * The upper edge fills down to the lower one, and a gap (no site ran long
  * enough) is a null, which breaks the line and the band alike.
@@ -162,7 +163,7 @@ export const RateTrendChart: React.FC<Props> = ({
   };
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div>
       {title && <h3 className="mb-3 font-semibold">{title}</h3>}
       <div className={className}>
         <Line data={data} options={options} />
