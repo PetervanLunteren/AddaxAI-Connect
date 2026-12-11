@@ -8,6 +8,9 @@ import requests
 from typing import Optional
 from io import BytesIO
 
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
 from shared.logger import get_logger
 from shared.database import get_sync_session
 from shared.models import TelegramConfig
@@ -22,6 +25,23 @@ _TOKEN_IN_URL = re.compile(r"/bot[0-9]+:[A-Za-z0-9_-]+")
 
 def _mask(text: str) -> str:
     return _TOKEN_IN_URL.sub("/bot<redacted>", text)
+
+
+# One connection to Telegram for every call, kept open between calls. A new
+# connection per call was refused about 1 time in 40 ("Connection reset by
+# peer", measured on lab on 11 Dec 2026: 9 of 360 new connections, 0 of 360
+# on a connection kept open), and the worker polls 360 times an hour. Shared
+# by every client object, because the polling loop makes a new one each
+# round. A connection that is gone is replaced on the next call.
+#
+# A call that fails on the connection is tried again twice. That covers the
+# polling (a GET, harmless to repeat). A message (a POST) is only tried again
+# when no connection could be made, so it is never sent twice.
+_session = requests.Session()
+_session.mount(
+    "https://",
+    HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, status=0, backoff_factor=0.5)),
+)
 
 
 class TelegramNotConfiguredError(Exception):
@@ -88,7 +108,7 @@ class TelegramClient:
             if reply_markup:
                 import json
                 data['reply_markup'] = json.dumps(reply_markup)
-            response = requests.post(url, data=data, files=files, timeout=30)
+            response = _session.post(url, data=data, files=files, timeout=30)
         else:
             # Send text only
             url = f"{self.base_url}/sendMessage"
@@ -99,7 +119,7 @@ class TelegramClient:
             }
             if reply_markup:
                 data['reply_markup'] = reply_markup
-            response = requests.post(url, json=data, timeout=30)
+            response = _session.post(url, json=data, timeout=30)
 
         try:
             response.raise_for_status()
@@ -123,7 +143,7 @@ class TelegramClient:
         """
         try:
             url = f"{self.base_url}/getMe"
-            response = requests.get(url, timeout=5)
+            response = _session.get(url, timeout=5)
             response.raise_for_status()
             return True
         except Exception as e:
@@ -151,7 +171,7 @@ class TelegramClient:
             params['offset'] = offset
 
         try:
-            response = requests.get(url, params=params, timeout=timeout + 5)
+            response = _session.get(url, params=params, timeout=timeout + 5)
             response.raise_for_status()
             data = response.json()
 
@@ -180,7 +200,7 @@ class TelegramClient:
         }
 
         try:
-            response = requests.post(url, json=data, timeout=10)
+            response = _session.post(url, json=data, timeout=10)
             response.raise_for_status()
             logger.info("Bot reply sent", chat_id=chat_id[:5] + "***")
         except Exception as e:
