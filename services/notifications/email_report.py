@@ -31,7 +31,6 @@ from report_stats import (
     get_overview_stats,
     get_species_distribution,
     get_camera_health_summary,
-    get_notable_detections,
     get_activity_summary,
     get_images_timeline
 )
@@ -367,7 +366,7 @@ def generate_report_content(
 
     # Get top species (limit to 5 for simplified view)
     species = get_species_distribution(db, project_id, start_date, end_date, limit=5)
-    # Shown names from here on, the HTML and the text print them as they are.
+    # Shown names from here on, the template prints them as they are.
     for sp in species:
         sp['species'] = display_name(sp['species'], names)
 
@@ -387,122 +386,4 @@ def generate_report_content(
         'cameras': cameras
     }
 
-    # Also keep full data for text report generation
-    report_data = {
-        'project_name': project_name,
-        'project_url': project_url,
-        'settings_url': settings_url,
-        'period_label': period_label,
-        'frequency': frequency.capitalize(),
-        'overview': overview,
-        'species': species,
-        'health': cameras,
-        'activity': activity,
-        'notable': []
-    }
-
-    # Generate HTML and plain text using shared renderer
-    try:
-        html_content, _ = render_email('email_report.html', **template_data)
-    except Exception as e:
-        logger.warning("Failed to render HTML template, using text only", error=str(e))
-        html_content = None
-
-    # Generate custom plain text for reports (more detailed than auto-generated)
-    text_content = _generate_text_report(report_data)
-
-    return html_content, text_content
-
-
-def _generate_text_report(data: Dict[str, Any]) -> str:
-    """
-    Generate plain text version of the report.
-
-    Args:
-        data: Report data dictionary
-
-    Returns:
-        Plain text report
-    """
-    lines = [
-        f"{data['project_name']} - {data['frequency']} Report",
-        f"Period: {data['period_label']}",
-        "=" * 50,
-        ""
-    ]
-
-    # Overview
-    if 'overview' in data:
-        overview = data['overview']
-        lines.extend([
-            "OVERVIEW",
-            "-" * 20,
-            f"New images: {overview['new_images']}",
-            f"Total images: {overview['total_images']}",
-            f"Total cameras: {overview['total_cameras']}",
-            f"Species detected: {overview['total_species']}",
-            f"New species: {overview['new_species']}",
-            ""
-        ])
-
-    # Top species
-    if 'species' in data and data['species']:
-        lines.extend([
-            "TOP SPECIES",
-            "-" * 20
-        ])
-        for sp in data['species']:
-            lines.append(f"  {sp['species']}: {sp['count']} detections")
-        lines.append("")
-
-    # Camera health
-    if 'health' in data:
-        health = data['health']
-        lines.extend([
-            "CAMERA HEALTH",
-            "-" * 20,
-            f"Active cameras: {health['active']} / {health['total']}",
-            f"Inactive cameras: {health['inactive']}",
-            f"Low battery: {health['low_battery_count']}"
-        ])
-        if health['low_battery_cameras']:
-            lines.append("  Cameras needing attention:")
-            for cam in health['low_battery_cameras'][:5]:
-                lines.append(f"    - {cam['name']}: {cam['battery']}%")
-        if health.get('never_reported', 0) > 0:
-            lines.append(f"Not sending daily reports ({health['never_reported']})")
-            lines.append("  Battery and SD status not available for these cameras.")
-        lines.append("")
-
-    # Activity
-    if 'activity' in data:
-        activity = data['activity']
-        lines.extend([
-            "ACTIVITY",
-            "-" * 20,
-            f"Total detections: {activity['total_detections']}"
-        ])
-        if activity['peak_hour'] is not None:
-            lines.append(f"Peak activity hour: {activity['peak_hour']}:00")
-        lines.append("")
-
-    # Notable detections
-    if 'notable' in data and data['notable']:
-        lines.extend([
-            "NOTABLE DETECTIONS",
-            "-" * 20
-        ])
-        for det in data['notable']:
-            lines.append(f"  {det['species']} ({det['confidence']}%) at {det.get('site', det['camera'])}")
-        lines.append("")
-
-    # Footer
-    lines.extend([
-        "-" * 50,
-        f"View full dashboard: {data['project_url']}",
-        f"Manage notifications: {data['settings_url']}",
-        "",
-        "AddaxAI Connect - Camera trap image processing"
-    ])
-
-    return "\n".join(lines)
+    return render_email('email_report.html', **template_data)

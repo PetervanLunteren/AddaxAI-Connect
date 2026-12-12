@@ -101,11 +101,8 @@ def send_sim_expiry_alerts() -> None:
                     "settings_url": settings_url,
                 }
 
-                html_content, _ = render_email(
+                html_content, text_content = render_email(
                     "sim_expiry_alert.html", **template_data
-                )
-                text_content = _generate_text_content(
-                    project_name, threshold, cameras, cameras_url, settings_url
                 )
 
                 subject = (
@@ -262,36 +259,3 @@ def _expiring_cameras(
             "notes": camera.notes,
         })
     return cameras
-
-
-def _generate_text_content(
-    project_name: str,
-    threshold: date,
-    cameras: List[Dict[str, Any]],
-    cameras_url: str,
-    settings_url: str,
-) -> str:
-    """Plain-text fallback. Mirrors the HTML structure line-by-line."""
-    lines = [
-        f"{project_name} - SIM expiry alert",
-        "=" * 50,
-        "",
-        f"{len(cameras)} camera{'s' if len(cameras) != 1 else ''} expiring on or before "
-        f"{threshold.strftime('%B %d, %Y')}:",
-        "",
-    ]
-    for cam in cameras:
-        device_part = f" ({cam['device_id']})" if cam["device_id"] else ""
-        lines.append(
-            f"- {cam['name']}{device_part}: {cam['sim_expiry_date']} "
-            f"-> {cam['status_label']}"
-        )
-    lines.extend([
-        "",
-        "-" * 50,
-        f"View cameras: {cameras_url}",
-        f"Manage notifications: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing",
-    ])
-    return "\n".join(lines)

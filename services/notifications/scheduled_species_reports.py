@@ -428,84 +428,6 @@ def get_site_species_counts(
 
 
 # ---------------------------------------------------------------------------
-# Rendering
-
-
-def generate_text_report(data: Dict[str, Any]) -> str:
-    """Plain text version of the report."""
-    combined = data["combined"]
-    methods = data["methods"]
-    lines = [
-        f"{data['project_name']} - {data['frequency']} species report",
-        f"Period {data['period_label']}",
-        "=" * 50,
-        "",
-        f"Total {combined['total']} (previous period {combined['prev_total']}, "
-        f"change {combined['delta_label']})",
-        "",
-    ]
-
-    for block in data["species_blocks"]:
-        lines.extend([
-            block["label"],
-            "-" * 20,
-            f"Total {block['total']} ({block['delta_label']} compared with the previous period)",
-            block["presence_line"].capitalize(),
-        ])
-        if block["active_sites"] == 0:
-            lines.append("No camera effort was recorded in this period.")
-        else:
-            if block["rows"]:
-                lines.append("Site, count, trap-days, per 100 trap-days")
-                for row in block["rows"]:
-                    rate = "n/a" if row["rate_per_100"] is None else row["rate_per_100"]
-                    lines.append(
-                        f"  {row['site_name']}, {row['count']}, {row['trap_days']}, {rate}"
-                    )
-            if block["zero_sites"] > 0:
-                other = "other " if block["rows"] else ""
-                plural = "s" if block["zero_sites"] != 1 else ""
-                lines.append(
-                    f"  {block['zero_sites']} {other}active site{plural} had no detections "
-                    f"({block['zero_sites_trap_days']} trap-days)"
-                )
-        if block["unassigned_count"] > 0:
-            lines.append(f"  No site assigned, {block['unassigned_count']}")
-        lines.append("")
-
-    lines.extend([
-        "About these numbers",
-        "-" * 20,
-        f"Counted as {methods['counting_label']}.",
-        "Counts include unverified AI identifications.",
-        "Camera effort is counted within the report period only.",
-        f"Total effort {methods['trap_days_total']} trap-days "
-        f"(previous period {methods['prev_trap_days_total']}).",
-    ])
-    if methods["effort_warning"]:
-        lines.append(
-            f"Camera effort changed by {methods['effort_change_pct']}% compared "
-            "with the previous period, so rates are not directly comparable."
-        )
-    if methods["no_prior_effort"]:
-        lines.append(
-            "No camera effort was recorded in the previous period, "
-            "so no comparison is shown."
-        )
-    if methods["inactive_sites"] > 0:
-        lines.append(
-            f"{methods['inactive_sites']} sites had no camera effort in this period."
-        )
-    lines.extend([
-        "",
-        "-" * 50,
-        f"View the project dashboard {data['project_url']}",
-        f"Manage notifications {data['settings_url']}",
-    ])
-    return "\n".join(lines)
-
-
-# ---------------------------------------------------------------------------
 # Scheduled job
 
 
@@ -600,7 +522,7 @@ def send_scheduled_species_reports() -> None:
                     effort_rows, prev_effort_rows, interval,
                 )
 
-                # Shown names from here on, the HTML and the text print them as they are.
+                # Shown names from here on, the template prints them as they are.
                 names = label_names(project.classification_model, project.label_language)
                 for block in report["species_blocks"]:
                     block["label"] = display_name(block["label"], names)
@@ -617,17 +539,9 @@ def send_scheduled_species_reports() -> None:
                     **report,
                 }
 
-                try:
-                    html_content, _ = render_email(
-                        "scheduled_species_report.html", **template_data,
-                    )
-                except Exception as e:
-                    logger.warning(
-                        "Failed to render HTML template, using text only",
-                        rule_id=rule.id, error=str(e),
-                    )
-                    html_content = None
-                text_content = generate_text_report(template_data)
+                html_content, text_content = render_email(
+                    "scheduled_species_report.html", **template_data,
+                )
 
                 subject = f"{project.name} - {frequency_label} species report ({label})"
 

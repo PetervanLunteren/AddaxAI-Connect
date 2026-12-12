@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from shared.email_renderer import render_email
 
-from excessive_images import _generate_text_content, _get_cameras_over_threshold
+from excessive_images import _get_cameras_over_threshold
 
 MIDNIGHT = datetime(2026, 8, 14, 0, 0)  # end of 13 Aug
 
@@ -105,23 +105,33 @@ def _cams(**kwargs):
 
 
 def _text(cams=None):
-    return _generate_text_content(
-        "Provincie Drenthe", MIDNIGHT.date(), 50,
-        cams if cams is not None else _cams(),
-        "https://x/i", "https://x/s",
+    """The email as text. Made from the template, so this tests the wording of
+    the HTML email too."""
+    cams = cams if cams is not None else _cams()
+    _, text = render_email(
+        "excessive_images_alert.html",
+        project_name="Provincie Drenthe",
+        date_label="August 13, 2026",
+        camera_count=len(cams),
+        threshold=50,
+        cameras=cams,
+        images_url="https://x/i",
+        settings_url="https://x/s",
     )
+    # One line, the template breaks a sentence where the layout does
+    return " ".join(text.split())
 
 
-class TestPlainTextEmail:
+class TestEmail:
     def test_it_reads_as_a_window_not_a_bare_count(self):
         assert "50 images received between 03:04 and 14:11" in _text()
 
     def test_it_names_the_threshold_as_the_reader_s_own_setting(self):
-        assert "1 camera went over your threshold of 50 images." in _text()
+        assert "1 camera went over your threshold of 50 images a day" in _text()
 
     def test_several_cameras_read_as_plural(self):
         two = _cams() + _cams(id=8, device_id="861943071171986")
-        assert "2 cameras went over your threshold of 50 images." in _text(two)
+        assert "2 cameras went over your threshold of 50 images a day" in _text(two)
 
     def test_it_never_guesses_how_many_were_missed(self):
         # Estimating missed pictures needs a trigger rate we do not have, so
@@ -136,31 +146,3 @@ class TestPlainTextEmail:
         body = _text().lower()
         for claim in ("no images for the last", "went quiet", "reached its limit"):
             assert claim not in body
-
-
-class TestHtmlEmail:
-    def _render(self, cams):
-        html, _ = render_email(
-            "excessive_images_alert.html",
-            project_name="Provincie Drenthe",
-            date_label="August 13, 2026",
-            camera_count=len(cams),
-            threshold=50,
-            cameras=cams,
-            images_url="https://x/i",
-            settings_url="https://x/s",
-        )
-        return html
-
-    def test_the_window_renders(self):
-        html = self._render(_cams())
-        assert "50 images" in html
-        assert "received between 03:04 and 14:11" in html
-
-    def test_the_threshold_reads_as_the_reader_s_own_setting(self):
-        assert "went over your threshold of 50 images a day" in self._render(_cams())
-
-    def test_the_html_and_the_text_agree(self):
-        html = self._render(_cams())
-        for part in ("50 images", "03:04", "14:11"):
-            assert part in html and part in _text()

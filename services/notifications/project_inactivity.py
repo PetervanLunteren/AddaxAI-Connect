@@ -115,11 +115,8 @@ def send_project_inactivity_alerts() -> None:
                     'settings_url': settings_url,
                 }
 
-                html_content, _ = render_email(
+                html_content, text_content = render_email(
                     'project_inactivity_alert.html', **template_data
-                )
-                text_content = _generate_text_content(
-                    project.name, dashboard_url, settings_url
                 )
 
                 subject = f"{project.name} - No images received in 48 hours"
@@ -214,28 +211,3 @@ def _project_received_images(
         }
     )
     return result.scalar()
-
-
-def _generate_text_content(
-    project_name: str,
-    dashboard_url: str,
-    settings_url: str
-) -> str:
-    """Generate plain text version of the project inactivity alert."""
-    lines = [
-        f"{project_name} - No images received in 48 hours",
-        "=" * 50,
-        "",
-        f"The project \"{project_name}\" did not receive any images in the last 48 hours.",
-        "",
-        "This may indicate a problem with the FTPS server, network connectivity,",
-        "or all cameras in this project.",
-        "",
-        "-" * 50,
-        f"View dashboard: {dashboard_url}",
-        f"Manage notifications: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing"
-    ]
-
-    return "\n".join(lines)

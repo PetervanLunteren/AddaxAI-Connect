@@ -6,7 +6,7 @@ sending dozens of images per day. This module sends a daily email listing
 cameras that exceeded a configurable image threshold (default 50).
 """
 from typing import List, Dict, Any, Optional, Tuple
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text, select
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
@@ -100,11 +100,8 @@ def send_excessive_image_alerts() -> None:
                     'settings_url': settings_url,
                 }
 
-                html_content, _ = render_email(
+                html_content, text_content = render_email(
                     'excessive_images_alert.html', **template_data
-                )
-                text_content = _generate_text_content(
-                    project_name, yesterday_local, threshold, cameras, images_url, settings_url
                 )
 
                 subject = f"{project_name} - Excessive image alert ({yesterday_local.strftime('%B %d, %Y')})"
@@ -304,50 +301,3 @@ def _get_cameras_over_threshold(
         })
 
     return cameras
-
-
-def _generate_text_content(
-    project_name: str,
-    report_date: date,
-    threshold: int,
-    cameras: List[Dict[str, Any]],
-    images_url: str,
-    settings_url: str
-) -> str:
-    """Generate plain text version of the excessive image alert."""
-    lines = [
-        f"{project_name} - Excessive image alert",
-        f"Date: {report_date.strftime('%B %d, %Y')}",
-        "=" * 50,
-        "",
-        f"{len(cameras)} camera{'s' if len(cameras) != 1 else ''} went over "
-        f"your threshold of {threshold} images.",
-        ""
-    ]
-
-    for cam in cameras:
-        # Lead with the site (the place); the device id is shown once below it.
-        header = cam['site_name'] or cam['device_id']
-        lines.append(f"  {header}")
-        if cam['site_name'] and cam['device_id']:
-            lines.append(f"    Camera ID: {cam['device_id']}")
-        lines.append(
-            f"    {cam['image_count']} images received between "
-            f"{cam['first_image']} and {cam['last_image']}"
-        )
-        lines.append(f"    View: {images_url}?camera_id={cam['id']}&show_empty=true")
-        if cam['lat'] is not None and cam['lon'] is not None:
-            lines.append(f"    Map: https://www.google.com/maps?q={cam['lat']},{cam['lon']}")
-        if cam['notes']:
-            lines.append(f"    Notes: {cam['notes']}")
-        lines.append("")
-
-    lines.extend([
-        "-" * 50,
-        f"View images: {images_url}",
-        f"Manage notifications: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing"
-    ])
-
-    return "\n".join(lines)

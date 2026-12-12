@@ -2003,6 +2003,16 @@ download instead of fetching it through the API client.
   could hit; `X-Accel-Buffering: no` keeps nginx from spooling the zip to
   disk.
 
+## Emails
+
+An email has one text, its template in `shared/shared/templates/`.
+`render_email` returns the HTML and the plain text, and the plain text is made
+from the HTML. Never write a plain-text body by hand. The notification emails
+had one each until December 2026, and the two versions had drifted apart.
+
+A template that fails to render means that email is not sent and the error is in
+the log. There is no text-only fallback.
+
 ## Links to the web app
 
 Every link the server sends, in emails, Telegram and the integrations, is

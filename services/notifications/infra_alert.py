@@ -103,7 +103,7 @@ def _build_email(feature_label: str, payload: Dict,
 
     health_url = settings.app_url("/server/health")
 
-    html, _ = render_email(
+    html, text_body = render_email(
         "infra_alert.html",
         hostname=hostname,
         feature_label=feature_label,
@@ -116,23 +116,6 @@ def _build_email(feature_label: str, payload: Dict,
         error_msg=error_msg,
         health_url=health_url,
     )
-
-    lines = [
-        f"{hostname} - {feature_label} failed",
-        f"Status: {status_text}",
-        f"Last run: {timestamp}",
-    ]
-    if duration_s is not None:
-        lines.append(f"Duration: {duration_s} s")
-    for label, value in (extra_fields or []):
-        lines.append(f"{label}: {value}")
-    if error_msg:
-        lines.append("")
-        lines.append("Error:")
-        lines.append(error_msg)
-    lines.append("")
-    lines.append(f"Full status: {health_url}")
-    text_body = "\n".join(lines)
 
     return subject, text_body, html
 

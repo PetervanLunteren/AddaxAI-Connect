@@ -461,24 +461,6 @@ def _notify(
     subject = (
         f"{project.name}: {count} camera{'s' if count != 1 else ''} {label}"
     )
-    text_lines = [
-        f"{project.name} - camera alert",
-        "=" * 50,
-        "",
-        f"{count} camera{'s' if count != 1 else ''} {label}.",
-        "",
-    ]
-    for cam in cameras:
-        text_lines.append(f"- {cam['site']} - {cam['name']}: {cam['value_label']}")
-    text_lines += [
-        "",
-        "-" * 50,
-        f"View cameras: {cameras_url}",
-        f"Manage alert rules: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing",
-    ]
-    text_content = "\n".join(text_lines)
 
     queued = 0
 
@@ -486,7 +468,7 @@ def _notify(
         if not user.email:
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
-            html_content, _ = render_email(
+            html_content, text_content = render_email(
                 "camera_alert.html",
                 project_name=project.name,
                 rule_label=label,

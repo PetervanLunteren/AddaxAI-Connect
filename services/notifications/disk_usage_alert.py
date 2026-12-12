@@ -101,22 +101,7 @@ def _build_email(pct: float, total: int, used: int, free: int,
     used_gb = _format_gb(used)
     free_gb = _format_gb(free)
 
-    text_body = (
-        f"{hostname} - Disk usage alert\n"
-        f"Crossed {level}% threshold\n"
-        f"{'=' * 50}\n"
-        f"\n"
-        f"{pct:.1f}% of root filesystem used\n"
-        f"\n"
-        f"Total: {total_gb}\n"
-        f"Used:  {used_gb}\n"
-        f"Free:  {free_gb}\n"
-        f"\n"
-        f"This alert will not repeat while usage stays at or above {level}%. "
-        f"If usage drops below {level}% and later crosses it again, a fresh alert is sent.\n"
-    )
-
-    html_body, _ = render_email(
+    html_body, text_body = render_email(
         "disk_usage_alert.html",
         hostname=hostname,
         threshold=level,

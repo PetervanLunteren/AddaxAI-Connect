@@ -516,7 +516,7 @@ def _notify_person(
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
             subject = f"{project.name}: person close to the camera at {site_label}"
-            html_content, _ = render_email(
+            html_content, text_content = render_email(
                 "theft_watch_person.html",
                 project_name=project.name,
                 site_label=site_label,
@@ -526,24 +526,6 @@ def _notify_person(
                 images_url=images_url,
                 settings_url=settings_url,
             )
-            text_content = "\n".join([
-                f"{project.name} - theft watch (beta)",
-                "=" * 50,
-                "",
-                f"A person was detected at {site_label}.",
-                reason,
-                f"Time: {time_str}",
-                f"Date: {date_str}",
-                "",
-                "Theft watch is in beta. It can miss real events and it can",
-                "raise false alarms. Please check the image before acting.",
-                "",
-                "-" * 50,
-                f"View images: {images_url}",
-                f"Manage rules: {settings_url}",
-                "",
-                "AddaxAI Connect - Camera trap image processing",
-            ])
             log_id = create_notification_log(
                 user_id=user.id,
                 notification_type="theft_watch_person",
@@ -1001,30 +983,6 @@ def _notify_silence(
         f"{project.name}: {count} camera{'s' if count != 1 else ''}"
         " unusually silent"
     )
-    text_lines = [
-        f"{project.name} - theft watch (beta)",
-        "=" * 50,
-        "",
-        f"{count} camera{'s have' if count != 1 else ' has'} been silent for"
-        " longer than usual.",
-        "",
-    ]
-    for cam in cameras:
-        text_lines.append(f"- {cam['site']} - {cam['name']}: {cam['value_label']}")
-        if cam['nearby_label']:
-            text_lines.append(f"  {cam['nearby_label']}")
-    text_lines += [
-        "",
-        "Theft watch is in beta. A silent camera can also mean an empty",
-        "battery, a full SD card, or bad signal. Please check on site.",
-        "",
-        "-" * 50,
-        f"View the last images: {images_url}",
-        f"Manage rules: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing",
-    ]
-    text_content = "\n".join(text_lines)
 
     queued = 0
 
@@ -1032,7 +990,7 @@ def _notify_silence(
         if not user.email:
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
-            html_content, _ = render_email(
+            html_content, text_content = render_email(
                 "theft_watch_silence.html",
                 project_name=project.name,
                 camera_count=count,

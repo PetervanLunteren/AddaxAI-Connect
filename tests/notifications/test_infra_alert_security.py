@@ -87,7 +87,7 @@ class TestCheckSecurity:
         assert len(sent) == 1
         assert sent[0]["subject"] == "example.com - Security check failed"
         assert "fail2ban is NOT running" in sent[0]["text"]
-        assert "Checks failed: 2" in sent[0]["text"]
+        assert "Checks failed 2" in sent[0]["text"]
 
     def test_stale_key_alerts_even_when_the_last_result_was_ok(self, sent):
         # The cron died. The last stored answer says everything is fine, which

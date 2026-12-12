@@ -30,6 +30,8 @@ Required environment variables:
 }
 ```
 
+Both bodies come from `render_email` (`shared/shared/email_renderer.py`). `body_text` is required.
+
 ## How it works
 
 1. Consumes messages from `QUEUE_NOTIFICATION_EMAIL`

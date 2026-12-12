@@ -3,6 +3,7 @@ Shared email template renderer for AddaxAI Connect.
 
 Provides consistent HTML email generation across all services.
 """
+import html
 import re
 from typing import Tuple
 from pathlib import Path
@@ -34,19 +35,17 @@ def render_email(template_name: str, **context) -> Tuple[str, str]:
     return html_content, text_content
 
 
-def _html_to_text(html: str) -> str:
+def _html_to_text(html_content: str) -> str:
     """
-    Convert HTML email to plain text fallback.
+    The plain text of an HTML email, for mail apps that show no HTML.
 
-    Simple conversion that preserves readability.
+    Every email has one text, its template. This makes the plain version, so
+    nobody writes or translates an email twice.
     """
-    text = html
+    text = html_content
 
-    # Remove style tags and content
-    text = re.sub(r'<style[^>]*>.*?</style>', '', text, flags=re.DOTALL | re.IGNORECASE)
-
-    # Remove script tags and content
-    text = re.sub(r'<script[^>]*>.*?</script>', '', text, flags=re.DOTALL | re.IGNORECASE)
+    # Parts that are not text in the message itself
+    text = re.sub(r'<(style|script|title)[^>]*>.*?</\1>', '', text, flags=re.DOTALL | re.IGNORECASE)
 
     # Convert links to text with URL
     text = re.sub(r'<a[^>]*href=["\']([^"\']*)["\'][^>]*>([^<]*)</a>',
@@ -55,9 +54,11 @@ def _html_to_text(html: str) -> str:
     # Convert headers to text with emphasis
     text = re.sub(r'<h[1-6][^>]*>([^<]*)</h[1-6]>', r'\n\1\n' + '=' * 40 + '\n', text, flags=re.IGNORECASE)
 
+    # The cells of one table row read on one line, "Site North ridge"
+    text = re.sub(r'\s*</t[dh]>\s*<t[dh][^>]*>\s*', ' ', text, flags=re.IGNORECASE)
+
     # Convert paragraphs and divs to newlines
-    text = re.sub(r'<(?:p|div)[^>]*>', '\n', text, flags=re.IGNORECASE)
-    text = re.sub(r'</(?:p|div)>', '\n', text, flags=re.IGNORECASE)
+    text = re.sub(r'</?(?:p|div)[^>]*>', '\n', text, flags=re.IGNORECASE)
 
     # Convert line breaks
     text = re.sub(r'<br\s*/?>', '\n', text, flags=re.IGNORECASE)
@@ -68,19 +69,11 @@ def _html_to_text(html: str) -> str:
     # Remove all remaining HTML tags
     text = re.sub(r'<[^>]+>', '', text)
 
-    # Decode common HTML entities
-    text = text.replace('&nbsp;', ' ')
-    text = text.replace('&amp;', '&')
-    text = text.replace('&lt;', '<')
-    text = text.replace('&gt;', '>')
-    text = text.replace('&quot;', '"')
-    text = text.replace('&#39;', "'")
-    text = text.replace('&mdash;', '-')
-    text = text.replace('&ndash;', '-')
+    # Entities last, so an escaped "<" in a name is not taken for a tag
+    text = html.unescape(text).replace('\xa0', ' ')
 
     # Clean up whitespace
     text = re.sub(r'[ \t]+', ' ', text)  # Multiple spaces to single
-    text = re.sub(r'\n\s*\n\s*\n+', '\n\n', text)  # Multiple newlines to double
-    text = text.strip()
-
-    return text
+    text = re.sub(r' ?\n ?', '\n', text)  # No spaces around a line break
+    text = re.sub(r'\n{3,}', '\n\n', text)  # Multiple newlines to double
+    return text.strip()

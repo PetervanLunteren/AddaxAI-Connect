@@ -32,6 +32,32 @@ class TestHtmlToText:
         result = _html_to_text(html)
         assert "Tom & Jerry <3>" in result
 
+    def test_decodes_entities_the_templates_and_jinja_write(self):
+        # Jinja escapes a quote in a name to &#34;
+        assert _html_to_text("<p>&middot; The &#34;big&#34; oak</p>") == '· The "big" oak'
+
+    def test_an_escaped_tag_in_a_name_is_kept_as_text(self):
+        assert _html_to_text("<p>&lt;north&gt; ridge</p>") == "<north> ridge"
+
+    def test_the_cells_of_a_row_read_on_one_line(self):
+        html = """<table>
+            <tr>
+                <td style="x">Site</td>
+                <td>North ridge</td>
+            </tr>
+            <tr><td>Count</td><td>2</td></tr>
+        </table>"""
+        lines = [line for line in _html_to_text(html).split("\n") if line]
+        assert lines == ["Site North ridge", "Count 2"]
+
+    def test_the_title_is_not_part_of_the_message(self):
+        assert _html_to_text("<title>Demo</title><p>Hello</p>") == "Hello"
+
+    def test_line_breaks_in_a_message_are_kept(self):
+        assert _html_to_text("<p>Change the batteries\nand bring tape</p>") == (
+            "Change the batteries\nand bring tape"
+        )
+
 
 class TestLabelsRemovedEmail:
     """The email a rule owner gets when labels left a project."""

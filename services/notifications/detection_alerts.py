@@ -513,7 +513,7 @@ def _notify_rule(
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
             subject = f"{project.name}: {species_display} detected at {site_label}"
-            html_content, _ = render_email(
+            html_content, text_content = render_email(
                 "detection_alert.html",
                 project_name=project.name,
                 species_display=species_display,
@@ -525,26 +525,6 @@ def _notify_rule(
                 images_url=images_url,
                 settings_url=settings_url,
             )
-            text_lines = [
-                f"{project.name} - detection alert",
-                "=" * 50,
-                "",
-                f"{species_display} detected at {site_label}",
-                f"Time: {time_str}",
-                f"Date: {date_str}",
-            ]
-            if count:
-                text_lines.append(f"Count: {count}")
-            text_lines += [
-                "",
-                "-" * 50,
-                f"View images: {images_url}",
-                f"Manage alert rules: {settings_url}",
-                "",
-                "AddaxAI Connect - Camera trap image processing",
-            ]
-            text_content = "\n".join(text_lines)
-
             log_id = create_notification_log(
                 user_id=user.id,
                 notification_type="species_detection",

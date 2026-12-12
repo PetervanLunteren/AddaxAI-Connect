@@ -138,10 +138,7 @@ def _queue_email(
         "settings_url": settings_url,
     }
 
-    html_content, _ = render_email("project_reminder.html", **template_data)
-    text_content = _generate_text_content(
-        project.name, reminder.send_on, reminder.message, settings_url
-    )
+    html_content, text_content = render_email("project_reminder.html", **template_data)
 
     subject = f"{project.name}: reminder"
 
@@ -177,24 +174,3 @@ def _queue_email(
         user_id=user.id,
         log_id=log_id,
     )
-
-
-def _generate_text_content(
-    project_name: str,
-    send_on,
-    message: str,
-    settings_url: str,
-) -> str:
-    """Plaintext fallback. Mirrors the HTML structure line by line."""
-    lines = [
-        f"{project_name} - Reminder for {send_on.strftime('%B %d, %Y')}",
-        "=" * 50,
-        "",
-        message,
-        "",
-        "-" * 50,
-        f"Manage scheduled reminders: {settings_url}",
-        "",
-        "AddaxAI Connect - Camera trap image processing",
-    ]
-    return "\n".join(lines)
