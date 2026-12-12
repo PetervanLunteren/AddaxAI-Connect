@@ -2,10 +2,13 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies for image processing
+# Install system dependencies for image processing. fonts-dejavu-core is the
+# font of the labels on alert photos (annotated_image.py). Without it the
+# labels lost every accented letter ("Écureuil") and did not scale.
 RUN apt-get update && apt-get install -y \
     libgl1 \
     libglib2.0-0 \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Install build tools for shared library

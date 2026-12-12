@@ -29,6 +29,8 @@ DOT_GAP = 5
 LINE_GAP = 2
 FONT_SM = 10
 FONT_LG = 12
+FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 TEXT_START_X = PILL_PAD_X + DOT_R * 2 + DOT_GAP  # 19
 PILL_CORNER_RADIUS = 5    # BBOX_CORNER_RADIUS + 1
 
@@ -130,13 +132,11 @@ def generate_annotated_image(
         # Load fonts
         font_sm_size = max(1, round(FONT_SM * scale))
         font_lg_size = max(1, round(FONT_LG * scale))
-        try:
-            font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", font_sm_size)
-            font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", font_lg_size)
-        except Exception:
-            font_sm = ImageFont.load_default()
-            font_lg = font_sm
-            logger.debug("Using default font for annotations")
+        # The fonts come from fonts-dejavu-core in the Dockerfile. No fallback
+        # to Pillow's built-in font: it has no accented letters and one fixed
+        # size, and it hid the missing package for as long as it was there.
+        font_sm = ImageFont.truetype(FONT_REGULAR, font_sm_size)
+        font_lg = ImageFont.truetype(FONT_BOLD, font_lg_size)
 
         # Pre-compute all bbox rects in image coords
         rects = []
