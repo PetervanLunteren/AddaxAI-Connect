@@ -10,6 +10,7 @@
  * exact bug shifted every corrected date by an hour in the desktop
  * AddaxAI, where this design comes from.
  */
+import { formatLocale } from './locale';
 
 /** The largest correction the API accepts, kept equal to
  * MAX_TIME_OFFSET_SECONDS in services/api/routers/bulk_upload.py. */
@@ -57,7 +58,7 @@ export function shiftEntries<T extends { captured_at: string | null }>(
 export function formatNaive(value: string | null | undefined): string {
   const ms = naiveMs(value);
   if (ms === null) return 'Unknown';
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(formatLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

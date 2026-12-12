@@ -25,6 +25,7 @@ import {
 import { Button } from './Button';
 import { Calendar } from './Calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
+import { formatDate } from '../../utils/datetime';
 
 interface Preset {
   label: string;
@@ -117,8 +118,8 @@ export function DateRangePicker({
 
   const label = range.from
     ? range.to
-      ? `${format(range.from, 'd MMM yyyy')} – ${format(range.to, 'd MMM yyyy')}`
-      : `From ${format(range.from, 'd MMM yyyy')}`
+      ? `${formatDate(range.from)} – ${formatDate(range.to)}`
+      : `From ${formatDate(range.from)}`
     : placeholder;
 
   // Some presets cover the same range (in September "This month" and

@@ -46,6 +46,7 @@ import {
   filtersToSearchParams,
   type FilterSchema,
 } from '../../lib/filter-url';
+import { formatNumber } from '../../utils/numbers';
 
 const OTHER_LABEL = 'other';
 
@@ -250,7 +251,7 @@ const MetricsTable: React.FC<{
                   {row.displayName}
                 </td>
                 <td className="py-1.5 px-6 text-right tabular-nums">
-                  {row.support.toLocaleString()}
+                  {formatNumber(row.support)}
                 </td>
                 <td className="py-1.5 px-6 text-right tabular-nums">{fmtMetric(row.precision)}</td>
                 <td className="py-1.5 px-6 text-right tabular-nums">{fmtMetric(row.recall)}</td>
@@ -399,10 +400,10 @@ const SiteTable: React.FC<{
                   {row.site_name}
                 </td>
                 <td className="py-1.5 px-6 text-right tabular-nums">
-                  {row.verified_images.toLocaleString()}
+                  {formatNumber(row.verified_images)}
                 </td>
                 <td className="py-1.5 px-6 text-right tabular-nums">
-                  {row.subjects.toLocaleString()}
+                  {formatNumber(row.subjects)}
                 </td>
                 <td
                   className="py-1.5 px-6 text-right tabular-nums"
@@ -625,7 +626,7 @@ export const PerClassPerformancePage: React.FC = () => {
             <MetricsTable data={effectiveData} rows={rows} projectId={projectIdNum} scope={imagesScope} />
             <CardCaption
               parts={[
-                `Based on ${effectiveData.matrix_subjects.toLocaleString()} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${effectiveData.total_verified_images.toLocaleString()} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
+                `Based on ${formatNumber(effectiveData.matrix_subjects)} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${formatNumber(effectiveData.total_verified_images)} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
                 `${shownClasses} class${shownClasses === 1 ? '' : 'es'} shown`,
                 foldedCount > 0 && `${foldedCount} folded into "other"`,
                 'Click a class to open the underlying images',

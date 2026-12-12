@@ -32,12 +32,14 @@ import type { LabelChangeImpact, ProjectUpdate, IndependenceSummaryResponse, Det
 import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
+import { formatLocale } from '../../utils/locale';
+import { formatNumber } from '../../utils/numbers';
 
 // The species names setting: the model's own class names, or a language the
 // model has (label_languages of the project). The browser knows what a
 // language code is called, so there is no table of names here.
 const ORIGINAL_NAMES = 'original';
-const LANGUAGE_NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
+const LANGUAGE_NAMES = new Intl.DisplayNames(formatLocale(), { type: 'language' });
 
 const INDEPENDENCE_INTERVAL_OPTIONS = [
   { value: 0, label: 'Disabled' },
@@ -999,9 +1001,9 @@ export const ProjectSettingsPage: React.FC = () => {
                   <p className="text-sm font-medium">Detections</p>
                   <p className="text-xs text-muted-foreground">All detections above confidence threshold</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.observations.before.total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.observations.before.total)}</code>
                     {' '}&rarr;{' '}
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.observations.after.total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.observations.after.total)}</code>
                   </p>
                   {(() => {
                     const oldMap = new Map(modalData.observations.before.species.map(s => [s.species, s.count]));
@@ -1030,7 +1032,7 @@ export const ProjectSettingsPage: React.FC = () => {
                                 <div key={species} className="flex justify-between items-center text-xs text-muted-foreground">
                                   <span>{normalizeLabel(species)}</span>
                                   <span className="tabular-nums">
-                                    <code className="bg-muted px-1 py-0.5 rounded">{oldCount.toLocaleString()}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{newCount.toLocaleString()}</code>
+                                    <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(oldCount)}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(newCount)}</code>
                                   </span>
                                 </div>
                               );
@@ -1054,9 +1056,9 @@ export const ProjectSettingsPage: React.FC = () => {
                   <p className="text-sm font-medium">Independent observations</p>
                   <p className="text-xs text-muted-foreground">Maximum individuals per event, summed across events</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.events.before.independent_total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.before.independent_total)}</code>
                     {' '}&rarr;{' '}
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.events.after.independent_total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.after.independent_total)}</code>
                   </p>
                   {(() => {
                     const oldMap = new Map(modalData.events.before.species.map(s => [s.species, s.independent_count]));
@@ -1085,7 +1087,7 @@ export const ProjectSettingsPage: React.FC = () => {
                                 <div key={species} className="flex justify-between items-center text-xs text-muted-foreground">
                                   <span>{normalizeLabel(species)}</span>
                                   <span className="tabular-nums">
-                                    <code className="bg-muted px-1 py-0.5 rounded">{oldCount.toLocaleString()}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{newCount.toLocaleString()}</code>
+                                    <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(oldCount)}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(newCount)}</code>
                                   </span>
                                 </div>
                               );
@@ -1109,9 +1111,9 @@ export const ProjectSettingsPage: React.FC = () => {
                   <p className="text-sm font-medium">Independent events</p>
                   <p className="text-xs text-muted-foreground">Distinct events after independence grouping</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.events.before.independent_event_total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.before.independent_event_total)}</code>
                     {' '}&rarr;{' '}
-                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{modalData.events.after.independent_event_total.toLocaleString()}</code>
+                    <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.after.independent_event_total)}</code>
                   </p>
                   {(() => {
                     const oldMap = new Map(modalData.events.before.species.map(s => [s.species, s.independent_event_count]));
@@ -1140,7 +1142,7 @@ export const ProjectSettingsPage: React.FC = () => {
                                 <div key={species} className="flex justify-between items-center text-xs text-muted-foreground">
                                   <span>{normalizeLabel(species)}</span>
                                   <span className="tabular-nums">
-                                    <code className="bg-muted px-1 py-0.5 rounded">{oldCount.toLocaleString()}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{newCount.toLocaleString()}</code>
+                                    <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(oldCount)}</code> &rarr; <code className="bg-muted px-1 py-0.5 rounded">{formatNumber(newCount)}</code>
                                   </span>
                                 </div>
                               );

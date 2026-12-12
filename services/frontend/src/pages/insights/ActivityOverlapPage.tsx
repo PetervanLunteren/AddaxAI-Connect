@@ -45,6 +45,7 @@ import {
 } from '../../lib/filter-url';
 
 import { LABELS_FIELD, LABELS_SCHEMA, labelSourceParam } from '../../lib/labels-filter';
+import { formatNumber } from '../../utils/numbers';
 
 const FILTER_SCHEMA: FilterSchema = {
   species_a: 'string',
@@ -432,7 +433,7 @@ const SpeciesSummaryCard: React.FC<SpeciesSummaryCardProps> = ({
       <span className="font-semibold">{normalizeLabel(label)}</span>
     </div>
     <p className="text-muted-foreground">
-      n = {n.toLocaleString()} detections, {DIEL_LABEL[dielClass] ?? dielClass}
+      n = {formatNumber(n)} detections, {DIEL_LABEL[dielClass] ?? dielClass}
     </p>
     {warning && (
       <p className="text-amber-700 dark:text-amber-400">

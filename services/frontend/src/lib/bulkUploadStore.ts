@@ -30,6 +30,7 @@ import { apiErrorMessage } from '../api/client';
 import type { ScanEntry } from '../workers/bulkScanWorker';
 import { queryClient } from './query-client';
 import type { Camera } from '../api/types';
+import { formatNumber } from '../utils/numbers';
 
 const UPLOAD_CONCURRENCY = 4;
 const UPLOAD_RETRIES = 3;
@@ -297,7 +298,7 @@ async function runSession(
     // Resume, which sends only the files that are missing.
     const failed = getState().active!.failed;
     args.onError(
-      `${failed.toLocaleString()} file${failed === 1 ? '' : 's'} did not upload. `
+      `${formatNumber(failed)} file${failed === 1 ? '' : 's'} did not upload. `
       + 'Check the connection and resume the upload.',
     );
   } else {

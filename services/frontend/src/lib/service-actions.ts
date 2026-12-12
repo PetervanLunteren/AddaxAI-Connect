@@ -6,6 +6,7 @@
  * a backend test pins it there.
  */
 import type { MaintenanceActionType } from '../api/types';
+import { formatDate } from '../utils/datetime';
 
 export const ACTION_LABELS: Record<MaintenanceActionType, string> = {
   battery_change: 'Battery change',
@@ -34,9 +35,5 @@ export function localToday(): string {
 /** A YYYY-MM-DD date as "20 Oct 2026", without timezone shifts. */
 export function formatServiceDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatDate(new Date(year, month - 1, day));
 }

@@ -55,6 +55,7 @@ import { formatDateTime } from '../../utils/datetime';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../../lib/panel-links';
 import { cameraFilterOptions, cameraLabel } from '../../components/deployments/format';
+import { formatNumber } from '../../utils/numbers';
 
 type SortColumn = 'filename' | 'camera_name' | 'captured_at';
 
@@ -488,7 +489,7 @@ export const ManageImagesPage: React.FC = () => {
     a.click();
     a.remove();
     const { count } = readyDownload;
-    toast.success(`Download started, ${count.toLocaleString()} photo${count === 1 ? '' : 's'}`);
+    toast.success(`Download started, ${formatNumber(count)} photo${count === 1 ? '' : 's'}`);
     setReadyDownload(null);
   };
 
@@ -1082,7 +1083,7 @@ export const ManageImagesPage: React.FC = () => {
         open={readyDownload !== null}
         onClose={() => setReadyDownload(null)}
         onConfirm={startReadyDownload}
-        title={readyDownload?.count === 1 ? 'Download 1 photo?' : `Download ${readyDownload?.count.toLocaleString()} photos?`}
+        title={readyDownload?.count === 1 ? 'Download 1 photo?' : `Download ${formatNumber(readyDownload?.count ?? 0)} photos?`}
         body={readyDownload && (
           <>
             {readyDownload.estimatedBytes !== null

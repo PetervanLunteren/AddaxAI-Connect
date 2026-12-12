@@ -17,6 +17,7 @@ import { normalizeLabel } from '../../utils/labels';
 import { DetectionCrop } from './DetectionCrop';
 import { ImageDetailModal } from '../ImageDetailModal';
 import { cameraLabel } from '../deployments/format';
+import { formatLocale } from '../../utils/locale';
 
 interface LastDetectionCardProps {
   projectId?: number;
@@ -27,7 +28,7 @@ interface LastDetectionCardProps {
 function formatWhen(captured: string): string {
   const date = new Date(captured);
   if (Number.isNaN(date.getTime())) return captured;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(formatLocale(), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

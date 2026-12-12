@@ -40,6 +40,8 @@ import {
   filtersToSearchParams,
   type FilterSchema,
 } from '../../lib/filter-url';
+import { formatNumber } from '../../utils/numbers';
+import { formatLocale } from '../../utils/locale';
 
 const OTHER_LABEL = 'other';
 
@@ -70,7 +72,7 @@ const FILTER_SCHEMA: FilterSchema = {
   mode: 'string',
 };
 
-const PCT = new Intl.NumberFormat('en', {
+const PCT = new Intl.NumberFormat(formatLocale(), {
   style: 'percent',
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -78,7 +80,8 @@ const PCT = new Intl.NumberFormat('en', {
 
 function formatPct(value: number): string {
   const s = PCT.format(value);
-  return s === '100.0%' ? '100%' : s;
+  // A full 100 without decimals. The separator depends on the language.
+  return s === PCT.format(1) ? s.replace(/[.,]0/, '') : s;
 }
 
 const asString = (v: string | string[] | undefined): string =>
@@ -283,7 +286,7 @@ const Matrix: React.FC<{
                   isZero
                     ? ''
                     : mode === 'counts'
-                      ? count.toLocaleString()
+                      ? formatNumber(count)
                       : formatPct(ratio);
                 const tooltipValue =
                   mode === 'counts'
@@ -536,7 +539,7 @@ export const ConfusionMatrixPage: React.FC = () => {
             />
             <CardCaption
               parts={[
-                `Based on ${effectiveData.matrix_subjects.toLocaleString()} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${effectiveData.total_verified_images.toLocaleString()} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
+                `Based on ${formatNumber(effectiveData.matrix_subjects)} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${formatNumber(effectiveData.total_verified_images)} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
                 `${folded.classes.length} class${folded.classes.length === 1 ? '' : 'es'} shown`,
                 topN !== null && data.matrix_classes.length > topN
                   && `${data.matrix_classes.length - topN} folded into "other"`,

@@ -88,6 +88,8 @@ import {
 import { siteColumnPrefs, type SiteColumnId } from '../components/sites/columnDefs';
 import { SITE_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 import { errorDetail } from '../lib/utils';
+import { formatDate } from '../utils/datetime';
+import { formatNumber } from '../utils/numbers';
 
 const FILTER_SCHEMA: FilterSchema = {
   search: 'string',
@@ -106,13 +108,6 @@ const COLOR_MODES: { value: SiteColorMode; label: string }[] = [
   { value: 'battery', label: 'Battery' },
   { value: 'signal', label: 'Signal' },
 ];
-
-function fmtDate(s: string | null): string {
-  if (!s) return '-';
-  const d = new Date(s);
-  if (isNaN(d.getTime())) return s;
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
 
 function fmtCoords(lat: number | null, lon: number | null): string {
   if (lat == null || lon == null) return '-';
@@ -550,9 +545,9 @@ export const SitesPage: React.FC = () => {
       case 'deployments':
         return site.deployment_count;
       case 'images':
-        return site.image_count.toLocaleString();
+        return formatNumber(site.image_count);
       case 'last_activity':
-        return fmtDate(site.last_activity);
+        return formatDate(site.last_activity, '-');
       case 'coordinates':
         return (
           <span className="text-muted-foreground text-sm">

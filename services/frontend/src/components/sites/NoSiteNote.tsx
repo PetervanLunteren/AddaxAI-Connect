@@ -20,6 +20,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useProject } from '../../contexts/ProjectContext';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
+import { formatNumber } from '../../utils/numbers';
 
 /** What the photos miss, for one photo and for more. */
 export type Consequence = [one: string, many: string];
@@ -27,7 +28,7 @@ export type Consequence = [one: string, many: string];
 export function noSiteSentence(count: number, [one, many]: Consequence): string {
   return count === 1
     ? `1 photo has no site yet and ${one}.`
-    : `${count.toLocaleString()} photos have no site yet and ${many}.`;
+    : `${formatNumber(count)} photos have no site yet and ${many}.`;
 }
 
 /**

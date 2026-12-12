@@ -50,6 +50,7 @@ import {
 import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
 import { queuedSummary, useBulkUploadStore } from '../../lib/bulkUploadStore';
 import { BULK_UPLOAD_SITE_PARAM, useOpenPanelFromLink } from '../../lib/panel-links';
+import { formatNumber } from '../../utils/numbers';
 
 const MAX_FILES_PER_JOB = 20000;
 const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;
@@ -418,7 +419,7 @@ const BulkUploadModal: React.FC<{
           </DialogTitle>
           <DialogDescription>
             {step === 'pick' && (
-              <>One camera and one site per upload. Up to {MAX_FILES_PER_JOB.toLocaleString()} photos per upload.</>
+              <>One camera and one site per upload. Up to {formatNumber(MAX_FILES_PER_JOB)} photos per upload.</>
             )}
             {step === 'scan' && (
               <>Reading the date and camera details from every photo.</>
@@ -540,7 +541,7 @@ const PickStep: React.FC<{
       }
       if (images.length > MAX_FILES_PER_JOB) {
         toast.error(
-          `Folder has ${images.length.toLocaleString()} images, the cap is ${MAX_FILES_PER_JOB.toLocaleString()}. Split into smaller batches.`,
+          `Folder has ${formatNumber(images.length)} images, the cap is ${formatNumber(MAX_FILES_PER_JOB)}. Split into smaller batches.`,
         );
         return;
       }
@@ -638,7 +639,7 @@ const PickStep: React.FC<{
                   <div className="truncate">
                     <span className="font-medium">{job.original_filename}</span>
                     <span className="text-muted-foreground">
-                      , {job.total_files.toLocaleString()} photos
+                      , {formatNumber(job.total_files)} photos
                       {job.camera_name ? `, for ${job.camera_name}` : ''}
                     </span>
                   </div>
@@ -806,7 +807,7 @@ const ScanStep: React.FC<{
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground shrink-0" />
         <span className="text-sm text-muted-foreground">
           {progress
-            ? `Reading EXIF, ${progress.done.toLocaleString()} of ${progress.total.toLocaleString()} done.`
+            ? `Reading EXIF, ${formatNumber(progress.done)} of ${formatNumber(progress.total)} done.`
             : 'Starting...'}
         </span>
       </div>
@@ -1028,15 +1029,15 @@ const ReviewStep: React.FC<{
     <div className="space-y-4">
       <div className="border rounded-md p-3 space-y-2 bg-muted/30">
         <div className="text-sm">
-          <span className="font-medium">{manifest.total_entries.toLocaleString()}</span>
+          <span className="font-medium">{formatNumber(manifest.total_entries)}</span>
           {manifest.total_entries === 1 ? ' photo' : ' photos'}
-          {folderCount > 1 ? ` in ${folderCount.toLocaleString()} folders, ` : ' in the folder, '}
-          <span className="font-medium">{validCount.toLocaleString()}</span>
+          {folderCount > 1 ? ` in ${formatNumber(folderCount)} folders, ` : ' in the folder, '}
+          <span className="font-medium">{formatNumber(validCount)}</span>
           {' ready to process'}
           {duplicateCount > 0 && (
             <>
               {', '}
-              <span className="font-medium">{duplicateCount.toLocaleString()}</span>
+              <span className="font-medium">{formatNumber(duplicateCount)}</span>
               {' already in the project'}
             </>
           )}
@@ -1152,7 +1153,7 @@ const ReviewStep: React.FC<{
           {unreadableCount > 0 && (
             <>
               <span className="font-medium">
-                {unreadableCount.toLocaleString()} photo{unreadableCount === 1 ? '' : 's'} cannot be opened and will not be uploaded.
+                {formatNumber(unreadableCount)} photo{unreadableCount === 1 ? '' : 's'} cannot be opened and will not be uploaded.
               </span>
               {' '}Copy the folder to this computer and pick that copy. The browser cannot
               {' '}read files that are only online in OneDrive, iCloud or Google Drive, or
@@ -1184,14 +1185,14 @@ const ReviewStep: React.FC<{
           ) : undatedCount > 0 && (
             <>
               <span className="font-medium">
-                {undatedCount.toLocaleString()} photo{undatedCount === 1 ? ' has' : 's have'} no date and will not be uploaded.
+                {formatNumber(undatedCount)} photo{undatedCount === 1 ? ' has' : 's have'} no date and will not be uploaded.
               </span>
               {' '}
             </>
           )}
           {noLocationCount > 0 && (
             <span className="font-medium">
-              {noLocationCount.toLocaleString()} photo{noLocationCount === 1 ? ' has' : 's have'} no location. {noLocationCount === 1 ? 'It gets' : 'They get'} the site the camera has on {noLocationCount === 1 ? 'that day' : 'those days'}. If it has none, set the site on the camera afterwards.
+              {formatNumber(noLocationCount)} photo{noLocationCount === 1 ? ' has' : 's have'} no location. {noLocationCount === 1 ? 'It gets' : 'They get'} the site the camera has on {noLocationCount === 1 ? 'that day' : 'those days'}. If it has none, set the site on the camera afterwards.
             </span>
           )}
         </Callout>
@@ -1225,7 +1226,7 @@ const ReviewStep: React.FC<{
           onClick={handleConfirm}
         >
           <Upload className="h-4 w-4 mr-1" />
-          Upload {validCount.toLocaleString()} photo{validCount === 1 ? '' : 's'}
+          Upload {formatNumber(validCount)} photo{validCount === 1 ? '' : 's'}
         </Button>
       </div>
 

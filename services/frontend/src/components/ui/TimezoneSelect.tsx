@@ -14,6 +14,7 @@ import React, { useMemo } from 'react';
 import Select, { SingleValue, GroupBase, FilterOptionOption } from 'react-select';
 import { searchSelectComponents, searchSelectStyles } from './searchSelectTheme';
 import { TIMEZONE_COUNTRY, IANA_ALIAS } from '../../geodata/timezone-countries';
+import { formatLocale } from '../../utils/locale';
 
 interface TimezoneOption {
   label: string;
@@ -36,8 +37,8 @@ interface TimezoneSelectProps {
 }
 
 // Module-scoped instances so they are built once per page load, not per option.
-const regionNames = new Intl.DisplayNames(undefined, { type: 'region' });
-const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
+const regionNames = new Intl.DisplayNames(formatLocale(), { type: 'region' });
+const collator = new Intl.Collator(formatLocale(), { sensitivity: 'base' });
 
 /** Convert an ISO 3166-1 alpha-2 code like "KE" to its flag emoji 🇰🇪. */
 function countryFlag(code: string): string {

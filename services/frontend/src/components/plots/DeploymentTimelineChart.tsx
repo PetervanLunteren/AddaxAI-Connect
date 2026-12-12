@@ -41,6 +41,7 @@ import {
   xFromEvent,
   type HoverInfo,
 } from './timeline-scale';
+import { formatNumber } from '../../utils/numbers';
 
 const BAR_INNER = '#0f6064';
 const BAR_OUTER_HEATMAP = 'rgba(15, 96, 100, 0.08)';
@@ -525,9 +526,9 @@ function labelForStatus(status: string): string {
 function heatmapCellTooltip(cellMs: number, count: number, weekly: boolean): string {
   if (weekly) {
     const end = cellMs + 6 * MS_PER_DAY;
-    return `${formatShortDate(cellMs)} – ${formatShortDate(end)} · ${count.toLocaleString()} images`;
+    return `${formatShortDate(cellMs)} – ${formatShortDate(end)} · ${formatNumber(count)} images`;
   }
-  return `${formatShortDate(cellMs)} · ${count.toLocaleString()} image${count === 1 ? '' : 's'}`;
+  return `${formatShortDate(cellMs)} · ${formatNumber(count)} image${count === 1 ? '' : 's'}`;
 }
 
 function buildHeatmapIndex(

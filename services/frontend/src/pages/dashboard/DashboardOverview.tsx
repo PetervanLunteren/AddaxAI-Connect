@@ -45,6 +45,7 @@ import { LastDetectionCard } from '../../components/dashboard/LastDetectionCard'
 import { SpeciesChart } from '../../components/dashboard/SpeciesChart';
 import { VerificationProgressCard } from '../../components/dashboard/VerificationProgressCard';
 import { StatTile } from '../../components/dashboard/StatTile';
+import { formatNumber } from '../../utils/numbers';
 
 /** Verification progress covers the project's whole history. */
 const ALL_TIME: DateRange = { startDate: null, endDate: null };
@@ -134,13 +135,13 @@ export const DashboardOverview: React.FC = () => {
         <StatTile
           className="md:col-span-2"
           label="Images this week"
-          value={imagesThisWeek.toLocaleString()}
+          value={formatNumber(imagesThisWeek)}
           delta={delta}
           // When nothing arrived, when it stopped is the more useful fact.
           note={
             imagesThisWeek === 0 && overview?.last_image_date
               ? `Nothing this week, last image ${overview.last_image_date}`
-              : `${totalImages.toLocaleString()} in total`
+              : `${formatNumber(totalImages)} in total`
           }
           series={dailyCounts}
           loading={overviewLoading}
@@ -150,7 +151,7 @@ export const DashboardOverview: React.FC = () => {
             two percentages never reached a hundred and invited the question. */}
         <StatTile
           label="Images with detections"
-          value={withContent.toLocaleString()}
+          value={formatNumber(withContent)}
           note={
             totalClassified > 0
               ? `${Math.round(detectionShare * 100)}% of all images, ${Math.round(emptyShare * 100)}% empty`
@@ -167,7 +168,7 @@ export const DashboardOverview: React.FC = () => {
           value={`${allVerified?.percentage ?? 0}%`}
           note={
             allVerified
-              ? `${allVerified.verified.toLocaleString()} of ${allVerified.total.toLocaleString()} images`
+              ? `${formatNumber(allVerified.verified)} of ${formatNumber(allVerified.total)} images`
               : undefined
           }
         />

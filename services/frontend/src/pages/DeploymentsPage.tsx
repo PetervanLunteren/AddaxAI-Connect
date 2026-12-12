@@ -39,6 +39,7 @@ import type { FilterSchema } from '../lib/filter-url';
 import { DEPLOYMENT_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 import { compareValues, nextSort } from '../lib/table-sort';
 import { useStringFilters } from '../lib/use-persisted-filter-params';
+import { formatNumber } from '../utils/numbers';
 
 type Column = 'site' | 'camera' | 'first' | 'last' | 'days' | 'photos' | 'status';
 
@@ -261,8 +262,8 @@ export const DeploymentsPage: React.FC = () => {
                         <TableCell><Clip text={cameraOf(row)} /></TableCell>
                         <TableCell className="whitespace-nowrap">{d.start_date ? dayLabel(d.start_date) : '-'}</TableCell>
                         <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : 'now'}</TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">{d.trap_days.toLocaleString()}</TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">{d.image_count.toLocaleString()}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.trap_days)}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.image_count)}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           <DeploymentStatus row={row} />
                         </TableCell>

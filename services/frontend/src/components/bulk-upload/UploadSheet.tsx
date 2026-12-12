@@ -35,6 +35,7 @@ import { useToast } from '../ui/Toaster';
 import { UploadStatusLabel } from './UploadStatusLabel';
 import { DayText } from './DayText';
 import { buildCurationHref, resultLines, type UploadRow } from './upload-rows';
+import { formatNumber } from '../../utils/numbers';
 
 interface Action {
   label: string;
@@ -144,7 +145,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
             <DetailRow label="Chosen at upload">{row.chosenSite !== row.site && row.chosenSite}</DetailRow>
             <DetailRow label="First photo"><DayText value={row.firstPhoto} /></DetailRow>
             <DetailRow label="Last photo"><DayText value={row.lastPhoto} /></DetailRow>
-            <DetailRow label="Photos">{row.photos.toLocaleString()}</DetailRow>
+            <DetailRow label="Photos">{formatNumber(row.photos)}</DetailRow>
             <DetailRow label="Folder">{row.folder}</DetailRow>
             <DetailRow label="Camera">{cameraLabel(row.camera)}</DetailRow>
             <DetailRow label="Clock correction">
@@ -158,7 +159,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
               <p className="text-xs text-muted-foreground">Result</p>
               <div className="mt-1 rounded-lg border p-4 space-y-3 text-sm">
                 {lines.map(({ label, value }) => (
-                  <DetailRow key={label} label={label}>{value.toLocaleString()}</DetailRow>
+                  <DetailRow key={label} label={label}>{formatNumber(value)}</DetailRow>
                 ))}
               </div>
             </div>

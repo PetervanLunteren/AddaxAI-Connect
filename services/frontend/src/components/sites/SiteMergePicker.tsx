@@ -14,6 +14,7 @@ import { useMemo } from 'react';
 import type { SiteListItem } from '../../api/sites';
 import { ALERT_COLOR, FOCUS_COLOR, SITE_COLOR, dotCss } from '../map/marker-style';
 import { SitePickMap } from './SitePickMap';
+import { formatNumber } from '../../utils/numbers';
 
 // The shared map colours (marker-style.ts): the site a merge removes is
 // the alert red, the one it keeps the focus magenta, the rest plain sites.
@@ -111,5 +112,5 @@ export function SiteMergePicker({
 
 // "3 deployments", "1 image" (count formatted with thousands separators).
 function plural(count: number, noun: string): string {
-  return `${count.toLocaleString()} ${noun}${count === 1 ? '' : 's'}`;
+  return `${formatNumber(count)} ${noun}${count === 1 ? '' : 's'}`;
 }

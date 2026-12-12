@@ -29,6 +29,7 @@ import {
   naiveMs,
   shiftNaive,
 } from '../utils/clock-offset';
+import { formatNumber } from '../utils/numbers';
 
 export interface ClockOffsetSample {
   file: File;
@@ -192,7 +193,7 @@ export function ClockOffsetDialog({
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {(index + 1).toLocaleString()} of {samples.length.toLocaleString()}
+                  {formatNumber(index + 1)} of {formatNumber(samples.length)}
                 </span>
                 <Button
                   variant="outline"

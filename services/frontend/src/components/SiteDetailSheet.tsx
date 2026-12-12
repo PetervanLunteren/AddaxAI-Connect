@@ -45,6 +45,7 @@ import { TabStrip } from './ui/TabStrip';
 import { isAutoSiteName } from '../utils/site-names';
 import { errorDetail } from '../lib/utils';
 import { bulkUploadHref } from '../lib/panel-links';
+import { formatNumber } from '../utils/numbers';
 
 type TabType = 'overview' | 'deployments';
 
@@ -443,7 +444,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Images</span>
-                    <span>{detail.image_count.toLocaleString()}</span>
+                    <span>{formatNumber(detail.image_count)}</span>
                   </div>
                   <ServiceSummaryRows projectId={projectId} by="site" id={detail.id} />
                 </div>

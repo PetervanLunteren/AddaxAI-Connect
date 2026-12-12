@@ -25,6 +25,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { DateRange } from './DateRangeFilter';
+import { formatNumber } from '../../utils/numbers';
 
 /** Four-value palette from FRONTEND_CONVENTIONS.md, assigned by position. */
 const SERIES_COLORS = ['#0f6064', '#ff8945', '#71b7ba', '#882000'];
@@ -125,7 +126,7 @@ const FieldRow: React.FC<{ label: string; data: DemographicsData | undefined }> 
         {segments.map((s) => (
           <span
             key={s.label}
-            title={`${s.label}: ${s.count.toLocaleString()}`}
+            title={`${s.label}: ${formatNumber(s.count)}`}
             className={`block h-full ${s.color === null ? 'bg-muted-foreground/25' : ''}`}
             style={{
               width: `${s.share * 100}%`,
@@ -180,7 +181,7 @@ export const DemographicsCard: React.FC<DemographicsCardProps> = ({
         <CardTitle className="text-lg">Sex, age class and behaviour</CardTitle>
         <p className="text-sm text-muted-foreground">
           {total > 0
-            ? `From ${total.toLocaleString()} verified observations`
+            ? `From ${formatNumber(total)} verified observations`
             : 'From verified observations'}
         </p>
       </CardHeader>

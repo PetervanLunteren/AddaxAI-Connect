@@ -13,6 +13,8 @@ import type { BulkUploadJob } from '../../api/bulkUpload';
 import { siteLabel } from '../deployments/format';
 import { queuedSummary, type ActiveUpload, type Queued } from '../../lib/bulkUploadStore';
 import type { PillTone } from '../ui/StatusPill';
+import { formatDate } from '../../utils/datetime';
+import { formatNumber } from '../../utils/numbers';
 
 export const TERMINAL_STATUSES = new Set<BulkUploadJob['status']>(['done', 'failed', 'cancelled']);
 
@@ -166,7 +168,7 @@ export function uploadStatus(
   if (live) {
     const parts = [
       uploadEta ? `${uploadEta} left` : null,
-      live.failed > 0 ? `${live.failed.toLocaleString()} failed` : null,
+      live.failed > 0 ? `${formatNumber(live.failed)} failed` : null,
     ].filter(Boolean);
     return {
       label: `Uploading ${counts.uploadPercent} %`,
@@ -203,16 +205,10 @@ export function uploadStatus(
   }
 }
 
-/** "3 Jun 2026", or "3 Jun 2026 to 9 Jun 2026", in the browser's locale. */
+/** "3 Jun 2026", or "3 Jun 2026 to 9 Jun 2026", in the language of the app. */
 export function formatDateRange(start: string | null, end: string | null): string {
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  if (start && end && start.slice(0, 10) === end.slice(0, 10)) return fmt(start);
-  return `${start ? fmt(start) : '?'} to ${end ? fmt(end) : '?'}`;
+  if (start && end && start.slice(0, 10) === end.slice(0, 10)) return formatDate(start);
+  return `${formatDate(start, '?')} to ${formatDate(end, '?')}`;
 }
 
 export function buildCurationHref(projectId: number, job: BulkUploadJob): string | null {

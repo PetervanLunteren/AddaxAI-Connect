@@ -3,6 +3,7 @@
  * pages so EarthRanger and Sensing Clues describe their state the same way.
  */
 import { PillTone } from '../components/ui/StatusPill';
+import { formatDateTime } from './datetime';
 
 export interface ConnectionHealth {
   health_status: 'healthy' | 'error' | null;
@@ -16,7 +17,7 @@ export const errorDetail = (error: any): string =>
   error?.response?.data?.detail || error?.message || 'Unknown error';
 
 export const formatWhen = (iso: string | null): string =>
-  iso ? new Date(iso).toLocaleString() : 'never';
+  formatDateTime(iso, 'never');
 
 export const connectionPill = (status: ConnectionHealth | undefined): { tone: PillTone; label: string } =>
   status?.health_status === 'healthy' ? { tone: 'success', label: 'Connected' }

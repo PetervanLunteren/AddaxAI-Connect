@@ -8,6 +8,7 @@
  * start of the next day.
  */
 import { useEffect, useRef, useState } from 'react';
+import { formatLocale } from '../../utils/locale';
 
 export const MS_PER_DAY = 86_400_000;
 
@@ -29,7 +30,7 @@ export function formatYMD(ms: number): string {
 }
 
 export function formatShortDate(ms: number): string {
-  return new Date(ms).toLocaleDateString('en', {
+  return new Date(ms).toLocaleDateString(formatLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -52,7 +53,7 @@ export function generateMonthTicks(xMinMs: number, xMaxMs: number): MonthTick[] 
   while (true) {
     const tickMs = Date.UTC(y, m, 1);
     if (tickMs > xMaxMs) break;
-    const monthName = new Date(tickMs).toLocaleString('en', {
+    const monthName = new Date(tickMs).toLocaleString(formatLocale(), {
       month: 'short',
       timeZone: 'UTC',
     });

@@ -19,6 +19,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, Images, Info, MapPin, Pencil } from 'lucide-react';
 import { cameraLabel, daySpan, siteLabel } from './deployments/format';
+import { formatNumber } from '../utils/numbers';
 
 export interface JourneyItem {
   id: number;
@@ -53,7 +54,7 @@ interface Props {
 const ACTION_CLASS = 'tap-target inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground';
 
 // "Photos", as the Deployments table and every other deployment screen say.
-const photoCount = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'photo' : 'photos'}`;
+const photoCount = (n: number) => `${formatNumber(n)} ${n === 1 ? 'photo' : 'photos'}`;
 
 const Row: React.FC<{ icon: React.ElementType; children: React.ReactNode; strong?: boolean }> = ({
   icon: Icon, children, strong = false,

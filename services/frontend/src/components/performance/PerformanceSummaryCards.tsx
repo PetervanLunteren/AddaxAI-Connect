@@ -8,6 +8,7 @@ import { Activity, BarChart3, CheckCircle2, Target } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import type { PerformanceData } from '../../api/performance';
 import { computeDetailedMetrics, formatPercent } from '../../utils/performance-metrics';
+import { formatNumber } from '../../utils/numbers';
 
 const CARD_COLOR = '#0f6064';
 
@@ -16,7 +17,7 @@ export const PerformanceSummaryCards: React.FC<{ data: PerformanceData }> = ({ d
   const fmt = (v: number | null) => (v === null ? 'n/a' : formatPercent(v));
 
   const cards = [
-    { title: 'Verified images', value: data.total_verified_images.toLocaleString(), icon: CheckCircle2 },
+    { title: 'Verified images', value: formatNumber(data.total_verified_images), icon: CheckCircle2 },
     { title: 'Subjects matched', value: fmt(data.matrix_accuracy), icon: Target },
     { title: 'Weighted avg F1', value: fmt(m.weightedF1), icon: Activity },
     { title: 'Macro avg F1', value: fmt(m.macroF1), icon: BarChart3 },

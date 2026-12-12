@@ -9,6 +9,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { HourlyActivityPoint, LabelSource, SunBands } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
+import { formatNumber } from '../../utils/numbers';
 
 interface ActivityPatternChartProps {
   dateRange: DateRange;
@@ -247,7 +248,7 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ date
       <CardHeader className="pb-2">
         <CardTitle className="text-lg">Activity pattern</CardTitle>
         <p className="text-sm text-muted-foreground">
-          24-hour pattern{data ? `, ${data.total_detections.toLocaleString()} total detections` : ''}
+          24-hour pattern{data ? `, ${formatNumber(data.total_detections)} total detections` : ''}
         </p>
       </CardHeader>
       <CardContent>

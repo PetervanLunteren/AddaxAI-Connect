@@ -35,6 +35,7 @@ import { useQuery } from '@tanstack/react-query';
 import { statisticsApi } from '../../api/statistics';
 import type { LabelSource } from '../../api/types';
 import { StatTile } from './StatTile';
+import { formatNumber } from '../../utils/numbers';
 
 interface SpeciesSummaryTilesProps {
   projectId?: number;
@@ -113,12 +114,12 @@ export const SpeciesSummaryTiles: React.FC<SpeciesSummaryTilesProps> = ({
     <div className={`grid grid-cols-2 gap-4 ${className}`}>
       <StatTile
         label="Total detections"
-        value={mapLoading ? '...' : totalDetections.toLocaleString()}
+        value={mapLoading ? '...' : formatNumber(totalDetections)}
         note={showNotes ? 'Every detection in this selection' : undefined}
       />
       <StatTile
         label="Independent events"
-        value={isLoading ? '...' : events.toLocaleString()}
+        value={isLoading ? '...' : formatNumber(events)}
         // The rule is the gap between consecutive photos, not a fixed window.
         // "Within 60 min counts once" implied the latter, so an animal
         // reappearing every 50 minutes all evening looked like six events
@@ -137,11 +138,11 @@ export const SpeciesSummaryTiles: React.FC<SpeciesSummaryTilesProps> = ({
         // Individuals, not animals. The same deer photographed on forty
         // occasions counts forty times, so "animals" read as a headcount of
         // the forest. Matches the axis on the overview species chart.
-        note={showNotes ? `${individuals.toLocaleString()} individuals counted` : undefined}
+        note={showNotes ? `${formatNumber(individuals)} individuals counted` : undefined}
       />
       <StatTile
         label="Active sites"
-        value={mapLoading ? '...' : activeSites.toLocaleString()}
+        value={mapLoading ? '...' : formatNumber(activeSites)}
         note={showNotes ? 'Sites with a camera deployed in this range' : undefined}
       />
     </div>

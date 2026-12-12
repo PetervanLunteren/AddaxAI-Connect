@@ -41,6 +41,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Select, SelectItem } from '../ui/Select';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel, isWildlifeLabel } from '../../utils/labels';
+import { formatNumber } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
@@ -131,14 +132,14 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
             const share = total > 0 ? ((activeVal / total) * 100).toFixed(1) : '0';
             if (activeMode === 'events') {
               return [
-                ` ${(events ?? 0).toLocaleString()} independent events, ${share}% of all events`,
-                ` ${individuals.toLocaleString()} individuals${mean ? `, ${mean} per event` : ''}`,
+                ` ${formatNumber(events ?? 0)} independent events, ${share}% of all events`,
+                ` ${formatNumber(individuals)} individuals${mean ? `, ${mean} per event` : ''}`,
               ];
             }
-            const lines = [` ${individuals.toLocaleString()} individuals, ${share}% of all animals counted`];
+            const lines = [` ${formatNumber(individuals)} individuals, ${share}% of all animals counted`];
             if (events) {
               lines.push(
-                ` across ${events.toLocaleString()} independent event${events === 1 ? '' : 's'}, ${mean} per event`,
+                ` across ${formatNumber(events)} independent event${events === 1 ? '' : 's'}, ${mean} per event`,
               );
             }
             return lines;

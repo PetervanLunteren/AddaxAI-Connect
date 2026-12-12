@@ -1,6 +1,6 @@
 /**
- * Shared date formatting helpers. Every formatter respects the browser's
- * navigator.language so a Dutch user sees Dutch month abbreviations and
+ * Shared date formatting helpers. Every formatter follows the language of
+ * utils/locale.ts so a Dutch user sees Dutch month abbreviations and
  * relative labels ("gisteren", "3 dagen geleden"), while an English user
  * sees "yesterday", "3 days ago". Time is always rendered in 24-hour format
  * regardless of locale, matching the way Europeans and field scientists
@@ -10,6 +10,8 @@
  * milliseconds number, or a Date instance. Null, undefined, empty string,
  * and unparseable input all return the caller-provided fallback.
  */
+
+import { formatLocale } from './locale';
 
 type DateInput = string | number | Date | null | undefined;
 
@@ -51,32 +53,32 @@ function parseDate(value: DateInput): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-/** "3 Apr 2026" / "3 apr. 2026" / "Apr 3, 2026" depending on navigator.language. */
+/** "3 Apr 2026" / "3 apr. 2026" / "Apr 3, 2026" depending on the language. */
 export function formatDate(value: DateInput, fallback = '—'): string {
   const date = parseDate(value);
   if (!date) return fallback;
-  return new Intl.DateTimeFormat(undefined, DATE_OPTIONS).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), DATE_OPTIONS).format(date);
 }
 
 /** "3 Apr" / "3 apr." / "Apr 3" — no year, for space-constrained chart axes. */
 export function formatDateShort(value: DateInput, fallback = '—'): string {
   const date = parseDate(value);
   if (!date) return fallback;
-  return new Intl.DateTimeFormat(undefined, DATE_SHORT_OPTIONS).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), DATE_SHORT_OPTIONS).format(date);
 }
 
 /** "Apr 2026" / "apr. 2026" — no day, for month-granularity chart axes. */
 export function formatMonth(value: DateInput, fallback = '—'): string {
   const date = parseDate(value);
   if (!date) return fallback;
-  return new Intl.DateTimeFormat(undefined, MONTH_OPTIONS).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), MONTH_OPTIONS).format(date);
 }
 
 /** "3 Apr 2026, 14:31" / "3 apr. 2026, 14:31" — always 24-hour. */
 export function formatDateTime(value: DateInput, fallback = '—'): string {
   const date = parseDate(value);
   if (!date) return fallback;
-  return new Intl.DateTimeFormat(undefined, DATE_TIME_OPTIONS).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), DATE_TIME_OPTIONS).format(date);
 }
 
 /**
@@ -93,7 +95,7 @@ export function formatRelative(value: DateInput, fallback = 'Never'): string {
   const diffMs = Date.now() - date.getTime();
   if (diffMs < 0) return formatDate(value, fallback);
 
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(formatLocale(), { numeric: 'auto' });
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
   const diffHr = Math.floor(diffMin / 60);
@@ -116,5 +118,5 @@ export function formatRelative(value: DateInput, fallback = 'Never'): string {
 export function formatDateTimeSeconds(value: DateInput, fallback = '—'): string {
   const date = parseDate(value);
   if (!date) return fallback;
-  return new Intl.DateTimeFormat(undefined, { ...DATE_TIME_OPTIONS, second: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), { ...DATE_TIME_OPTIONS, second: '2-digit' }).format(date);
 }

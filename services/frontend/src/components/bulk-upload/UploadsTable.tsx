@@ -28,6 +28,7 @@ import { DayText } from './DayText';
 import { UploadSheet } from './UploadSheet';
 import { UploadStatusLabel } from './UploadStatusLabel';
 import { DELETED_SITE, computeUploadEta, uploadRows, type StatusGroup, type UploadRow } from './upload-rows';
+import { formatNumber } from '../../utils/numbers';
 
 type Column = 'id' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status';
 
@@ -189,7 +190,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       </TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.firstPhoto} /></TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.lastPhoto} /></TableCell>
-                      <TableCell className="whitespace-nowrap tabular-nums">{row.photos.toLocaleString()}</TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(row.photos)}</TableCell>
                       <TableCell title={row.status.detail ?? undefined}><UploadStatusLabel status={row.status} /></TableCell>
                     </TableRow>
                   ))}

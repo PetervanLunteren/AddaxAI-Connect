@@ -34,6 +34,7 @@ import {
   filtersToSearchParams,
   type FilterSchema,
 } from '../../lib/filter-url';
+import { formatNumber } from '../../utils/numbers';
 
 type ViewMode = 'bars' | 'heatmap';
 type SortBy = 'name' | 'last_image' | 'trap_nights';
@@ -290,7 +291,7 @@ export const DeploymentTimelinePage: React.FC = () => {
             className="mt-3"
             parts={[
               `${orderedData.metrics.site_count} sites`,
-              `${orderedData.metrics.total_trap_nights.toLocaleString()} days with images`,
+              `${formatNumber(orderedData.metrics.total_trap_nights)} days with images`,
               `busiest day ${orderedData.metrics.max_concurrent_cameras} sites`,
               'Drag to zoom in',
               noSite,
