@@ -3,6 +3,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { apiErrorMessage } from '../api/client';
 import { rateLimitMessage, register, validateInviteToken } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
@@ -82,16 +83,10 @@ export const Register: React.FC = () => {
       await register(email, password, token);
       setSuccess(true);
     } catch (err: any) {
-      if (err.response?.data?.detail?.includes('Invalid invitation token')) {
-        setError('Invalid invitation token. Please request a new invitation.');
-      } else if (err.response?.data?.detail?.includes('already been used')) {
-        setError('This invitation has already been used.');
-      } else if (err.response?.data?.detail?.includes('expired')) {
-        setError('This invitation has expired. Please request a new invitation.');
-      } else if (err.response?.data?.detail === 'REGISTER_USER_ALREADY_EXISTS') {
+      if (err.response?.data?.detail === 'REGISTER_USER_ALREADY_EXISTS') {
         setError('An account with this email already exists');
       } else {
-        setError(rateLimitMessage(err) ?? (err.response?.data?.detail || 'Registration failed. Please try again.'));
+        setError(rateLimitMessage(err) ?? (err.response?.data?.detail ? apiErrorMessage(err) : 'Registration failed. Please try again.'));
       }
     } finally {
       setLoading(false);

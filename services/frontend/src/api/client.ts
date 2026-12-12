@@ -109,7 +109,8 @@ apiClient.interceptors.response.use(
 /**
  * A readable message for a failed API call. FastAPI answers a validation
  * error with a list of problems in `detail`, which would otherwise show as
- * "[object Object]".
+ * "[object Object]". A refused password or invitation at registration comes as
+ * `{ code, reason }`, where the reason is the sentence to show.
  */
 export function apiErrorMessage(error: unknown): string {
   const err = error as AxiosError<{ detail?: unknown }>;
@@ -118,6 +119,7 @@ export function apiErrorMessage(error: unknown): string {
   if (Array.isArray(detail)) {
     return detail.map((d) => (d && typeof d === 'object' && 'msg' in d ? String(d.msg) : String(d))).join(', ');
   }
+  if (detail && typeof detail === 'object' && 'reason' in detail) return String(detail.reason);
   return err.message || 'Unknown error';
 }
 
