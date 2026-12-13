@@ -1,0 +1,90 @@
+# Translations template for AddaxAI Connect.
+# Copyright (C) 2026 Addax Data Science
+# This file is distributed under the same license as the AddaxAI Connect project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: AddaxAI Connect VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
+"POT-Creation-Date: 2026-12-13 19:44+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: services/notifications/detection_alerts.py
+msgid "Unknown"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(species)s detected!"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Site"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Time"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Date"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+msgid "Project"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(project)s: %(species)s detected at %(site)s"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+msgid "Show on map"
+msgstr ""
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "View images"
+msgstr ""
+
+#: shared/shared/templates/base_email.html
+msgid "Camera trap image processing platform"
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+msgid "Detection alert"
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+#, python-format
+msgid "detected at %(site)s"
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+msgid "Count"
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+msgid "Confidence"
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+msgid "This alert comes from one of your detection alert rules."
+msgstr ""
+
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
+msgstr ""
+

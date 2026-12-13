@@ -1,0 +1,189 @@
+{
+  "account": {
+    "language": {
+      "description": "The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word.",
+      "saveFailed": "Could not change the language, {{reason}}",
+      "title": "Language"
+    }
+  },
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "close": "Close",
+    "create": "Create",
+    "delete": "Delete",
+    "discard": "Discard",
+    "latitude": "Latitude",
+    "loading": "Loading",
+    "longitude": "Longitude",
+    "name": "Name",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "search": "Search"
+  },
+  "sites": {
+    "add": {
+      "created": "Site created",
+      "description": "Click the map to place the site, or type its coordinates. Cameras reporting GPS near this point are grouped here.",
+      "duplicateName": "A site with this name already exists",
+      "failed": "Could not create site, {{reason}}",
+      "fromCsv": "Import from CSV",
+      "namePlaceholder": "e.g. North ridge",
+      "single": "Add a single site",
+      "title": "Add site"
+    },
+    "bulk": {
+      "addTags": "Add tags",
+      "failed": "Bulk update failed, {{reason}}",
+      "notesPlaceholder": "e.g. Clearing next to the river",
+      "planService": "Plan service",
+      "removeTags": "Remove tags",
+      "setHabitat": "Set habitat",
+      "setNotes": "Set notes",
+      "updated_one": "Updated {{count}} site",
+      "updated_other": "Updated {{count}} sites"
+    },
+    "colour": {
+      "battery": "Battery",
+      "label": "Colour",
+      "none": "None",
+      "signal": "Signal",
+      "status": "Status"
+    },
+    "column": {
+      "cameras": "Cameras",
+      "coordinates": "Coordinates",
+      "deployments": "Deployments",
+      "habitat": "Habitat",
+      "images": "Images",
+      "lastActivity": "Last activity",
+      "notes": "Notes",
+      "tags": "Tags"
+    },
+    "delete": {
+      "body": "Delete \"{{name}}\"? Only a site where no camera has stood can be deleted. To clean up a site that is in use, merge it into another site.",
+      "done": "Site deleted",
+      "failed": "Could not delete site, {{reason}}",
+      "title": "Delete site"
+    },
+    "empty": {
+      "title": "No sites yet"
+    },
+    "field": {
+      "label": "Site",
+      "new": "New site",
+      "placeholder": "Select a site"
+    },
+    "filter": {
+      "habitat": "Habitat",
+      "searchPlaceholder": "Name, habitat, tag, notes...",
+      "site": "Site",
+      "tag": "Tag",
+      "thisSite": "This site"
+    },
+    "groups": {
+      "description": "Sites merged together are treated as one place for the independence interval.",
+      "namePlaceholder": "Merged site name",
+      "new": "New merged site",
+      "noSites": "No sites assigned",
+      "notMerged": "Sites not merged ({{number}})",
+      "selectSites": "Select sites...",
+      "siteById": "Site {{id}}",
+      "title": "Merged sites"
+    },
+    "import": {
+      "added": "Added",
+      "addedCount": "Added {{number}}",
+      "description": "Add the sites of your project in one go, before any camera sends a photo.",
+      "dropHere": "Drop the CSV file here",
+      "dropOrBrowse": "Drag and drop a CSV file here, or click to browse",
+      "failed": "Could not import the file, {{reason}}",
+      "formatHelp": "Latitude and longitude in decimal degrees, with a point as decimal sign. A <code>Notes</code> column is optional.",
+      "formatTitle": "A name and a location per site",
+      "notAddedCount": "Not added {{number}}",
+      "result": "Result",
+      "row": "Row",
+      "submit": "Import",
+      "title": "Import sites from CSV"
+    },
+    "map": {
+      "empty": "No sites with location data to display."
+    },
+    "merge": {
+      "deployments_one": "{{shown}} deployment",
+      "deployments_other": "{{shown}} deployments",
+      "description": "Pick the site to keep. \"{{name}}\" will be merged into it and then removed. This cannot be undone.",
+      "destination": "Destination",
+      "done": "Sites merged",
+      "failed": "Could not merge sites, {{reason}}",
+      "images_one": "{{shown}} image",
+      "images_other": "{{shown}} images",
+      "noOther": "There is no other site to merge into.",
+      "otherSites": "Other sites",
+      "pick": "Pick a site on the map to merge <source/> into.",
+      "removed": "Removed",
+      "submit": "Merge",
+      "summary": "<source/> will be merged into <target/>. Its {{deployments}} and {{images}} move to <target/>, then <source/> is removed. This cannot be undone.",
+      "title": "Merge site"
+    },
+    "noSite": {
+      "link": "Set their site",
+      "notOnMapMany": "are not on this map",
+      "notOnMapOne": "is not on this map",
+      "sentence_one": "{{shown}} photo has no site yet and {{consequence}}.",
+      "sentence_other": "{{shown}} photos have no site yet and {{consequence}}."
+    },
+    "page": {
+      "caption": "Physical places that group camera deployments",
+      "empty": "No sites yet. Sites are created automatically as cameras report their location, or you can add them with Add site.",
+      "loading": "Loading sites",
+      "title": "Sites"
+    },
+    "panel": {
+      "actions": "Actions",
+      "earlierHere": "Earlier here ({{number}})",
+      "habitatPlaceholder": "e.g. mixed forest",
+      "nameThisSite": "Name this site",
+      "noCameraNow": "No camera stands here now.",
+      "noTags": "No tags",
+      "notesPlaceholder": "e.g. boggy after rain, bring the tall boots",
+      "openInCameras": "Open in Cameras",
+      "overview": "Overview",
+      "tagsPlaceholder": "For example \"wetland\" or \"otter territory\"",
+      "updated": "Site updated",
+      "updateFailed": "Could not update site, {{reason}}",
+      "upload": "Upload"
+    },
+    "plan": {
+      "skipped_one": "{{names}} has no camera now and is skipped.",
+      "skipped_other": "{{names}} have no camera now and are skipped."
+    },
+    "table": {
+      "noMatch": "No sites match your filters.",
+      "selectAll": "Select all visible sites",
+      "selectOne": "Select site {{name}}",
+      "shownOfTotal": "{{shown}} of {{total}} sites",
+      "visibleColumns": "Visible columns"
+    },
+    "tag": {
+      "deleteBody_one": "Removes \"{{tag}}\" from {{count}} site. The sites keep their other tags.",
+      "deleteBody_other": "Removes \"{{tag}}\" from {{count}} sites. The sites keep their other tags.",
+      "deleteConfirm": "Delete everywhere",
+      "deleteFailed": "Delete failed, {{reason}}",
+      "deleteTitle": "Delete tag everywhere",
+      "removed_one": "Removed the tag from {{count}} site",
+      "removed_other": "Removed the tag from {{count}} sites",
+      "renamed_one": "Renamed the tag on {{count}} site",
+      "renamed_other": "Renamed the tag on {{count}} sites",
+      "renameFailed": "Rename failed, {{reason}}"
+    },
+    "unnamed": {
+      "chip": "Unnamed",
+      "hint": "This site still has its automatic name. Give it a real one."
+    },
+    "view": {
+      "map": "Map",
+      "table": "Table"
+    }
+  }
+}

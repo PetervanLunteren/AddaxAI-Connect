@@ -317,8 +317,12 @@ addaxai-connect/
 │   │
 │   └── frontend/                      # React + Vite + TypeScript web interface
 │       ├── src/
-│       │   ├── main.tsx               # Entry point
+│       │   ├── main.tsx               # Entry point: loads the language, then render.tsx
+│       │   ├── render.tsx             # Renders the app
 │       │   ├── App.tsx                # Root component, routing
+│       │   ├── i18n.ts                # The language of the app and how its texts load
+│       │   ├── languages.ts           # The languages a user can pick
+│       │   ├── locales/               # Translation files, one folder per language
 │       │   ├── api/                   # API client and typed endpoints
 │       │   ├── components/            # Reusable UI components (grouped by feature)
 │       │   ├── contexts/              # AuthContext, ProjectContext, ImageCacheContext
@@ -332,6 +336,8 @@ addaxai-connect/
 │       ├── public/                    # Static assets served as-is
 │       ├── nginx.conf                 # Nginx config for the frontend container
 │       ├── FRONTEND_CONVENTIONS.md    # Frontend-specific conventions
+│       ├── i18next.config.ts          # Settings of the tool that collects the texts
+│       ├── eslint.config.js           # One rule: text goes through the translate function
 │       ├── vite.config.js
 │       └── tailwind.config.js
 │
@@ -345,6 +351,8 @@ addaxai-connect/
 │       ├── storage.py                 # StorageClient (MinIO/S3 wrapper)
 │       ├── logger.py                  # Structured JSON logging with correlation IDs
 │       ├── email_renderer.py          # Jinja2 email template rendering
+│       ├── i18n.py                    # Translations and dates for emails and Telegram messages
+│       ├── locales/                   # Their translation files (.pot and one .po per language)
 │       ├── smtp.py                    # SMTP settings for every mail sender, login only when a username is set
 │       ├── camera_profiles.py         # Per-camera-model metadata extraction
 │       ├── camera_status.py           # Camera liveness rule (active / inactive / never_reported)
@@ -374,6 +382,7 @@ addaxai-connect/
 │
 ├── scripts/
 │   ├── create_admin_invitation.py     # Create admin user invitation tokens
+│   ├── update-translation-files.sh    # Bring the translation files in line with the code
 │   ├── reset_two_factor.py            # Switch two-factor login off for an account, from the server
 │   ├── populate_demo_data.py          # Generate demo dataset
 │   ├── shift_demo_dates.py            # Shift demo dates for freshness
@@ -2023,6 +2032,108 @@ Never write `f"https://{domain}/..."` by hand: a server without SSL serves
 plain http and the link would not open (issue #83).
 `tests/shared/test_app_links.py` enforces the rule.
 
+## Translations
+
+The web app, the emails and the Telegram messages follow the language of the
+user, `users.language`, chosen on the Account page. So far the Sites page and
+the detection alert are converted, the rest follows.
+
+**The rules, the same on both sides**
+
+- English is written in the code, next to the call. There is no English file
+  to edit.
+- A text without a translation shows English. A missing translation is never
+  an error, and never blocks a commit.
+- You never run the extract commands and never edit a translation file during
+  normal work. `scripts/update-translation-files.sh` does that before a
+  release, run by the `translation-partner` skill, so the files change in one
+  commit and a changed English text is found again.
+- Words for the field (site, deployment, trap-day) are in `glossary.csv`.
+
+**Not translated:** server error messages (`detail=`), log lines, stored
+labels, export columns, the public API, text users typed, and text that is
+stored in the database.
+
+### In the browser
+
+i18next with react-i18next. `src/i18n.ts` is the one place that knows the
+language.
+
+```tsx
+const { t } = useTranslation();
+
+t('sites.empty.title', 'No sites yet')
+t('sites.add.failed', 'Could not create site, {{reason}}', { reason })
+t('sites.bulk.updated', { count: n,
+  defaultValue_one: 'Updated {{count}} site',
+  defaultValue_other: 'Updated {{count}} sites' })
+<Trans i18nKey="sites.merge.pick"
+  defaults="Pick a site on the map to merge <source/> into."
+  components={{ source: <b>{name}</b> }} />
+```
+
+- **Keys** are fixed names, `page.area.text`, at most three parts. Words many
+  pages use are under `common.` (`common.cancel`). Never build a key from a
+  variable, the tool cannot find it then.
+- **One sentence, one text.** Never glue a sentence together from pieces, the
+  word order differs per language. Put values in with `{{name}}`.
+- **A sentence with a link or bold part** is a `<Trans>` with `defaults`. Never
+  put the text between the tags: a changed English text is then not found.
+- **A name from a user inside `<Trans>`** goes in as an element
+  (`components`), not as a value, so it is never read as markup.
+- **A plural** has `count` and one default per form. `{{count}}` prints the
+  bare number. For "1,234" pass the written number as a second value, as
+  `noSiteSentence` does.
+- **Text outside a component** (a column list, an option list) imports `t`
+  from `i18next`. This works because `main.tsx` loads the language before it
+  imports the app. Do not import `App` or a page from `main.tsx`.
+- **Dates and numbers** stay with `utils/datetime.ts` and `formatNumber`.
+  `formatLocale()` takes the language from the user and the region from the
+  device.
+- `npm run lint` reports text that is not in `t()`, for the files listed in
+  `eslint.config.js`. Add a folder to that list when you convert it. A string
+  counts as text when it has more than one word or starts with a capital.
+
+Only the chosen language is loaded, as one file, and English loads none.
+Changing the language saves it on the account and reloads the page. The
+browser keeps a copy of the choice, so the right file loads before the login.
+After login the account wins.
+
+### On the server
+
+gettext, with Babel. `shared/shared/i18n.py` is the one place.
+
+```python
+from shared.i18n import translations, format_date
+
+_ = translations(user.language).gettext
+subject = _("%(species)s detected at %(site)s") % {"species": name, "site": site}
+date = format_date(captured_at, user.language)
+html, text = render_email("detection_alert.html", language=user.language, ...)
+```
+```html
+{{ _("View images") }}
+{% trans site=site_label %}detected at {{ site }}{% endtrans %}
+```
+
+- **The key is the English sentence.** Change the sentence and the old
+  translation is kept, marked fuzzy, and English shows until it is redone.
+- **Never an f-string inside `_()`**, and no `_()` inside an f-string. The
+  tool skips both. Put values in with `%(name)s`.
+- **A text in a constant** is built before any language is known. Translate
+  where it is used, not where it is defined.
+- **Pass the language of the receiver**, never a global. A message that goes
+  to several people is rendered once per language.
+- The `.po` files are read with Babel at first use. There are no `.mo` files.
+
+### Adding a language
+
+One line in `LANGUAGES` in `shared/shared/i18n.py`, one in
+`services/frontend/src/languages.ts`, then
+`pybabel init -i shared/shared/locales/messages.pot -d shared/shared/locales -l <code>`
+(Babel writes `zh_Hans` for `zh-Hans`) and `scripts/update-translation-files.sh`.
+Codes are BCP 47 tags, the same rule as for species names.
+
 ## Frontend UI development loop
 
 How to see and verify UI changes in a real browser without deploying to a server. Code edits hot-reload in seconds while all data comes from the dev server.
@@ -2072,6 +2183,7 @@ The sweep refuses to run against anything but a dev server. It asks the target A
 
 ```bash
 npm run build      # typechecks first, then bundles; must pass
+npm run lint       # text that is not in t(), see Translations; must pass
 npm run sweep      # at least the affected viewports, compare screenshots
 ```
 

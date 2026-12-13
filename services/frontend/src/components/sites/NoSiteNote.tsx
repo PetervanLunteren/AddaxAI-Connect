@@ -18,6 +18,8 @@
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { useProject } from '../../contexts/ProjectContext';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { formatNumber } from '../../utils/numbers';
@@ -26,9 +28,14 @@ import { formatNumber } from '../../utils/numbers';
 export type Consequence = [one: string, many: string];
 
 export function noSiteSentence(count: number, [one, many]: Consequence): string {
-  return count === 1
-    ? `1 photo has no site yet and ${one}.`
-    : `${formatNumber(count)} photos have no site yet and ${many}.`;
+  // count picks the plural form, shown is the same number written for people
+  return t('sites.noSite.sentence', {
+    count,
+    shown: formatNumber(count),
+    consequence: count === 1 ? one : many,
+    defaultValue_one: '{{shown}} photo has no site yet and {{consequence}}.',
+    defaultValue_other: '{{shown}} photos have no site yet and {{consequence}}.',
+  });
 }
 
 /**
@@ -40,6 +47,7 @@ export const NoSiteText: React.FC<{ projectId: number; count: number; consequenc
   projectId, count, consequence, link = true,
 }) => {
   const { isProjectAdmin } = useProject();
+  const { t } = useTranslation();
   return (
     <span>
       {noSiteSentence(count, consequence)}
@@ -47,7 +55,7 @@ export const NoSiteText: React.FC<{ projectId: number; count: number; consequenc
         <>
           {' '}
           <Link to={`/projects/${projectId}/cameras?unplaced=yes`} className="underline hover:text-foreground">
-            Set their site
+            {t('sites.noSite.link', 'Set their site')}
           </Link>
         </>
       )}

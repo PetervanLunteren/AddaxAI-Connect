@@ -12,6 +12,7 @@
  */
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { sitesApi } from '../../api/sites';
 import { Button } from '../ui/Button';
@@ -35,6 +36,7 @@ export const SiteField: React.FC<Props> = ({
   projectId, value, onChange, caption, fitIds = [], newSiteAt,
 }) => {
   const [creating, setCreating] = useState(false);
+  const { t } = useTranslation();
   const { data: sites } = useQuery({
     queryKey: ['sites', projectId],
     queryFn: () => sitesApi.list(projectId),
@@ -42,7 +44,7 @@ export const SiteField: React.FC<Props> = ({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium" htmlFor="site-field">Site</label>
+      <label className="block text-sm font-medium" htmlFor="site-field">{t('sites.field.label', 'Site')}</label>
       <div className="flex gap-2">
         <div className="min-w-0 flex-1">
           <Select
@@ -50,7 +52,7 @@ export const SiteField: React.FC<Props> = ({
             value={value ?? ''}
             onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
           >
-            <option value="">Select a site</option>
+            <option value="">{t('sites.field.placeholder', 'Select a site')}</option>
             {(sites ?? []).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -60,7 +62,7 @@ export const SiteField: React.FC<Props> = ({
         </div>
         <Button type="button" variant="outline" className="shrink-0" onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4 mr-1" />
-          New site
+          {t('sites.field.new', 'New site')}
         </Button>
       </div>
       {sites && (

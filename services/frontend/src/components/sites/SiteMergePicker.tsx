@@ -11,6 +11,7 @@
  * Selection only; the parent owns the chosen target id and runs the merge.
  */
 import { useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import type { SiteListItem } from '../../api/sites';
 import { ALERT_COLOR, FOCUS_COLOR, SITE_COLOR, dotCss } from '../map/marker-style';
 import { SitePickMap } from './SitePickMap';
@@ -42,6 +43,7 @@ export function SiteMergePicker({
   onSelectTarget,
   height = 420,
 }: Props) {
+  const { t } = useTranslation();
   // Every site has a NOT NULL location, so this filter is defensive only.
   const located = useMemo(
     () => sites.filter((s) => s.latitude != null && s.longitude != null),
@@ -57,10 +59,12 @@ export function SiteMergePicker({
       ? others.find((s) => s.id === selectedTargetId) ?? null
       : null;
 
+  const sourceName = <span className="font-medium">{source?.name}</span>;
+
   if (others.length === 0) {
     return (
       <p className="text-sm text-muted-foreground py-6 text-center">
-        There is no other site to merge into.
+        {t('sites.merge.noOther', 'There is no other site to merge into.')}
       </p>
     );
   }
@@ -76,13 +80,13 @@ export function SiteMergePicker({
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <LegendDot color={REMOVED_COLOR} /> Removed
+          <LegendDot color={REMOVED_COLOR} /> {t('sites.merge.removed', 'Removed')}
         </span>
         <span className="flex items-center gap-1.5">
-          <LegendDot color={KEPT_COLOR} /> Destination
+          <LegendDot color={KEPT_COLOR} /> {t('sites.merge.destination', 'Destination')}
         </span>
         <span className="flex items-center gap-1.5">
-          <LegendDot color={OTHER_COLOR} /> Other sites
+          <LegendDot color={OTHER_COLOR} /> {t('sites.merge.otherSites', 'Other sites')}
         </span>
       </div>
 
@@ -91,26 +95,39 @@ export function SiteMergePicker({
       <div className="rounded-md border bg-muted/40 p-3 text-sm">
         {target ? (
           <p>
-            <span className="font-medium">{source?.name}</span> will be merged
-            into <span className="font-medium">{target.name}</span>. Its{' '}
-            {plural(source?.deployment_count ?? 0, 'deployment')} and{' '}
-            {plural(source?.image_count ?? 0, 'image')} move to{' '}
-            <span className="font-medium">{target.name}</span>, then{' '}
-            <span className="font-medium">{source?.name}</span> is removed. This
-            cannot be undone.
+            {/* The two counts are texts of their own: one sentence can hold
+                only one plural. The names go in as elements, so a name is
+                never read as markup. */}
+            <Trans
+              i18nKey="sites.merge.summary"
+              defaults="<source/> will be merged into <target/>. Its {{deployments}} and {{images}} move to <target/>, then <source/> is removed. This cannot be undone."
+              values={{
+                deployments: t('sites.merge.deployments', {
+                  count: source?.deployment_count ?? 0,
+                  shown: formatNumber(source?.deployment_count ?? 0),
+                  defaultValue_one: '{{shown}} deployment',
+                  defaultValue_other: '{{shown}} deployments',
+                }),
+                images: t('sites.merge.images', {
+                  count: source?.image_count ?? 0,
+                  shown: formatNumber(source?.image_count ?? 0),
+                  defaultValue_one: '{{shown}} image',
+                  defaultValue_other: '{{shown}} images',
+                }),
+              }}
+              components={{ source: sourceName, target: <span className="font-medium">{target.name}</span> }}
+            />
           </p>
         ) : (
           <p className="text-muted-foreground">
-            Pick a site on the map to merge{' '}
-            <span className="font-medium">{source?.name}</span> into.
+            <Trans
+              i18nKey="sites.merge.pick"
+              defaults="Pick a site on the map to merge <source/> into."
+              components={{ source: sourceName }}
+            />
           </p>
         )}
       </div>
     </div>
   );
-}
-
-// "3 deployments", "1 image" (count formatted with thousands separators).
-function plural(count: number, noun: string): string {
-  return `${formatNumber(count)} ${noun}${count === 1 ? '' : 's'}`;
 }

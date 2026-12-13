@@ -1,0 +1,91 @@
+# Dutch translations for AddaxAI Connect.
+# Copyright (C) 2026 Addax Data Science
+# This file is distributed under the same license as the AddaxAI Connect project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AddaxAI Connect VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
+"POT-Creation-Date: 2026-12-12 22:08+0100\n"
+"PO-Revision-Date: 2026-12-12 22:08+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: nl\n"
+"Language-Team: nl <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: services/notifications/detection_alerts.py
+msgid "Unknown"
+msgstr "Onbekend"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(species)s detected!"
+msgstr "%(species)s gedetecteerd!"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Site"
+msgstr "Locatie"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Time"
+msgstr "Tijd"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "Date"
+msgstr "Datum"
+
+#: services/notifications/detection_alerts.py
+msgid "Project"
+msgstr "Project"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(project)s: %(species)s detected at %(site)s"
+msgstr "%(project)s: %(species)s gedetecteerd bij %(site)s"
+
+#: services/notifications/detection_alerts.py
+msgid "Show on map"
+msgstr "Op kaart tonen"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+msgid "View images"
+msgstr "Foto's bekijken"
+
+#: shared/shared/templates/base_email.html
+msgid "Camera trap image processing platform"
+msgstr "Platform voor het verwerken van cameravalfoto's"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Detection alert"
+msgstr "Detectiemelding"
+
+#: shared/shared/templates/detection_alert.html
+#, python-format
+msgid "detected at %(site)s"
+msgstr "gedetecteerd bij %(site)s"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Count"
+msgstr "Aantal"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Confidence"
+msgstr "Zekerheid"
+
+#: shared/shared/templates/detection_alert.html
+msgid "This alert comes from one of your detection alert rules."
+msgstr "Deze melding komt van een van je meldingsregels voor detecties."
+
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
+msgstr "Meldingsregels beheren"
+

@@ -241,7 +241,7 @@ class TestClearTwoFactor:
         assert (user.totp_secret, user.totp_last_step, user.recovery_code_hashes) == (None, None, None)
 
     def test_user_read_shows_the_property(self):
-        user, _ = make_user(two_factor_on=True, is_verified=True, hashed_password="x")
+        user, _ = make_user(two_factor_on=True, is_verified=True, hashed_password="x", language="en")
         assert UserRead.model_validate(user, from_attributes=True).two_factor_enabled is True
         user.clear_two_factor()
         assert UserRead.model_validate(user, from_attributes=True).two_factor_enabled is False

@@ -92,3 +92,52 @@ class TestLabelsRemovedEmail:
         _, text = self._render(rules_deleted=1)
         assert "1 notification had no other label and was deleted" in text
         assert "of your notifications" not in text
+
+
+class TestDetectionAlertEmail:
+    """The first email with translations."""
+
+    def _render(self, language):
+        from shared.email_renderer import render_email
+
+        return render_email(
+            "detection_alert.html", language=language,
+            project_name="Namibia", species_display="Wolf", site_label="North <gate>",
+            time_label="14:30:00", date_label="Sun, 09 Aug 2026",
+            confidence_label="90%", count=2,
+            images_url="https://connect.example.org/projects/4/images?species=wolf",
+            settings_url="https://connect.example.org/projects/4/notifications",
+        )
+
+    def test_english_reads_as_it_always_did(self):
+        html, text = self._render("en")
+        assert text == (
+            "AddaxAI\n\nConnect\n\n"
+            "Namibia\n========================================\n\n"
+            "Detection alert\n\nSun, 09 Aug 2026\n\n"
+            "Wolf\n\ndetected at North <gate>\n\n"
+            "Site North <gate>\n\nTime 14:30:00\n\nDate Sun, 09 Aug 2026\n\n"
+            "Count 2\n\nConfidence 90%\n\n"
+            "View images (https://connect.example.org/projects/4/images?species=wolf)\n\n"
+            "This alert comes from one of your detection alert rules.\n"
+            "Manage alert rules (https://connect.example.org/projects/4/notifications)\n\n"
+            "AddaxAI Connect\n\nCamera trap image processing platform"
+        )
+        assert '<html lang="en">' in html
+
+    def test_dutch_in_html_and_in_plain_text(self, dutch):
+        html, text = self._render("nl")
+        assert "gezien bij North &lt;gate&gt;" in html
+        assert "gezien bij North <gate>" in text
+        assert "Locatie North <gate>" in text
+        assert "Bekijk foto's (https://" in text
+        assert '<html lang="nl">' in html
+
+    def test_a_text_without_dutch_stays_english(self, dutch):
+        _, text = self._render("nl")
+        assert "Time 14:30:00" in text   # fuzzy in the test file
+        assert "Date Sun, 09 Aug 2026" in text   # empty in the test file
+        assert "Manage alert rules" in text   # not in the test file
+
+    def test_a_language_without_translations_is_english(self):
+        assert self._render("pjt")[1] == self._render("en")[1]

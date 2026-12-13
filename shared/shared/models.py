@@ -645,6 +645,10 @@ class User(Base):
     # meaning, the same as scripts/restore.sh writes.
     recovery_code_hashes = Column(JSON(none_as_null=True), nullable=True)
 
+    # The language of the web app, the emails and the Telegram messages for
+    # this user, a BCP 47 tag from shared.i18n.LANGUAGES.
+    language = Column(String(35), nullable=False, server_default='en')
+
     # Note: role and project_id removed - now handled via ProjectMembership table
 
     @property

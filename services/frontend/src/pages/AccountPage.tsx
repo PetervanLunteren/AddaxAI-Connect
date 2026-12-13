@@ -2,24 +2,43 @@
  * Account page
  *
  * Everything about the account that is logged in: the email address, the
- * password and two-factor login. Reached from the account menu in the top
- * bar. The two dialogs are the same ones the menu used to open, this page
- * only gives them a place that can be linked to.
+ * password, two-factor login and the language. Reached from the account menu
+ * in the top bar. The two dialogs are the same ones the menu used to open,
+ * this page only gives them a place that can be linked to.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useMutation } from '@tanstack/react-query';
 import { ServerPageLayout } from '../components/layout/ServerPageLayout';
 import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { SettingRow, SettingRowDivider } from '../components/ui/SettingRow';
 import { StatusPill } from '../components/ui/StatusPill';
+import { Select } from '../components/ui/Select';
+import { useToast } from '../components/ui/Toaster';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
 import { TwoFactorModal } from '../components/TwoFactorModal';
 import { useAuth } from '../hooks/useAuth';
+import { setLanguage } from '../api/auth';
+import { LANGUAGES, switchLanguage } from '../i18n';
+import { errorDetail } from '../lib/utils';
 
 export const AccountPage: React.FC = () => {
   const { user } = useAuth();
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showTwoFactor, setShowTwoFactor] = useState(false);
+  const { t } = useTranslation();
+  const toast = useToast();
+
+  // Saved on the account first, so emails and Telegram follow too. Then the
+  // page reloads in the new language.
+  const languageMutation = useMutation({
+    mutationFn: setLanguage,
+    onSuccess: (saved) => switchLanguage(saved.language),
+    onError: (err) => toast.error(
+      t('account.language.saveFailed', 'Could not change the language, {{reason}}', { reason: errorDetail(err) }),
+    ),
+  });
 
   if (!user) return null;
 
@@ -56,6 +75,29 @@ export const AccountPage: React.FC = () => {
                 {user.two_factor_enabled ? 'Manage' : 'Set up'}
               </Button>
             </div>
+          </SettingRow>
+
+          <SettingRowDivider />
+
+          <SettingRow
+            title={t('account.language.title', 'Language')}
+            titleFor="account-language"
+            description={t(
+              'account.language.description',
+              'The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word.',
+            )}
+          >
+            <Select
+              id="account-language"
+              wrapperClassName="max-w-xs"
+              value={user.language}
+              disabled={languageMutation.isPending}
+              onValueChange={(language) => languageMutation.mutate(language)}
+            >
+              {Object.entries(LANGUAGES).map(([code, name]) => (
+                <option key={code} value={code}>{name}</option>
+              ))}
+            </Select>
           </SettingRow>
         </CardContent>
       </Card>

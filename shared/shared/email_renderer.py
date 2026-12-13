@@ -5,32 +5,51 @@ Provides consistent HTML email generation across all services.
 """
 import html
 import re
+from functools import lru_cache
 from typing import Tuple
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
+from shared.i18n import ENGLISH, translations
 
-# Set up Jinja2 template environment
+
 TEMPLATE_DIR = Path(__file__).parent / "templates"
-_jinja_env = Environment(
-    loader=FileSystemLoader(str(TEMPLATE_DIR)),
-    autoescape=True
-)
 
 
-def render_email(template_name: str, **context) -> Tuple[str, str]:
+@lru_cache(maxsize=None)
+def _jinja_env(language: str) -> Environment:
+    """The template environment of one language.
+
+    One per language, because Jinja installs the translations on the
+    environment. `{% trans %}` and `_()` in a template then give that
+    language, or the English in the template when there is no translation.
+    """
+    env = Environment(
+        loader=FileSystemLoader(str(TEMPLATE_DIR)),
+        autoescape=True,
+        extensions=["jinja2.ext.i18n"],
+    )
+    # A {% trans %} block may be wrapped over several lines in the template
+    # without the line breaks ending up in the text to translate.
+    env.policies["ext.i18n.trimmed"] = True
+    env.install_gettext_translations(translations(language), newstyle=True)
+    return env
+
+
+def render_email(template_name: str, language: str = ENGLISH, **context) -> Tuple[str, str]:
     """
     Render an email template.
 
     Args:
         template_name: Template file name (e.g., 'email_verification.html')
+        language: The language of the receiver, `users.language`
         **context: Template variables
 
     Returns:
         Tuple of (html_content, plain_text_content)
     """
-    template = _jinja_env.get_template(template_name)
-    html_content = template.render(**context)
+    template = _jinja_env(language).get_template(template_name)
+    html_content = template.render(language=language, **context)
     text_content = _html_to_text(html_content)
     return html_content, text_content
 

@@ -7,6 +7,7 @@
  * when the user clicks "Save changes" on the settings page.
  */
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/Dialog';
 import { Button } from './ui/Button';
@@ -25,6 +26,7 @@ interface Props {
 let nextTempId = -1;
 
 export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenChange, onGroupsChange }) => {
+  const { t } = useTranslation();
   // State
   const [newGroupName, setNewGroupName] = useState('');
   const [editingGroupId, setEditingGroupId] = useState<number | null>(null);
@@ -100,15 +102,15 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
     if (editingGroupId === groupId) setEditingGroupId(null);
   };
 
-  const siteName = (id: number) => sites.find(s => s.id === id)?.name ?? `Site ${id}`;
+  const siteName = (id: number) => sites.find(s => s.id === id)?.name ?? t('sites.groups.siteById', 'Site {{id}}', { id });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl" onClose={() => onOpenChange(false)}>
         <DialogHeader>
-          <DialogTitle>Merged sites</DialogTitle>
+          <DialogTitle>{t('sites.groups.title', 'Merged sites')}</DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Sites merged together are treated as one place for the independence interval.
+            {t('sites.groups.description', 'Sites merged together are treated as one place for the independence interval.')}
           </p>
         </DialogHeader>
 
@@ -149,7 +151,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
                     options={siteOptionsForEdit}
                     value={selectedSiteOptions}
                     onChange={(selected: Option[]) => setEditingSiteIds(selected.map(s => s.value as number))}
-                    placeholder="Select sites..."
+                    placeholder={t('sites.groups.selectSites', 'Select sites...')}
                   />
                 </div>
               ) : (
@@ -166,7 +168,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground mt-1">No sites assigned</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t('sites.groups.noSites', 'No sites assigned')}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
@@ -198,7 +200,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
                 value={newGroupName}
                 onChange={e => setNewGroupName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') setCreating(false); }}
-                placeholder="Merged site name"
+                placeholder={t('sites.groups.namePlaceholder', 'Merged site name')}
                 className="flex-1 h-8 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 autoFocus
               />
@@ -207,7 +209,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
                 onClick={handleCreate}
                 disabled={!newGroupName.trim()}
               >
-                Add
+                {t('common.add', 'Add')}
               </Button>
               <Button
                 size="sm"
@@ -225,7 +227,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
               className="w-full"
             >
               <Plus className="h-4 w-4 mr-2" />
-              New merged site
+              {t('sites.groups.new', 'New merged site')}
             </Button>
           )}
 
@@ -233,7 +235,7 @@ export const SiteGroupsModal: React.FC<Props> = ({ groups, sites, open, onOpenCh
           {ungroupedSites.length > 0 && (
             <div className="pt-2 border-t">
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                Sites not merged ({ungroupedSites.length})
+                {t('sites.groups.notMerged', 'Sites not merged ({{number}})', { number: ungroupedSites.length })}
               </p>
               <div className="flex flex-wrap gap-1">
                 {ungroupedSites.map(site => (

@@ -10,6 +10,8 @@
  * to tell close sites apart.
  */
 import { useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { MapContainer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { SiteListItem } from '../../api/sites';
@@ -23,9 +25,9 @@ import { getSiteColor, type SiteColorMode, type SiteHealth } from '../../utils/s
 import 'leaflet/dist/leaflet.css';
 
 const LEGEND_TITLES: Record<ColorByMetric, string> = {
-  status: 'Status',
-  battery: 'Battery',
-  signal: 'Signal',
+  status: t('sites.colour.status', 'Status'),
+  battery: t('sites.colour.battery', 'Battery'),
+  signal: t('sites.colour.signal', 'Signal'),
 };
 
 interface SitesMapViewProps {
@@ -38,6 +40,7 @@ interface SitesMapViewProps {
 // Bottom-right legend, added only while a health mode is active. Same Leaflet
 // control pattern the cameras map used, so it sits inside the map pane with no
 // z-index conflict with the filter bar above.
+/* eslint-disable i18next/no-literal-string -- markup and styles for Leaflet, the words come in as variables */
 function SiteMapLegend({ colorMode }: { colorMode: ColorByMetric }) {
   const map = useMap();
   useEffect(() => {
@@ -73,8 +76,10 @@ function SiteMapLegend({ colorMode }: { colorMode: ColorByMetric }) {
   }, [map, colorMode]);
   return null;
 }
+/* eslint-enable i18next/no-literal-string */
 
 export function SitesMapView({ sites, onSiteClick, colorMode, siteHealth }: SitesMapViewProps) {
+  const { t } = useTranslation();
   const sitesWithLocation = useMemo(
     () => sites.filter((s) => s.latitude != null && s.longitude != null),
     [sites],
@@ -95,7 +100,7 @@ export function SitesMapView({ sites, onSiteClick, colorMode, siteHealth }: Site
   if (sitesWithLocation.length === 0) {
     return (
       <div className="flex items-center justify-center h-[500px] bg-gray-50 rounded-lg border border-gray-200">
-        <p className="text-muted-foreground">No sites with location data to display.</p>
+        <p className="text-muted-foreground">{t('sites.map.empty', 'No sites with location data to display.')}</p>
       </div>
     );
   }

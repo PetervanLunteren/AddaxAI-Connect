@@ -9,6 +9,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -103,10 +105,10 @@ const FILTER_SCHEMA: FilterSchema = {
 };
 
 const COLOR_MODES: { value: SiteColorMode; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'status', label: 'Status' },
-  { value: 'battery', label: 'Battery' },
-  { value: 'signal', label: 'Signal' },
+  { value: 'none', label: t('sites.colour.none', 'None') },
+  { value: 'status', label: t('sites.colour.status', 'Status') },
+  { value: 'battery', label: t('sites.colour.battery', 'Battery') },
+  { value: 'signal', label: t('sites.colour.signal', 'Signal') },
 ];
 
 function fmtCoords(lat: number | null, lon: number | null): string {
@@ -149,6 +151,7 @@ export const SitesPage: React.FC = () => {
   const [adding, setAdding] = useState<'single' | 'csv' | null>(null);
   const toast = useToast();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   // Filter and view-mode live in the URL so refreshing or sharing a link
   // preserves state. Same pattern as CamerasPage.
@@ -237,7 +240,10 @@ export const SitesPage: React.FC = () => {
   const siteHealth = useMemo(() => buildSiteHealth(cameras ?? []), [cameras]);
   // Photos without a site are not on the map; the line under it says how
   // many, as on the Insights pages.
-  const noSite = useNoSiteText(pid, ['is not on this map', 'are not on this map']);
+  const noSite = useNoSiteText(pid, [
+    t('sites.noSite.notOnMapOne', 'is not on this map'),
+    t('sites.noSite.notOnMapMany', 'are not on this map'),
+  ]);
 
   // Habitat options: distinct non-null habitat_type values across the project.
   const habitatOptions = useMemo(() => {
@@ -279,20 +285,20 @@ export const SitesPage: React.FC = () => {
       {
         kind: 'search',
         key: 'search',
-        label: 'Search',
-        placeholder: 'Name, habitat, tag, notes...',
+        label: t('common.search', 'Search'),
+        placeholder: t('sites.filter.searchPlaceholder', 'Name, habitat, tag, notes...'),
       },
       {
         kind: 'select',
         key: 'habitat',
-        label: 'Habitat',
+        label: t('sites.filter.habitat', 'Habitat'),
         options: habitatOptions.map((h) => ({ value: h, label: h })),
       },
       {
         kind: 'select',
         key: 'tag',
-        label: 'Tag',
-        options: (tagSuggestions ?? []).map((t) => ({ value: t, label: t })),
+        label: t('sites.filter.tag', 'Tag'),
+        options: (tagSuggestions ?? []).map((tag) => ({ value: tag, label: tag })),
       },
       // Single-site focus from a slideout deep link. Only present while active,
       // so it shows as a chip (the site's name) you can clear, like any filter.
@@ -300,16 +306,16 @@ export const SitesPage: React.FC = () => {
         ? [{
             kind: 'select' as const,
             key: 'site',
-            label: 'Site',
+            label: t('sites.filter.site', 'Site'),
             primary: false,
             options: [{
               value: siteFocus,
-              label: (sites ?? []).find((s) => String(s.id) === siteFocus)?.name ?? 'This site',
+              label: (sites ?? []).find((s) => String(s.id) === siteFocus)?.name ?? t('sites.filter.thisSite', 'This site'),
             }],
           }]
         : []),
     ],
-    [habitatOptions, tagSuggestions, siteFocus, sites],
+    [habitatOptions, tagSuggestions, siteFocus, sites, t],
   );
 
   // Filter then sort. Nulls last regardless of direction.
@@ -322,7 +328,7 @@ export const SitesPage: React.FC = () => {
           s.name.toLowerCase().includes(q) ||
           (s.habitat_type ?? '').toLowerCase().includes(q) ||
           (s.notes ?? '').toLowerCase().includes(q) ||
-          (s.tags ?? []).some((t) => t.toLowerCase().includes(q)),
+          (s.tags ?? []).some((tag) => tag.toLowerCase().includes(q)),
       );
     }
     if (habitatFilter) {
@@ -382,7 +388,12 @@ export const SitesPage: React.FC = () => {
       cameraIds: atSites.map((c) => c.id),
       notice:
         empty.length > 0
-          ? `${empty.map((site) => site.name).join(', ')} ${empty.length === 1 ? 'has' : 'have'} no camera now and ${empty.length === 1 ? 'is' : 'are'} skipped.`
+          ? t('sites.plan.skipped', {
+              count: empty.length,
+              names: empty.map((site) => site.name).join(', '),
+              defaultValue_one: '{{names}} has no camera now and is skipped.',
+              defaultValue_other: '{{names}} have no camera now and are skipped.',
+            })
           : undefined,
     });
   };
@@ -394,10 +405,14 @@ export const SitesPage: React.FC = () => {
     setShowBulkRemoveTags(false);
     setShowBulkSetHabitat(false);
     setShowBulkSetNotes(false);
-    toast.success(`Updated ${res.updated_count} site${res.updated_count === 1 ? '' : 's'}`);
+    toast.success(t('sites.bulk.updated', {
+      count: res.updated_count,
+      defaultValue_one: 'Updated {{count}} site',
+      defaultValue_other: 'Updated {{count}} sites',
+    }));
   };
   const onBulkError = (err: unknown) => {
-    toast.error(`Bulk update failed, ${errorDetail(err)}`);
+    toast.error(t('sites.bulk.failed', 'Bulk update failed, {{reason}}', { reason: errorDetail(err) }));
   };
 
   const bulkAddTagsMutation = useMutation({
@@ -435,11 +450,15 @@ export const SitesPage: React.FC = () => {
     onSuccess: (res, { oldTag, newTag }) => {
       invalidate();
       setLastTagChange({ from: oldTag, to: newTag });
-      toast.success(
-        `Renamed the tag on ${res.updated_count} site${res.updated_count === 1 ? '' : 's'}`,
-      );
+      toast.success(t('sites.tag.renamed', {
+        count: res.updated_count,
+        defaultValue_one: 'Renamed the tag on {{count}} site',
+        defaultValue_other: 'Renamed the tag on {{count}} sites',
+      }));
     },
-    onError: (err: unknown) => toast.error(`Rename failed, ${errorDetail(err)}`),
+    onError: (err: unknown) => toast.error(
+      t('sites.tag.renameFailed', 'Rename failed, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
   const deleteTagMutation = useMutation({
     mutationFn: (tag: string) => sitesApi.deleteTag(pid, tag),
@@ -447,11 +466,15 @@ export const SitesPage: React.FC = () => {
       invalidate();
       setDeleteTagTarget(null);
       setLastTagChange({ from: tag, to: null });
-      toast.success(
-        `Removed the tag from ${res.updated_count} site${res.updated_count === 1 ? '' : 's'}`,
-      );
+      toast.success(t('sites.tag.removed', {
+        count: res.updated_count,
+        defaultValue_one: 'Removed the tag from {{count}} site',
+        defaultValue_other: 'Removed the tag from {{count}} sites',
+      }));
     },
-    onError: (err: unknown) => toast.error(`Delete failed, ${errorDetail(err)}`),
+    onError: (err: unknown) => toast.error(
+      t('sites.tag.deleteFailed', 'Delete failed, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
 
   const tagCounts = useMemo(() => {
@@ -485,9 +508,11 @@ export const SitesPage: React.FC = () => {
       setMergeSite(null);
       setMergeTargetId('');
       setDetailSiteId(null);
-      toast.success('Sites merged');
+      toast.success(t('sites.merge.done', 'Sites merged'));
     },
-    onError: (err) => toast.error(`Could not merge sites, ${errorDetail(err)}`),
+    onError: (err) => toast.error(
+      t('sites.merge.failed', 'Could not merge sites, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
 
   const deleteMutation = useMutation({
@@ -496,9 +521,11 @@ export const SitesPage: React.FC = () => {
       invalidate();
       setDeleteSite(null);
       setDetailSiteId(null);
-      toast.success('Site deleted');
+      toast.success(t('sites.delete.done', 'Site deleted'));
     },
-    onError: (err) => toast.error(`Could not delete site, ${errorDetail(err)}`),
+    onError: (err) => toast.error(
+      t('sites.delete.failed', 'Could not delete site, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
 
   // Per-column cell renderer. Each SiteColumnId returns the cell body, not
@@ -579,9 +606,9 @@ export const SitesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Sites</h1>
+          <h1 className="text-2xl font-bold mb-0">{t('sites.page.title', 'Sites')}</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Physical places that group camera deployments
+            {t('sites.page.caption', 'Physical places that group camera deployments')}
           </p>
         </div>
         {canEdit && (
@@ -589,18 +616,18 @@ export const SitesPage: React.FC = () => {
             <DropdownMenuTrigger asChild>
               <Button className="whitespace-nowrap self-start">
                 <Plus className="h-4 w-4 mr-2" />
-                Add site
+                {t('sites.add.title', 'Add site')}
                 <ChevronDown className="h-3.5 w-3.5 ml-1" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setAdding('single')}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add a single site
+                {t('sites.add.single', 'Add a single site')}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setAdding('csv')}>
                 <Upload className="h-4 w-4 mr-2" />
-                Import from CSV
+                {t('sites.add.fromCsv', 'Import from CSV')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -629,7 +656,7 @@ export const SitesPage: React.FC = () => {
                 ? [
                     {
                       key: 'columns',
-                      label: 'Visible columns',
+                      label: t('sites.table.visibleColumns', 'Visible columns'),
                       render: () => (
                         <ColumnPicker
                           prefs={siteColumnPrefs}
@@ -646,7 +673,10 @@ export const SitesPage: React.FC = () => {
           />
           {isFiltered && (
             <p className="text-sm text-muted-foreground">
-              {sortedSites.length} of {sites.length} sites
+              {t('sites.table.shownOfTotal', '{{shown}} of {{total}} sites', {
+                shown: sortedSites.length,
+                total: sites.length,
+              })}
             </p>
           )}
 
@@ -656,8 +686,8 @@ export const SitesPage: React.FC = () => {
               own line instead of pushing off screen. */}
           <TabStrip
             tabs={[
-              { key: 'table', label: 'Table', icon: TableIcon },
-              { key: 'map', label: 'Map', icon: MapIcon },
+              { key: 'table', label: t('sites.view.table', 'Table'), icon: TableIcon },
+              { key: 'map', label: t('sites.view.map', 'Map'), icon: MapIcon },
             ]}
             value={viewMode}
             onChange={setViewMode}
@@ -665,7 +695,7 @@ export const SitesPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2 pb-1">
                 {viewMode === 'map' && (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Colour</span>
+                    <span className="text-sm text-muted-foreground">{t('sites.colour.label', 'Colour')}</span>
                     <div className="inline-flex rounded-md border divide-x overflow-hidden">
                       {COLOR_MODES.map((m) => (
                         <button
@@ -702,19 +732,19 @@ export const SitesPage: React.FC = () => {
           onClear={clearSiteSelection}
         >
           <Button variant="outline" size="sm" onClick={() => setShowBulkAddTags(true)}>
-            Add tags
+            {t('sites.bulk.addTags', 'Add tags')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkRemoveTags(true)}>
-            Remove tags
+            {t('sites.bulk.removeTags', 'Remove tags')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkSetHabitat(true)}>
-            Set habitat
+            {t('sites.bulk.setHabitat', 'Set habitat')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkSetNotes(true)}>
-            Set notes
+            {t('sites.bulk.setNotes', 'Set notes')}
           </Button>
           <Button variant="outline" size="sm" onClick={openPlanFromSites}>
-            Plan service
+            {t('sites.bulk.planService', 'Plan service')}
           </Button>
         </BulkActionBar>
       )}
@@ -723,15 +753,17 @@ export const SitesPage: React.FC = () => {
       {isLoading ? (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          Loading sites
+          {t('sites.page.loading', 'Loading sites')}
         </div>
       ) : !sites || sites.length === 0 ? (
         <Card>
           <CardContent className="py-16 text-center text-muted-foreground">
             <MapPin className="h-8 w-8 mx-auto mb-3 opacity-50" />
             <p>
-              No sites yet. Sites are created automatically as cameras report
-              their location, or you can add them with Add site.
+              {t(
+                'sites.page.empty',
+                'No sites yet. Sites are created automatically as cameras report their location, or you can add them with Add site.',
+              )}
             </p>
           </CardContent>
         </Card>
@@ -761,7 +793,7 @@ export const SitesPage: React.FC = () => {
                             visibleIds={sortedSites.map((s) => s.id)}
                             selected={selectedSiteIds}
                             onToggle={setSiteSelection}
-                            ariaLabel="Select all visible sites"
+                            ariaLabel={t('sites.table.selectAll', 'Select all visible sites')}
                           />
                         </div>
                       </TableHead>
@@ -789,7 +821,7 @@ export const SitesPage: React.FC = () => {
                         colSpan={visibleColumnDefs.length + (canEdit ? 1 : 0)}
                         className="text-center py-8 text-muted-foreground"
                       >
-                        No sites match your filters.
+                        {t('sites.table.noMatch', 'No sites match your filters.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -803,7 +835,7 @@ export const SitesPage: React.FC = () => {
                         <TableCell className="w-10 pl-12" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
-                            aria-label={`Select site ${site.name}`}
+                            aria-label={t('sites.table.selectOne', 'Select site {{name}}', { name: site.name })}
                             checked={selectedSiteIds.has(site.id)}
                             onChange={() => toggleSiteSelection(site.id)}
                             className="w-4 h-4 cursor-pointer accent-primary"
@@ -897,7 +929,7 @@ export const SitesPage: React.FC = () => {
         count={selectedSiteIds.size}
         noun="site"
         isPending={bulkSetNotesMutation.isPending}
-        placeholder="e.g. Clearing next to the river"
+        placeholder={t('sites.bulk.notesPlaceholder', 'e.g. Clearing next to the river')}
         onConfirm={(notes) => bulkSetNotesMutation.mutate(notes)}
       />
 
@@ -925,15 +957,18 @@ export const SitesPage: React.FC = () => {
         open={deleteTagTarget != null}
         onClose={() => setDeleteTagTarget(null)}
         onConfirm={() => deleteTagTarget && deleteTagMutation.mutate(deleteTagTarget)}
-        title="Delete tag everywhere"
+        title={t('sites.tag.deleteTitle', 'Delete tag everywhere')}
         body={
           deleteTagTarget
-            ? `Removes "${deleteTagTarget}" from ${tagCounts[deleteTagTarget] ?? 0} site${
-                (tagCounts[deleteTagTarget] ?? 0) === 1 ? '' : 's'
-              }. The sites keep their other tags.`
+            ? t('sites.tag.deleteBody', {
+                count: tagCounts[deleteTagTarget] ?? 0,
+                tag: deleteTagTarget,
+                defaultValue_one: 'Removes "{{tag}}" from {{count}} site. The sites keep their other tags.',
+                defaultValue_other: 'Removes "{{tag}}" from {{count}} sites. The sites keep their other tags.',
+              })
             : undefined
         }
-        confirmLabel="Delete everywhere"
+        confirmLabel={t('sites.tag.deleteConfirm', 'Delete everywhere')}
         variant="destructive"
         focusCancel
         isPending={deleteTagMutation.isPending}
@@ -943,10 +978,13 @@ export const SitesPage: React.FC = () => {
       <Dialog open={mergeSite != null} onOpenChange={(o) => !o && setMergeSite(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Merge site</DialogTitle>
+            <DialogTitle>{t('sites.merge.title', 'Merge site')}</DialogTitle>
             <DialogDescription>
-              Pick the site to keep. "{mergeSite?.name}" will be merged into it
-              and then removed. This cannot be undone.
+              {t(
+                'sites.merge.description',
+                'Pick the site to keep. "{{name}}" will be merged into it and then removed. This cannot be undone.',
+                { name: mergeSite?.name },
+              )}
             </DialogDescription>
           </DialogHeader>
           {mergeSite && (
@@ -959,14 +997,14 @@ export const SitesPage: React.FC = () => {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setMergeSite(null)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={() => mergeMutation.mutate()}
               disabled={mergeMutation.isPending || mergeTargetId === ''}
             >
               {mergeMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Merge
+              {t('sites.merge.submit', 'Merge')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -977,15 +1015,13 @@ export const SitesPage: React.FC = () => {
         open={deleteSite != null}
         onClose={() => setDeleteSite(null)}
         onConfirm={() => deleteMutation.mutate()}
-        title="Delete site"
-        body={
-          <>
-            Delete "{deleteSite?.name}"? Only a site where no camera has stood
-            can be deleted. To clean up a site that is in use, merge it into
-            another site.
-          </>
-        }
-        confirmLabel="Delete"
+        title={t('sites.delete.title', 'Delete site')}
+        body={t(
+          'sites.delete.body',
+          'Delete "{{name}}"? Only a site where no camera has stood can be deleted. To clean up a site that is in use, merge it into another site.',
+          { name: deleteSite?.name },
+        )}
+        confirmLabel={t('common.delete', 'Delete')}
         variant="destructive"
         focusCancel
         isPending={deleteMutation.isPending}

@@ -65,6 +65,8 @@ export interface User {
   is_superuser: boolean;
   is_verified: boolean;
   two_factor_enabled: boolean;
+  /** BCP 47 tag, one of LANGUAGES in i18n.ts */
+  language: string;
 }
 
 export interface UserProjectsResponse {
@@ -143,6 +145,14 @@ export const register = async (email: string, password: string, token: string): 
  */
 export const getCurrentUser = async (): Promise<User> => {
   const response = await apiClient.get<User>('/users/me');
+  return response.data;
+};
+
+/**
+ * Save the language of the account that is logged in
+ */
+export const setLanguage = async (language: string): Promise<User> => {
+  const response = await apiClient.put<User>('/users/me/language', { language });
   return response.data;
 };
 

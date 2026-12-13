@@ -1,5 +1,10 @@
 /**
  * Main entry point
+ *
+ * Loads the language, then the app (render.tsx). The language is loaded
+ * before the app is imported, not only before it is rendered: texts at module
+ * level (column lists, option lists) call t when their file is evaluated, and
+ * a normal import would evaluate them before the language is there.
  */
 
 // Clean up old PWA service worker for existing users (can be removed after a few months)
@@ -9,24 +14,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
-import { QueryClientProvider } from '@tanstack/react-query';
-import App from './App';
-// react-day-picker's default stylesheet must load before our index.css
-// so the brand-teal `--rdp-*` overrides in index.css win the cascade.
-import 'react-day-picker/style.css';
-import './styles/index.css';
-import { queryClient } from './lib/query-client';
+import { initI18n } from './i18n';
 import { logUnhandledError, logUnhandledRejection } from './utils/logger';
-
-// Windows has no flag glyphs, so flag emojis show as letter pairs there. On
-// those platforms the polyfill registers a flags-only Twemoji font, served
-// from our own public folder so it also works offline. The font name is the
-// first entry of the body font stack in styles/index.css; without that the
-// polyfill registers the font but nothing uses it. Same setup as AddaxAI.
-polyfillCountryFlagEmojis('Twemoji Country Flags', '/TwemojiCountryFlags.woff2');
 
 // Set up global error handlers
 window.addEventListener('error', (event) => {
@@ -57,10 +46,4 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </React.StrictMode>
-);
+initI18n().then(() => import('./render'));

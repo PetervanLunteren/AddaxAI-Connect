@@ -22,6 +22,9 @@ requires-python = ">=3.11"
 # everywhere, including detection and speciesnet, which used to take whatever
 # their ML packages resolved, and Dependabot reports one manifest instead of
 # seven.
+#
+# Babel reads the translations of emails and Telegram messages and writes
+# dates per language (shared/i18n.py).
 dependencies = [
     "sqlalchemy==2.0.23",
     "psycopg2-binary==2.9.9",
@@ -33,6 +36,7 @@ dependencies = [
     "geoalchemy2==0.14.3",
     "python-json-logger==2.0.7",
     "jinja2==3.1.6",
+    "Babel==2.19.0",
     "httpx==0.25.2",
     "Pillow==13.0.0",
 ]
@@ -42,4 +46,4 @@ where = ["."]
 include = ["shared*"]
 
 [tool.setuptools.package-data]
-shared = ["templates/*.html", "model_taxonomy/*.csv", "model_taxonomy/*.txt"]
+shared = ["templates/*.html", "model_taxonomy/*.csv", "model_taxonomy/*.txt", "locales/*/LC_MESSAGES/*.po"]

@@ -39,10 +39,11 @@ def _routes(router) -> set[tuple[str, str]]:
     }
 
 
-def test_user_routes_are_read_only():
+def test_user_routes_change_nothing_but_the_language():
     assert _routes(users_router) == {
         ("GET", "/users/me"),
         ("GET", "/users/me/projects"),
+        ("PUT", "/users/me/language"),
     }
 
 

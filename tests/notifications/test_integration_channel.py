@@ -178,7 +178,7 @@ def _rule(**overrides):
 
 
 def _user():
-    return SimpleNamespace(id=7, email="user@example.com", is_superuser=False)
+    return SimpleNamespace(id=7, email="user@example.com", is_superuser=False, language="en")
 
 
 def _project(label_language="original"):

@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import {
   Dialog,
@@ -36,6 +37,7 @@ interface Props {
 }
 
 const inputClass =
+  // eslint-disable-next-line i18next/no-literal-string -- class names, not text
   'w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring';
 
 export const SiteFormModal: React.FC<Props> = ({
@@ -49,6 +51,7 @@ export const SiteFormModal: React.FC<Props> = ({
 }) => {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [lat, setLat] = useState('');
   const [lon, setLon] = useState('');
@@ -84,11 +87,13 @@ export const SiteFormModal: React.FC<Props> = ({
     onSuccess: (site) => {
       queryClient.invalidateQueries({ queryKey: ['sites', projectId] });
       queryClient.invalidateQueries({ queryKey: ['site', projectId] });
-      toast.success('Site created');
+      toast.success(t('sites.add.created', 'Site created'));
       onCreated?.(site);
       onClose();
     },
-    onError: (err) => toast.error(`Could not create site, ${errorDetail(err)}`),
+    onError: (err) => toast.error(
+      t('sites.add.failed', 'Could not create site, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
 
   const handleClose = () => {
@@ -99,27 +104,29 @@ export const SiteFormModal: React.FC<Props> = ({
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent onClose={handleClose} className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add site</DialogTitle>
+          <DialogTitle>{t('sites.add.title', 'Add site')}</DialogTitle>
           <DialogDescription>
-            Click the map to place the site, or type its coordinates. Cameras
-            reporting GPS near this point are grouped here.
+            {t(
+              'sites.add.description',
+              'Click the map to place the site, or type its coordinates. Cameras reporting GPS near this point are grouped here.',
+            )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">Name</label>
+            <label className="block text-sm font-medium mb-2">{t('common.name', 'Name')}</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               aria-invalid={isDuplicateName}
               className={inputClass + (isDuplicateName ? ' border-destructive' : '')}
-              placeholder="e.g. North ridge"
+              placeholder={t('sites.add.namePlaceholder', 'e.g. North ridge')}
             />
             {isDuplicateName && (
               <p className="text-sm text-destructive mt-1">
-                A site with this name already exists
+                {t('sites.add.duplicateName', 'A site with this name already exists')}
               </p>
             )}
           </div>
@@ -135,7 +142,7 @@ export const SiteFormModal: React.FC<Props> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium mb-2">Latitude</label>
+              <label className="block text-sm font-medium mb-2">{t('common.latitude', 'Latitude')}</label>
               <input
                 type="number"
                 step="any"
@@ -146,7 +153,7 @@ export const SiteFormModal: React.FC<Props> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">Longitude</label>
+              <label className="block text-sm font-medium mb-2">{t('common.longitude', 'Longitude')}</label>
               <input
                 type="number"
                 step="any"
@@ -161,7 +168,7 @@ export const SiteFormModal: React.FC<Props> = ({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleClose} disabled={mutation.isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() => mutation.mutate()}
@@ -170,7 +177,7 @@ export const SiteFormModal: React.FC<Props> = ({
             }
           >
             {mutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Create
+            {t('common.create', 'Create')}
           </Button>
         </DialogFooter>
       </DialogContent>

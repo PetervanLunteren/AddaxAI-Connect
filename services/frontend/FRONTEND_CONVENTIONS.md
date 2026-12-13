@@ -104,6 +104,21 @@ Every `<MapContainer>` gets `zIndex: 0` in its inline style. Why: that traps Lea
 - A chart that becomes unreadable when squeezed gets a minimum drawn width and scrolls, like `DeploymentTimelineChart`.
 - Inputs stay at 16px on touch devices and safe-area insets are handled on `body`, both globally in `styles/index.css`. Do not add either per component.
 
+## Text
+
+Every text a person reads goes through `t()`, with the key and the English
+together: `t('sites.empty.title', 'No sites yet')`. How it works and the full
+rules are in "Translations" in DEVELOPERS.md. In short:
+
+- Keys are `page.area.text`, fixed names, never built from a variable.
+- One sentence is one text. Values go in with `{{name}}`, never by gluing
+  pieces together.
+- A plural uses `count` with `defaultValue_one` and `defaultValue_other`,
+  never a helper that adds an "s".
+- A sentence with a link or a bold part is a `<Trans>` with `defaults`.
+- Text outside a component imports `t` from `i18next`.
+- Never edit a file in `src/locales/`.
+
 ## Data and types
 
 - Dates for people go through `utils/datetime.ts` and counts through `formatNumber` (`utils/numbers.ts`). Anything else that needs `Intl` or `toLocaleString` passes `formatLocale()` (`utils/locale.ts`), never a locale of its own and never nothing. One place then decides the language.

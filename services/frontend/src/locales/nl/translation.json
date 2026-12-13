@@ -1,0 +1,189 @@
+{
+  "account": {
+    "language": {
+      "description": "De taal van de app en van de e-mails en Telegram-berichten die je krijgt. De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen.",
+      "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
+      "title": "Taal"
+    }
+  },
+  "common": {
+    "add": "Toevoegen",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "create": "Aanmaken",
+    "delete": "Verwijderen",
+    "discard": "Negeren",
+    "latitude": "Breedtegraad",
+    "loading": "Laden",
+    "longitude": "Lengtegraad",
+    "name": "Naam",
+    "saveChanges": "Wijzigingen opslaan",
+    "saving": "Opslaan...",
+    "search": "Zoeken"
+  },
+  "sites": {
+    "add": {
+      "created": "Locatie aangemaakt",
+      "description": "Klik op de kaart om de locatie te plaatsen, of typ de coördinaten. Camera's die GPS in de buurt van dit punt doorgeven, worden hier gegroepeerd.",
+      "duplicateName": "Er bestaat al een locatie met deze naam",
+      "failed": "Kon de locatie niet aanmaken, {{reason}}",
+      "fromCsv": "Importeren uit CSV",
+      "namePlaceholder": "bijv. Noordelijke heuvelrug",
+      "single": "Eén locatie toevoegen",
+      "title": "Locatie toevoegen"
+    },
+    "bulk": {
+      "addTags": "Tags toevoegen",
+      "failed": "Bijwerken mislukt, {{reason}}",
+      "notesPlaceholder": "bijv. Open plek naast de rivier",
+      "planService": "Onderhoud plannen",
+      "removeTags": "Tags verwijderen",
+      "setHabitat": "Habitat instellen",
+      "setNotes": "Notities instellen",
+      "updated_one": "{{count}} locatie bijgewerkt",
+      "updated_other": "{{count}} locaties bijgewerkt"
+    },
+    "colour": {
+      "battery": "Batterij",
+      "label": "Kleur",
+      "none": "Geen",
+      "signal": "Signaal",
+      "status": "Status"
+    },
+    "column": {
+      "cameras": "Camera's",
+      "coordinates": "Coördinaten",
+      "deployments": "Plaatsingen",
+      "habitat": "Habitat",
+      "images": "Foto's",
+      "lastActivity": "Laatste activiteit",
+      "notes": "Notities",
+      "tags": "Tags"
+    },
+    "delete": {
+      "body": "\"{{name}}\" verwijderen? Je kunt alleen een locatie verwijderen waar nog nooit een camera heeft gestaan. Wil je een locatie opruimen die in gebruik is, voeg haar dan samen met een andere locatie.",
+      "done": "Locatie verwijderd",
+      "failed": "Kon de locatie niet verwijderen, {{reason}}",
+      "title": "Locatie verwijderen"
+    },
+    "empty": {
+      "title": "Nog geen locaties"
+    },
+    "field": {
+      "label": "Locatie",
+      "new": "Nieuwe locatie",
+      "placeholder": "Kies een locatie"
+    },
+    "filter": {
+      "habitat": "Habitat",
+      "searchPlaceholder": "Naam, habitat, tag, notities...",
+      "site": "Locatie",
+      "tag": "Tag",
+      "thisSite": "Deze locatie"
+    },
+    "groups": {
+      "description": "Samengevoegde locaties tellen als één plek voor het onafhankelijkheidsinterval.",
+      "namePlaceholder": "Naam van de samengevoegde locatie",
+      "new": "Nieuwe samengevoegde locatie",
+      "noSites": "Geen locaties toegewezen",
+      "notMerged": "Niet samengevoegde locaties ({{number}})",
+      "selectSites": "Kies locaties...",
+      "siteById": "Locatie {{id}}",
+      "title": "Samengevoegde locaties"
+    },
+    "import": {
+      "added": "Toegevoegd",
+      "addedCount": "{{number}} toegevoegd",
+      "description": "Voeg de locaties van je project in één keer toe, nog voordat een camera een foto stuurt.",
+      "dropHere": "Zet het CSV-bestand hier neer",
+      "dropOrBrowse": "Sleep een CSV-bestand hierheen, of klik om te bladeren",
+      "failed": "Kon het bestand niet importeren, {{reason}}",
+      "formatHelp": "Breedtegraad en lengtegraad in decimale graden, met een punt als decimaalteken. Een kolom <code>Notes</code> is optioneel.",
+      "formatTitle": "Per locatie een naam en een plek",
+      "notAddedCount": "{{number}} niet toegevoegd",
+      "result": "Resultaat",
+      "row": "Rij",
+      "submit": "Importeren",
+      "title": "Locaties importeren uit CSV"
+    },
+    "map": {
+      "empty": "Geen locaties met coördinaten om te tonen."
+    },
+    "merge": {
+      "deployments_one": "{{shown}} plaatsing",
+      "deployments_other": "{{shown}} plaatsingen",
+      "description": "Kies de locatie die je wilt houden. \"{{name}}\" wordt daarmee samengevoegd en daarna verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "destination": "Doel",
+      "done": "Locaties samengevoegd",
+      "failed": "Kon de locaties niet samenvoegen, {{reason}}",
+      "images_one": "{{shown}} foto",
+      "images_other": "{{shown}} foto's",
+      "noOther": "Er is geen andere locatie om mee samen te voegen.",
+      "otherSites": "Andere locaties",
+      "pick": "Kies op de kaart de locatie waarmee je <source/> wilt samenvoegen.",
+      "removed": "Verwijderd",
+      "submit": "Samenvoegen",
+      "summary": "<source/> wordt samengevoegd met <target/>. De {{deployments}} en {{images}} gaan naar <target/>, daarna wordt <source/> verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "title": "Locatie samenvoegen"
+    },
+    "noSite": {
+      "link": "Locatie instellen",
+      "notOnMapMany": "staan niet op deze kaart",
+      "notOnMapOne": "staat niet op deze kaart",
+      "sentence_one": "{{shown}} foto heeft nog geen locatie en {{consequence}}.",
+      "sentence_other": "{{shown}} foto's hebben nog geen locatie en {{consequence}}."
+    },
+    "page": {
+      "caption": "Plekken in het veld die plaatsingen van camera's groeperen",
+      "empty": "Nog geen locaties. Locaties worden vanzelf aangemaakt zodra camera's hun positie doorgeven, of je voegt ze toe met Locatie toevoegen.",
+      "loading": "Locaties laden",
+      "title": "Locaties"
+    },
+    "panel": {
+      "actions": "Acties",
+      "earlierHere": "Eerder hier ({{number}})",
+      "habitatPlaceholder": "bijv. gemengd bos",
+      "nameThisSite": "Geef deze locatie een naam",
+      "noCameraNow": "Hier staat nu geen camera.",
+      "noTags": "Geen tags",
+      "notesPlaceholder": "bijv. drassig na regen, neem hoge laarzen mee",
+      "openInCameras": "Openen in Camera's",
+      "overview": "Overzicht",
+      "tagsPlaceholder": "Bijvoorbeeld \"moeras\" of \"otterterritorium\"",
+      "updated": "Locatie bijgewerkt",
+      "updateFailed": "Kon de locatie niet bijwerken, {{reason}}",
+      "upload": "Uploaden"
+    },
+    "plan": {
+      "skipped_one": "{{names}} heeft nu geen camera en wordt overgeslagen.",
+      "skipped_other": "{{names}} hebben nu geen camera en worden overgeslagen."
+    },
+    "table": {
+      "noMatch": "Geen locaties die aan je filters voldoen.",
+      "selectAll": "Alle zichtbare locaties selecteren",
+      "selectOne": "Locatie {{name}} selecteren",
+      "shownOfTotal": "{{shown}} van {{total}} locaties",
+      "visibleColumns": "Zichtbare kolommen"
+    },
+    "tag": {
+      "deleteBody_one": "Verwijdert \"{{tag}}\" van {{count}} locatie. De locaties houden hun andere tags.",
+      "deleteBody_other": "Verwijdert \"{{tag}}\" van {{count}} locaties. De locaties houden hun andere tags.",
+      "deleteConfirm": "Overal verwijderen",
+      "deleteFailed": "Verwijderen mislukt, {{reason}}",
+      "deleteTitle": "Tag overal verwijderen",
+      "removed_one": "Tag verwijderd van {{count}} locatie",
+      "removed_other": "Tag verwijderd van {{count}} locaties",
+      "renamed_one": "Tag hernoemd op {{count}} locatie",
+      "renamed_other": "Tag hernoemd op {{count}} locaties",
+      "renameFailed": "Hernoemen mislukt, {{reason}}"
+    },
+    "unnamed": {
+      "chip": "Naamloos",
+      "hint": "Deze locatie heeft nog haar automatische naam. Geef haar een echte naam."
+    },
+    "view": {
+      "map": "Kaart",
+      "table": "Tabel"
+    }
+  }
+}

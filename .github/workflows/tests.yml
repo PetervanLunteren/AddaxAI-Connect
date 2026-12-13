@@ -196,6 +196,12 @@ jobs:
         working-directory: services/frontend
         run: npm ci
 
+      - name: Lint
+        working-directory: services/frontend
+        # One rule: text for people goes through the translate function, for
+        # the files that are converted (eslint.config.js).
+        run: npm run lint
+
       - name: Build
         working-directory: services/frontend
         # `npm run build` is `tsc --noEmit && vite build`. The bar is zero type

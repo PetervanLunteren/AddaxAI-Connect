@@ -62,6 +62,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL, QUEUE_NOTIFICATION_TELEGRAM
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import format_date, translations
 
 import integration_channel as ic
 from db_operations import create_notification_log, get_server_timezone
@@ -204,6 +205,60 @@ def images_link(project_id: int, species: str, site_id: Optional[int]) -> str:
     if site_id is not None:
         url += f"&site_id={site_id}"
     return url
+
+
+@dataclass
+class AlertTexts:
+    """The words of one alert, in the language of its receiver."""
+    subject: str
+    site_label: str
+    time_label: str
+    date_label: str
+    telegram_message: str
+    map_button: str
+    images_button: str
+
+
+def alert_texts(
+    language: str,
+    project_name: str,
+    species_display: str,
+    site_label: Optional[str],
+    captured_at: Optional[datetime],
+) -> AlertTexts:
+    """Everything this module writes itself for an alert: the email subject
+    and the Telegram message with its buttons. The body of the email is its
+    template. site_label is None when neither a site nor a camera is known."""
+    _ = translations(language).gettext
+    unknown = _("Unknown")
+    site_label = site_label or unknown
+    time_label = captured_at.strftime('%H:%M:%S') if captured_at else unknown
+    date_label = format_date(captured_at, language) if captured_at else unknown
+
+    # The translate calls stay outside the f-strings, so the tool that
+    # collects the texts finds them.
+    def line(label: str, value: str) -> str:
+        return f"*{label}:* {value}"
+
+    headline = _("%(species)s detected!") % {"species": md_escape(species_display)}
+    telegram_lines = [
+        f"*{headline}*",
+        line(_("Site"), md_escape(site_label)),
+        line(_("Time"), time_label),
+        line(_("Date"), date_label),
+        line(_("Project"), md_escape(project_name)),
+    ]
+    return AlertTexts(
+        subject=_("%(project)s: %(species)s detected at %(site)s") % {
+            "project": project_name, "species": species_display, "site": site_label,
+        },
+        site_label=site_label,
+        time_label=time_label,
+        date_label=date_label,
+        telegram_message="\n".join(telegram_lines),
+        map_button=_("Show on map"),
+        images_button=_("View images"),
+    )
 
 
 def _load_event_image(
@@ -482,14 +537,8 @@ def _notify_rule(
     species_display = display_name(species, label_names(project.classification_model, project.label_language))
     # Lead with where (site), fall back to the camera name only when the
     # image has no resolved site
-    site_label = site_name or event.get('camera_name') or "Unknown"
-
-    if captured_at:
-        time_str = captured_at.strftime('%H:%M:%S')
-        date_str = captured_at.strftime('%a, %d %b %Y')
-    else:
-        time_str = "Unknown"
-        date_str = "Unknown"
+    site = site_name or event.get('camera_name')
+    texts = alert_texts(user.language, project.name, species_display, site, captured_at)
 
     images_url = images_link(project.id, species, site_id)
     settings_url = settings.app_url(f"/projects/{project.id}/notifications")
@@ -502,7 +551,7 @@ def _notify_rule(
         "project_id": project.id,
         "image_uuid": event.get('image_uuid'),
         "species": species,
-        "site": site_label,
+        "site": site or "Unknown",  # stored, so not translated
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -512,14 +561,14 @@ def _notify_rule(
         if not user.email:
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
-            subject = f"{project.name}: {species_display} detected at {site_label}"
             html_content, text_content = render_email(
                 "detection_alert.html",
+                language=user.language,
                 project_name=project.name,
                 species_display=species_display,
-                site_label=site_label,
-                time_label=time_str,
-                date_label=date_str,
+                site_label=texts.site_label,
+                time_label=texts.time_label,
+                date_label=texts.date_label,
                 confidence_label=f"{round(confidence * 100)}%" if confidence is not None else None,
                 count=count,
                 images_url=images_url,
@@ -535,7 +584,7 @@ def _notify_rule(
             email_queue.publish({
                 "notification_log_id": log_id,
                 "to_email": user.email,
-                "subject": subject,
+                "subject": texts.subject,
                 "body_text": text_content,
                 "body_html": html_content,
             })
@@ -557,23 +606,16 @@ def _notify_rule(
                 user_id=user.id,
             )
         else:
-            message_lines = [
-                f"*{md_escape(species_display)} detected!*",
-                f"*Site:* {md_escape(site_label)}",
-                f"*Time:* {time_str}",
-                f"*Date:* {date_str}",
-                f"*Project:* {md_escape(project.name)}",
-            ]
-            message_content = "\n".join(message_lines)
+            message_content = texts.telegram_message
 
             buttons_row = []
             location = event.get('camera_location')
             if location and location.get('lat') and location.get('lon'):
                 buttons_row.append({
-                    'text': 'Show on map',
+                    'text': texts.map_button,
                     'url': f"https://maps.google.com/?q={location['lat']},{location['lon']}",
                 })
-            buttons_row.append({'text': 'View images', 'url': images_url})
+            buttons_row.append({'text': texts.images_button, 'url': images_url})
 
             log_id = create_notification_log(
                 user_id=user.id,

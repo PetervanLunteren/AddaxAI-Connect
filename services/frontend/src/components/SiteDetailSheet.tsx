@@ -14,6 +14,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
@@ -83,6 +84,7 @@ const SiteDeployments: React.FC<{ projectId: number; detail: SiteDetail; canEdit
   projectId, detail, canEdit,
 }) => {
   const [showEarlier, setShowEarlier] = useState(false);
+  const { t } = useTranslation();
   const cards = (detail.deployments ?? []).map((d) => ({
     id: d.id,
     cameraId: d.camera_id,
@@ -103,7 +105,7 @@ const SiteDeployments: React.FC<{ projectId: number; detail: SiteDetail; canEdit
         projectId={projectId}
         deployments={now}
         canEdit={canEdit}
-        emptyText="No camera stands here now."
+        emptyText={t('sites.panel.noCameraNow', 'No camera stands here now.')}
       />
       {earlier.length > 0 && (
         <div className="space-y-3">
@@ -114,7 +116,7 @@ const SiteDeployments: React.FC<{ projectId: number; detail: SiteDetail; canEdit
             aria-expanded={showEarlier}
           >
             {showEarlier ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            Earlier here ({earlier.length})
+            {t('sites.panel.earlierHere', 'Earlier here ({{number}})', { number: earlier.length })}
           </button>
           {showEarlier && (
             <DeploymentCards projectId={projectId} deployments={earlier} canEdit={canEdit} emptyText="" />
@@ -139,6 +141,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
   const queryClient = useQueryClient();
   const toast = useToast();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [editName, setEditName] = useState('');
   const [editHabitat, setEditHabitat] = useState('');
@@ -192,9 +195,9 @@ export const SiteDetailSheet: React.FC<Props> = ({
     }
     const before = prev.tags ?? [];
     const after = detail.tags ?? [];
-    const gone = new Set(before.filter((t) => !after.includes(t)));
-    const added = after.filter((t) => !before.includes(t));
-    setEditTags((tags) => [...new Set([...tags.filter((t) => !gone.has(t)), ...added])]);
+    const gone = new Set(before.filter((tag) => !after.includes(tag)));
+    const added = after.filter((tag) => !before.includes(tag));
+    setEditTags((tags) => [...new Set([...tags.filter((tag) => !gone.has(tag)), ...added])]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail]);
 
@@ -219,9 +222,11 @@ export const SiteDetailSheet: React.FC<Props> = ({
       queryClient.invalidateQueries({ queryKey: ['sites', projectId] });
       queryClient.invalidateQueries({ queryKey: ['site', projectId] });
       queryClient.invalidateQueries({ queryKey: ['site-tags', projectId] });
-      toast.success('Site updated');
+      toast.success(t('sites.panel.updated', 'Site updated'));
     },
-    onError: (err) => toast.error(`Could not update site, ${errorDetail(err)}`),
+    onError: (err) => toast.error(
+      t('sites.panel.updateFailed', 'Could not update site, {{reason}}', { reason: errorDetail(err) }),
+    ),
   });
 
   if (!siteId) return null;
@@ -233,7 +238,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
           <SheetHeader>
             <SheetTitle className="flex items-center gap-2 pr-8">
               <MapPin className="h-5 w-5" />
-              {detail?.name ?? 'Site'}
+              {detail?.name ?? t('sites.field.label', 'Site')}
             </SheetTitle>
           </SheetHeader>
 
@@ -241,8 +246,8 @@ export const SiteDetailSheet: React.FC<Props> = ({
             <TabStrip<TabType>
               className="-mt-2"
               tabs={[
-                { key: 'overview', label: 'Overview' },
-                { key: 'deployments', label: 'Deployments' },
+                { key: 'overview', label: t('sites.panel.overview', 'Overview') },
+                { key: 'deployments', label: t('sites.column.deployments', 'Deployments') },
               ]}
               value={activeTab}
               onChange={setActiveTab}
@@ -251,14 +256,14 @@ export const SiteDetailSheet: React.FC<Props> = ({
             {isLoading || !detail ? (
               <div className="flex items-center justify-center py-12 text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                Loading
+                {t('common.loading', 'Loading')}
               </div>
             ) : activeTab === 'overview' ? (
               <div className="space-y-6">
                 {/* Actions: Images for everyone, Upload/Merge/Delete for
                     admins. Two per row on a phone, four on wider screens. */}
                 <div>
-                  <label className="text-xs text-muted-foreground">Actions</label>
+                  <label className="text-xs text-muted-foreground">{t('sites.panel.actions', 'Actions')}</label>
                   <div className="mt-1 grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {siteId != null && (
                       <Button
@@ -266,21 +271,21 @@ export const SiteDetailSheet: React.FC<Props> = ({
                         onClick={() => navigate(`/projects/${projectId}/images?site_id=${siteId}`)}
                       >
                         <Images className="h-4 w-4 mr-2" />
-                        Images
+                        {t('sites.column.images', 'Images')}
                       </Button>
                     )}
                     {canEdit && detail && (
                       <>
                         <Button variant="outline" onClick={() => navigate(bulkUploadHref(projectId, detail))}>
                           <ImagePlus className="h-4 w-4 mr-2" />
-                          Upload
+                          {t('sites.panel.upload', 'Upload')}
                         </Button>
                         <Button
                           variant="outline"
                           onClick={() => onMergeRequested({ id: detail.id, name: detail.name })}
                         >
                           <GitMerge className="h-4 w-4 mr-2" />
-                          Merge
+                          {t('sites.merge.submit', 'Merge')}
                         </Button>
                         <Button
                           variant="outline"
@@ -288,7 +293,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                           onClick={() => onDeleteRequested({ id: detail.id, name: detail.name })}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          {t('common.delete', 'Delete')}
                         </Button>
                       </>
                     )}
@@ -297,7 +302,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                 <div className="space-y-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs text-muted-foreground">Name</label>
+                      <label className="text-xs text-muted-foreground">{t('common.name', 'Name')}</label>
                       {/* Only a nudge: many projects keep the names the app gives. */}
                       {canEdit && isAutoSiteName(detail.name) && editName === detail.name && (
                         <button
@@ -308,7 +313,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                             nameInput.current?.select();
                           }}
                         >
-                          Name this site
+                          {t('sites.panel.nameThisSite', 'Name this site')}
                         </button>
                       )}
                     </div>
@@ -318,7 +323,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                         type="text"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        placeholder="e.g. North ridge"
+                        placeholder={t('sites.add.namePlaceholder', 'e.g. North ridge')}
                         className="w-full px-3 py-2 border rounded-md text-sm"
                       />
                     ) : (
@@ -326,13 +331,13 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Habitat</label>
+                    <label className="text-xs text-muted-foreground">{t('sites.column.habitat', 'Habitat')}</label>
                     {canEdit ? (
                       <input
                         type="text"
                         value={editHabitat}
                         onChange={(e) => setEditHabitat(e.target.value)}
-                        placeholder="e.g. mixed forest"
+                        placeholder={t('sites.panel.habitatPlaceholder', 'e.g. mixed forest')}
                         className="w-full px-3 py-2 border rounded-md text-sm"
                       />
                     ) : (
@@ -340,13 +345,13 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Notes</label>
+                    <label className="text-xs text-muted-foreground">{t('sites.column.notes', 'Notes')}</label>
                     {canEdit ? (
                       <textarea
                         value={editNotes}
                         onChange={(e) => setEditNotes(e.target.value)}
                         rows={4}
-                        placeholder="e.g. boggy after rain, bring the tall boots"
+                        placeholder={t('sites.panel.notesPlaceholder', 'e.g. boggy after rain, bring the tall boots')}
                         className="w-full px-3 py-2 border rounded-md text-sm"
                       />
                     ) : (
@@ -356,13 +361,13 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Tags</label>
+                    <label className="text-xs text-muted-foreground">{t('sites.column.tags', 'Tags')}</label>
                     {canEdit ? (
                       <TagInput
                         value={editTags}
                         onChange={setEditTags}
                         suggestions={tagSuggestions ?? []}
-                        placeholder='For example "wetland" or "otter territory"'
+                        placeholder={t('sites.panel.tagsPlaceholder', 'For example "wetland" or "otter territory"')}
                         management={tagManagement}
                       />
                     ) : (
@@ -377,7 +382,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                             </span>
                           ))
                         ) : (
-                          <span className="text-sm text-muted-foreground">No tags</span>
+                          <span className="text-sm text-muted-foreground">{t('sites.panel.noTags', 'No tags')}</span>
                         )}
                       </div>
                     )}
@@ -390,7 +395,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                         disabled={saveMutation.isPending}
                         className="flex-1"
                       >
-                        Discard
+                        {t('common.discard', 'Discard')}
                       </Button>
                       <Button
                         onClick={() => saveMutation.mutate()}
@@ -400,12 +405,12 @@ export const SiteDetailSheet: React.FC<Props> = ({
                         {saveMutation.isPending ? (
                           <>
                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            Saving...
+                            {t('common.saving', 'Saving...')}
                           </>
                         ) : (
                           <>
                             <Save className="h-4 w-4 mr-2" />
-                            Save changes
+                            {t('common.saveChanges', 'Save changes')}
                           </>
                         )}
                       </Button>
@@ -421,7 +426,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Coordinates</span>
+                    <span className="text-muted-foreground">{t('sites.column.coordinates', 'Coordinates')}</span>
                     {detail.latitude != null && detail.longitude != null ? (
                       <span className="flex items-center gap-1">
                         {fmtCoords(detail.latitude, detail.longitude)}
@@ -439,11 +444,11 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     )}
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Cameras</span>
+                    <span className="text-muted-foreground">{t('sites.column.cameras', 'Cameras')}</span>
                     <span>{detail.camera_count}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Images</span>
+                    <span className="text-muted-foreground">{t('sites.column.images', 'Images')}</span>
                     <span>{formatNumber(detail.image_count)}</span>
                   </div>
                   <ServiceSummaryRows projectId={projectId} by="site" id={detail.id} />
@@ -455,7 +460,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                   to={`/projects/${projectId}/cameras?site=${siteId}`}
                   className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
-                  Open in Cameras
+                  {t('sites.panel.openInCameras', 'Open in Cameras')}
                   <ChevronRight className="h-4 w-4" />
                 </Link>
                 <SiteDeployments key={detail.id} projectId={projectId} detail={detail} canEdit={canEdit} />

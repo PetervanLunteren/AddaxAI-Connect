@@ -29,5 +29,6 @@ For UI text, docs and comments.
 
 - **No title case.** Capitalise only the first word of a sentence or heading, and proper nouns: "Species selection", "Detections per 100 trap-days", "MegaDetector".
 - **No em dashes** and no double hyphens. Use a comma, a colon or a new sentence.
+- **Text for people goes through the translate function**, in the web app, the emails and the Telegram messages. English is written in the code. See "Translations" in DEVELOPERS.md.
 
 Before you send a pull request, read your change against this list. Look for complexity that is not needed, duplication, abstractions built too early and jobs that are mixed together.

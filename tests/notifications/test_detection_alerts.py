@@ -210,9 +210,56 @@ class TestImagesLink:
         )
 
 
-# --- Orchestration ---------------------------------------------------------
-
 CAPTURED_AT = datetime(2026, 8, 9, 14, 30, 0)  # naive camera clock
+
+
+class TestAlertTexts:
+    """The words this module writes itself: the subject and the Telegram
+    message. English must read exactly as before there were languages."""
+
+    def _texts(self, language, site="North gate", captured_at=CAPTURED_AT):
+        return da.alert_texts(language, "Test project", "Wolf", site, captured_at)
+
+    def test_english(self):
+        texts = self._texts("en")
+        assert texts.subject == "Test project: Wolf detected at North gate"
+        assert texts.telegram_message == (
+            "*Wolf detected!*\n"
+            "*Site:* North gate\n"
+            "*Time:* 14:30:00\n"
+            "*Date:* Sun, 09 Aug 2026\n"
+            "*Project:* Test project"
+        )
+        assert (texts.map_button, texts.images_button) == ("Show on map", "View images")
+
+    def test_english_without_site_and_capture_time(self):
+        texts = self._texts("en", site=None, captured_at=None)
+        assert texts.subject == "Test project: Wolf detected at Unknown"
+        assert (texts.site_label, texts.time_label, texts.date_label) == ("Unknown",) * 3
+
+    def test_dutch(self, dutch):
+        texts = self._texts("nl")
+        assert texts.subject == "Test project: Wolf gezien bij North gate"
+        assert texts.telegram_message == (
+            "*Wolf gezien!*\n"
+            "*Locatie:* North gate\n"
+            "*Time:* 14:30:00\n"       # fuzzy in the test file, so English
+            "*Date:* zo 9 aug 2026\n"  # no Dutch word, but a Dutch date
+            "*Project:* Test project"
+        )
+        assert texts.images_button == "Bekijk foto's"
+        assert texts.map_button == "Show on map"
+
+    def test_dutch_without_site(self, dutch):
+        assert self._texts("nl", site=None).site_label == "Onbekend"
+
+    def test_names_from_users_cannot_break_the_telegram_markup(self):
+        texts = da.alert_texts("en", "Pro*ject", "Wolf", "North_gate", CAPTURED_AT)
+        assert "*Site:* NorthˍGate".lower() in texts.telegram_message.lower()
+        assert "Pro∗ject" in texts.telegram_message
+
+
+# --- Orchestration ---------------------------------------------------------
 
 
 class FakeDb:
@@ -272,7 +319,7 @@ def _wire(monkeypatch, project, rules, delivered=True, image=(10, CAPTURED_AT, 4
 
 
 def _user(user_id=7):
-    return SimpleNamespace(id=user_id, email="user@example.com", is_superuser=False)
+    return SimpleNamespace(id=user_id, email="user@example.com", is_superuser=False, language="en")
 
 
 def _row(rule, user=None, role='project-admin', site_ids=None):

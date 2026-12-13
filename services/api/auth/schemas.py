@@ -16,6 +16,7 @@ class UserRead(schemas.BaseUser[int]):
     """
     is_superuser: bool  # Server admin flag
     two_factor_enabled: bool  # Read from the User.two_factor_enabled property
+    language: str  # BCP 47 tag, one of shared.i18n.LANGUAGES
 
 
 class UserCreate(schemas.BaseUserCreate):
