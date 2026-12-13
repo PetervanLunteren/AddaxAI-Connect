@@ -8,6 +8,7 @@
  * bar of its own, because a server page draws its top bar itself and is gone
  * with the page.
  */
+import { t } from 'i18next';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -35,7 +36,7 @@ export const PageErrorBoundary: React.FC<PageErrorBoundaryProps> = ({ children, 
   };
 
   const fallback = (retry: () => void) => {
-    const message = <LoadFailed message="Could not load this page." onRetry={retry} />;
+    const message = <LoadFailed message={t('layout.pageFailed', 'Could not load this page.')} onRetry={retry} />;
     return withTopBar ? (
       <div className="min-h-screen bg-background">
         <TopBar left={<TopBarLogo />} />

@@ -11,7 +11,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
 import { integrationsApi } from '../api/integrations';
-import { errorDetail } from '../utils/integrationStatus';
+import { apiErrorMessage } from '../api/client';
 
 interface Props {
   projectId: number;
@@ -40,7 +40,7 @@ export const WildlifeNLConnectModal: React.FC<Props> = ({
     try {
       await action();
     } catch (err) {
-      setError(errorDetail(err));
+      setError(apiErrorMessage(err));
     } finally {
       setBusy(false);
     }

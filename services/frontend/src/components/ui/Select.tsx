@@ -50,7 +50,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     );
   }
 );
-Select.displayName = 'Select';
+Select.displayName = 'Select'; // eslint-disable-line i18next/no-literal-string
 
 export const SelectTrigger = Select; // Alias for compatibility
 export const SelectValue = React.Fragment; // Placeholder component
@@ -76,4 +76,4 @@ export const SelectItem = React.forwardRef<HTMLOptionElement, SelectItemProps>(
     );
   }
 );
-SelectItem.displayName = 'SelectItem';
+SelectItem.displayName = 'SelectItem'; // eslint-disable-line i18next/no-literal-string

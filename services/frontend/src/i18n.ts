@@ -12,7 +12,7 @@
  * imported (main.tsx). A text at module level can therefore call t directly.
  * Changing the language reloads the page.
  */
-import i18n from 'i18next';
+import i18n, { type PostProcessorModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { ENGLISH, LANGUAGES } from './languages';
 import { logger } from './utils/logger';
@@ -29,6 +29,21 @@ const translationFiles = import.meta.glob<{ default: Record<string, unknown> }>(
   './locales/*/translation.json',
   '!./locales/en/translation.json',
 ]);
+
+// For checking, only in `npm run dev`: localStorage.setItem('fake-language', '1')
+// shows every text that goes through t() in brackets and 40% longer. Text
+// without brackets was forgotten, and a text that does not fit will not fit in
+// German either. The sweep sets it with SWEEP_FAKE_LANGUAGE=1.
+const FAKE_LANGUAGE_KEY = 'fake-language';
+
+const fakeLanguage: PostProcessorModule = {
+  type: 'postProcessor',
+  name: FAKE_LANGUAGE_KEY,
+  process: (text: string) => `[${text}${'~'.repeat(Math.ceil(text.length * 0.4))}]`,
+};
+
+const fakeLanguageOn = (): boolean =>
+  import.meta.env.DEV && localStorage.getItem(FAKE_LANGUAGE_KEY) === '1';
 
 /** The saved choice, else the browser's language when we have it, else English. */
 function deviceLanguage(): string {
@@ -55,13 +70,14 @@ export async function initI18n(): Promise<void> {
       logger.error('Could not load the translations', { language, error: String(error) });
     }
   }
-  await i18n.use(initReactI18next).init({
+  await i18n.use(initReactI18next).use(fakeLanguage).init({
     lng: language,
     resources,
     // No second language to look in. A missing or empty translation shows
     // the English text that is written in the call.
     fallbackLng: false,
     returnEmptyString: false,
+    postProcess: fakeLanguageOn() ? [FAKE_LANGUAGE_KEY] : false,
     // React escapes what it renders
     interpolation: { escapeValue: false },
   });

@@ -6,6 +6,7 @@
  * the canonical set. Designed to live inside the FilterBar's Display
  * popover, hence inline (no dropdown wrapper of its own).
  */
+import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import type { ColumnPrefs } from '../../lib/columnPrefs';
 
@@ -20,6 +21,7 @@ export function ColumnPicker<C extends string>({
   visible,
   onChange,
 }: ColumnPickerProps<C>) {
+  const { t } = useTranslation();
   const visibleSet = new Set(visible);
 
   const toggle = (id: C) => {
@@ -46,14 +48,14 @@ export function ColumnPicker<C extends string>({
               className={`w-full text-left px-3 py-1.5 text-sm flex items-center gap-2 ${
                 locked ? 'cursor-not-allowed opacity-60' : 'hover:bg-accent'
               }`}
-              title={locked ? 'Always shown' : undefined}
+              title={locked ? t('columns.alwaysShown', 'Always shown') : undefined}
             >
               <span className="w-4 h-4 inline-flex items-center justify-center rounded border border-input">
                 {checked && <Check className="h-3 w-3 text-primary" />}
               </span>
               <span className="flex-1">{column.label}</span>
               {locked && (
-                <span className="text-xs text-muted-foreground">always</span>
+                <span className="text-xs text-muted-foreground">{t('columns.always', 'always')}</span>
               )}
             </button>
           );
@@ -64,7 +66,7 @@ export function ColumnPicker<C extends string>({
         onClick={() => onChange(prefs.defaults)}
         className="text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
-        Reset to defaults
+        {t('columns.reset', 'Reset to defaults')}
       </button>
     </div>
   );

@@ -11,8 +11,9 @@
  * zone lives in a single flat, alphabetically sorted group.
  */
 import React, { useMemo } from 'react';
+import { t } from 'i18next';
 import Select, { SingleValue, GroupBase, FilterOptionOption } from 'react-select';
-import { searchSelectComponents, searchSelectStyles } from './searchSelectTheme';
+import { searchSelectComponents, searchSelectStyles, selectNoOptions } from './searchSelectTheme';
 import { TIMEZONE_COUNTRY, IANA_ALIAS } from '../../geodata/timezone-countries';
 import { formatLocale } from '../../utils/locale';
 
@@ -71,8 +72,8 @@ function formatOffset(tz: string): string {
   }).formatToParts(new Date());
   const raw = parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
   // Intl emits "GMT+03:00" / "GMT-08:00" / "GMT" (for UTC itself).
-  if (raw === 'GMT') return 'UTC+00:00';
-  return raw.replace('GMT', 'UTC');
+  if (raw === 'GMT') return 'UTC+00:00'; // eslint-disable-line i18next/no-literal-string
+  return raw.replace('GMT', 'UTC'); // eslint-disable-line i18next/no-literal-string
 }
 
 function buildFixedOffsetGroup(): TimezoneGroup {
@@ -80,14 +81,13 @@ function buildFixedOffsetGroup(): TimezoneGroup {
   // Note: IANA convention inverts the sign (Etc/GMT-4 = UTC+4).
   const offsets: TimezoneOption[] = [];
   for (let i = -12; i <= 14; i++) {
-    const label =
-      i === 0
-        ? 'UTC (fixed, no daylight saving)'
-        : `UTC${i > 0 ? '+' : ''}${i} (fixed, no daylight saving)`;
-    const value = i === 0 ? 'UTC' : `Etc/GMT${i > 0 ? '-' : '+'}${Math.abs(i)}`;
+    const label = t('timezone.fixed', '{{offset}} (fixed, no daylight saving)', {
+      offset: i === 0 ? 'UTC' : `UTC${i > 0 ? '+' : ''}${i}`,
+    });
+    const value = i === 0 ? 'UTC' : `Etc/GMT${i > 0 ? '-' : '+'}${Math.abs(i)}`; // eslint-disable-line i18next/no-literal-string
     offsets.push({ label, value, country: '', city: label, iana: value });
   }
-  return { label: 'Fixed offset', options: offsets };
+  return { label: t('timezone.fixedGroup', 'Fixed offset'), options: offsets };
 }
 
 function buildTimezoneOptions(): TimezoneGroup[] {
@@ -97,7 +97,7 @@ function buildTimezoneOptions(): TimezoneGroup[] {
   for (const rawTz of Intl.supportedValuesOf('timeZone')) {
     // Etc/* zones, the bare 'UTC' string, and any aliases that resolve
     // to a fixed offset are handled in the fixed-offset group above.
-    if (rawTz === 'UTC' || rawTz.startsWith('Etc/')) continue;
+    if (rawTz === 'UTC' || rawTz.startsWith('Etc/')) continue; // eslint-disable-line i18next/no-literal-string
 
     // Resolve legacy aliases through the static IANA backward map. The
     // resolver prefers whichever form has a direct entry in
@@ -105,7 +105,7 @@ function buildTimezoneOptions(): TimezoneGroup[] {
     // their NL country even though IANA's backward file calls them an
     // alias for Europe/Brussels.
     const tz = resolveTimezone(rawTz);
-    if (tz === 'UTC' || tz.startsWith('Etc/')) continue;
+    if (tz === 'UTC' || tz.startsWith('Etc/')) continue; // eslint-disable-line i18next/no-literal-string
     if (seen.has(tz)) continue;
     seen.add(tz);
 
@@ -131,7 +131,7 @@ function buildTimezoneOptions(): TimezoneGroup[] {
     return collator.compare(a.iana, b.iana);
   });
 
-  return [buildFixedOffsetGroup(), { label: 'Locations', options }];
+  return [buildFixedOffsetGroup(), { label: t('timezone.locationsGroup', 'Locations'), options }];
 }
 
 const customStyles = searchSelectStyles<TimezoneOption>();
@@ -182,7 +182,8 @@ export const TimezoneSelect: React.FC<TimezoneSelectProps> = ({
       options={groupedOptions}
       value={selectedOption}
       onChange={handleChange}
-      placeholder="Search timezone..."
+      placeholder={t('timezone.search', 'Search timezone...')}
+      noOptionsMessage={selectNoOptions}
       styles={customStyles}
       components={searchSelectComponents}
       className={className}

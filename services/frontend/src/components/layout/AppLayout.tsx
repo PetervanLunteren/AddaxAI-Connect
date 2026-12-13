@@ -8,6 +8,7 @@
  */
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Menu } from 'lucide-react';
 import { useProject } from '../../contexts/ProjectContext';
 import { Sidebar } from './Sidebar';
@@ -21,6 +22,7 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
+  const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { missingProject, projectsFailed, refreshProjects, selectedProject, loading } = useProject();
   const { projectId } = useParams();
@@ -40,7 +42,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                aria-label="Open menu"
+                aria-label={t('nav.openMenu', 'Open menu')}
                 className="p-2 -ml-2 rounded-md hover:bg-accent"
               >
                 <Menu className="h-5 w-5" />
@@ -57,15 +59,15 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               between the list arriving and the project being selected. */}
           {missingProject ? (
             <div className="py-16 text-center space-y-3">
-              <p className="text-muted-foreground">This project does not exist, or you have no access to it.</p>
-              <Link to="/projects" className="text-sm text-primary hover:underline">Back to projects</Link>
+              <p className="text-muted-foreground">{t('layout.missingProject', 'This project does not exist, or you have no access to it.')}</p>
+              <Link to="/projects" className="text-sm text-primary hover:underline">{t('nav.backToProjects', 'Back to projects')}</Link>
             </div>
           ) : projectKnown ? (
             <PageErrorBoundary>{children}</PageErrorBoundary>
           ) : projectsFailed ? (
-            <LoadFailed message="Could not load your projects." onRetry={refreshProjects} />
+            <LoadFailed message={t('layout.projectsFailed', 'Could not load your projects.')} onRetry={refreshProjects} />
           ) : loading ? (
-            <p className="py-16 text-center text-muted-foreground">Loading...</p>
+            <p className="py-16 text-center text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
           ) : null}
         </div>
       </main>

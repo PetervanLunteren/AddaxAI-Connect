@@ -23,7 +23,7 @@ export const Switch: React.FC<SwitchProps> = ({
 }) => {
   const trackBg = checked ? 'bg-primary' : 'bg-muted';
   const thumbTransform = checked ? 'translate-x-5' : 'translate-x-0.5';
-  const cursor = disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
+  const cursor = disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'; // eslint-disable-line i18next/no-literal-string
 
   return (
     <button

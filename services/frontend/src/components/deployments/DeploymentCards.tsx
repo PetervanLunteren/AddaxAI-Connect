@@ -30,7 +30,7 @@ import { DeploymentJourney, type JourneyItem } from '../DeploymentJourney';
 import { cameraPanelHref, deploymentPanelHref, imagesHref, sitePanelHref } from '../../lib/panel-links';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useToast } from '../ui/Toaster';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 import { DeploymentStatus } from './DeploymentStatus';
 import { dayLabel, today } from './format';
 import { byPerson, covers, deploymentRows, type DeploymentRow } from './rows';
@@ -121,7 +121,7 @@ export const DeploymentCards: React.FC<Props> = ({
       setRemoving(null);
       toast.success('Undone');
     },
-    onError: (error) => toast.error(`Could not undo this. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`Could not undo this. ${apiErrorMessage(error)}`),
   });
 
   const byId = new Map(deployments.map((d) => [d.id, d]));

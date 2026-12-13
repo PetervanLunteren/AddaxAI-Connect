@@ -10,6 +10,7 @@
  * uniform between the two products.
  */
 import { useState } from 'react';
+import { t } from 'i18next';
 import {
   addMonths,
   endOfMonth,
@@ -45,13 +46,15 @@ function seasonStart(d: Date): Date {
 }
 
 function seasonLabel(start: Date): string {
-  const names: Record<number, string> = {
-    2: 'Spring', 5: 'Summer', 8: 'Autumn', 11: 'Winter',
-  };
   const year = start.getFullYear();
-  return start.getMonth() === 11
-    ? `Winter ${year}/${String((year + 1) % 100).padStart(2, '0')}`
-    : `${names[start.getMonth()]} ${year}`;
+  switch (start.getMonth()) {
+    case 2: return t('dateRange.spring', 'Spring {{year}}', { year });
+    case 5: return t('dateRange.summer', 'Summer {{year}}', { year });
+    case 8: return t('dateRange.autumn', 'Autumn {{year}}', { year });
+    default: return t('dateRange.winter', 'Winter {{years}}', {
+      years: `${year}/${String((year + 1) % 100).padStart(2, '0')}`,
+    });
+  }
 }
 
 /** The quick ranges: calendar periods plus the four most recent seasons.
@@ -65,11 +68,11 @@ function buildPresets(): Preset[] {
   const lastMonth = subMonths(now, 1);
   const lastYear = subYears(now, 1);
   const presets: Preset[] = [
-    { label: 'This month', from: startOfMonth(now) },
-    { label: 'Last month', from: startOfMonth(lastMonth), to: endOfMonth(lastMonth) },
-    { label: 'Last 3 months', from: startOfMonth(subMonths(now, 2)) },
-    { label: 'This year', from: startOfYear(now) },
-    { label: 'Last year', from: startOfYear(lastYear), to: endOfYear(lastYear) },
+    { label: t('dateRange.thisMonth', 'This month'), from: startOfMonth(now) },
+    { label: t('dateRange.lastMonth', 'Last month'), from: startOfMonth(lastMonth), to: endOfMonth(lastMonth) },
+    { label: t('dateRange.last3Months', 'Last 3 months'), from: startOfMonth(subMonths(now, 2)) },
+    { label: t('dateRange.thisYear', 'This year'), from: startOfYear(now) },
+    { label: t('dateRange.lastYear', 'Last year'), from: startOfYear(lastYear), to: endOfYear(lastYear) },
   ];
   let start = seasonStart(now);
   for (let i = 0; i < 4; i++) {
@@ -104,7 +107,7 @@ export function DateRangePicker({
   onChange,
   minDate,
   maxDate,
-  placeholder = 'All dates',
+  placeholder,
   className,
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
@@ -119,8 +122,8 @@ export function DateRangePicker({
   const label = range.from
     ? range.to
       ? `${formatDate(range.from)} – ${formatDate(range.to)}`
-      : `From ${formatDate(range.from)}`
-    : placeholder;
+      : t('dateRange.from', 'From {{date}}', { date: formatDate(range.from) })
+    : placeholder ?? t('dateRange.all', 'All dates');
 
   // Some presets cover the same range (in September "This month" and
   // "Autumn" both start on 1 September), so only the first match lights up.
@@ -184,7 +187,7 @@ export function DateRangePicker({
               size="sm"
               onClick={() => onChange({ from: undefined, to: undefined })}
             >
-              Clear
+              {t('common.clear', 'Clear')}
             </Button>
           </div>
         )}

@@ -17,7 +17,7 @@ export const Card = React.forwardRef<
     {...props}
   />
 ));
-Card.displayName = 'Card';
+Card.displayName = 'Card'; // eslint-disable-line i18next/no-literal-string
 
 export const CardHeader = React.forwardRef<
   HTMLDivElement,
@@ -29,7 +29,7 @@ export const CardHeader = React.forwardRef<
     {...props}
   />
 ));
-CardHeader.displayName = 'CardHeader';
+CardHeader.displayName = 'CardHeader'; // eslint-disable-line i18next/no-literal-string
 
 export const CardTitle = React.forwardRef<
   HTMLParagraphElement,
@@ -44,7 +44,7 @@ export const CardTitle = React.forwardRef<
     {...props}
   />
 ));
-CardTitle.displayName = 'CardTitle';
+CardTitle.displayName = 'CardTitle'; // eslint-disable-line i18next/no-literal-string
 
 export const CardDescription = React.forwardRef<
   HTMLParagraphElement,
@@ -56,7 +56,7 @@ export const CardDescription = React.forwardRef<
     {...props}
   />
 ));
-CardDescription.displayName = 'CardDescription';
+CardDescription.displayName = 'CardDescription'; // eslint-disable-line i18next/no-literal-string
 
 export const CardContent = React.forwardRef<
   HTMLDivElement,
@@ -64,7 +64,7 @@ export const CardContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div ref={ref} className={cn('p-6 pt-0', className)} {...props} />
 ));
-CardContent.displayName = 'CardContent';
+CardContent.displayName = 'CardContent'; // eslint-disable-line i18next/no-literal-string
 
 export const CardFooter = React.forwardRef<
   HTMLDivElement,
@@ -76,4 +76,4 @@ export const CardFooter = React.forwardRef<
     {...props}
   />
 ));
-CardFooter.displayName = 'CardFooter';
+CardFooter.displayName = 'CardFooter'; // eslint-disable-line i18next/no-literal-string

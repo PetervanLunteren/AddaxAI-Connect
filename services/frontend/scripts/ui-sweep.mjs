@@ -13,6 +13,8 @@
 //   SWEEP_PASSWORD    its password
 //   SWEEP_PROJECT_ID  optional, defaults to the first project of the account
 //   SWEEP_BASE_URL    optional, defaults to http://localhost:5173
+//   SWEEP_FAKE_LANGUAGE  optional, 1 shows translated texts in brackets and
+//                     longer, so forgotten and too long texts stand out
 //
 // Output: ui-sweep-output/<viewport>/<route>.png and ui-sweep-output/report.txt
 
@@ -194,9 +196,10 @@ async function main() {
       // Phone and tablet get touch so the app behaves as on a real device
       hasTouch: viewport.name !== 'desktop',
     });
-    await context.addInitScript((t) => {
+    await context.addInitScript(([t, fake]) => {
       window.localStorage.setItem('access_token', t);
-    }, token);
+      if (fake) window.localStorage.setItem('fake-language', '1');
+    }, [token, env.SWEEP_FAKE_LANGUAGE === '1']);
 
     const page = await context.newPage();
     let consoleErrors = [];

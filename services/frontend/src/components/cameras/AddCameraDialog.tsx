@@ -19,7 +19,7 @@ import { Button } from '../ui/Button';
 import { camerasApi, type CreateCameraRequest } from '../../api/cameras';
 import type { Camera } from '../../api/types';
 import { useToast } from '../ui/Toaster';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 
 interface Props {
   open: boolean;
@@ -60,7 +60,7 @@ export const AddCameraDialog: React.FC<Props> = ({
       onCreated?.(camera);
       onClose();
     },
-    onError: (err) => toast.error(`Could not create camera, ${errorDetail(err)}`),
+    onError: (err) => toast.error(`Could not create camera, ${apiErrorMessage(err)}`),
   });
 
   const handleClose = () => {

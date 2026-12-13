@@ -20,4 +20,4 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
     );
   }
 );
-Label.displayName = 'Label';
+Label.displayName = 'Label'; // eslint-disable-line i18next/no-literal-string

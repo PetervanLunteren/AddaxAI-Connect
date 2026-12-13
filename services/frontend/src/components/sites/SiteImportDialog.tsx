@@ -12,7 +12,7 @@ import { sitesApi, type SiteImportResponse } from '../../api/sites';
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/Dialog';
 import { useToast } from '../ui/Toaster';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 
 export const SiteImportDialog: React.FC<{ projectId: number; onClose: () => void }> = ({ projectId, onClose }) => {
   const queryClient = useQueryClient();
@@ -37,7 +37,7 @@ export const SiteImportDialog: React.FC<{ projectId: number; onClose: () => void
       queryClient.invalidateQueries({ queryKey: ['sites', projectId] });
     },
     onError: (err) => toast.error(
-      t('sites.import.failed', 'Could not import the file, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.import.failed', 'Could not import the file, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 

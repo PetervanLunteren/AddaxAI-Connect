@@ -24,7 +24,7 @@ import { Button } from '../ui/Button';
 import { SiteLocationPicker } from './SiteLocationPicker';
 import { sitesApi, type SiteDetail, type SiteListItem } from '../../api/sites';
 import { useToast } from '../ui/Toaster';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 
 interface Props {
   open: boolean;
@@ -92,7 +92,7 @@ export const SiteFormModal: React.FC<Props> = ({
       onClose();
     },
     onError: (err) => toast.error(
-      t('sites.add.failed', 'Could not create site, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.add.failed', 'Could not create site, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 

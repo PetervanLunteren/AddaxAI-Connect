@@ -10,6 +10,7 @@
  */
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Search, Loader2 } from 'lucide-react';
 
 export interface Option {
@@ -24,10 +25,10 @@ interface MultiSelectProps {
   placeholder?: string;
   isLoading?: boolean;
   className?: string;
-  // Noun shown in the trigger when one or more items are selected, e.g.
-  // selectedNoun="labels" produces "20 labels selected". Defaults to a plain
-  // "N selected" so existing call sites keep their current text.
-  selectedNoun?: string;
+  // The text of the trigger for a number of selected items, e.g. "20 labels
+  // selected". With it the trigger always shows the count, also for none.
+  // Without it the placeholder shows, and "N selected" once there are some.
+  selectedText?: (count: number) => string;
 }
 
 // The panel prefers to open downward; it flips up only when the space
@@ -48,11 +49,12 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   options,
   value,
   onChange,
-  placeholder = 'Select...',
+  placeholder,
   isLoading = false,
   className = '',
-  selectedNoun,
+  selectedText,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
@@ -159,14 +161,11 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     onChange(value.filter(v => !visibleValues.has(v.value)));
   };
 
-  // When the caller passes selectedNoun, the trigger always shows the count
-  // ('0 cameras selected', '5 cameras selected'). The placeholder only kicks
-  // in for callers that did not opt into the named-count format.
-  const triggerLabel = selectedNoun
-    ? `${value.length} ${selectedNoun} selected`
+  const triggerLabel = selectedText
+    ? selectedText(value.length)
     : value.length > 0
-      ? `${value.length} selected`
-      : placeholder;
+      ? t('select.selected', '{{selected}} selected', { selected: value.length })
+      : placeholder ?? t('select.placeholder', 'Select...');
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -200,7 +199,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
           {isLoading ? (
             <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Loading...
+              {t('common.loadingDots', 'Loading...')}
             </div>
           ) : (
             <>
@@ -212,7 +211,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search..."
+                  placeholder={t('common.searchDots', 'Search...')}
                   className="flex-1 text-sm bg-transparent outline-none placeholder:text-muted-foreground"
                 />
               </div>
@@ -224,14 +223,14 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
                   onClick={selectAllVisible}
                   className="text-xs text-muted-foreground hover:underline"
                 >
-                  Select all
+                  {t('common.selectAll', 'Select all')}
                 </button>
                 <button
                   type="button"
                   onClick={clearAllVisible}
                   className="text-xs text-muted-foreground hover:underline"
                 >
-                  Clear all
+                  {t('select.clearAll', 'Clear all')}
                 </button>
               </div>
 
@@ -239,7 +238,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
               <div className="flex-1 min-h-0 overflow-y-auto">
                 {filteredOptions.length === 0 ? (
                   <div className="px-3 py-3 text-sm text-muted-foreground text-center">
-                    No results
+                    {t('common.noResults', 'No results')}
                   </div>
                 ) : (
                   filteredOptions.map((opt) => (
@@ -261,7 +260,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
 
               {/* Footer count */}
               <div className="px-3 py-1.5 border-t text-xs text-muted-foreground flex-shrink-0">
-                {value.length} of {options.length} selected
+                {t('select.selectedOf', '{{selected}} of {{total}} selected', { selected: value.length, total: options.length })}
               </div>
             </>
           )}

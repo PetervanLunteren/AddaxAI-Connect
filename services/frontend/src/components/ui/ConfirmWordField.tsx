@@ -8,6 +8,7 @@
  * work until the word is right. Used by the camera, project and image deletes.
  */
 import React from 'react';
+import { Trans } from 'react-i18next';
 import { CopyButton } from './CopyButton';
 
 interface ConfirmWordFieldProps {
@@ -27,12 +28,18 @@ export const ConfirmWordField: React.FC<ConfirmWordFieldProps> = ({
 }) => (
   <div className="space-y-2">
     <label htmlFor={id} className="text-sm font-medium block">
-      Type{' '}
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono font-semibold break-all select-all">
-        {word}
-      </code>
-      <CopyButton text={word} className="p-1 align-middle" />
-      to confirm
+      <Trans
+        i18nKey="common.typeToConfirm"
+        defaults="Type <word/><copy/> to confirm"
+        components={{
+          word: (
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono font-semibold break-all select-all">
+              {word}
+            </code>
+          ),
+          copy: <CopyButton text={word} className="p-1 align-middle" />,
+        }}
+      />
     </label>
     <input
       id={id}

@@ -20,6 +20,12 @@ export default [
       'src/components/sites/**/*.{ts,tsx}',
       'src/components/SiteDetailSheet.tsx',
       'src/components/SiteGroupsModal.tsx',
+      'src/components/ui/**/*.{ts,tsx}',
+      'src/components/layout/**/*.{ts,tsx}',
+      'src/components/BulkEditDialogs.tsx',
+      'src/components/DeleteImpactList.tsx',
+      'src/components/TagInput.tsx',
+      'src/components/map/MapSelectDialog.tsx',
     ],
     languageOptions: {
       parser: tsParser,
@@ -42,9 +48,14 @@ export default [
             '[./].*',
             // No letters at all
             '[^A-Za-z]*',
+            // A colour from the theme, such as '1px solid hsl(var(--border))'
+            '.*hsl\\(var\\(--.*',
+            // Names that are never translated, see glossary.csv
+            'AddaxAI Connect|EarthRanger|Sensing Clues|WildlifeNL',
           ],
         },
-        callees: { exclude: ['t', 'cn', 'navigate'] },
+        // cn and cva take class names, the console is for developers
+        callees: { exclude: ['t', 'cn', 'cva', 'navigate', 'console\\..*'] },
       }],
     },
   },

@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { t } from 'i18next';
 import { SquareDashedMousePointer } from 'lucide-react';
 
 import {
@@ -39,11 +40,48 @@ export interface MapSelectItem {
   longitude: number | null;
 }
 
+/** Whole texts per kind of row. A sentence with a noun filled in cannot be
+ * translated. */
+const TEXTS = {
+  site: {
+    title: () => t('mapSelect.sites.title', 'Select sites on the map'),
+    help: () => t('mapSelect.sites.help', 'Hold Shift and drag to draw a box around the sites you want. Click a dot to add or remove it. A normal drag moves the map.'),
+    noMatch: () => t('mapSelect.sites.noMatch', "No sites match the table's filters."),
+    noLocation: () => t('mapSelect.sites.noLocation', 'None of these sites has a location yet.'),
+    missing: (count: number) => t('mapSelect.sites.missing', {
+      count,
+      defaultValue_one: '{{count}} site without a location is not on the map. Its selection in the table stays as it was.',
+      defaultValue_other: '{{count}} sites without a location are not on the map. Their selection in the table stays as it was.',
+    }),
+    selected: (count: number) => t('mapSelect.sites.selected', {
+      count,
+      defaultValue_one: '{{count}} site selected',
+      defaultValue_other: '{{count}} sites selected',
+    }),
+  },
+  camera: {
+    title: () => t('mapSelect.cameras.title', 'Select cameras on the map'),
+    help: () => t('mapSelect.cameras.help', 'Hold Shift and drag to draw a box around the cameras you want. Click a dot to add or remove it. A normal drag moves the map.'),
+    noMatch: () => t('mapSelect.cameras.noMatch', "No cameras match the table's filters."),
+    noLocation: () => t('mapSelect.cameras.noLocation', 'None of these cameras has a location yet.'),
+    missing: (count: number) => t('mapSelect.cameras.missing', {
+      count,
+      defaultValue_one: '{{count}} camera without a location is not on the map. Its selection in the table stays as it was.',
+      defaultValue_other: '{{count}} cameras without a location are not on the map. Their selection in the table stays as it was.',
+    }),
+    selected: (count: number) => t('mapSelect.cameras.selected', {
+      count,
+      defaultValue_one: '{{count}} camera selected',
+      defaultValue_other: '{{count}} cameras selected',
+    }),
+  },
+};
+
 interface MapSelectDialogProps {
   open: boolean;
   onClose: () => void;
-  /** Singular noun for the rows, e.g. "site" or "camera". */
-  noun: string;
+  /** What the rows are, for the texts. */
+  rows: keyof typeof TEXTS;
   items: MapSelectItem[];
   initialSelected: Set<number>;
   /** selected: ids to turn on. unselected: shown ids to turn off. Rows that
@@ -51,8 +89,6 @@ interface MapSelectDialogProps {
    * keeps their selection as it was. */
   onConfirm: (selected: number[], unselected: number[]) => void;
 }
-
-const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 /** Icon button that opens the dialog, placed next to the select-all
  * checkbox in a table's header, so every way of selecting sits in one cell.
@@ -62,8 +98,8 @@ export function MapSelectButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      title="Select on map"
-      aria-label="Select on map"
+      title={t('mapSelect.open', 'Select on map')}
+      aria-label={t('mapSelect.open', 'Select on map')}
       className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       <SquareDashedMousePointer className="h-4 w-4" />
@@ -144,11 +180,12 @@ function ShiftBoxSelect({ onBox }: { onBox: (bounds: L.LatLngBounds) => void }) 
 export function MapSelectDialog({
   open,
   onClose,
-  noun,
+  rows,
   items,
   initialSelected,
   onConfirm,
 }: MapSelectDialogProps) {
+  const texts = TEXTS[rows];
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
   const located = useMemo(
@@ -201,19 +238,14 @@ export function MapSelectDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose} className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Select {noun}s on the map</DialogTitle>
-          <DialogDescription>
-            Hold Shift and drag to draw a box around the {noun}s you want. Click a
-            dot to add or remove it. A normal drag moves the map.
-          </DialogDescription>
+          <DialogTitle>{texts.title()}</DialogTitle>
+          <DialogDescription>{texts.help()}</DialogDescription>
         </DialogHeader>
 
         {located.length === 0 ? (
           <div className="flex items-center justify-center h-[50vh] rounded-lg border bg-muted/30">
             <p className="text-sm text-muted-foreground">
-              {items.length === 0
-                ? `No ${noun}s match the table's filters.`
-                : `None of these ${noun}s has a location yet.`}
+              {items.length === 0 ? texts.noMatch() : texts.noLocation()}
             </p>
           </div>
         ) : (
@@ -251,27 +283,24 @@ export function MapSelectDialog({
         )}
 
         {missing > 0 && (
-          <p className="text-xs text-muted-foreground">
-            {plural(missing, noun)} without a location {missing === 1 ? 'is' : 'are'} not
-            on the map. Their selection in the table stays as it was.
-          </p>
+          <p className="text-xs text-muted-foreground">{texts.missing(missing)}</p>
         )}
 
         <DialogFooter className="items-center gap-2">
           <span className="text-sm text-muted-foreground sm:mr-auto">
-            {plural(selected.size, noun)} selected
+            {texts.selected(selected.size)}
           </span>
           <Button
             variant="ghost"
             onClick={() => setSelected(new Set())}
             disabled={selected.size === 0}
           >
-            Clear selection
+            {t('common.clearSelection', 'Clear selection')}
           </Button>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
-          <Button onClick={confirm}>Use selection</Button>
+          <Button onClick={confirm}>{t('mapSelect.confirm', 'Use selection')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -29,7 +29,7 @@ import {
   deploymentKeys, deploymentsApi, invalidateDeployments, type DeploymentListItem, type DeploymentPhoto,
 } from '../../api/deployments';
 import { curationHref, imageHref, type PhotoSet } from '../../lib/panel-links';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 import { formatDateTime } from '../../utils/datetime';
 import { AuthenticatedImage } from '../AuthenticatedImage';
 import { Button, buttonVariants } from '../ui/Button';
@@ -165,7 +165,7 @@ const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () =
   const right = useMutation({
     mutationFn: (checked: boolean) => deploymentsApi.setChecked(projectId, d.id, checked),
     onSuccess: refresh,
-    onError: (error) => toast.error(`Could not save. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`Could not save. ${apiErrorMessage(error)}`),
   });
   const wrong = useMutation({
     mutationFn: () => deploymentsApi.notMoved(projectId, d.id),
@@ -174,7 +174,7 @@ const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () =
       onClose();
       refresh();
     },
-    onError: (error) => toast.error(`Could not save. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`Could not save. ${apiErrorMessage(error)}`),
   });
   const busy = right.isPending || wrong.isPending;
 

@@ -384,7 +384,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
         <div className="py-4 space-y-3">
           <div>
             <label className="text-xs text-muted-foreground">Labels</label>
-            {/* No selectedNoun: with it the trigger would always show a
+            {/* No selectedText: with it the trigger would always show a
                 count and the placeholder would never appear. An empty
                 selection means all labels, so the trigger must say
                 "All species", not "0 labels selected". Same for sites. */}

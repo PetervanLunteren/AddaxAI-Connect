@@ -5,6 +5,7 @@
  * Server admins can add, delete cameras and import from CSV.
  * Project admins can edit camera notes (remarks, custom fields).
  */
+import { t } from 'i18next';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -902,9 +903,10 @@ export const CamerasPage: React.FC = () => {
           sites and service tables. */}
       {canAdminCurrentProject && selectedCameraIds.size > 0 && cameras && cameras.length > 0 && (
         <BulkActionBar
-          selected={selectedCameraIds.size}
-          total={cameras.length}
-          noun="cameras"
+          summary={t('cameras.bulk.selected', '{{selected}} of {{total}} cameras selected', {
+            selected: selectedCameraIds.size,
+            total: cameras.length,
+          })}
           onClear={clearCameraSelection}
         >
           <Button variant="outline" size="sm" onClick={() => setShowBulkAddTags(true)}>
@@ -1056,7 +1058,7 @@ export const CamerasPage: React.FC = () => {
       <MapSelectDialog
         open={showMapSelect}
         onClose={() => setShowMapSelect(false)}
-        noun="camera"
+        rows="camera"
         items={filteredCameras.map((camera) => ({
           id: camera.id,
           label: camera.name,
@@ -1073,8 +1075,12 @@ export const CamerasPage: React.FC = () => {
       <BulkAddTagsDialog
         open={showBulkAddTags}
         onClose={() => setShowBulkAddTags(false)}
-        count={selectedCameraIds.size}
-        noun="camera"
+        title={t('cameras.bulk.addTagsTitle', {
+          count: selectedCameraIds.size,
+          defaultValue_one: 'Add tags to {{count}} camera',
+          defaultValue_other: 'Add tags to {{count}} cameras',
+        })}
+        description={t('cameras.bulk.addTagsHelp', 'Tags are appended to each selected camera. Existing tags are kept and duplicates collapse.')}
         isPending={bulkAddTagsMutation.isPending}
         suggestions={tagOptions}
         onConfirm={(tags) =>
@@ -1084,8 +1090,12 @@ export const CamerasPage: React.FC = () => {
       <BulkRemoveTagsDialog
         open={showBulkRemoveTags}
         onClose={() => setShowBulkRemoveTags(false)}
-        count={selectedCameraIds.size}
-        noun="camera"
+        title={t('cameras.bulk.removeTagsTitle', {
+          count: selectedCameraIds.size,
+          defaultValue_one: 'Remove tags from {{count}} camera',
+          defaultValue_other: 'Remove tags from {{count}} cameras',
+        })}
+        description={t('cameras.bulk.removeTagsHelp', 'Each tag listed here is taken off every selected camera. Tags that are not present on a camera are skipped.')}
         isPending={bulkRemoveTagsMutation.isPending}
         suggestions={Array.from(
           new Set(
@@ -1101,8 +1111,12 @@ export const CamerasPage: React.FC = () => {
       <BulkSetSimExpiryDialog
         open={showBulkSetSimExpiry}
         onClose={() => setShowBulkSetSimExpiry(false)}
-        count={selectedCameraIds.size}
-        noun="camera"
+        title={t('cameras.bulk.setSimExpiryTitle', {
+          count: selectedCameraIds.size,
+          defaultValue_one: 'Set SIM expiry on {{count}} camera',
+          defaultValue_other: 'Set SIM expiry on {{count}} cameras',
+        })}
+        description={t('cameras.bulk.setSimExpiryHelp', 'This overwrites any existing SIM expiry date on every selected camera.')}
         isPending={bulkSetSimExpiryMutation.isPending}
         onConfirm={(date) =>
           bulkSetSimExpiryMutation.mutate({ ids: Array.from(selectedCameraIds), date })
@@ -1121,8 +1135,12 @@ export const CamerasPage: React.FC = () => {
       <BulkSetNotesDialog
         open={showBulkSetNotes}
         onClose={() => setShowBulkSetNotes(false)}
-        count={selectedCameraIds.size}
-        noun="camera"
+        title={t('cameras.bulk.setNotesTitle', {
+          count: selectedCameraIds.size,
+          defaultValue_one: 'Set notes on {{count}} camera',
+          defaultValue_other: 'Set notes on {{count}} cameras',
+        })}
+        description={t('cameras.bulk.setNotesHelp', 'This replaces the notes field on every selected camera with the text below. Leave it empty to clear notes.')}
         isPending={bulkSetNotesMutation.isPending}
         onConfirm={(notes) =>
           bulkSetNotesMutation.mutate({ ids: Array.from(selectedCameraIds), notes })

@@ -30,6 +30,7 @@
  */
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, ChevronRight, ClipboardList } from 'lucide-react';
 import { todoApi, todoKeys, type TodoItem } from '../../api/todo';
@@ -52,6 +53,7 @@ const asDismissed = (lines: TodoLine[]) =>
   lines.map((l) => ({ kind: l.kind, project_id: l.projectId, target: l.target, keys: l.keys }));
 
 export const TodoMenu: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -81,10 +83,10 @@ export const TodoMenu: React.FC = () => {
   const sections: Section[] = [];
   if (projectId !== null) {
     const here = linesOf(data?.projects.find((p) => p.project_id === projectId)?.items ?? [], projectId);
-    sections.push({ key: 'you', title: 'For you', lines: here.filter((l) => l.group === 'you') });
+    sections.push({ key: 'you', title: t('todo.forYou', 'For you'), lines: here.filter((l) => l.group === 'you') });
     sections.push({ key: 'project', title: null, lines: here.filter((l) => l.group === 'project') });
   } else {
-    sections.push({ key: 'server', title: 'Server', lines: linesOf(data?.server ?? [], null) });
+    sections.push({ key: 'server', title: t('todo.server', 'Server'), lines: linesOf(data?.server ?? [], null) });
     const projects = (data?.projects ?? []).map((project) => ({
       key: String(project.project_id), title: project.project_name, lines: linesOf(project.items, project.project_id),
     }));
@@ -117,7 +119,7 @@ export const TodoMenu: React.FC = () => {
     >
       <Link
         to={line.to}
-        {...(line.to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+        {...(line.to.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })} // eslint-disable-line i18next/no-literal-string
         onClick={() => setOpen(false)}
         title={line.text}
         className={cn(
@@ -130,10 +132,10 @@ export const TodoMenu: React.FC = () => {
         <span className="min-w-0 flex-1 truncate">{line.text}</span>
         {/* Back after you dismissed it: what changed. */}
         {line.fresh > 0 && (
-          <StatusPill tone="neutral" className="shrink-0 px-2 py-0.5 font-medium">{line.fresh} new</StatusPill>
+          <StatusPill tone="neutral" className="shrink-0 px-2 py-0.5 font-medium">{t('todo.new', '{{new}} new', { new: line.fresh })}</StatusPill>
         )}
         {!!line.overdue && (
-          <StatusPill tone="error" className="shrink-0 px-2 py-0.5 font-medium">{line.overdue} overdue</StatusPill>
+          <StatusPill tone="error" className="shrink-0 px-2 py-0.5 font-medium">{t('todo.overdue', '{{overdue}} overdue', { overdue: line.overdue })}</StatusPill>
         )}
       </Link>
       {!line.quiet && (
@@ -141,22 +143,22 @@ export const TodoMenu: React.FC = () => {
           type="button"
           onClick={() => dismiss.mutate([line])}
           disabled={dismiss.isPending}
-          title="Quiet for you until something new appears"
+          title={t('todo.dismissHint', 'Quiet for you until something new appears')}
           className={cn(
             'absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-card px-2 py-1 text-xs font-normal text-muted-foreground hover:text-foreground',
             '[@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
           )}
         >
-          Dismiss
+          {t('todo.dismiss', 'Dismiss')}
         </button>
       )}
     </div>
   );
 
-  const dismissAll = (lines: TodoLine[], label = 'Dismiss all') => (
+  const dismissAll = (lines: TodoLine[]) => (
     <Button variant="ghost" size="sm" onClick={() => dismiss.mutate(lines)} disabled={dismiss.isPending}>
       <Check className="mr-1.5 h-4 w-4" />
-      {label}
+      {t('todo.dismissAll', 'Dismiss all')}
     </Button>
   );
 
@@ -170,8 +172,8 @@ export const TodoMenu: React.FC = () => {
             'hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             open && 'bg-accent text-foreground',
           )}
-          aria-label={loud.length > 0 ? `Needs attention, ${loud.length} new` : 'Needs attention'}
-          title="Needs attention"
+          aria-label={loud.length > 0 ? t('todo.titleNew', 'Needs attention, {{new}} new', { new: loud.length }) : t('todo.title', 'Needs attention')}
+          title={t('todo.title', 'Needs attention')}
         >
           <ClipboardList className="h-5 w-5" />
           {loud.length > 0 && (
@@ -183,9 +185,9 @@ export const TodoMenu: React.FC = () => {
       </PopoverTrigger>
       {/* No title: the icon that opened it says what it is; the project
           names and For you are the headings. */}
-      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] p-0" aria-label="Needs attention">
+      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-2rem))] p-0" aria-label={t('todo.title', 'Needs attention')}>
         {shown.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing needs attention</p>
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t('todo.empty', 'Nothing needs attention')}</p>
         ) : (
           <>
             <div className="max-h-[70vh] overflow-y-auto py-1">
@@ -198,12 +200,12 @@ export const TodoMenu: React.FC = () => {
                     className={cn('py-1', (accordion ? i > 0 : !section.title && i > 0) && 'mt-1 border-t border-border')}
                   >
                     {accordion ? (
-                      <div className="flex items-center gap-1 pr-2">
+                      <div className="flex flex-wrap items-center justify-end gap-1 pr-2">
                         <button
                           type="button"
                           onClick={() => toggle(section.key)}
                           aria-expanded={groupOpen}
-                          className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm font-medium hover:bg-accent"
+                          className="flex min-w-[11rem] flex-1 items-center gap-2 px-3 py-2 text-left text-sm font-medium hover:bg-accent"
                         >
                           {groupOpen ? (
                             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -212,7 +214,7 @@ export const TodoMenu: React.FC = () => {
                           )}
                           <span className="min-w-0 flex-1 truncate">{section.title}</span>
                           {sectionLoud.length > 0 && (
-                            <StatusPill tone="neutral" className="shrink-0 px-2 py-0.5">{sectionLoud.length} new</StatusPill>
+                            <StatusPill tone="neutral" className="shrink-0 px-2 py-0.5">{t('todo.new', '{{new}} new', { new: sectionLoud.length })}</StatusPill>
                           )}
                         </button>
                         {/* Only what you see: never lines in a closed group. */}

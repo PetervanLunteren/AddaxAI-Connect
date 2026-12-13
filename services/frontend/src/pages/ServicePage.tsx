@@ -10,6 +10,7 @@
  * done. The camera and site slide-outs only
  * link here.
  */
+import { t } from 'i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, ClipboardCheck } from 'lucide-react';
@@ -375,7 +376,12 @@ export const ServicePage: React.FC = () => {
       />
 
       {canAdmin && selected.size > 0 && (
-        <BulkActionBar selected={selected.size} total={rows.length} noun={noun} onClear={clear}>
+        <BulkActionBar
+          summary={tab === 'open'
+            ? t('service.bulk.tasksSelected', '{{selected}} of {{total}} tasks selected', { selected: selected.size, total: rows.length })
+            : t('service.bulk.visitsSelected', '{{selected}} of {{total}} visits selected', { selected: selected.size, total: rows.length })}
+          onClear={clear}
+        >
           {tab === 'open' ? (
             <>
               <Button

@@ -48,4 +48,4 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     );
   }
 );
-Button.displayName = 'Button';
+Button.displayName = 'Button'; // eslint-disable-line i18next/no-literal-string

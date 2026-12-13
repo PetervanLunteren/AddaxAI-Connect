@@ -6,6 +6,7 @@
  * and the member dropdown, the same reasoning as BulkEditDialogs. Both
  * dialogs only collect values; the page owns the mutations.
  */
+import { t } from 'i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -136,14 +137,18 @@ const CameraPicker: React.FC<{
         value={selected}
         onChange={(next) => onChange(next.map((o) => o.value as number))}
         isLoading={isLoading}
-        selectedNoun="cameras"
+        selectedText={(count) => t('service.plan.camerasSelected', {
+          count,
+          defaultValue_one: '{{count}} camera selected',
+          defaultValue_other: '{{count}} cameras selected',
+        })}
         className="flex-1 min-w-0"
       />
       <MapSelectButton onClick={() => setMapOpen(true)} />
       <MapSelectDialog
         open={mapOpen}
         onClose={() => setMapOpen(false)}
-        noun="camera"
+        rows="camera"
         items={sorted.map((c) => ({
           id: c.id,
           label: cameraOptionLabel(c),

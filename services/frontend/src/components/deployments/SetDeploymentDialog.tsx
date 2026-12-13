@@ -32,7 +32,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { Loader2 } from 'lucide-react';
 import { deploymentKeys, deploymentsApi, invalidateDeployments } from '../../api/deployments';
 import { camerasApi, type CameraDeployment } from '../../api/cameras';
-import { errorDetail } from '../../lib/utils';
+import { apiErrorMessage } from '../../api/client';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { DeploymentJourney, type JourneyItem } from '../DeploymentJourney';
 import { dayLabel, daySpan, daysOverlap, placeName, today } from './format';
@@ -127,7 +127,7 @@ export const SetDeploymentDialog: React.FC<Props> = ({
       toast.success('Deployment saved');
       onClose();
     },
-    onError: (error) => toast.error(`Could not save the deployment. ${errorDetail(error)}`),
+    onError: (error) => toast.error(`Could not save the deployment. ${apiErrorMessage(error)}`),
   });
 
   const until = untilDate || null;
@@ -289,7 +289,7 @@ export const SetDeploymentDialog: React.FC<Props> = ({
               ) : unchanged ? (
                 <p className="text-sm text-muted-foreground">Nothing changed yet.</p>
               ) : preview.isError ? (
-                <p className="text-sm text-destructive">Could not work out the result. {errorDetail(preview.error)}</p>
+                <p className="text-sm text-destructive">Could not work out the result. {apiErrorMessage(preview.error)}</p>
               ) : canSave && (preview.isFetching || !showPreview) ? (
                 <p className="text-sm text-muted-foreground">Working out the result</p>
               ) : null}

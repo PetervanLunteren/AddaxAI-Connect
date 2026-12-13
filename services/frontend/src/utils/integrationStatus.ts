@@ -13,9 +13,6 @@ export interface ConnectionHealth {
   events_sent: number;
 }
 
-export const errorDetail = (error: any): string =>
-  error?.response?.data?.detail || error?.message || 'Unknown error';
-
 export const formatWhen = (iso: string | null): string =>
   formatDateTime(iso, 'never');
 

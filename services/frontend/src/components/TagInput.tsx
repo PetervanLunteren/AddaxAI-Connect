@@ -22,6 +22,7 @@
  * dialog or sheet with its own scroll area cannot clip it or hide buttons.
  */
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Pencil, Trash2, X } from 'lucide-react';
 
 export interface TagManagement {
@@ -31,8 +32,10 @@ export interface TagManagement {
   onDeleteTag: (tag: string) => void;
   /** Rows carrying each tag, shown next to the suggestion. */
   counts: Record<string, number>;
-  /** What a row is called, e.g. "site", so the count reads "on 3 sites". */
-  noun: string;
+  /** The text of such a count, e.g. "on 3 sites". */
+  countText: (count: number) => string;
+  /** Shown on a tag the row already has, e.g. "Already on this site". */
+  alreadyOnRow: string;
   /** The last rename (to the new name) or delete (to null) the server
    * finished. A new object each time. */
   lastChange?: TagChange | null;
@@ -63,9 +66,10 @@ export const TagInput: React.FC<TagInputProps> = ({
   onChange,
   suggestions,
   disabled = false,
-  placeholder = 'Add tag...',
+  placeholder,
   management,
 }) => {
+  const { t } = useTranslation();
   const [inputValue, setInputValue] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   // Highlighted suggestion, -1 for none. Typing preselects the first match
@@ -232,7 +236,7 @@ export const TagInput: React.FC<TagInputProps> = ({
               if (typed) commitInput();
             }}
             onKeyDown={handleKeyDown}
-            placeholder={value.length === 0 ? placeholder : ''}
+            placeholder={value.length === 0 ? placeholder ?? t('tagInput.placeholder', 'Add tag...') : ''}
             className="flex-1 min-w-[80px] text-sm bg-transparent outline-none placeholder:text-muted-foreground"
             disabled={disabled}
           />
@@ -264,7 +268,7 @@ export const TagInput: React.FC<TagInputProps> = ({
                 />
                 <button
                   type="button"
-                  title="Rename everywhere"
+                  title={t('tagInput.renameEverywhere', 'Rename everywhere')}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={commitRename}
                   className="p-1 text-muted-foreground hover:text-foreground"
@@ -290,7 +294,7 @@ export const TagInput: React.FC<TagInputProps> = ({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => addTag(suggestion)}
                   disabled={onRow(suggestion)}
-                  title={onRow(suggestion) ? `Already on this ${management?.noun ?? 'item'}` : undefined}
+                  title={onRow(suggestion) ? management?.alreadyOnRow : undefined}
                   className="flex-1 min-w-0 text-left px-3 py-1.5 text-sm truncate hover:bg-accent disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent"
                 >
                   {suggestion}
@@ -298,12 +302,11 @@ export const TagInput: React.FC<TagInputProps> = ({
                 {management && (
                   <>
                     <span className="text-xs text-muted-foreground tabular-nums shrink-0 whitespace-nowrap">
-                      on {management.counts[suggestion] ?? 0} {management.noun}
-                      {(management.counts[suggestion] ?? 0) === 1 ? '' : 's'}
+                      {management.countText(management.counts[suggestion] ?? 0)}
                     </span>
                     <button
                       type="button"
-                      title={`Rename "${suggestion}" everywhere`}
+                      title={t('tagInput.renameTag', 'Rename "{{tag}}" everywhere', { tag: suggestion })}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -315,7 +318,7 @@ export const TagInput: React.FC<TagInputProps> = ({
                     </button>
                     <button
                       type="button"
-                      title={`Delete "${suggestion}" everywhere`}
+                      title={t('tagInput.deleteTag', 'Delete "{{tag}}" everywhere', { tag: suggestion })}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
                         e.stopPropagation();

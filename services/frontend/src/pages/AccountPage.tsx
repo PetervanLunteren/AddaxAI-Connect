@@ -21,7 +21,7 @@ import { TwoFactorModal } from '../components/TwoFactorModal';
 import { useAuth } from '../hooks/useAuth';
 import { setLanguage } from '../api/auth';
 import { LANGUAGES, switchLanguage } from '../i18n';
-import { errorDetail } from '../lib/utils';
+import { apiErrorMessage } from '../api/client';
 
 export const AccountPage: React.FC = () => {
   const { user } = useAuth();
@@ -36,7 +36,7 @@ export const AccountPage: React.FC = () => {
     mutationFn: setLanguage,
     onSuccess: (saved) => switchLanguage(saved.language),
     onError: (err) => toast.error(
-      t('account.language.saveFailed', 'Could not change the language, {{reason}}', { reason: errorDetail(err) }),
+      t('account.language.saveFailed', 'Could not change the language, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 

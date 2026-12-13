@@ -21,13 +21,14 @@
  * the "in-page sticky" layer of the ladder in FRONTEND_CONVENTIONS.md, so
  * dialogs, slide-outs and the navigation drawer all cover the bar.
  */
+import { t } from 'i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AccountMenu } from '../AccountMenu';
 import { TodoMenu } from './TodoMenu';
 
 export const TopBarLogo: React.FC = () => (
-  <Link to="/projects" className="shrink-0" aria-label="Projects">
+  <Link to="/projects" className="shrink-0" aria-label={t('nav.projects', 'Projects')}>
     <img src="/logo-wide.png" alt="AddaxAI Connect" className="h-9 w-auto" />
   </Link>
 );

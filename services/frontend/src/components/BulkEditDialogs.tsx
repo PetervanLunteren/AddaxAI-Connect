@@ -1,14 +1,16 @@
 /**
  * Bulk-edit dialogs, shared by the cameras and sites pages.
  *
- * Small dialogs that share the same Dialog shell. Each takes the selection
- * count and entity noun for its title, the action-specific value state, and
- * a confirm/close pair. Co-located in one file because they share the
+ * Small dialogs that share the same Dialog shell. Each takes its title and
+ * description as whole texts from the page ("Add tags to 3 sites"), since a
+ * sentence cannot be glued together from a noun in every language, plus the
+ * action-specific value state and a confirm/close pair. Co-located in one file because they share the
  * visual language; splitting into files would just add imports. The SIM
  * expiry and habitat dialogs are single-entity today (cameras and sites
  * respectively) but keep the same props shape as the rest.
  */
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import {
   Dialog,
@@ -24,14 +26,10 @@ import { TagInput, type TagManagement } from './TagInput';
 interface CommonProps {
   open: boolean;
   onClose: () => void;
-  count: number;
-  // Singular entity noun for dialog titles, e.g. "camera" or "site".
-  noun: string;
+  title: string;
+  description: string;
   isPending: boolean;
 }
-
-const plural = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 interface TagsDialogProps extends CommonProps {
   suggestions: string[];
@@ -41,8 +39,9 @@ interface TagsDialogProps extends CommonProps {
 }
 
 export const BulkAddTagsDialog: React.FC<TagsDialogProps> = ({
-  open, onClose, count, noun, isPending, suggestions, onConfirm, tagManagement,
+  open, onClose, title, description, isPending, suggestions, onConfirm, tagManagement,
 }) => {
+  const { t } = useTranslation();
   const [tags, setTags] = useState<string[]>([]);
   // Reset on open so a previously-typed list does not leak across uses.
   useEffect(() => { if (open) setTags([]); }, [open]);
@@ -51,10 +50,8 @@ export const BulkAddTagsDialog: React.FC<TagsDialogProps> = ({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Add tags to {plural(count, noun)}</DialogTitle>
-          <DialogDescription>
-            Tags are appended to each selected {noun}. Existing tags are kept and duplicates collapse.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="py-4">
           <TagInput
@@ -62,11 +59,10 @@ export const BulkAddTagsDialog: React.FC<TagsDialogProps> = ({
             onChange={setTags}
             suggestions={suggestions}
             management={tagManagement}
-            placeholder="Add tag..."
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t('common.cancel', 'Cancel')}</Button>
           {/* Not disabled on empty: a tag typed without Enter is committed by
               the blur that the click on this button causes, and React flushes
               that state before the click runs, so one click both commits and
@@ -77,7 +73,7 @@ export const BulkAddTagsDialog: React.FC<TagsDialogProps> = ({
             disabled={isPending}
           >
             {isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            Add tags
+            {t('bulk.addTags', 'Add tags')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -86,8 +82,9 @@ export const BulkAddTagsDialog: React.FC<TagsDialogProps> = ({
 };
 
 export const BulkRemoveTagsDialog: React.FC<TagsDialogProps> = ({
-  open, onClose, count, noun, isPending, suggestions, onConfirm, tagManagement,
+  open, onClose, title, description, isPending, suggestions, onConfirm, tagManagement,
 }) => {
+  const { t } = useTranslation();
   const [tags, setTags] = useState<string[]>([]);
   useEffect(() => { if (open) setTags([]); }, [open]);
 
@@ -95,10 +92,8 @@ export const BulkRemoveTagsDialog: React.FC<TagsDialogProps> = ({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Remove tags from {plural(count, noun)}</DialogTitle>
-          <DialogDescription>
-            Each tag listed here is taken off every selected {noun}. Tags that are not present on a {noun} are skipped.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="py-4">
           <TagInput
@@ -106,11 +101,11 @@ export const BulkRemoveTagsDialog: React.FC<TagsDialogProps> = ({
             onChange={setTags}
             suggestions={suggestions}
             management={tagManagement}
-            placeholder="Tag to remove..."
+            placeholder={t('bulk.removeTagPlaceholder', 'Tag to remove...')}
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t('common.cancel', 'Cancel')}</Button>
           {/* Same reasoning as the add dialog: one click commits the typed
               tag and confirms. */}
           <Button
@@ -119,7 +114,7 @@ export const BulkRemoveTagsDialog: React.FC<TagsDialogProps> = ({
             disabled={isPending}
           >
             {isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            Remove tags
+            {t('bulk.removeTags', 'Remove tags')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -132,8 +127,9 @@ interface SimExpiryDialogProps extends CommonProps {
 }
 
 export const BulkSetSimExpiryDialog: React.FC<SimExpiryDialogProps> = ({
-  open, onClose, count, noun, isPending, onConfirm,
+  open, onClose, title, description, isPending, onConfirm,
 }) => {
+  const { t } = useTranslation();
   const [date, setDate] = useState('');
   const [clear, setClear] = useState(false);
   useEffect(() => { if (open) { setDate(''); setClear(false); } }, [open]);
@@ -144,10 +140,8 @@ export const BulkSetSimExpiryDialog: React.FC<SimExpiryDialogProps> = ({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Set SIM expiry on {plural(count, noun)}</DialogTitle>
-          <DialogDescription>
-            This overwrites any existing SIM expiry date on every selected {noun}.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <input
@@ -164,17 +158,17 @@ export const BulkSetSimExpiryDialog: React.FC<SimExpiryDialogProps> = ({
               onChange={(e) => setClear(e.target.checked)}
               className="w-4 h-4 cursor-pointer accent-primary"
             />
-            <span>Clear the SIM expiry date instead</span>
+            <span>{t('bulk.clearSimExpiry', 'Clear the SIM expiry date instead')}</span>
           </label>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t('common.cancel', 'Cancel')}</Button>
           <Button
             onClick={() => onConfirm(clear ? null : date)}
             disabled={isPending || !canConfirm}
           >
             {isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {clear ? 'Clear date' : 'Set date'}
+            {clear ? t('bulk.clearDate', 'Clear date') : t('bulk.setDate', 'Set date')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -188,8 +182,9 @@ interface NotesDialogProps extends CommonProps {
 }
 
 export const BulkSetNotesDialog: React.FC<NotesDialogProps> = ({
-  open, onClose, count, noun, isPending, placeholder, onConfirm,
+  open, onClose, title, description, isPending, placeholder, onConfirm,
 }) => {
+  const { t } = useTranslation();
   const [notes, setNotes] = useState('');
   useEffect(() => { if (open) setNotes(''); }, [open]);
 
@@ -197,10 +192,8 @@ export const BulkSetNotesDialog: React.FC<NotesDialogProps> = ({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Set notes on {plural(count, noun)}</DialogTitle>
-          <DialogDescription>
-            This replaces the notes field on every selected {noun} with the text below. Leave it empty to clear notes.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="py-4">
           <textarea
@@ -212,13 +205,13 @@ export const BulkSetNotesDialog: React.FC<NotesDialogProps> = ({
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t('common.cancel', 'Cancel')}</Button>
           <Button
             onClick={() => onConfirm(notes)}
             disabled={isPending}
           >
             {isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {notes.length === 0 ? 'Clear notes' : 'Replace notes'}
+            {notes.length === 0 ? t('bulk.clearNotes', 'Clear notes') : t('bulk.replaceNotes', 'Replace notes')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -231,8 +224,9 @@ interface HabitatDialogProps extends CommonProps {
 }
 
 export const BulkSetHabitatDialog: React.FC<HabitatDialogProps> = ({
-  open, onClose, count, noun, isPending, onConfirm,
+  open, onClose, title, description, isPending, onConfirm,
 }) => {
+  const { t } = useTranslation();
   const [habitat, setHabitat] = useState('');
   useEffect(() => { if (open) setHabitat(''); }, [open]);
 
@@ -240,10 +234,8 @@ export const BulkSetHabitatDialog: React.FC<HabitatDialogProps> = ({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Set habitat on {plural(count, noun)}</DialogTitle>
-          <DialogDescription>
-            This replaces the habitat type on every selected {noun}. Leave it empty to clear it.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="py-4">
           <input
@@ -251,18 +243,18 @@ export const BulkSetHabitatDialog: React.FC<HabitatDialogProps> = ({
             value={habitat}
             onChange={(e) => setHabitat(e.target.value)}
             maxLength={100}
-            placeholder="e.g. Deciduous forest"
+            placeholder={t('bulk.habitatPlaceholder', 'e.g. Deciduous forest')}
             className="w-full px-3 py-2 border rounded-md text-sm"
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>{t('common.cancel', 'Cancel')}</Button>
           <Button
             onClick={() => onConfirm(habitat)}
             disabled={isPending}
           >
             {isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {habitat.trim() === '' ? 'Clear habitat' : 'Set habitat'}
+            {habitat.trim() === '' ? t('bulk.clearHabitat', 'Clear habitat') : t('bulk.setHabitat', 'Set habitat')}
           </Button>
         </DialogFooter>
       </DialogContent>

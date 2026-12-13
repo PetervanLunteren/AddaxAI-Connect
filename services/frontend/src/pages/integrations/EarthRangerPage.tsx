@@ -12,7 +12,7 @@ import { useMutation } from '@tanstack/react-query';
 import { IntegrationPage } from '../../components/IntegrationPage';
 import { useToast } from '../../components/ui/Toaster';
 import { integrationsApi } from '../../api/integrations';
-import { errorDetail } from '../../utils/integrationStatus';
+import { apiErrorMessage } from '../../api/client';
 
 const DOCS_URL = 'https://connect.addaxai.com/integrations/earthranger/';
 // The connections list, not the portal root: the host serves the SPA under
@@ -26,7 +26,7 @@ export const EarthRangerPage: React.FC = () => {
 
   const configureMutation = useMutation({
     mutationFn: (apiKey: string) => integrationsApi.configureEarthRanger(projectIdNum, apiKey),
-    onError: (error: any) => toast.error(`Could not save the key: ${errorDetail(error)}`),
+    onError: (error: any) => toast.error(`Could not save the key: ${apiErrorMessage(error)}`),
   });
 
   return (

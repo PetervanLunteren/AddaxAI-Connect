@@ -6,20 +6,198 @@
       "title": "Taal"
     }
   },
+  "bulk": {
+    "addTags": "Tags toevoegen",
+    "clearDate": "Datum wissen",
+    "clearHabitat": "Habitat wissen",
+    "clearNotes": "Notities wissen",
+    "clearSimExpiry": "In plaats daarvan de vervaldatum van de simkaart wissen",
+    "habitatPlaceholder": "bijv. loofbos",
+    "removeTagPlaceholder": "Te verwijderen tag...",
+    "removeTags": "Tags verwijderen",
+    "replaceNotes": "Notities vervangen",
+    "setDate": "Datum instellen",
+    "setHabitat": "Habitat instellen"
+  },
+  "calendar": {
+    "next": "Naar de volgende maand",
+    "previous": "Naar de vorige maand",
+    "selected": "{{date}}, geselecteerd",
+    "today": "Vandaag, {{date}}"
+  },
+  "cameras": {
+    "bulk": {
+      "addTagsHelp": "De tags worden toegevoegd aan elke geselecteerde camera. Bestaande tags blijven staan en dubbele tags worden één tag.",
+      "addTagsTitle_one": "Tags toevoegen aan {{count}} camera",
+      "addTagsTitle_other": "Tags toevoegen aan {{count}} camera's",
+      "removeTagsHelp": "Elke tag die je hier invult, wordt van alle geselecteerde camera's verwijderd. Tags die een camera niet heeft, worden overgeslagen.",
+      "removeTagsTitle_one": "Tags verwijderen van {{count}} camera",
+      "removeTagsTitle_other": "Tags verwijderen van {{count}} camera's",
+      "selected": "{{selected}} van {{total}} camera's geselecteerd",
+      "setNotesHelp": "Dit vervangt de notities van elke geselecteerde camera door de tekst hieronder. Laat het veld leeg om de notities te wissen.",
+      "setNotesTitle_one": "Notities instellen voor {{count}} camera",
+      "setNotesTitle_other": "Notities instellen voor {{count}} camera's",
+      "setSimExpiryHelp": "Dit overschrijft de bestaande vervaldatum van de simkaart bij elke geselecteerde camera.",
+      "setSimExpiryTitle_one": "Vervaldatum van de simkaart instellen voor {{count}} camera",
+      "setSimExpiryTitle_other": "Vervaldatum van de simkaart instellen voor {{count}} camera's"
+    }
+  },
+  "columns": {
+    "always": "altijd",
+    "alwaysShown": "Altijd zichtbaar",
+    "reset": "Standaardkolommen herstellen"
+  },
   "common": {
+    "actionsFor": "Acties voor {{name}}",
     "add": "Toevoegen",
     "cancel": "Annuleren",
+    "clear": "Wissen",
+    "clearAll": "Alles wissen",
+    "clearSelection": "Selectie wissen",
     "close": "Sluiten",
+    "copy": "Kopiëren naar klembord",
     "create": "Aanmaken",
     "delete": "Verwijderen",
     "discard": "Negeren",
+    "dismissNotification": "Melding sluiten",
     "latitude": "Breedtegraad",
     "loading": "Laden",
+    "loadingDots": "Laden...",
     "longitude": "Lengtegraad",
     "name": "Naam",
+    "noResults": "Geen resultaten",
     "saveChanges": "Wijzigingen opslaan",
     "saving": "Opslaan...",
-    "search": "Zoeken"
+    "search": "Zoeken",
+    "searchDots": "Zoeken...",
+    "selectAll": "Alles selecteren",
+    "tryAgain": "Opnieuw proberen",
+    "typeToConfirm": "Typ <word/><copy/> om te bevestigen"
+  },
+  "dateRange": {
+    "all": "Alle datums",
+    "autumn": "Herfst {{year}}",
+    "from": "Vanaf {{date}}",
+    "last3Months": "Laatste 3 maanden",
+    "lastMonth": "Vorige maand",
+    "lastYear": "Vorig jaar",
+    "spring": "Lente {{year}}",
+    "summer": "Zomer {{year}}",
+    "thisMonth": "Deze maand",
+    "thisYear": "Dit jaar",
+    "to": "Tot en met {{date}}",
+    "winter": "Winter {{years}}"
+  },
+  "deleteImpact": {
+    "cameras_one": "{{count}} camera",
+    "cameras_other": "{{count}} camera's",
+    "checking": "Nagaan welke gegevens bij deze camera's horen",
+    "delete": "Dit verwijdert",
+    "deleteBlocked": "Kon niet nagaan welke gegevens bij deze camera's horen, dus verwijderen is geblokkeerd. {{reason}}",
+    "files": "de opgeslagen fotobestanden",
+    "history": "plaatsingen, statusgegevens en onderhoudsgeschiedenis",
+    "images_one": "{{count}} foto",
+    "images_other": "{{count}} foto's",
+    "imagesVerified_one": "{{count}} foto, {{verified}} handmatig gecontroleerd",
+    "imagesVerified_other": "{{count}} foto's, {{verified}} handmatig gecontroleerd",
+    "keep": "Dit bewaart",
+    "observations": "alle detecties, classificaties en handmatige waarnemingen",
+    "remove": "Dit verwijdert",
+    "retireBlocked": "Kon niet nagaan welke gegevens bij deze camera's horen, dus uit gebruik nemen is geblokkeerd. {{reason}}",
+    "retired": "de camera's uit gebruik, elke huidige plaatsing wordt afgesloten bij de laatste foto",
+    "rowVerified": ", {{verified}} gecontroleerd",
+    "tasks_one": "{{count}} open onderhoudstaak",
+    "tasks_other": "{{count}} open onderhoudstaken"
+  },
+  "filters": {
+    "all": "Alle",
+    "any": "Alle",
+    "anyHour": "Elk uur",
+    "display": "Weergave",
+    "fromHour": "Vanaf {{time}}",
+    "hourTo": "tot",
+    "more": "Meer",
+    "remove": "Filter {{name}} verwijderen",
+    "untilHour": "Tot {{time}}"
+  },
+  "layout": {
+    "missingProject": "Dit project bestaat niet, of je hebt er geen toegang toe.",
+    "pageFailed": "Kon deze pagina niet laden.",
+    "projectsFailed": "Kon je projecten niet laden."
+  },
+  "mapSelect": {
+    "cameras": {
+      "help": "Houd Shift ingedrukt en sleep om een kader te trekken om de camera's die je wilt. Klik op een stip om die toe te voegen of weg te halen. Gewoon slepen verschuift de kaart.",
+      "missing_one": "{{count}} camera zonder coördinaten staat niet op de kaart. De selectie ervan in de tabel blijft zoals die was.",
+      "missing_other": "{{count}} camera's zonder coördinaten staan niet op de kaart. De selectie ervan in de tabel blijft zoals die was.",
+      "noLocation": "Geen van deze camera's heeft al coördinaten.",
+      "noMatch": "Geen camera's die aan de filters van de tabel voldoen.",
+      "selected_one": "{{count}} camera geselecteerd",
+      "selected_other": "{{count}} camera's geselecteerd",
+      "title": "Camera's selecteren op de kaart"
+    },
+    "confirm": "Selectie gebruiken",
+    "open": "Selecteren op de kaart",
+    "sites": {
+      "help": "Houd Shift ingedrukt en sleep om een kader te trekken om de locaties die je wilt. Klik op een stip om die toe te voegen of weg te halen. Gewoon slepen verschuift de kaart.",
+      "missing_one": "{{count}} locatie zonder coördinaten staat niet op de kaart. De selectie ervan in de tabel blijft zoals die was.",
+      "missing_other": "{{count}} locaties zonder coördinaten staan niet op de kaart. De selectie ervan in de tabel blijft zoals die was.",
+      "noLocation": "Geen van deze locaties heeft al coördinaten.",
+      "noMatch": "Geen locaties die aan de filters van de tabel voldoen.",
+      "selected_one": "{{count}} locatie geselecteerd",
+      "selected_other": "{{count}} locaties geselecteerd",
+      "title": "Locaties selecteren op de kaart"
+    }
+  },
+  "nav": {
+    "activityOverlap": "Activiteitsoverlap",
+    "adminTools": "Beheer",
+    "apiKeys": "API-sleutels",
+    "backToProjects": "Terug naar projecten",
+    "bulkUpload": "Bulkupload",
+    "cameras": "Camera's",
+    "confusionMatrix": "Verwarringsmatrix",
+    "curation": "Controleren",
+    "dashboard": "Dashboard",
+    "deployments": "Plaatsingen",
+    "documents": "Documenten",
+    "exports": "Exports",
+    "groupSize": "Groepsgrootte",
+    "images": "Foto's",
+    "insights": "Inzichten",
+    "integrations": "Koppelingen",
+    "liveFeed": "Livefeed",
+    "map": "Kaart",
+    "naiveOccupancy": "Naïeve bezetting",
+    "notifications": "Notificaties",
+    "openMenu": "Menu openen",
+    "performance": "Prestaties",
+    "projects": "Projecten",
+    "service": "Onderhoud",
+    "settings": "Instellingen",
+    "sites": "Locaties",
+    "timeline": "Tijdlijn",
+    "trend": "Trend",
+    "users": "Gebruikers"
+  },
+  "select": {
+    "clearAll": "Alles deselecteren",
+    "create": "\"{{value}}\" toevoegen",
+    "noOptions": "Geen opties",
+    "placeholder": "Kies...",
+    "selected": "{{selected}} geselecteerd",
+    "selectedOf": "{{selected}} van {{total}} geselecteerd",
+    "typePlaceholder": "Kies of typ..."
+  },
+  "service": {
+    "bulk": {
+      "tasksSelected": "{{selected}} van {{total}} taken geselecteerd",
+      "visitsSelected": "{{selected}} van {{total}} bezoeken geselecteerd"
+    },
+    "plan": {
+      "camerasSelected_one": "{{count}} camera geselecteerd",
+      "camerasSelected_other": "{{count}} camera's geselecteerd"
+    }
   },
   "sites": {
     "add": {
@@ -34,12 +212,25 @@
     },
     "bulk": {
       "addTags": "Tags toevoegen",
+      "addTagsHelp": "De tags worden toegevoegd aan elke geselecteerde locatie. Bestaande tags blijven staan en dubbele tags worden één tag.",
+      "addTagsTitle_one": "Tags toevoegen aan {{count}} locatie",
+      "addTagsTitle_other": "Tags toevoegen aan {{count}} locaties",
       "failed": "Bijwerken mislukt, {{reason}}",
       "notesPlaceholder": "bijv. Open plek naast de rivier",
       "planService": "Onderhoud plannen",
       "removeTags": "Tags verwijderen",
+      "removeTagsHelp": "Elke tag die je hier invult, wordt van alle geselecteerde locaties verwijderd. Tags die een locatie niet heeft, worden overgeslagen.",
+      "removeTagsTitle_one": "Tags verwijderen van {{count}} locatie",
+      "removeTagsTitle_other": "Tags verwijderen van {{count}} locaties",
+      "selected": "{{selected}} van {{total}} locaties geselecteerd",
       "setHabitat": "Habitat instellen",
+      "setHabitatHelp": "Dit vervangt de habitat van elke geselecteerde locatie. Laat het veld leeg om de habitat te wissen.",
+      "setHabitatTitle_one": "Habitat instellen voor {{count}} locatie",
+      "setHabitatTitle_other": "Habitat instellen voor {{count}} locaties",
       "setNotes": "Notities instellen",
+      "setNotesHelp": "Dit vervangt de notities van elke geselecteerde locatie door de tekst hieronder. Laat het veld leeg om de notities te wissen.",
+      "setNotesTitle_one": "Notities instellen voor {{count}} locatie",
+      "setNotesTitle_other": "Notities instellen voor {{count}} locaties",
       "updated_one": "{{count}} locatie bijgewerkt",
       "updated_other": "{{count}} locaties bijgewerkt"
     },
@@ -166,6 +357,9 @@
       "visibleColumns": "Zichtbare kolommen"
     },
     "tag": {
+      "alreadyOn": "Staat al op deze locatie",
+      "count_one": "op {{count}} locatie",
+      "count_other": "op {{count}} locaties",
       "deleteBody_one": "Verwijdert \"{{tag}}\" van {{count}} locatie. De locaties houden hun andere tags.",
       "deleteBody_other": "Verwijdert \"{{tag}}\" van {{count}} locaties. De locaties houden hun andere tags.",
       "deleteConfirm": "Overal verwijderen",
@@ -185,5 +379,29 @@
       "map": "Kaart",
       "table": "Tabel"
     }
+  },
+  "tagInput": {
+    "deleteTag": "\"{{tag}}\" overal verwijderen",
+    "placeholder": "Tag toevoegen...",
+    "renameEverywhere": "Overal hernoemen",
+    "renameTag": "\"{{tag}}\" overal hernoemen"
+  },
+  "timezone": {
+    "fixed": "{{offset}} (vast, geen zomertijd)",
+    "fixedGroup": "Vast verschil met UTC",
+    "locationsGroup": "Plaatsen",
+    "search": "Tijdzone zoeken..."
+  },
+  "todo": {
+    "dismiss": "Negeren",
+    "dismissAll": "Alles negeren",
+    "dismissHint": "Stil voor jou tot er iets nieuws bij komt",
+    "empty": "Niets heeft aandacht nodig",
+    "forYou": "Voor jou",
+    "new": "{{new}} nieuw",
+    "overdue": "{{overdue}} te laat",
+    "server": "Server",
+    "title": "Aandacht nodig",
+    "titleNew": "Aandacht nodig, {{new}} nieuw"
   }
 }

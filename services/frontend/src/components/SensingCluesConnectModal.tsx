@@ -11,7 +11,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
 import { integrationsApi, SensingCluesGroup } from '../api/integrations';
-import { errorDetail } from '../utils/integrationStatus';
+import { apiErrorMessage } from '../api/client';
 import { Select } from './ui/Select';
 
 interface Props {
@@ -52,7 +52,7 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
       setGroupId(found.length === 1 ? String(found[0].id) : '');
       setStep(2);
     } catch (err) {
-      setError(errorDetail(err));
+      setError(apiErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -70,7 +70,7 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
       onSaved();
       onDone();
     } catch (err) {
-      setError(errorDetail(err));
+      setError(apiErrorMessage(err));
     } finally {
       setBusy(false);
     }

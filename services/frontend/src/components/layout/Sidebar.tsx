@@ -3,6 +3,7 @@
  */
 import React, { useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   CardSim,
   Camera,
@@ -49,6 +50,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { selectedProject, isProjectAdmin } = useProject();
   const { projectId } = useParams<{ projectId: string }>();
   const [adminToolsOpen, setAdminToolsOpen] = useState(false);
@@ -57,36 +59,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   // Navigation items (all project-specific). Map and Performance now live
   // under the collapsible Insights group below.
+  // A thin divider is drawn before an item with startsSection, so the flat
+  // list reads as groups (field, data, outputs) without nesting the items,
+  // which would add a click to high-traffic pages.
   const navItems = [
-    { to: `/projects/${projectId}/dashboard`, icon: LayoutDashboard, label: 'Dashboard' },
-    { to: `/projects/${projectId}/sites`, icon: MapPin, label: 'Sites' },
-    { to: `/projects/${projectId}/cameras`, icon: Camera, label: 'Cameras' },
-    { to: `/projects/${projectId}/service`, icon: Wrench, label: 'Service' },
-    { to: `/projects/${projectId}/images`, icon: Images, label: 'Images' },
-    { to: `/projects/${projectId}/live-feed`, icon: Activity, label: 'Live feed' },
-    { to: `/projects/${projectId}/notifications`, icon: Bell, label: 'Notifications' },
-    { to: `/projects/${projectId}/exports`, icon: Download, label: 'Exports' },
-    { to: `/projects/${projectId}/documents`, icon: FileText, label: 'Documents' },
+    { to: `/projects/${projectId}/dashboard`, icon: LayoutDashboard, label: t('nav.dashboard', 'Dashboard') },
+    { to: `/projects/${projectId}/sites`, icon: MapPin, label: t('nav.sites', 'Sites'), startsSection: true },
+    { to: `/projects/${projectId}/cameras`, icon: Camera, label: t('nav.cameras', 'Cameras') },
+    { to: `/projects/${projectId}/service`, icon: Wrench, label: t('nav.service', 'Service') },
+    { to: `/projects/${projectId}/images`, icon: Images, label: t('nav.images', 'Images'), startsSection: true },
+    { to: `/projects/${projectId}/live-feed`, icon: Activity, label: t('nav.liveFeed', 'Live feed') },
+    { to: `/projects/${projectId}/notifications`, icon: Bell, label: t('nav.notifications', 'Notifications') },
+    { to: `/projects/${projectId}/exports`, icon: Download, label: t('nav.exports', 'Exports'), startsSection: true },
+    { to: `/projects/${projectId}/documents`, icon: FileText, label: t('nav.documents', 'Documents') },
   ];
-
-  // Labels that begin a new visual section. A thin divider is drawn before
-  // each so the flat list reads as groups (field, data, outputs) without
-  // nesting the items, which would add a click to high-traffic pages.
-  const SECTION_STARTS = new Set(['Sites', 'Images', 'Exports']);
 
   // Insights group - deeper analytical views, ordered + iconed identically
   // to AddaxAI WebUI's Insights submenu so the two products feel the same
   // here. Naive occupancy is Connect-only (WebUI does not have it) and
   // appears last in the group.
   const insightsItems = [
-    { to: `/projects/${projectId}/insights/map`, icon: Map, label: 'Map' },
-    { to: `/projects/${projectId}/insights/trend`, icon: TrendingUp, label: 'Trend' },
-    { to: `/projects/${projectId}/insights/deployment-timeline`, icon: GanttChartSquare, label: 'Timeline' },
-    { to: `/projects/${projectId}/insights/activity-overlap`, icon: LineChart, label: 'Activity overlap' },
-    { to: `/projects/${projectId}/insights/group-size`, icon: CirclePile, label: 'Group size' },
-    { to: `/projects/${projectId}/insights/confusion-matrix`, icon: Grid3x3, label: 'Confusion matrix' },
-    { to: `/projects/${projectId}/insights/per-class-performance`, icon: Table2, label: 'Performance' },
-    { to: `/projects/${projectId}/insights/naive-occupancy`, icon: BarChart3, label: 'Naive occupancy' },
+    { to: `/projects/${projectId}/insights/map`, icon: Map, label: t('nav.map', 'Map') },
+    { to: `/projects/${projectId}/insights/trend`, icon: TrendingUp, label: t('nav.trend', 'Trend') },
+    { to: `/projects/${projectId}/insights/deployment-timeline`, icon: GanttChartSquare, label: t('nav.timeline', 'Timeline') },
+    { to: `/projects/${projectId}/insights/activity-overlap`, icon: LineChart, label: t('nav.activityOverlap', 'Activity overlap') },
+    { to: `/projects/${projectId}/insights/group-size`, icon: CirclePile, label: t('nav.groupSize', 'Group size') },
+    { to: `/projects/${projectId}/insights/confusion-matrix`, icon: Grid3x3, label: t('nav.confusionMatrix', 'Confusion matrix') },
+    { to: `/projects/${projectId}/insights/per-class-performance`, icon: Table2, label: t('nav.performance', 'Performance') },
+    { to: `/projects/${projectId}/insights/naive-occupancy`, icon: BarChart3, label: t('nav.naiveOccupancy', 'Naive occupancy') },
   ];
 
   // Integrations - connections to other platforms, one page each. First the
@@ -97,7 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { to: `/projects/${projectId}/integrations/earthranger`, icon: Radio, label: 'EarthRanger' },
     { to: `/projects/${projectId}/integrations/sensingclues`, icon: Footprints, label: 'Sensing Clues' },
     { to: `/projects/${projectId}/integrations/wildlifenl`, icon: Rabbit, label: 'WildlifeNL' },
-    { to: `/projects/${projectId}/api-keys`, icon: KeyRound, label: 'API keys' },
+    { to: `/projects/${projectId}/api-keys`, icon: KeyRound, label: t('nav.apiKeys', 'API keys') },
   ];
 
   // Admin tools - visible to project admins and server admins. Deployments
@@ -105,11 +105,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   // badges here or anywhere in the navigation: what needs somebody is in
   // To do in the top bar (components/layout/TodoMenu.tsx).
   const adminTools = [
-    { to: `/projects/${projectId}/settings`, icon: Settings, label: 'Settings' },
-    { to: `/projects/${projectId}/users`, icon: Users, label: 'Users', requiresAdmin: true },
-    { to: `/projects/${projectId}/manage-images`, icon: ListChecks, label: 'Curation' },
-    { to: `/projects/${projectId}/deployments`, icon: CardSim, label: 'Deployments' },
-    { to: `/projects/${projectId}/bulk-upload`, icon: Upload, label: 'Bulk upload' },
+    { to: `/projects/${projectId}/settings`, icon: Settings, label: t('nav.settings', 'Settings') },
+    { to: `/projects/${projectId}/users`, icon: Users, label: t('nav.users', 'Users'), requiresAdmin: true },
+    { to: `/projects/${projectId}/manage-images`, icon: ListChecks, label: t('nav.curation', 'Curation') },
+    { to: `/projects/${projectId}/deployments`, icon: CardSim, label: t('nav.deployments', 'Deployments') },
+    { to: `/projects/${projectId}/bulk-upload`, icon: Upload, label: t('nav.bulkUpload', 'Bulk upload') },
   ];
 
   return (
@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="h-3 w-3" />
-                Back to projects
+                {t('nav.backToProjects', 'Back to projects')}
               </NavLink>
             </div>
           </div>
@@ -171,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
           {navItems.map((item) => (
             <React.Fragment key={item.to}>
-              {SECTION_STARTS.has(item.label) && (
+              {item.startsSection && (
                 <div className="my-2 border-t border-border" aria-hidden="true" />
               )}
               <NavLink
@@ -202,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             >
               <div className="flex items-center space-x-3">
                 <Lightbulb className="h-5 w-5" />
-                <span>Insights</span>
+                <span>{t('nav.insights', 'Insights')}</span>
               </div>
               {insightsOpen ? (
                 <ChevronDown className="h-4 w-4" />
@@ -244,7 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               >
                 <div className="flex items-center space-x-3">
                   <Plug className="h-5 w-5" />
-                  <span>Integrations</span>
+                  <span>{t('nav.integrations', 'Integrations')}</span>
                 </div>
                 {integrationsOpen ? (
                   <ChevronDown className="h-4 w-4" />
@@ -287,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               >
                 <div className="flex items-center space-x-3">
                   <ShieldAlert className="h-5 w-5" />
-                  <span>Admin tools</span>
+                  <span>{t('nav.adminTools', 'Admin tools')}</span>
                 </div>
                 {adminToolsOpen ? (
                   <ChevronDown className="h-4 w-4" />

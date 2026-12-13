@@ -2035,8 +2035,9 @@ plain http and the link would not open (issue #83).
 ## Translations
 
 The web app, the emails and the Telegram messages follow the language of the
-user, `users.language`, chosen on the Account page. So far the Sites page and
-the detection alert are converted, the rest follows.
+user, `users.language`, chosen on the Account page. So far the Sites
+page, the shared components and the detection alert are converted, the rest
+follows.
 
 **The rules, the same on both sides**
 
@@ -2084,6 +2085,8 @@ t('sites.bulk.updated', { count: n,
 - **A plural** has `count` and one default per form. `{{count}}` prints the
   bare number. For "1,234" pass the written number as a second value, as
   `noSiteSentence` does.
+- **A shared component gets whole texts**, never a word such as `noun="site"`
+  to put in a sentence of its own.
 - **Text outside a component** (a column list, an option list) imports `t`
   from `i18next`. This works because `main.tsx` loads the language before it
   imports the app. Do not import `App` or a page from `main.tsx`.
@@ -2093,6 +2096,11 @@ t('sites.bulk.updated', { count: n,
 - `npm run lint` reports text that is not in `t()`, for the files listed in
   `eslint.config.js`. Add a folder to that list when you convert it. A string
   counts as text when it has more than one word or starts with a capital.
+
+To find forgotten texts and texts that do not fit, run
+`localStorage.setItem('fake-language', '1')` in the console of `npm run dev`
+and reload. Every text that goes through `t()` then shows in brackets and 40%
+longer. For all pages at once: `SWEEP_FAKE_LANGUAGE=1 npm run sweep`.
 
 Only the chosen language is loaded, as one file, and English loads none.
 Changing the language saves it on the account and reloads the page. The

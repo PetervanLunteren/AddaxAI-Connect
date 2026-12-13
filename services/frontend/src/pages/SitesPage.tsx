@@ -89,7 +89,7 @@ import {
 } from '../components/BulkEditDialogs';
 import { siteColumnPrefs, type SiteColumnId } from '../components/sites/columnDefs';
 import { SITE_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
-import { errorDetail } from '../lib/utils';
+import { apiErrorMessage } from '../api/client';
 import { formatDate } from '../utils/datetime';
 import { formatNumber } from '../utils/numbers';
 
@@ -412,7 +412,7 @@ export const SitesPage: React.FC = () => {
     }));
   };
   const onBulkError = (err: unknown) => {
-    toast.error(t('sites.bulk.failed', 'Bulk update failed, {{reason}}', { reason: errorDetail(err) }));
+    toast.error(t('sites.bulk.failed', 'Bulk update failed, {{reason}}', { reason: apiErrorMessage(err) }));
   };
 
   const bulkAddTagsMutation = useMutation({
@@ -457,7 +457,7 @@ export const SitesPage: React.FC = () => {
       }));
     },
     onError: (err: unknown) => toast.error(
-      t('sites.tag.renameFailed', 'Rename failed, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.tag.renameFailed', 'Rename failed, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
   const deleteTagMutation = useMutation({
@@ -473,7 +473,7 @@ export const SitesPage: React.FC = () => {
       }));
     },
     onError: (err: unknown) => toast.error(
-      t('sites.tag.deleteFailed', 'Delete failed, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.tag.deleteFailed', 'Delete failed, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 
@@ -493,7 +493,9 @@ export const SitesPage: React.FC = () => {
               renameTagMutation.mutate({ oldTag, newTag }),
             onDeleteTag: setDeleteTagTarget,
             counts: tagCounts,
-            noun: 'site',
+            countText: (count: number) =>
+              t('sites.tag.count', { count, defaultValue_one: 'on {{count}} site', defaultValue_other: 'on {{count}} sites' }),
+            alreadyOnRow: t('sites.tag.alreadyOn', 'Already on this site'),
             lastChange: lastTagChange,
           }
         : undefined,
@@ -511,7 +513,7 @@ export const SitesPage: React.FC = () => {
       toast.success(t('sites.merge.done', 'Sites merged'));
     },
     onError: (err) => toast.error(
-      t('sites.merge.failed', 'Could not merge sites, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.merge.failed', 'Could not merge sites, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 
@@ -524,7 +526,7 @@ export const SitesPage: React.FC = () => {
       toast.success(t('sites.delete.done', 'Site deleted'));
     },
     onError: (err) => toast.error(
-      t('sites.delete.failed', 'Could not delete site, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.delete.failed', 'Could not delete site, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 
@@ -726,9 +728,10 @@ export const SitesPage: React.FC = () => {
       {/* Selection belongs to the table; the map tab is only for looking. */}
       {canEdit && viewMode === 'table' && selectedSiteIds.size > 0 && sites && sites.length > 0 && (
         <BulkActionBar
-          selected={selectedSiteIds.size}
-          total={sites.length}
-          noun="sites"
+          summary={t('sites.bulk.selected', '{{selected}} of {{total}} sites selected', {
+            selected: selectedSiteIds.size,
+            total: sites.length,
+          })}
           onClear={clearSiteSelection}
         >
           <Button variant="outline" size="sm" onClick={() => setShowBulkAddTags(true)}>
@@ -883,8 +886,12 @@ export const SitesPage: React.FC = () => {
       <BulkAddTagsDialog
         open={showBulkAddTags}
         onClose={() => setShowBulkAddTags(false)}
-        count={selectedSiteIds.size}
-        noun="site"
+        title={t('sites.bulk.addTagsTitle', {
+          count: selectedSiteIds.size,
+          defaultValue_one: 'Add tags to {{count}} site',
+          defaultValue_other: 'Add tags to {{count}} sites',
+        })}
+        description={t('sites.bulk.addTagsHelp', 'Tags are appended to each selected site. Existing tags are kept and duplicates collapse.')}
         isPending={bulkAddTagsMutation.isPending}
         suggestions={tagSuggestions ?? []}
         onConfirm={(tags) => bulkAddTagsMutation.mutate(tags)}
@@ -893,8 +900,12 @@ export const SitesPage: React.FC = () => {
       <BulkRemoveTagsDialog
         open={showBulkRemoveTags}
         onClose={() => setShowBulkRemoveTags(false)}
-        count={selectedSiteIds.size}
-        noun="site"
+        title={t('sites.bulk.removeTagsTitle', {
+          count: selectedSiteIds.size,
+          defaultValue_one: 'Remove tags from {{count}} site',
+          defaultValue_other: 'Remove tags from {{count}} sites',
+        })}
+        description={t('sites.bulk.removeTagsHelp', 'Each tag listed here is taken off every selected site. Tags that are not present on a site are skipped.')}
         isPending={bulkRemoveTagsMutation.isPending}
         suggestions={Array.from(
           new Set(
@@ -909,8 +920,12 @@ export const SitesPage: React.FC = () => {
       <BulkSetHabitatDialog
         open={showBulkSetHabitat}
         onClose={() => setShowBulkSetHabitat(false)}
-        count={selectedSiteIds.size}
-        noun="site"
+        title={t('sites.bulk.setHabitatTitle', {
+          count: selectedSiteIds.size,
+          defaultValue_one: 'Set habitat on {{count}} site',
+          defaultValue_other: 'Set habitat on {{count}} sites',
+        })}
+        description={t('sites.bulk.setHabitatHelp', 'This replaces the habitat type on every selected site. Leave it empty to clear it.')}
         isPending={bulkSetHabitatMutation.isPending}
         onConfirm={(habitat) => bulkSetHabitatMutation.mutate(habitat)}
       />
@@ -926,8 +941,12 @@ export const SitesPage: React.FC = () => {
       <BulkSetNotesDialog
         open={showBulkSetNotes}
         onClose={() => setShowBulkSetNotes(false)}
-        count={selectedSiteIds.size}
-        noun="site"
+        title={t('sites.bulk.setNotesTitle', {
+          count: selectedSiteIds.size,
+          defaultValue_one: 'Set notes on {{count}} site',
+          defaultValue_other: 'Set notes on {{count}} sites',
+        })}
+        description={t('sites.bulk.setNotesHelp', 'This replaces the notes field on every selected site with the text below. Leave it empty to clear notes.')}
         isPending={bulkSetNotesMutation.isPending}
         placeholder={t('sites.bulk.notesPlaceholder', 'e.g. Clearing next to the river')}
         onConfirm={(notes) => bulkSetNotesMutation.mutate(notes)}
@@ -938,7 +957,7 @@ export const SitesPage: React.FC = () => {
       <MapSelectDialog
         open={showMapSelect}
         onClose={() => setShowMapSelect(false)}
-        noun="site"
+        rows="site"
         items={sortedSites.map((site) => ({
           id: site.id,
           label: site.name,

@@ -3,6 +3,7 @@
  * plain Select in ui/Select.tsx: same height, border, focus ring, text size
  * and the same lucide chevron. The timezone and label pickers use it.
  */
+import { t } from 'i18next';
 import { ChevronDown } from 'lucide-react';
 import { components, type DropdownIndicatorProps, type GroupBase, type StylesConfig } from 'react-select';
 
@@ -64,7 +65,11 @@ const indicator = (iconClass: string) =>
   };
 
 /** The chevron of ui/Select and no separator line before it. */
-export const searchSelectComponents = { DropdownIndicator: indicator('h-4 w-4'), IndicatorSeparator: null };
+export const searchSelectComponents = { DropdownIndicator: indicator('h-4 w-4'), IndicatorSeparator: null }; // eslint-disable-line i18next/no-literal-string
 
 /** The same for the compact 28 px selects, like Select size="sm". */
-export const compactSearchSelectComponents = { DropdownIndicator: indicator('h-3 w-3'), IndicatorSeparator: null };
+export const compactSearchSelectComponents = { DropdownIndicator: indicator('h-3 w-3'), IndicatorSeparator: null }; // eslint-disable-line i18next/no-literal-string
+
+/** react-select's own texts. Give both to every react-select. */
+export const selectNoOptions = () => t('select.noOptions', 'No options');
+export const selectLoading = () => t('common.loadingDots', 'Loading...');

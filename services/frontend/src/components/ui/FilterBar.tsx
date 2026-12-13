@@ -15,6 +15,8 @@
  * Mirrors AddaxAI WebUI's filter-bar pattern.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from 'i18next';
+import { parseISO } from 'date-fns';
 import { Filter, SlidersHorizontal, X } from 'lucide-react';
 
 import { Button } from './Button';
@@ -23,6 +25,7 @@ import { MultiSelect, type Option } from './MultiSelect';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 import { Slider } from './Slider';
 import { Select } from './Select';
+import { formatDate } from '../../utils/datetime';
 
 export type { Option };
 
@@ -245,7 +248,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 type="button"
                 onClick={chip.onRemove}
                 className="ml-0.5 rounded-full hover:bg-black/10 p-0.5"
-                aria-label={`Remove filter ${chip.label}`}
+                aria-label={t('filters.remove', 'Remove filter {{name}}', { name: chip.label })}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -256,7 +259,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             onClick={onClearAll}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            Clear all
+            {t('common.clearAll', 'Clear all')}
           </button>
         </div>
       )}
@@ -297,7 +300,7 @@ const FieldControl: React.FC<{
               opts.length === 0 ? undefined : opts.map((o) => String(o.value)),
           })
         }
-        placeholder={field.placeholder ?? 'Any'}
+        placeholder={field.placeholder ?? t('filters.any', 'Any')}
         isLoading={field.isLoading}
       />
     );
@@ -307,7 +310,7 @@ const FieldControl: React.FC<{
       <NativeSelect
         value={asString(values[field.key])}
         onChange={(v) => onChange({ [field.key]: v === '' ? undefined : v })}
-        placeholder={field.placeholder ?? 'All'}
+        placeholder={field.placeholder ?? t('filters.all', 'All')}
         options={field.options}
       />
     );
@@ -412,16 +415,16 @@ const HourRangeControl: React.FC<{
       <NativeSelect
         value={asString(values[field.fromKey])}
         onChange={(v) => onChange({ [field.fromKey]: v === '' ? undefined : v })}
-        placeholder="Any"
+        placeholder={t('filters.anyHour', 'Any')}
         options={HOUR_OPTIONS}
       />
     </div>
-    <span className="text-xs text-muted-foreground shrink-0">to</span>
+    <span className="text-xs text-muted-foreground shrink-0">{t('filters.hourTo', 'to')}</span>
     <div className="flex-1">
       <NativeSelect
         value={asString(values[field.toKey])}
         onChange={(v) => onChange({ [field.toKey]: v === '' ? undefined : v })}
-        placeholder="Any"
+        placeholder={t('filters.anyHour', 'Any')}
         options={HOUR_OPTIONS}
       />
     </div>
@@ -501,7 +504,7 @@ const MorePopover: React.FC<{
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-10 gap-2">
           <Filter className="h-4 w-4" />
-          More
+          {t('filters.more', 'More')}
           {activeCount > 0 && (
             <span className="px-1.5 py-0.5 text-xs bg-primary text-primary-foreground rounded-full">
               {activeCount}
@@ -534,7 +537,7 @@ const DisplayPopover: React.FC<{
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-10 gap-2">
           <SlidersHorizontal className="h-4 w-4" />
-          Display
+          {t('filters.display', 'Display')}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-72 space-y-3" align="end">
@@ -591,9 +594,9 @@ function buildChips(
       } else {
         const summary = field.summary
           ? field.summary(selected.length)
-          : `${selected.length} ${field.label.toLowerCase()}`;
+          : `${field.label} (${selected.length})`;
         chips.push({
-          key: `${field.key}:summary`,
+          key: `${field.key}:summary`, // eslint-disable-line i18next/no-literal-string
           label: summary,
           onRemove: () => onChange({ [field.key]: undefined }),
         });
@@ -613,14 +616,14 @@ function buildChips(
       if (from) {
         chips.push({
           key: `${field.fromKey}:${from}`,
-          label: `From ${from}`,
+          label: t('dateRange.from', 'From {{date}}', { date: formatDate(parseISO(from)) }),
           onRemove: () => onChange({ [field.fromKey]: undefined }),
         });
       }
       if (to) {
         chips.push({
           key: `${field.toKey}:${to}`,
-          label: `To ${to}`,
+          label: t('dateRange.to', 'To {{date}}', { date: formatDate(parseISO(to)) }),
           onRemove: () => onChange({ [field.toKey]: undefined }),
         });
       }
@@ -632,8 +635,8 @@ function buildChips(
         from && to
           ? `${formatHour(Number(from))} - ${formatHour(Number(to))}`
           : from
-            ? `From ${formatHour(Number(from))}`
-            : `Until ${formatHour(Number(to))}`;
+            ? t('filters.fromHour', 'From {{time}}', { time: formatHour(Number(from)) })
+            : t('filters.untilHour', 'Until {{time}}', { time: formatHour(Number(to)) });
       chips.push({
         key: `${field.fromKey}:${field.toKey}`,
         label,

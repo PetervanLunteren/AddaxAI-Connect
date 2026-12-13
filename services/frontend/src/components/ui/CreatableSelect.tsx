@@ -4,9 +4,10 @@
  * Styled to match the application theme
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import CreatableSelect from 'react-select/creatable';
 import type { StylesConfig, SingleValue } from 'react-select';
-import { compactSearchSelectComponents } from './searchSelectTheme';
+import { compactSearchSelectComponents, selectLoading, selectNoOptions } from './searchSelectTheme';
 
 export interface Option {
   label: string;
@@ -27,17 +28,18 @@ export const CreatableSpeciesSelect: React.FC<CreatableSelectProps> = ({
   options,
   value,
   onChange,
-  placeholder = 'Select or type...',
+  placeholder,
   isLoading = false,
   className = '',
   isClearable = true,
 }) => {
+  const { t } = useTranslation();
   const handleChange = (newValue: SingleValue<Option>) => {
     onChange(newValue);
   };
 
   // Format the option label for newly created options
-  const formatCreateLabel = (inputValue: string) => `Add "${inputValue}"`;
+  const formatCreateLabel = (inputValue: string) => t('select.create', 'Add "{{value}}"', { value: inputValue });
 
   // Custom styles to match your theme
   const customStyles: StylesConfig<Option, false> = {
@@ -56,7 +58,7 @@ export const CreatableSpeciesSelect: React.FC<CreatableSelectProps> = ({
     valueContainer: (provided) => ({
       ...provided,
       height: '1.75rem',
-      padding: '0 6px',
+      padding: '0 6px', // eslint-disable-line i18next/no-literal-string
     }),
     indicatorsContainer: (provided) => ({
       ...provided,
@@ -117,7 +119,9 @@ export const CreatableSpeciesSelect: React.FC<CreatableSelectProps> = ({
       value={value}
       onChange={handleChange}
       onMenuOpen={() => { if (value) onChange(null); }}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('select.typePlaceholder', 'Select or type...')}
+      noOptionsMessage={selectNoOptions}
+      loadingMessage={selectLoading}
       isLoading={isLoading}
       styles={customStyles}
       components={compactSearchSelectComponents}

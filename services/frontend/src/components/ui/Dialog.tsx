@@ -1,6 +1,7 @@
 /**
  * Dialog component for modals
  */
+import { t } from 'i18next';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/utils';
@@ -59,12 +60,12 @@ export const DialogContent = React.forwardRef<
         className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
       >
         <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
+        <span className="sr-only">{t('common.close', 'Close')}</span>
       </button>
     )}
   </div>
 ));
-DialogContent.displayName = 'DialogContent';
+DialogContent.displayName = 'DialogContent'; // eslint-disable-line i18next/no-literal-string
 
 export const DialogHeader = React.forwardRef<
   HTMLDivElement,
@@ -76,7 +77,7 @@ export const DialogHeader = React.forwardRef<
     {...props}
   />
 ));
-DialogHeader.displayName = 'DialogHeader';
+DialogHeader.displayName = 'DialogHeader'; // eslint-disable-line i18next/no-literal-string
 
 export const DialogTitle = React.forwardRef<
   HTMLHeadingElement,
@@ -88,7 +89,7 @@ export const DialogTitle = React.forwardRef<
     {...props}
   />
 ));
-DialogTitle.displayName = 'DialogTitle';
+DialogTitle.displayName = 'DialogTitle'; // eslint-disable-line i18next/no-literal-string
 
 export const DialogDescription = React.forwardRef<
   HTMLParagraphElement,
@@ -100,7 +101,7 @@ export const DialogDescription = React.forwardRef<
     {...props}
   />
 ));
-DialogDescription.displayName = 'DialogDescription';
+DialogDescription.displayName = 'DialogDescription'; // eslint-disable-line i18next/no-literal-string
 
 export const DialogFooter = React.forwardRef<
   HTMLDivElement,
@@ -115,4 +116,4 @@ export const DialogFooter = React.forwardRef<
     {...props}
   />
 ));
-DialogFooter.displayName = 'DialogFooter';
+DialogFooter.displayName = 'DialogFooter'; // eslint-disable-line i18next/no-literal-string

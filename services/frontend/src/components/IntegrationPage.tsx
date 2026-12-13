@@ -34,7 +34,8 @@ import { detectionAlertRulesApi } from '../api/detectionAlertRules';
 import { cameraAlertRulesApi } from '../api/cameraAlertRules';
 import { theftWatchApi } from '../api/theftWatch';
 import { PROJECT_SHEET_COPY, sheetCopy, type ProjectChannel, type SheetKind } from '../utils/channels';
-import { connectionDetail, connectionPill, errorDetail } from '../utils/integrationStatus';
+import { apiErrorMessage } from '../api/client';
+import { connectionDetail, connectionPill } from '../utils/integrationStatus';
 
 /** The connection row props that differ per integration: the connect form
  *  and the copy of its modals. */
@@ -145,7 +146,7 @@ export const IntegrationPage: React.FC<Props> = ({
     },
     onError: (error: any) => {
       setConfirmRemove(false);
-      toast.error(`Could not disconnect. ${errorDetail(error)}`);
+      toast.error(`Could not disconnect. ${apiErrorMessage(error)}`);
     },
   });
 
@@ -215,7 +216,7 @@ export const IntegrationPage: React.FC<Props> = ({
                 try {
                   await testMutation.mutateAsync();
                 } catch (e) {
-                  throw new Error(errorDetail(e));
+                  throw new Error(apiErrorMessage(e));
                 }
               }}
               docsUrl={docsUrl}

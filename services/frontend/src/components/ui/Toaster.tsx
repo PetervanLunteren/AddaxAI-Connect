@@ -10,6 +10,7 @@
  *   2. From any component: const toast = useToast(); toast.success('Saved');
  *      Errors: toast.error('Save failed: ...').
  */
+import { t } from 'i18next';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { CheckCircle2, X, XCircle } from 'lucide-react';
 
@@ -89,7 +90,7 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: () => void }> = ({ toas
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss notification"
+        aria-label={t('common.dismissNotification', 'Dismiss notification')}
         className="text-muted-foreground hover:text-foreground p-0.5 -m-0.5"
       >
         <X className="h-4 w-4" />
@@ -103,7 +104,7 @@ export function useToast(): ToastContextValue {
   if (!ctx) {
     // Crash early so a forgotten <Toaster> wrapper does not silently swallow
     // notifications. CONVENTIONS rule #1.
-    throw new Error('useToast() used outside <Toaster>. Wrap the app in <Toaster> in App.tsx.');
+    throw new Error('useToast() used outside <Toaster>. Wrap the app in <Toaster> in App.tsx.'); // eslint-disable-line i18next/no-literal-string
   }
   return ctx;
 }

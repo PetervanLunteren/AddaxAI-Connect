@@ -44,7 +44,7 @@ import { useToast } from './ui/Toaster';
 import { ServiceSummaryRows } from './service/ServiceSummaryRows';
 import { TabStrip } from './ui/TabStrip';
 import { isAutoSiteName } from '../utils/site-names';
-import { errorDetail } from '../lib/utils';
+import { apiErrorMessage } from '../api/client';
 import { bulkUploadHref } from '../lib/panel-links';
 import { formatNumber } from '../utils/numbers';
 
@@ -225,7 +225,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
       toast.success(t('sites.panel.updated', 'Site updated'));
     },
     onError: (err) => toast.error(
-      t('sites.panel.updateFailed', 'Could not update site, {{reason}}', { reason: errorDetail(err) }),
+      t('sites.panel.updateFailed', 'Could not update site, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
 

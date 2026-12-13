@@ -6,20 +6,198 @@
       "title": "Language"
     }
   },
+  "bulk": {
+    "addTags": "Add tags",
+    "clearDate": "Clear date",
+    "clearHabitat": "Clear habitat",
+    "clearNotes": "Clear notes",
+    "clearSimExpiry": "Clear the SIM expiry date instead",
+    "habitatPlaceholder": "e.g. Deciduous forest",
+    "removeTagPlaceholder": "Tag to remove...",
+    "removeTags": "Remove tags",
+    "replaceNotes": "Replace notes",
+    "setDate": "Set date",
+    "setHabitat": "Set habitat"
+  },
+  "calendar": {
+    "next": "Go to the next month",
+    "previous": "Go to the previous month",
+    "selected": "{{date}}, selected",
+    "today": "Today, {{date}}"
+  },
+  "cameras": {
+    "bulk": {
+      "addTagsHelp": "Tags are appended to each selected camera. Existing tags are kept and duplicates collapse.",
+      "addTagsTitle_one": "Add tags to {{count}} camera",
+      "addTagsTitle_other": "Add tags to {{count}} cameras",
+      "removeTagsHelp": "Each tag listed here is taken off every selected camera. Tags that are not present on a camera are skipped.",
+      "removeTagsTitle_one": "Remove tags from {{count}} camera",
+      "removeTagsTitle_other": "Remove tags from {{count}} cameras",
+      "selected": "{{selected}} of {{total}} cameras selected",
+      "setNotesHelp": "This replaces the notes field on every selected camera with the text below. Leave it empty to clear notes.",
+      "setNotesTitle_one": "Set notes on {{count}} camera",
+      "setNotesTitle_other": "Set notes on {{count}} cameras",
+      "setSimExpiryHelp": "This overwrites any existing SIM expiry date on every selected camera.",
+      "setSimExpiryTitle_one": "Set SIM expiry on {{count}} camera",
+      "setSimExpiryTitle_other": "Set SIM expiry on {{count}} cameras"
+    }
+  },
+  "columns": {
+    "always": "always",
+    "alwaysShown": "Always shown",
+    "reset": "Reset to defaults"
+  },
   "common": {
+    "actionsFor": "Actions for {{name}}",
     "add": "Add",
     "cancel": "Cancel",
+    "clear": "Clear",
+    "clearAll": "Clear all",
+    "clearSelection": "Clear selection",
     "close": "Close",
+    "copy": "Copy to clipboard",
     "create": "Create",
     "delete": "Delete",
     "discard": "Discard",
+    "dismissNotification": "Dismiss notification",
     "latitude": "Latitude",
     "loading": "Loading",
+    "loadingDots": "Loading...",
     "longitude": "Longitude",
     "name": "Name",
+    "noResults": "No results",
     "saveChanges": "Save changes",
     "saving": "Saving...",
-    "search": "Search"
+    "search": "Search",
+    "searchDots": "Search...",
+    "selectAll": "Select all",
+    "tryAgain": "Try again",
+    "typeToConfirm": "Type <word/><copy/> to confirm"
+  },
+  "dateRange": {
+    "all": "All dates",
+    "autumn": "Autumn {{year}}",
+    "from": "From {{date}}",
+    "last3Months": "Last 3 months",
+    "lastMonth": "Last month",
+    "lastYear": "Last year",
+    "spring": "Spring {{year}}",
+    "summer": "Summer {{year}}",
+    "thisMonth": "This month",
+    "thisYear": "This year",
+    "to": "To {{date}}",
+    "winter": "Winter {{years}}"
+  },
+  "deleteImpact": {
+    "cameras_one": "{{count}} camera",
+    "cameras_other": "{{count}} cameras",
+    "checking": "Checking what these cameras hold",
+    "delete": "This will delete",
+    "deleteBlocked": "Could not check what these cameras hold, so deleting is blocked. {{reason}}",
+    "files": "the stored image files",
+    "history": "placements, health records and service history",
+    "images_one": "{{count}} image",
+    "images_other": "{{count}} images",
+    "imagesVerified_one": "{{count}} image, {{verified}} verified by hand",
+    "imagesVerified_other": "{{count}} images, {{verified}} verified by hand",
+    "keep": "This will keep",
+    "observations": "all detections, classifications and human observations",
+    "remove": "This will remove",
+    "retireBlocked": "Could not check what these cameras hold, so retiring is blocked. {{reason}}",
+    "retired": "the cameras from service, each current placement is closed at its last photo",
+    "rowVerified": ", {{verified}} verified",
+    "tasks_one": "{{count}} open service task",
+    "tasks_other": "{{count}} open service tasks"
+  },
+  "filters": {
+    "all": "All",
+    "any": "Any",
+    "anyHour": "Any",
+    "display": "Display",
+    "fromHour": "From {{time}}",
+    "hourTo": "to",
+    "more": "More",
+    "remove": "Remove filter {{name}}",
+    "untilHour": "Until {{time}}"
+  },
+  "layout": {
+    "missingProject": "This project does not exist, or you have no access to it.",
+    "pageFailed": "Could not load this page.",
+    "projectsFailed": "Could not load your projects."
+  },
+  "mapSelect": {
+    "cameras": {
+      "help": "Hold Shift and drag to draw a box around the cameras you want. Click a dot to add or remove it. A normal drag moves the map.",
+      "missing_one": "{{count}} camera without a location is not on the map. Its selection in the table stays as it was.",
+      "missing_other": "{{count}} cameras without a location are not on the map. Their selection in the table stays as it was.",
+      "noLocation": "None of these cameras has a location yet.",
+      "noMatch": "No cameras match the table's filters.",
+      "selected_one": "{{count}} camera selected",
+      "selected_other": "{{count}} cameras selected",
+      "title": "Select cameras on the map"
+    },
+    "confirm": "Use selection",
+    "open": "Select on map",
+    "sites": {
+      "help": "Hold Shift and drag to draw a box around the sites you want. Click a dot to add or remove it. A normal drag moves the map.",
+      "missing_one": "{{count}} site without a location is not on the map. Its selection in the table stays as it was.",
+      "missing_other": "{{count}} sites without a location are not on the map. Their selection in the table stays as it was.",
+      "noLocation": "None of these sites has a location yet.",
+      "noMatch": "No sites match the table's filters.",
+      "selected_one": "{{count}} site selected",
+      "selected_other": "{{count}} sites selected",
+      "title": "Select sites on the map"
+    }
+  },
+  "nav": {
+    "activityOverlap": "Activity overlap",
+    "adminTools": "Admin tools",
+    "apiKeys": "API keys",
+    "backToProjects": "Back to projects",
+    "bulkUpload": "Bulk upload",
+    "cameras": "Cameras",
+    "confusionMatrix": "Confusion matrix",
+    "curation": "Curation",
+    "dashboard": "Dashboard",
+    "deployments": "Deployments",
+    "documents": "Documents",
+    "exports": "Exports",
+    "groupSize": "Group size",
+    "images": "Images",
+    "insights": "Insights",
+    "integrations": "Integrations",
+    "liveFeed": "Live feed",
+    "map": "Map",
+    "naiveOccupancy": "Naive occupancy",
+    "notifications": "Notifications",
+    "openMenu": "Open menu",
+    "performance": "Performance",
+    "projects": "Projects",
+    "service": "Service",
+    "settings": "Settings",
+    "sites": "Sites",
+    "timeline": "Timeline",
+    "trend": "Trend",
+    "users": "Users"
+  },
+  "select": {
+    "clearAll": "Clear all",
+    "create": "Add \"{{value}}\"",
+    "noOptions": "No options",
+    "placeholder": "Select...",
+    "selected": "{{selected}} selected",
+    "selectedOf": "{{selected}} of {{total}} selected",
+    "typePlaceholder": "Select or type..."
+  },
+  "service": {
+    "bulk": {
+      "tasksSelected": "{{selected}} of {{total}} tasks selected",
+      "visitsSelected": "{{selected}} of {{total}} visits selected"
+    },
+    "plan": {
+      "camerasSelected_one": "{{count}} camera selected",
+      "camerasSelected_other": "{{count}} cameras selected"
+    }
   },
   "sites": {
     "add": {
@@ -34,12 +212,25 @@
     },
     "bulk": {
       "addTags": "Add tags",
+      "addTagsHelp": "Tags are appended to each selected site. Existing tags are kept and duplicates collapse.",
+      "addTagsTitle_one": "Add tags to {{count}} site",
+      "addTagsTitle_other": "Add tags to {{count}} sites",
       "failed": "Bulk update failed, {{reason}}",
       "notesPlaceholder": "e.g. Clearing next to the river",
       "planService": "Plan service",
       "removeTags": "Remove tags",
+      "removeTagsHelp": "Each tag listed here is taken off every selected site. Tags that are not present on a site are skipped.",
+      "removeTagsTitle_one": "Remove tags from {{count}} site",
+      "removeTagsTitle_other": "Remove tags from {{count}} sites",
+      "selected": "{{selected}} of {{total}} sites selected",
       "setHabitat": "Set habitat",
+      "setHabitatHelp": "This replaces the habitat type on every selected site. Leave it empty to clear it.",
+      "setHabitatTitle_one": "Set habitat on {{count}} site",
+      "setHabitatTitle_other": "Set habitat on {{count}} sites",
       "setNotes": "Set notes",
+      "setNotesHelp": "This replaces the notes field on every selected site with the text below. Leave it empty to clear notes.",
+      "setNotesTitle_one": "Set notes on {{count}} site",
+      "setNotesTitle_other": "Set notes on {{count}} sites",
       "updated_one": "Updated {{count}} site",
       "updated_other": "Updated {{count}} sites"
     },
@@ -166,6 +357,9 @@
       "visibleColumns": "Visible columns"
     },
     "tag": {
+      "alreadyOn": "Already on this site",
+      "count_one": "on {{count}} site",
+      "count_other": "on {{count}} sites",
       "deleteBody_one": "Removes \"{{tag}}\" from {{count}} site. The sites keep their other tags.",
       "deleteBody_other": "Removes \"{{tag}}\" from {{count}} sites. The sites keep their other tags.",
       "deleteConfirm": "Delete everywhere",
@@ -185,5 +379,29 @@
       "map": "Map",
       "table": "Table"
     }
+  },
+  "tagInput": {
+    "deleteTag": "Delete \"{{tag}}\" everywhere",
+    "placeholder": "Add tag...",
+    "renameEverywhere": "Rename everywhere",
+    "renameTag": "Rename \"{{tag}}\" everywhere"
+  },
+  "timezone": {
+    "fixed": "{{offset}} (fixed, no daylight saving)",
+    "fixedGroup": "Fixed offset",
+    "locationsGroup": "Locations",
+    "search": "Search timezone..."
+  },
+  "todo": {
+    "dismiss": "Dismiss",
+    "dismissAll": "Dismiss all",
+    "dismissHint": "Quiet for you until something new appears",
+    "empty": "Nothing needs attention",
+    "forYou": "For you",
+    "new": "{{new}} new",
+    "overdue": "{{overdue}} overdue",
+    "server": "Server",
+    "title": "Needs attention",
+    "titleNew": "Needs attention, {{new}} new"
   }
 }

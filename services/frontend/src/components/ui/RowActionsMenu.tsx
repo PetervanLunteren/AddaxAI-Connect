@@ -11,6 +11,7 @@
  * Built on the Popover, which renders outside the table. A menu inside the
  * table would be cut off by the table's scroll container on the last rows.
  */
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { MoreVertical } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -64,7 +65,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, rowLabe
           variant="ghost"
           size="sm"
           className="h-8 w-8 p-0"
-          aria-label={`Actions for ${rowLabel}`}
+          aria-label={t('common.actionsFor', 'Actions for {{name}}', { name: rowLabel })}
         >
           <MoreVertical className="h-4 w-4" />
         </Button>

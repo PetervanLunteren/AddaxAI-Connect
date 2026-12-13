@@ -16,7 +16,7 @@ export const Table = React.forwardRef<
     />
   </div>
 ));
-Table.displayName = 'Table';
+Table.displayName = 'Table'; // eslint-disable-line i18next/no-literal-string
 
 export const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
@@ -24,7 +24,7 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />
 ));
-TableHeader.displayName = 'TableHeader';
+TableHeader.displayName = 'TableHeader'; // eslint-disable-line i18next/no-literal-string
 
 export const TableBody = React.forwardRef<
   HTMLTableSectionElement,
@@ -36,7 +36,7 @@ export const TableBody = React.forwardRef<
     {...props}
   />
 ));
-TableBody.displayName = 'TableBody';
+TableBody.displayName = 'TableBody'; // eslint-disable-line i18next/no-literal-string
 
 export const TableRow = React.forwardRef<
   HTMLTableRowElement,
@@ -51,7 +51,7 @@ export const TableRow = React.forwardRef<
     {...props}
   />
 ));
-TableRow.displayName = 'TableRow';
+TableRow.displayName = 'TableRow'; // eslint-disable-line i18next/no-literal-string
 
 export const TableHead = React.forwardRef<
   HTMLTableCellElement,
@@ -66,7 +66,7 @@ export const TableHead = React.forwardRef<
     {...props}
   />
 ));
-TableHead.displayName = 'TableHead';
+TableHead.displayName = 'TableHead'; // eslint-disable-line i18next/no-literal-string
 
 export const TableCell = React.forwardRef<
   HTMLTableCellElement,
@@ -78,4 +78,4 @@ export const TableCell = React.forwardRef<
     {...props}
   />
 ));
-TableCell.displayName = 'TableCell';
+TableCell.displayName = 'TableCell'; // eslint-disable-line i18next/no-literal-string
