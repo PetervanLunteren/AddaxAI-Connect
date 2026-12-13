@@ -71,6 +71,11 @@ function renewTokenIfDue(): void {
     });
 }
 
+// The pages outside the login (App.tsx). They work without one, so an expired
+// login is dropped there without leaving the page. Sending the login page to
+// the login page made it return to itself after every login.
+const PUBLIC_PAGES = ['/login', '/register', '/verify-email', '/forgot-password', '/reset-password'];
+
 // Response interceptor - renew the login, handle errors and log failures
 apiClient.interceptors.response.use(
   (response) => {
@@ -95,6 +100,7 @@ apiClient.interceptors.response.use(
       // Token expired or invalid - clear and redirect to login
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
+      if (PUBLIC_PAGES.includes(window.location.pathname)) return Promise.reject(error);
       const currentPath = window.location.pathname + window.location.search;
       const loginUrl = currentPath && currentPath !== '/'
         ? `/login?from=${encodeURIComponent(currentPath)}`
