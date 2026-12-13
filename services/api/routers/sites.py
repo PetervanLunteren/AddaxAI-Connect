@@ -105,6 +105,9 @@ class CreateSiteRequest(BaseModel):
 
 
 class UpdateSiteRequest(BaseModel):
+    """Omitted fields keep the stored value. A habitat type or notes sent as
+    null are cleared, told apart via model_fields_set, same convention as the
+    detection rules."""
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     habitat_type: Optional[str] = Field(default=None, max_length=100)
     notes: Optional[str] = None
@@ -637,9 +640,9 @@ async def update_site(
     site = await _site_in_project(db, project_id, site_id)
     if body.name is not None:
         site.name = body.name.strip()
-    if body.habitat_type is not None:
+    if 'habitat_type' in body.model_fields_set:
         site.habitat_type = body.habitat_type or None
-    if body.notes is not None:
+    if 'notes' in body.model_fields_set:
         site.notes = body.notes or None
     if body.tags is not None:
         if error := tag_length_error(body.tags, site.tags):
