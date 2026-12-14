@@ -1,0 +1,3302 @@
+{
+  "about": {
+    "collaboration": {
+      "text": "ソフトウェアは<addax>Addax Data Science</addax>、カメラ機器は<smartparks>Smart Parks</smartparks>が担当しています。両社が共同で、AddaxAI Connectをホスティングサービスとして提供しています。",
+      "title": "共同運営"
+    },
+    "description": {
+      "text": "AddaxAI Connectは、野生動物の保全に取り組む人々が生物多様性を調査し、守るためのオープンソースのプラットフォームです。自動撮影カメラの写真をAIが自動で解析するため、保全チームは野生動物の個体群の動きを追い、保護区での脅威にすばやく対応できます。",
+      "title": "プロジェクトの説明"
+    },
+    "links": {
+      "connectRepo": "AddaxAI ConnectのGitHubリポジトリ",
+      "desktopRepo": "AddaxAIのGitHubリポジトリ",
+      "docs": "AddaxAI Connectのドキュメント",
+      "title": "リンク"
+    },
+    "models": {
+      "developer": "開発者",
+      "licence": "ライセンス",
+      "model": "モデル",
+      "owner": "所有者",
+      "text": "AddaxAI Connectは、自動撮影カメラの写真で学習した汎用の物体検出モデル<detector>MegaDetector v1000.0.0</detector>を使い、動物、人、車両の位置を特定します。検出された動物は、各プロジェクトが作成時に選んだ種判別モデルに渡されます。プロジェクトで選べるモデルと、その所有者、開発者は次のとおりです。",
+      "title": "AIモデル"
+    },
+    "subtitle": "システム情報とバージョン",
+    "title": "このアプリについて",
+    "version": "バージョン"
+  },
+  "account": {
+    "email": {
+      "description": "ログインに使うメールアドレスです。",
+      "title": "メールアドレス"
+    },
+    "language": {
+      "description": "アプリの表示と、届くメールやTelegramメッセージの言語です。翻訳はAIによるものなので、誤りが含まれることがあります。<guide>誤りを報告する方法</guide>。",
+      "saveFailed": "言語を変更できませんでした。{{reason}}",
+      "title": "言語"
+    },
+    "password": {
+      "description": "パスワードを変更すると、ほかのすべての端末からログアウトされます。",
+      "title": "パスワード"
+    },
+    "subtitle": "自分のログイン情報。すべてのプロジェクトで共通です",
+    "title": "アカウント",
+    "twoFactor": {
+      "description": "パスワードのあとに、スマートフォンの認証アプリに表示されるコードを入力します。",
+      "manage": "管理",
+      "off": "オフ",
+      "on": "オン",
+      "setUp": "設定"
+    }
+  },
+  "accountMenu": {
+    "about": "このアプリについて",
+    "account": "アカウント",
+    "documentation": "ドキュメント",
+    "fileManagement": "ファイル管理",
+    "label": "アカウントメニュー",
+    "logOut": "ログアウト",
+    "projects": "プロジェクト",
+    "serverAdmins": "サーバー管理者",
+    "serverApiKeys": "サーバーAPIキー",
+    "serverSettings": "サーバー設定",
+    "systemHealth": "システムの状態"
+  },
+  "activity": {
+    "caption": {
+      "axisClock": "時間軸は時計の時刻",
+      "axisSun": "時間軸は太陽時刻（Vazquez 2019の方法で補正）",
+      "sunBands": "昼夜の帯は{{date}}のもの",
+      "timezone": "タイムゾーン {{timezone}}"
+    },
+    "densityAxis": "活動の密度",
+    "diel": {
+      "cathemeral": "周日行性",
+      "crepuscular": "薄明薄暮性",
+      "diurnal": "昼行性",
+      "nocturnal": "夜行性"
+    },
+    "filter": {
+      "clock": "時計",
+      "optionalB": "2つ目の種（任意）",
+      "pickA": "種Aを選択",
+      "speciesA": "種A",
+      "speciesB": "種B",
+      "sun": "太陽",
+      "timeAxis": "時間軸"
+    },
+    "hourAxis": "時刻（サーバーの現地時間）",
+    "how": {
+      "diel": "各種は、Bennie et al. 2014に従って昼行性、夜行性、薄明薄暮性、周日行性に分類されます。密度の70%以上を占める時間帯があればその活動型、なければ周日行性とします。",
+      "smoothing": "曲線は、検出時刻を円周カーネルで平滑化したもので、近い時刻の検出が互いに影響します。Δには、小規模なブートストラップによる95%信頼区間が付きます。両方の種に50件以上の検出があればΔ₄、それ未満ならΔ₁を表示します。",
+      "sun": "太陽モードでは、各検出の時刻をその日の日の出と日の入りに合わせるため（Vazquez et al. 2019）、季節をまたぐ活動も共通の基準で比べられます。カメラの位置が設定されていない場合は、時計の時刻を使います。"
+    },
+    "overlap": "重複",
+    "page": {
+      "loading": "活動曲線と重複のブートストラップ信頼区間を計算中",
+      "pick": "上で種を選択すると、グラフが表示されます。",
+      "subtitle": "検出時刻の円周カーネル密度推定（フォン・ミーゼス分布で平滑化）。Δは0（重複なし）から1（完全に一致）までの値です。",
+      "subtitleEmpty": "種を選択して日周活動パターンを比較",
+      "title": "日周活動の重複"
+    },
+    "result": {
+      "interval_other": "95%信頼区間 [{{low}}, {{high}}]、ブートストラップ{{count}}回、最小n = {{n}}",
+      "overlap": "重複度 Δ {{estimator}} = {{value}}",
+      "species_other": "n = {{shown}}件の検出、{{diel}}"
+    },
+    "sample": {
+      "small": "標本が小さいためΔ₁を使用",
+      "tooFew": "検出が少なすぎるため、解釈には注意が必要",
+      "unreliable": "n=75未満ではΔ₄の信頼性が低い可能性があります"
+    },
+    "what": {
+      "curves": "各曲線は、ある種が24時間のうちいつ活動しているかを、検出時刻から滑らかに描いたものです。2つの種を表示すると、曲線の間の塗りつぶし部分が重複係数Δになります。Δは0（同じ時間に活動することがない）から1（パターンが同じ）までの値です。"
+    }
+  },
+  "apiKeys": {
+    "create": {
+      "button": "キーを作成",
+      "expiresAfter": "有効期間",
+      "expiryHint": "期限が切れたキーは使えなくなります。2週間前から「要対応」に警告が表示されます。",
+      "failed": "キーを作成できませんでした。{{reason}}",
+      "namePlaceholder": "キーを渡すプラットフォーム",
+      "project": "ほかのプラットフォームが、このキーでこのプロジェクトにアクセスします。",
+      "server": "ほかのプラットフォームが、このキーでこのサーバーにアクセスします。",
+      "serverWarning": "サーバーキーは、このサーバーのすべてのプロジェクトで使えます。あとから追加されるプロジェクトも含みます。",
+      "title": "APIキーの作成"
+    },
+    "created": {
+      "copy": "このキーを今コピーして、ほかのプラットフォームに登録してください。キーは二度と表示されません。",
+      "docs": "APIの使い方",
+      "done": "完了",
+      "title": "<name/>のキーをコピー",
+      "usage": "ほかのプラットフォームは、リクエストのたびにこのキーを送信します。"
+    },
+    "expiry": {
+      "days_other": "{{count}}日",
+      "never": "なし",
+      "none": "無期限",
+      "year": "1年"
+    },
+    "page": {
+      "description": "ほかのプラットフォームがこのプロジェクトで使えるキーです。権限と期限はキーごとに設定します。",
+      "title": "APIキー"
+    },
+    "permission": {
+      "addCameras": "カメラの追加",
+      "addCamerasDetail": "新しいカメラを登録します。このキーでカメラを変更、削除することはできません。",
+      "readCameras": "カメラの詳細の読み取り",
+      "readCamerasDetail": "カメラの状態、電池残量、SDカード、SIMの有効期限、タグ、カスタム項目を読み取ります。",
+      "readLocations": "カメラの位置の読み取り",
+      "readLocationsDetail": "各カメラの設置場所も、調査地点の名前と座標付きで読み取ります。"
+    },
+    "revoke": {
+      "body": "このキーを使っているものはすべてすぐに止まり、キーはこの一覧から消えます。この操作は元に戻せません。",
+      "button": "無効化",
+      "done": "{{name}}を無効にしました",
+      "failed": "キーを無効にできませんでした。{{reason}}",
+      "keep": "残す",
+      "title": "{{name}}を無効にしますか？"
+    },
+    "server": {
+      "description": "これらのキーは、このサーバーのすべてのプロジェクトで使えます。1つのプロジェクト用のキーは、そのプロジェクトの「連携」で作成します。",
+      "title": "サーバーAPIキー"
+    },
+    "status": {
+      "active": "有効",
+      "expired": "期限切れ",
+      "expiring": "まもなく期限切れ"
+    },
+    "table": {
+      "actions": "操作",
+      "created": "作成日",
+      "createdBy": "作成者",
+      "empty": "APIキーはまだありません。",
+      "expires": "有効期限",
+      "lastUsed": "最終使用",
+      "permissions": "権限",
+      "serverKey": "サーバー管理者が管理",
+      "status": "状態"
+    }
+  },
+  "bulk": {
+    "addTags": "タグを追加",
+    "clearDate": "日付を消去",
+    "clearHabitat": "生息環境を消去",
+    "clearNotes": "メモを消去",
+    "clearSimExpiry": "代わりにSIMの有効期限を消去",
+    "habitatPlaceholder": "例 落葉樹林",
+    "removeTagPlaceholder": "外すタグ...",
+    "removeTags": "タグを外す",
+    "replaceNotes": "メモを置き換え",
+    "setDate": "日付を設定",
+    "setHabitat": "生息環境を設定"
+  },
+  "bulkUpload": {
+    "blocked": {
+      "continue": "続行",
+      "text": "{{folder}}を開始できませんでした。{{reason}} 「続行」をクリックするまで、後続のアップロードは待機します。"
+    },
+    "column": {
+      "firstPhoto": "最初の写真",
+      "id": "ID",
+      "lastPhoto": "最後の写真",
+      "photos": "写真",
+      "site": "調査地点",
+      "status": "状態",
+      "uploaded": "アップロード日時"
+    },
+    "deletePhotos": {
+      "body": "このアップロードで追加された写真を、検出結果と保存ファイルとともに完全に削除します。アップロードは一覧に残ります。",
+      "done_other": "写真{{shown}}枚を削除しました",
+      "failed": "削除できませんでした。{{reason}}",
+      "title": "取り込んだ写真を削除しますか？"
+    },
+    "filesFailed_other": "{{written}}件のファイルをアップロードできませんでした。接続を確認して、アップロードを再開してください。",
+    "filter": {
+      "photoDates": "写真の撮影日",
+      "site": "調査地点",
+      "status": "状態"
+    },
+    "finished": {
+      "done": "アップロード{{number}}が完了しました",
+      "failed": "アップロード{{number}}が失敗しました",
+      "title": "一括アップロードの終了"
+    },
+    "modal": {
+      "captionPick": "1回のアップロードにつき、カメラ1台、調査地点1地点です。写真は最大{{max}}枚です。",
+      "captionReview": "内容を確認して、アップロードを開始してください。",
+      "captionScan": "すべての写真から、日付とカメラの情報を読み取っています。",
+      "queued": "アップロードの待ち行列に追加しました",
+      "started": "{{folder}}の処理を開始しました",
+      "titlePick": "新しい一括アップロード",
+      "titleReview": "アップロードの確認",
+      "titleScan": "フォルダーを読み取り中",
+      "wrongFolder": "このフォルダーは、再開するアップロードと一致しません。元のフォルダーを選択するか、キャンセルして新しいアップロードを開始してください。"
+    },
+    "page": {
+      "caption": "SDカードの写真をアップロードし、解析の進み具合を確認",
+      "title": "一括アップロード",
+      "upload": "一括アップロード"
+    },
+    "panel": {
+      "actions": "操作",
+      "by": "実行者",
+      "camera": "カメラ",
+      "chosenSite": "アップロード時に選択",
+      "clockCorrection": "時計の補正",
+      "curation": "確認ページで見る",
+      "deletePhotos": "写真を削除",
+      "folder": "フォルダー",
+      "log": "ログ",
+      "logFailed": "ログをダウンロードできませんでした。{{reason}}",
+      "pausedHint": "再開すると、フォルダーの残りを送信します。",
+      "progress": "進捗",
+      "remove": "削除",
+      "result": "結果",
+      "resume": "再開",
+      "stop": "停止",
+      "title": "アップロード{{number}}"
+    },
+    "pick": {
+      "cancelResume": "再開をやめる",
+      "drop": "SDカードのフォルダーをここにドロップするか、クリックして選択してください。",
+      "dropOriginal": "元のSDカードのフォルダーをここにドロップするか、クリックして選択してください。",
+      "noPhotos": "フォルダーにJPEG写真が見つかりません",
+      "reading": "フォルダーを読み取り中",
+      "resuming": "アップロード{{number}}を再開します。フォルダー<folder/>をもう一度選択してください。",
+      "tooLarge": "{{name}}は、1ファイルの上限{{max}} MBを超えています",
+      "tooMany": "フォルダーに写真が{{shown}}枚あります。上限は{{max}}枚です。小さく分けてください。",
+      "unfinished_other": "未完了のアップロード",
+      "unfinishedCamera_other": "<folder/><muted>、写真{{shown}}枚、<camera/></muted>",
+      "unfinishedFolder_other": "<folder/><muted>、写真{{shown}}枚</muted>"
+    },
+    "result": {
+      "alreadyInProject": "プロジェクトに登録済み",
+      "analysed": "解析済み",
+      "analysedInProject": "プロジェクト内の解析済み写真",
+      "newPhotos": "新しい写真",
+      "noDate": "日付がないためスキップ",
+      "noLocation": "位置情報がないためスキップ",
+      "notJpeg": "JPEG写真でないためスキップ",
+      "otherReason": "その他の理由でスキップ",
+      "skipped": "スキップ",
+      "tooLarge": "サイズが大きすぎるためスキップ",
+      "unknownCamera": "不明なカメラのためスキップ",
+      "unreadable": "読み取れないためスキップ"
+    },
+    "review": {
+      "alreadyInProject_other": "<bold>{{shown}}</bold>枚はプロジェクトに登録済み",
+      "back": "戻る",
+      "cameraAdded": "このカメラはこのプロジェクトに追加されます。",
+      "cameraCaption": "任意です。通信機能を使っていないカメラのみ表示されます。",
+      "cameraCheckFailed": "写真を撮影したカメラを確認できませんでした。",
+      "changeCorrection": "補正を変更",
+      "checkingCamera": "写真を撮影したカメラを確認中",
+      "dateRange": "撮影期間 {{range}}。",
+      "dateRangeCorrected": "撮影期間 {{range}}（{{offset}}補正済み）。",
+      "detectedCamera": "カメラID <camera/>を検出しました。",
+      "duplicateCheckFailed": "プロジェクトに登録済みの写真があるか確認できませんでした。",
+      "followsCamera": "これらの写真は、元のページの調査地点ではなく、このカメラの設置に従います。",
+      "inFolder_other": "フォルダー内の写真<bold>{{shown}}</bold>枚",
+      "inFolders_other": "{{folders}}個のフォルダー内の写真<bold>{{shown}}</bold>枚",
+      "keepOpen": "<bold>アップロード中はこのタブを開いたままにしてください。</bold>解析が始まったら、閉じてもかまいません。",
+      "multipleCameras": "<bold>このフォルダーには複数のカメラの写真が入っています。</bold>一括アップロードで扱えるのは、1つのフォルダーにつき1台のカメラです。写真をカメラごとに分けて、別々にアップロードしてください。",
+      "noDates": "<bold>どの写真にも日付がないため、アップロードできるものがありません。</bold>日付は、カメラが各写真に書き込むものです。チャットアプリ、クラウドサービス、写真編集ソフトを通すと消えることがあるので、SDカードからフォルダーを直接コピーしてください。それでも解決しない場合は、写真を数枚添えて<issues>GitHubでissueを作成</issues>してください。",
+      "noLocation_other": "写真{{shown}}枚には位置情報がありません。その日にカメラが設置されている調査地点が割り当てられます。調査地点がない場合は、あとからカメラに設定してください。",
+      "nothingToUpload": "このフォルダーにはアップロードできる写真がありません",
+      "pickSite": "アップロードの前に調査地点を選択してください",
+      "ready_other": "<bold>{{shown}}</bold>枚を処理できます",
+      "siteCaption": "写真を撮影した場所です。1回のアップロードに含める写真は、すべて同じ調査地点、同じカメラのものにしてください。",
+      "thumbnails": "正しいフォルダーを選んだか、簡単に確認できます。",
+      "undated_other": "写真{{shown}}枚には日付がないため、アップロードされません。",
+      "unreadable_other": "<bold>写真{{shown}}枚は開けないため、アップロードされません。</bold>フォルダーをこのコンピューターにコピーし、そのコピーを選択してください。OneDrive、iCloud、Googleドライブのオンラインにしかないファイルや、ネットワークドライブ上のファイルは、ブラウザーでは読み取れません。",
+      "upload_other": "写真{{shown}}枚をアップロード",
+      "wrongDates": "日付が違いますか？カメラの時計を補正"
+    },
+    "scan": {
+      "progress": "EXIFを読み取り中、{{total}}枚中{{done}}枚完了。",
+      "starting": "開始中..."
+    },
+    "site": {
+      "deleted": "削除された調査地点"
+    },
+    "startFailed": "処理を開始できませんでした。{{reason}}",
+    "status": {
+      "active": "進行中",
+      "ahead_other": "前に{{count}}件のアップロードがあります",
+      "analysing": "解析中 {{percent}}%",
+      "done": "完了",
+      "failed": "失敗",
+      "filesFailed_other": "{{shown}}件失敗",
+      "notStarted": "開始できませんでした",
+      "paused": "一時停止中",
+      "stopped": "停止済み",
+      "uploading": "アップロード中 {{percent}}%",
+      "waitingAnalysis": "解析待ち",
+      "waitingUpload": "アップロード待ち"
+    },
+    "stop": {
+      "alsoDelete_other": "すでに取り込んだ写真{{shown}}枚も削除",
+      "body": "解析済みの写真はプロジェクトに残ります。残りの写真はスキップされます。",
+      "done": "アップロードを停止しました",
+      "failed": "停止できませんでした。{{reason}}",
+      "title": "このアップロードを停止しますか？"
+    },
+    "table": {
+      "empty": "アップロードはまだありません。",
+      "loading": "アップロードを読み込み中...",
+      "noMatch": "条件に一致するアップロードがありません。",
+      "shownOfTotal": "アップロード{{total}}件中{{shown}}件"
+    },
+    "timeLeft": {
+      "fewHours": "残り2〜3時間",
+      "fewMinutes": "残り数分",
+      "halfHour": "残り約30分",
+      "hour": "残り約1時間",
+      "severalHours": "残り4時間以上",
+      "tenMinutes": "残り約10分",
+      "twentyMinutes": "残り約20分",
+      "underMinute": "残り1分未満"
+    }
+  },
+  "calendar": {
+    "next": "次の月へ",
+    "previous": "前の月へ",
+    "selected": "{{date}}、選択中",
+    "today": "今日、{{date}}"
+  },
+  "camera": {
+    "deployments": {
+      "empty": "カメラ{{name}}の設置はまだありません。",
+      "loading": "設置を読み込み中",
+      "openInCuration": "確認ページで開く",
+      "setSite": "調査地点を設定",
+      "showInImages": "写真ページで表示",
+      "unplaced_other": "{{from}}から{{to}}までに撮影された写真{{count}}枚には、まだ調査地点がありません。"
+    },
+    "field": {
+      "add": "項目を追加",
+      "label": "カメラ",
+      "new": "新しいカメラ",
+      "remarks": "備考",
+      "simExpiryDate": "SIMの有効期限"
+    },
+    "history": {
+      "custom": "期間を指定",
+      "days_other": "{{count}}日間",
+      "empty": "この期間の状態データはありません",
+      "failed": "状態の履歴を読み込めませんでした",
+      "imagesSent": "送信した写真",
+      "noData": "データなし",
+      "summary": "{{days}}で{{reports}}、{{from}}から{{to}}まで",
+      "summaryDays_other": "{{count}}日間",
+      "summaryReports_other": "レポート{{count}}件",
+      "tooltip": "{{metric}} {{value}}{{unit}}"
+    },
+    "panel": {
+      "actions": "操作",
+      "customFields": "カスタム項目",
+      "deployments": "設置",
+      "details": "詳細",
+      "edit": "編集",
+      "fieldNamePlaceholder": "例 電池の種類",
+      "fieldValuePlaceholder": "例 リチウム",
+      "history": "履歴",
+      "images": "写真",
+      "noDetails": "追加の詳細はありません",
+      "noSite": "調査地点未設定",
+      "noTags": "タグなし",
+      "overview": "概要",
+      "rejected": "拒否",
+      "remarksPlaceholder": "例 クモが住みつき、カメラをすみかにしている",
+      "sentToday": "今日送信した写真",
+      "simExpiry": "{{date}}（{{status}}）",
+      "tagsPlaceholder": "例 「反応が不安定」「迷彩ケース」",
+      "totalImages": "写真の合計",
+      "updateFailed": "カメラを更新できませんでした。{{reason}}"
+    },
+    "reference": {
+      "alt": "カメラの参考写真",
+      "altFull": "カメラの参考写真（原寸）",
+      "deleteFailed": "削除できませんでした。{{reason}}",
+      "dropHere": "ここに写真をドロップ",
+      "dropOrSelect": "写真をドラッグ＆ドロップするか、クリックして選択",
+      "label": "参考写真",
+      "limits": "JPEGまたはPNG、最大5 MB",
+      "none": "参考写真なし",
+      "tooLarge": "写真は5 MB未満にしてください",
+      "uploadFailed": "アップロードできませんでした。{{reason}}",
+      "uploading": "アップロード中...",
+      "wrongType": "写真はJPEGまたはPNGにしてください"
+    },
+    "rejected": {
+      "all": "すべて（{{number}}）",
+      "empty": "拒否されたファイルはありません。",
+      "help": "このカメラが送信し、サーバーで使えなかったファイルです。地図や統計には含まれません。30日を過ぎたファイルは削除されます。",
+      "loading": "拒否されたファイルを読み込み中",
+      "manage": "拒否されたファイルを管理",
+      "noRecent": "最近拒否されたファイルはありません。",
+      "older": "以前に拒否されたファイル（{{number}}）",
+      "reasonCount": "{{reason}}（{{number}}）",
+      "taken": "撮影 {{when}}"
+    }
+  },
+  "cameraAlerts": {
+    "condition": {
+      "batteryLow": "電池残量が次の値未満",
+      "rejections": "ファイルの拒否が次の件数以上",
+      "sdFull": "SDカードの使用率が次の値超",
+      "silent": "通信なしが次の日数超"
+    },
+    "delete": {
+      "body": "ルール「{{rule}}」のアラートが届かなくなります。",
+      "title": "このアラートルールを削除しますか？"
+    },
+    "dialog": {
+      "addDescription": "ルールは1日1回確認され、1つの問題につき1回アラートが届きます。",
+      "addTitle": "アラートルールを追加",
+      "allCamerasHint": "空欄にすると、プロジェクトのすべてのカメラが対象になります。",
+      "condition": "条件",
+      "editDescription": "ルールの条件を変えるとリセットされるため、次の確認で再びアラートが届くことがあります。",
+      "editTitle": "アラートルールを編集"
+    },
+    "rule": {
+      "batteryLow": "電池残量が{{percent}}%未満",
+      "rejections_other": "過去1日に{{count}}件以上のファイルを拒否",
+      "sdFull": "SDカードの使用率が{{percent}}%超",
+      "silent_other": "{{count}}日を超えて通信なし"
+    },
+    "sheet": {
+      "description": "カメラに対応が必要なときにメッセージが届きます。ルールは1日1回確認され、1つの問題につき1回アラートが届きます。カメラが回復すると、ルールは再び有効になります。アラートは自分にだけ届きます。電池残量とSDカードのルールには、日次レポートを送信するカメラが必要です。通信なしのルールは、レポートでも写真でも、サーバーに何か届けば通信ありとみなします。",
+      "empty": "アラートルールはまだありません。",
+      "firing_other": "{{count}}件発生中",
+      "title": "カメラの状態アラート"
+    },
+    "toast": {
+      "created": "アラートルールを作成しました",
+      "createFailed": "アラートルールを作成できませんでした。{{reason}}",
+      "deleted": "アラートルールを削除しました",
+      "deleteFailed": "アラートルールを削除できませんでした。{{reason}}",
+      "updated": "アラートルールを更新しました",
+      "updateFailed": "アラートルールを更新できませんでした。{{reason}}"
+    },
+    "unit": {
+      "days_other": "日",
+      "files_other": "件（過去1日）"
+    }
+  },
+  "cameras": {
+    "add": {
+      "created": "カメラを作成しました",
+      "creating": "作成中...",
+      "description": "{{project}}の新しいカメラ",
+      "extraFields": "追加項目",
+      "failed": "カメラを作成できませんでした。{{reason}}",
+      "fieldKey": "項目名",
+      "fieldValue": "値",
+      "fromCsv": "CSVからインポート",
+      "idHelp": "カメラが送信するIDと完全に一致させてください。通常はIMEIまたはシリアル番号です。送信しないカメラには、シリアル番号など独自の番号を使ってください。",
+      "idPlaceholder": "例 860946063660255",
+      "remarksPlaceholder": "例 ナラの木に設置、北向き",
+      "simExpiryHelp": "任意です。このプロジェクトで毎月のSIM有効期限アラートが有効な場合に使われます。",
+      "single": "カメラを1台追加",
+      "submit": "カメラを作成",
+      "title": "カメラを追加"
+    },
+    "bulk": {
+      "addTags": "タグを追加",
+      "addTagsHelp": "選択した各カメラにタグを追加します。既存のタグはそのまま残り、重複は1つにまとめられます。",
+      "addTagsTitle_other": "カメラ{{count}}台にタグを追加",
+      "failed": "一括更新できませんでした。{{reason}}",
+      "planService": "メンテナンスを計画",
+      "removeTags": "タグを外す",
+      "removeTagsHelp": "ここに挙げたタグを、選択したすべてのカメラから外します。カメラに付いていないタグは無視されます。",
+      "removeTagsTitle_other": "カメラ{{count}}台からタグを外す",
+      "selected": "カメラ{{total}}台中{{selected}}台を選択中",
+      "setNotes": "メモを設定",
+      "setNotesHelp": "選択したすべてのカメラのメモを、下の文章に置き換えます。空欄にするとメモが消去されます。",
+      "setNotesTitle_other": "カメラ{{count}}台にメモを設定",
+      "setSimExpiry": "SIMの有効期限を設定",
+      "setSimExpiryHelp": "選択したすべてのカメラの、既存のSIMの有効期限を上書きします。",
+      "setSimExpiryTitle_other": "カメラ{{count}}台にSIMの有効期限を設定",
+      "updated_other": "カメラ{{count}}台を更新しました"
+    },
+    "column": {
+      "battery": "電池残量",
+      "deviceId": "カメラID",
+      "lastImage": "最後の写真",
+      "lastReport": "最後のレポート",
+      "lastService": "最後のメンテナンス",
+      "location": "最後のGPS測位",
+      "notes": "メモ",
+      "rejected": "拒否されたファイル",
+      "sdUsed": "SD使用率",
+      "signal": "電波状況",
+      "simExpiry": "SIMの有効期限",
+      "site": "調査地点",
+      "status": "状態",
+      "tags": "タグ",
+      "temperature": "温度",
+      "unplaced": "調査地点なし"
+    },
+    "delete": {
+      "cameras": "カメラ",
+      "choose_other": "選択したカメラをどうするか選んでください。",
+      "classifications": "種判別",
+      "deleting": "削除中...",
+      "detections": "検出",
+      "doneBody_other": "カメラと関連するすべてのデータを完全に削除しました。",
+      "doneTitle_other": "カメラを削除しました",
+      "failed": "カメラを削除できませんでした。{{reason}}",
+      "images": "写真",
+      "open": "運用終了または削除",
+      "option_other": "カメラとすべてのデータを削除",
+      "optionHelp_other": "保存された写真ファイルを含め、カメラが記録したものがすべて消えます。この操作は元に戻せません。",
+      "submit_other": "カメラを削除",
+      "whatToDo": "操作の内容"
+    },
+    "filter": {
+      "batteryHigh": "高い（70%超）",
+      "batteryLow": "低い（30%未満）",
+      "batteryMedium": "中くらい（30〜70%）",
+      "notRejecting": "拒否なし",
+      "rejecting": "ファイルを拒否中",
+      "sdHigh": "高い（80%超）",
+      "sdLow": "低い（50%未満）",
+      "sdMedium": "中くらい（50〜80%）",
+      "sdUsage": "SD使用率",
+      "searchPlaceholder": "名前、デバイスID、タグ、メモ...",
+      "signalExcellent": "非常に良い（20以上）",
+      "signalFair": "普通（10〜14）",
+      "signalGood": "良い（15〜19）",
+      "signalNone": "圏外（0〜1）",
+      "signalPoor": "弱い（2〜9）",
+      "signalQuality": "電波状況",
+      "sim": "SIMカード",
+      "simExpiring": "SIMの期限切れ間近",
+      "tag": "タグ",
+      "unplaced": "調査地点のない写真",
+      "unplacedNo": "すべての写真に調査地点あり",
+      "unplacedYes": "調査地点のない写真あり"
+    },
+    "import": {
+      "cameraId": "カメラID {{id}}",
+      "description": "CSVファイルをアップロードして、複数のカメラを一度に登録します。",
+      "dropHere": "ここにCSVファイルをドロップ...",
+      "dropOrBrowse": "CSVファイルをここにドラッグ＆ドロップするか、クリックして選択",
+      "extraHelp": "追加の列はカスタム項目として保存されます。システムでは使われませんが、検索できます。",
+      "extraTitle": "列は自由に追加できます",
+      "failed": "CSVをインポートできませんでした。{{reason}}",
+      "failedCount": "失敗 {{number}}件",
+      "fileSize": "（{{size}} KB）",
+      "idsHelp": "カメラIDは、カメラが送信する識別番号と完全に一致させてください。通常はIMEIまたはシリアル番号です。",
+      "idsTitle": "必要なのはカメラIDの一覧だけです",
+      "importing": "インポート中...",
+      "message": "メッセージ",
+      "noFile": "CSVファイルを選択してください",
+      "noProject": "先にプロジェクトを選択してください",
+      "optionalHelp": "<code>Notes</code>または<code>SimExpiryDate</code>の列を追加します。SIMの有効期限は<code>YYYY-MM-DD</code>の形式で入力してください。",
+      "optionalTitle": "メモやSIMの有効期限も追加できます（任意）",
+      "row": "行",
+      "rowFailed": "失敗",
+      "rowSuccess": "成功",
+      "submit": "インポート",
+      "successCount": "成功 {{number}}件",
+      "title": "CSVからカメラをインポート"
+    },
+    "location": {
+      "known": "あり"
+    },
+    "page": {
+      "caption": "カメラの状態、電池残量、通信状況を確認",
+      "empty": "登録されたカメラはまだありません。",
+      "loading": "カメラを読み込み中...",
+      "title": "カメラ"
+    },
+    "retire": {
+      "camerasRetired": "運用を終了したカメラ",
+      "doneBody_other": "カメラは、記録したすべてのデータとともに、運用終了としてプロジェクトに残ります。カメラIDは再び登録できます。",
+      "doneTitle_other": "カメラの運用を終了しました",
+      "failed": "カメラの運用を終了できませんでした。{{reason}}",
+      "imagesKept": "残した写真",
+      "option_other": "カメラの運用を終了し、データを残す",
+      "optionHelp_other": "盗難、紛失、故障、または別のプロジェクトへ移すカメラ向けです。運用終了としてプロジェクトに残り、非稼働には数えられなくなります。写真、ラベル、設置、状態とメンテナンスの履歴は残ります。カメラIDは再び登録できます。",
+      "retiring": "運用を終了中...",
+      "submit_other": "カメラの運用を終了",
+      "tasksRemoved": "削除した未完了のメンテナンス作業"
+    },
+    "table": {
+      "noMatch": "条件に一致するカメラがありません。",
+      "noReports": "このカメラは日次レポートを送信しません",
+      "selectAll": "表示中のカメラをすべて選択",
+      "selectOne": "カメラ{{name}}を選択",
+      "shownOfTotal": "カメラ{{total}}台中{{shown}}台",
+      "stale": "カメラが稼働していないため、最後に報告された値を表示しています",
+      "visibleColumns": "表示する列"
+    }
+  },
+  "cameraStatus": {
+    "active": "稼働中",
+    "inactive": "非稼働",
+    "noSignal": "通信機能なし",
+    "retired": "運用終了"
+  },
+  "clockOffset": {
+    "days_other": "{{count}}日",
+    "dialog": {
+      "apply": "適用",
+      "cameraDate": "カメラの日付",
+      "clear": "補正を消去",
+      "commonFixes": "よくある補正",
+      "description": "カメラの時計がずれていると、すべての写真が同じだけずれます。写真の上でスクロールすると拡大でき、写真に印字された日時を読み取れます。カメラの日付と違う場合は、1枚の写真に正しい日付を設定し、ほかの数枚でも確認してから適用してください。すでにプロジェクトにある写真の日付は変わらないため、それらも補正する場合は、先に削除してください。",
+      "next": "次の写真",
+      "noDates": "補正できる日付のある写真がありません。",
+      "position": "{{total}}枚中{{current}}枚目",
+      "previous": "前の写真",
+      "shiftedBy": "すべての日付のずらし幅",
+      "title": "カメラの時計を補正",
+      "tooFar": "30年を超えています。入力した年を確認してください。",
+      "trueDate": "実際の日付"
+    },
+    "hours_other": "{{count}}時間",
+    "minutes_other": "{{count}}分",
+    "none": "補正なし",
+    "seconds_other": "{{count}}秒"
+  },
+  "columns": {
+    "always": "常時",
+    "alwaysShown": "常に表示",
+    "reset": "初期設定に戻す"
+  },
+  "common": {
+    "actionsFor": "{{name}}の操作",
+    "add": "追加",
+    "cancel": "キャンセル",
+    "clear": "クリア",
+    "clearAll": "すべてクリア",
+    "clearSelection": "選択を解除",
+    "close": "閉じる",
+    "confirm": "確定",
+    "copy": "クリップボードにコピー",
+    "create": "作成",
+    "dateRange": "{{from}}から{{to}}まで",
+    "delete": "削除",
+    "discard": "破棄",
+    "dismissNotification": "通知を閉じる",
+    "email": "メール",
+    "latitude": "緯度",
+    "loading": "読み込み中",
+    "loadingDots": "読み込み中...",
+    "longitude": "経度",
+    "name": "名前",
+    "never": "なし",
+    "noResults": "結果なし",
+    "notAvailable": "該当なし",
+    "notSet": "未設定",
+    "saveChanges": "変更を保存",
+    "saving": "保存中...",
+    "search": "検索",
+    "searchDots": "検索...",
+    "selectAll": "すべて選択",
+    "somethingWrong": "問題が発生しました。もう一度お試しください。",
+    "tryAgain": "再試行",
+    "typeToConfirm": "確認のため、<word/><copy/>と入力してください",
+    "unknown": "不明",
+    "unknownError": "不明なエラー"
+  },
+  "confusionMatrix": {
+    "cell": {
+      "ofColumn": "{{subjects}}（列の{{pct}}）",
+      "ofRow": "{{subjects}}（行の{{pct}}）",
+      "open": "クリックすると、写真ページで該当の写真を開きます。",
+      "subjects_other": "被写体{{count}}件"
+    },
+    "explainer": {
+      "how": "セルの色は行ごとに、薄い青緑（低い）から濃い青緑（高い）へと変わります。そのため、実際のクラスごとに最も多い予測が目立ちます。0以外のセルをクリックすると、該当の写真が開きます。1枚の写真に複数の被写体が含まれることがあるため、写真の一覧はセルの数より少ない場合があります。<em>何も写っていない</em>、<em>人</em>、<em>車両</em>に関するセルは、種判別の誤りではなく検出の誤りを示します。クラスの一覧が省略されている場合、小さいクラスは<em>その他</em>の行と列にまとめられるため、合計は変わりません。",
+      "what": "確認済みの写真に写る被写体1件が、セルの1件になります。行は人が記録したもの、列は同じ被写体に対するAIの予測です。車の横に人がいる写真には被写体が2件あるため、セルにも2件加わり、両方とも正解になることがあります。対角線上は一致したものです。対角線以外は、AIが違うクラスを予測したものです。<em>何も写っていない</em>の列は、人が記録したものをAIが見つけられなかったことを示し、<em>何も写っていない</em>の行は、誰も記録していないものをAIが検出したことを示します。"
+    },
+    "mode": {
+      "counts": "件数",
+      "label": "セルの値",
+      "precision": "適合率（列の%）",
+      "recall": "再現率（行の%）"
+    },
+    "open": "0以外のセルをクリックすると、該当の写真が開きます",
+    "predicted": "予測",
+    "subtitle": "人の記録とAIの予測を、被写体ごとに比較",
+    "title": "混同行列",
+    "true": "実際"
+  },
+  "connection": {
+    "confirmed": "最終確認 {{when}}。",
+    "connected": "接続済み",
+    "error": "エラー",
+    "failed": "前回の送信は失敗しました。",
+    "failedOn": "前回の送信は失敗しました（{{when}}）。",
+    "form": {
+      "chooseOne": "1つ選択",
+      "connect": "接続",
+      "disconnect": "接続を解除",
+      "replaceKey": "キーを変更",
+      "save": "保存"
+    },
+    "never": "なし",
+    "sent": "最終送信 {{when}}、合計{{total}}件。",
+    "test": {
+      "failed": "テストに失敗しました。",
+      "guide": "設定とトラブル対応のガイド",
+      "passed": "テストに成功しました。",
+      "send": "テストイベントを送信",
+      "title": "テストイベントの送信"
+    },
+    "untested": "未テスト"
+  },
+  "curation": {
+    "column": {
+      "camera": "カメラ",
+      "date": "日付",
+      "filename": "ファイル名",
+      "hidden": "非表示",
+      "site": "調査地点",
+      "thumbnail": "縮小版",
+      "verified": "確認済み"
+    },
+    "delete": {
+      "allDetail": "写真は、個体数や統計を含むすべての場所から消えます。",
+      "allDone_other": "写真{{written}}枚を完全に削除しました",
+      "allTitle": "写真と記録を削除",
+      "button": "完全に削除",
+      "confirmAll_other": "写真{{written}}枚を削除",
+      "confirmPhotos_other": "写真{{written}}枚を削除し、記録を残す",
+      "deleting": "削除中...",
+      "failed": "写真を削除できませんでした。{{reason}}",
+      "impactDetections": "関連するすべての検出と種判別",
+      "impactFiles": "すべての切り抜き画像とサムネイルのファイル",
+      "impactHeading": "削除されるもの",
+      "impactImages_other": "写真{{written}}枚とそのファイル",
+      "impactObservations": "人によるすべての観察記録",
+      "impactPhotos_other": "写真{{written}}枚の写真ファイルとサムネイルファイル",
+      "photosDetail": "各写真は、何が写っていたかを示す代替表示になります。検出、観察記録、個体数は残ります。",
+      "photosDone_other": "写真{{written}}枚を削除し、記録を残しました",
+      "photosTitle": "写真を削除し、記録を残す",
+      "progress": "{{total}}枚中{{done}}枚を削除中",
+      "title": "写真を完全に削除",
+      "warning_other": "この操作は元に戻せません。対象は写真{{written}}枚です。",
+      "what": "削除するもの"
+    },
+    "description": "このプロジェクトの写真を非表示、ダウンロード、削除",
+    "download": {
+      "button": "zipをダウンロード",
+      "confirm": "ダウンロード",
+      "failed": "写真をダウンロードできませんでした。{{reason}}",
+      "hint": "選択した写真をzipでダウンロードします。一度に20,000枚まで、調査地点ごとのフォルダーに入ります。アプリのほかの場所と同じぼかし処理が施されています。",
+      "large": "大きなzipは時間がかかることがあります。完了するまでブラウザーを開いたままにしてください。接続が切れると、ダウンロードは最初からになります。",
+      "preparing": "準備中...",
+      "size": "zipのサイズは約{{size}}で、調査地点ごとのフォルダーに分かれています。",
+      "sizeUnknown": "zipは調査地点ごとのフォルダーに分かれています。",
+      "started_other": "写真{{written}}枚のダウンロードを開始しました",
+      "title_other": "写真{{written}}枚をダウンロードしますか？"
+    },
+    "emptied": {
+      "body_other": "{{names}}には、カメラも写真も残っていません。調査地点も削除しますか？カメラが同じ場所から再び送信すると、新しい調査地点が作成されます。",
+      "confirm_other": "調査地点{{count}}地点を削除",
+      "deleted_other": "空の調査地点{{count}}地点を削除しました",
+      "failed": "調査地点を削除できませんでした。{{reason}}",
+      "keep": "残す",
+      "oneFailed": "「{{name}}」を削除できませんでした",
+      "someFailed_other": "調査地点{{count}}地点を削除できませんでした",
+      "title_other": "調査地点が空になりました"
+    },
+    "empty": "写真が見つかりません",
+    "filter": {
+      "bulkUpload": "一括アップロード",
+      "camera": "カメラ",
+      "hidden": "非表示",
+      "oneBulkUpload": "1件の一括アップロード",
+      "searchFilename": "ファイル名を検索",
+      "visibility": "表示状態",
+      "visible": "表示"
+    },
+    "hide": {
+      "button": "分析から除外",
+      "done_other": "写真{{written}}枚を分析から除外しました",
+      "failed": "写真を非表示にできませんでした。{{reason}}"
+    },
+    "page": {
+      "number": "{{total}}ページ中{{page}}ページ目",
+      "showing_other": "写真{{written}}枚中{{from}}〜{{to}}枚目を表示"
+    },
+    "restore": {
+      "button": "分析に含める",
+      "done_other": "写真{{written}}枚を分析に戻しました",
+      "failed": "写真を元に戻せませんでした。{{reason}}"
+    },
+    "selection": {
+      "matching_other": "条件に一致する写真{{written}}枚をすべて選択しました",
+      "page": "このページの{{number}}枚をすべて選択しました。",
+      "selected_other": "写真{{written}}枚を選択中",
+      "selectMatching": "条件に一致する{{number}}枚をすべて選択"
+    },
+    "title": "確認"
+  },
+  "dashboard": {
+    "activity": {
+      "clock": "時間帯別の活動時計",
+      "day": "昼",
+      "detections_other": "検出{{count}}件",
+      "night": "夜",
+      "none": "活動データがありません",
+      "open": "分析で比較",
+      "openHint": "この条件で日周活動の重複を開く",
+      "pattern": "24時間のパターン",
+      "patternTotal_other": "24時間のパターン、検出は合計{{total}}件",
+      "title": "活動パターン",
+      "twilight": "明け方・夕方"
+    },
+    "bestPhotos": {
+      "all": "選択した条件で最も鮮明な動物の写真",
+      "detection": "検出",
+      "none": "条件に一致する写真はまだありません",
+      "species": "この種の最も鮮明な写真",
+      "title": "ベスト写真"
+    },
+    "demographics": {
+      "ageClass": "成長段階",
+      "from": "確認済みの観察記録に基づく",
+      "fromCount_other": "確認済みの観察記録{{total}}件に基づく",
+      "none": "この条件では、確認済みの観察記録はまだありません。",
+      "other": "その他",
+      "title": "性別、成長段階、行動"
+    },
+    "lastDetection": {
+      "animal": "動物",
+      "loading": "最新の写真を検索中",
+      "none": "野生動物の写真はまだありません",
+      "noneHint": "カメラが動物を検出すると、ここに写真が表示されます",
+      "title": "最後の検出"
+    },
+    "map": {
+      "all": "色が濃い調査地点ほど、100カメラ日あたりの検出数が多いことを示します",
+      "none": "この条件では、位置情報のある調査地点がありません",
+      "open": "地図を全体表示",
+      "openHint": "この条件で地図を全体表示",
+      "species": "色が濃い調査地点ほど、100カメラ日あたりのこの種の検出数が多いことを示します",
+      "title": "検出マップ"
+    },
+    "overview": {
+      "detectionShare": "全写真の{{share}}%、{{empty}}%は何も写っていない",
+      "nothingThisWeek": "今週はなし、最後の写真は{{date}}",
+      "thisWeek": "今週の写真",
+      "total": "合計{{total}}",
+      "verified": "確認済み",
+      "verifiedOf_other": "写真{{total}}枚中{{verified}}枚",
+      "withDetections": "検出のある写真"
+    },
+    "page": {
+      "explore": "詳しく見る",
+      "exploreCaption": "選択した期間で、1種ずつ表示します。",
+      "overview": "概要",
+      "overviewCaption": "すべての種を通したプロジェクトの状況です。",
+      "title": "ダッシュボード"
+    },
+    "species": {
+      "abundance": "個体数",
+      "acrossEvents_other": "独立した撮影{{shown}}件、1件あたり{{mean}}個体",
+      "countedAxis": "数えた個体数",
+      "countedCaption": "写真ごとに数えた個体数です。1頭が10枚の写真に写っていれば、10と数えます。",
+      "countedShare": "個体数{{shown}}、全体の{{share}}%",
+      "eventsAxis": "独立した撮影",
+      "eventsCaption": "別々の訪問の数です。1枚の写真に5頭写っていても、1件と数えます。",
+      "eventsShare_other": "独立した撮影{{shown}}件、全体の{{share}}%",
+      "frequency": "頻度",
+      "individuals_other": "{{shown}}個体",
+      "individualsAxis": "個体数",
+      "individualsCaption": "確認された個体の数です。1枚の写真に5頭写っていれば、5と数えます。",
+      "individualsPerEvent_other": "{{shown}}個体、1件あたり{{mean}}個体",
+      "individualsShare_other": "{{shown}}個体、数えた動物全体の{{share}}%",
+      "none": "この条件では、動物はまだ検出されていません",
+      "title": "検出された種",
+      "top": "{{total}}種中、上位{{shown}}種。"
+    },
+    "tiles": {
+      "detections": "検出の合計",
+      "detectionsNote": "この条件でのすべての検出",
+      "events": "独立した撮影",
+      "eventsNote": "同じ場所での同じ種は、{{minutes}}分を超えて間が空くと新しい1件になります",
+      "groupSize": "平均群れサイズ",
+      "individuals_other": "数えた個体数{{shown}}",
+      "noGrouping": "まとめなし、写真1枚を1件と数えます",
+      "sites": "稼働中の調査地点",
+      "sitesNote": "この期間にカメラが設置されていた調査地点",
+      "vsPreviousWeek": "前週比 {{change}}%"
+    },
+    "trend": {
+      "averageDays_other": "{{count}}日間の平均で、100カメラ日あたり検出{{rate}}件",
+      "averageMonths_other": "{{count}}か月間の平均で、100カメラ日あたり検出{{rate}}件",
+      "averageWeeks_other": "{{count}}週間の平均で、100カメラ日あたり検出{{rate}}件",
+      "byDay": "日別",
+      "byMonth": "月別",
+      "byWeek": "週別",
+      "fourWeekAvg": "4週平均",
+      "none": "検出データがありません",
+      "open": "推移を開く",
+      "openHint": "この条件で推移を開く",
+      "rate": "100カメラ日あたりの検出数",
+      "sevenDayAvg": "7日平均",
+      "title": "検出の推移",
+      "twelveMonthAvg": "12か月平均",
+      "value": "100カメラ日あたり{{value}}件"
+    },
+    "verification": {
+      "allImages": "すべての写真",
+      "none": "データなし",
+      "sorted": "写真の多い順",
+      "title": "確認の進捗"
+    }
+  },
+  "dateRange": {
+    "all": "全期間",
+    "autumn": "{{year}}年秋",
+    "from": "{{date}}から",
+    "last3Months": "過去3か月",
+    "lastMonth": "先月",
+    "lastYear": "昨年",
+    "spring": "{{year}}年春",
+    "summer": "{{year}}年夏",
+    "thisMonth": "今月",
+    "thisYear": "今年",
+    "to": "{{date}}まで",
+    "winter": "{{years}}年冬"
+  },
+  "deleteImpact": {
+    "cameras_other": "カメラ{{count}}台",
+    "checking": "これらのカメラのデータを確認中",
+    "delete": "削除されるもの",
+    "deleteBlocked": "これらのカメラのデータを確認できなかったため、削除できません。{{reason}}",
+    "files": "保存された写真ファイル",
+    "history": "設置、状態の記録、メンテナンスの履歴",
+    "images_other": "写真{{count}}枚",
+    "imagesVerified_other": "写真{{count}}枚、うち人による確認済み{{verified}}枚",
+    "keep": "残るもの",
+    "observations": "すべての検出、種判別、人による観察記録",
+    "remove": "取り除かれるもの",
+    "retireBlocked": "これらのカメラのデータを確認できなかったため、運用を終了できません。{{reason}}",
+    "retired": "カメラの運用（現在の設置は、それぞれ最後の写真の日で終了します）",
+    "rowVerified": "、確認済み{{verified}}枚",
+    "tasks_other": "未完了のメンテナンス作業{{count}}件"
+  },
+  "deployments": {
+    "camera": {
+      "unknown": "不明"
+    },
+    "card": {
+      "details": "詳細",
+      "edit": "編集",
+      "photos_other": "写真{{shown}}枚"
+    },
+    "check": {
+      "failed": "保存できませんでした。{{reason}}",
+      "markedBy": "{{name}}が{{date}}に正しいと確認",
+      "markedBySomeone": "{{date}}に正しいと確認済み",
+      "question": "カメラは本当に{{site}}へ移動しましたか？",
+      "questionNoSite": "カメラは本当に調査地点のない場所へ移動しましたか？",
+      "right": "はい、移動しました",
+      "stayed": "カメラは{{site}}から移動していません。写真をその調査地点に戻しました。",
+      "wrong": "いいえ、{{site}}のままです"
+    },
+    "column": {
+      "camera": "カメラ",
+      "firstDay": "最初の日",
+      "lastDay": "最後の日",
+      "photos": "写真",
+      "site": "調査地点",
+      "status": "状態",
+      "trapDays": "カメラ日"
+    },
+    "correction": {
+      "days": "{{site}}、{{from}}から{{to}}まで",
+      "daysOpen": "{{site}}、{{from}}から"
+    },
+    "filter": {
+      "camera": "カメラ",
+      "date": "日付",
+      "moved": "移動",
+      "movedNo": "移動なし",
+      "movedYes": "別の調査地点から",
+      "site": "調査地点",
+      "status": "状態"
+    },
+    "form": {
+      "addTitle": "設置を追加",
+      "afterSaving": "保存後",
+      "daysOutside": "日付は2000年1月1日から今日までの間にしてください。",
+      "daysSwapped": "最後の日を最初の日より前にすることはできません。",
+      "editTitle": "設置を編集",
+      "failed": "設置を保存できませんでした。{{reason}}",
+      "firstDay": "最初の日",
+      "firstDayHelp": "カメラをここに設置した日です。",
+      "firstPhotoHere": "ここでの最初の写真は{{date}}のものです。",
+      "firstPhotoNoSite": "調査地点のない最初の写真は{{date}}のものです。",
+      "gone": "{{site}}の設置（{{days}}）はなくなります。",
+      "goneNoSite": "調査地点のない設置（{{days}}）はなくなります。",
+      "helpAdd": "カメラ{{name}}があった場所を、最初の日から最後の日まで記録します。",
+      "helpEdit": "カメラ{{name}}が1つの調査地点にあった期間（最初の日から最後の日まで）です。",
+      "helpNoCamera": "1台のカメラが1つの調査地点にあった期間（最初の日から最後の日まで）です。",
+      "lastDay": "最後の日",
+      "lastDayHelp": "まだ設置中の場合は空欄にしてください。",
+      "lastPhotoHere": "ここでの最後の写真は{{date}}のものです。",
+      "lastPhotoNoSite": "調査地点のない最後の写真は{{date}}のものです。",
+      "lostPhotos_other": "写真{{count}}枚の調査地点がなくなります。",
+      "noEffect": "何も変わりません。",
+      "now": "現在",
+      "previewFailed": "結果を計算できませんでした。{{reason}}",
+      "previewHelp": "保存した場合の結果がここに表示されます。",
+      "previewing": "結果を計算中",
+      "save": "保存",
+      "saved": "設置を保存しました",
+      "siteHelp": "カメラがあった場所です。一覧から選ぶか、地図のピンをクリックしてください。",
+      "unchanged": "まだ変更はありません。"
+    },
+    "map": {
+      "empty": "表示できる位置情報のある調査地点がありません。",
+      "move": "{{from}}から{{to}}へ"
+    },
+    "page": {
+      "adminsOnly": "設置はプロジェクト管理者のみ利用できます。",
+      "caption": "どのカメラが、いつ、どの調査地点にあったか",
+      "empty": "設置はまだありません。",
+      "loading": "設置を読み込み中...",
+      "shown": "設置{{total}}件中{{shown}}件",
+      "title": "設置"
+    },
+    "panel": {
+      "changed": "この設置は変更されました。表には現在の内容が表示されています。",
+      "movedFrom": "移動元",
+      "movedTo": "移動先",
+      "openCuration": "確認ページで開く",
+      "title": "設置"
+    },
+    "photo": {
+      "first": "{{site}}での最初の写真",
+      "firstNoSite": "調査地点のない最初の写真",
+      "last": "{{site}}での最後の写真",
+      "lastNoSite": "調査地点のない最後の写真",
+      "next": "次の写真"
+    },
+    "setBy": {
+      "all": "{{name}}が{{date}}に設定",
+      "bothDays": "最初の日と最後の日は{{name}}が{{date}}に設定",
+      "firstDay": "最初の日は{{name}}が{{date}}に設定",
+      "lastDay": "最後の日は{{name}}が{{date}}に設定",
+      "site": "調査地点は{{name}}が{{date}}に設定",
+      "siteFirstDay": "調査地点と最初の日は{{name}}が{{date}}に設定",
+      "siteLastDay": "調査地点と最後の日は{{name}}が{{date}}に設定"
+    },
+    "setOn": {
+      "all": "{{date}}に設定",
+      "bothDays": "最初の日と最後の日は{{date}}に設定",
+      "firstDay": "最初の日は{{date}}に設定",
+      "lastDay": "最後の日は{{date}}に設定",
+      "site": "調査地点は{{date}}に設定",
+      "siteFirstDay": "調査地点と最初の日は{{date}}に設定",
+      "siteLastDay": "調査地点と最後の日は{{date}}に設定"
+    },
+    "site": {
+      "none": "調査地点なし"
+    },
+    "span": {
+      "toNow": "{{from}}から現在まで"
+    },
+    "status": {
+      "corrected": "修正済み",
+      "suspicious": "要注意",
+      "suspiciousReason": "1週間以内に同じ調査地点へ戻っています。多くはGPSの誤差です"
+    },
+    "table": {
+      "noMatch": "条件に一致する設置がありません。",
+      "now": "現在"
+    },
+    "undo": {
+      "body": "{{days}}。この期間の調査地点を、GPSまたは以前の修正からもう一度判定します。この期間のGPSのない写真は、設定し直すまで調査地点がなくなります。",
+      "button": "元に戻す",
+      "done": "元に戻しました",
+      "failed": "元に戻せませんでした。{{reason}}",
+      "title": "元に戻しますか？"
+    }
+  },
+  "detectionAlerts": {
+    "conditions": {
+      "absent": "検出のない日数",
+      "absentHint": "このラベルが、プロジェクト内のどこでもこの日数以上検出されていなかった場合にのみアラートが届きます。長い不在のあとに戻ってくる、まれな種に便利です。",
+      "cooldown": "再通知までの待ち時間（分）",
+      "cooldownHint": "この時間内は、同じ調査地点での同じラベルのアラートが繰り返されません。採食中の連続した撮影が1通のメッセージにまとまります。",
+      "groupSize": "最小の群れサイズ",
+      "groupSizeHint": "写真にこのラベルの個体がこの数以上写っている場合にのみアラートが届きます。",
+      "off": "オフ",
+      "title": "条件"
+    },
+    "delete": {
+      "body": "{{species}}のルール（{{summary}}）のアラートが届かなくなります。",
+      "title": "この検出ルールを削除しますか？"
+    },
+    "dialog": {
+      "addDescription": "選択したラベルが検出されるたびにメッセージが届きます。",
+      "addTitle": "検出ルールを追加",
+      "editDescription": "ルールの対象を変えると、再通知までの待ち時間もリセットされます。",
+      "editTitle": "検出ルールを編集"
+    },
+    "hours": {
+      "any": "終日",
+      "hint": "カメラの時計の時刻です。時間帯は日付をまたげるため、{{from}}から{{to}}までとすると夜間が対象になります。",
+      "hour": "{{hour}}時",
+      "incomplete": "両方の時刻を設定するか、両方を終日にしてください。",
+      "same": "異なる2つの時刻を選ぶか、両方を終日にしてください。",
+      "title": "時間帯",
+      "to": "から"
+    },
+    "sheet": {
+      "description": "選択したラベルが検出されると、写真付きのメールまたはTelegramメッセージがすぐに届きます。ルールは調査地点、時間帯、群れサイズで絞り込めます。再通知までの待ち時間を設けたり、長い不在のあとに戻ってきた種だけに限定したりすることもできます。アラートは自分にだけ届きます。",
+      "empty": "検出ルールはまだありません。",
+      "title": "リアルタイムの検出アラート"
+    },
+    "species": {
+      "all": "すべての種",
+      "emptyMeansAll": "空欄にすると、すべての種が対象になります。",
+      "pick": "種を選択",
+      "required": "種を1つ以上選択してください。"
+    },
+    "summary": {
+      "absent_other": "{{count}}日以上検出なし",
+      "cooldown": "再通知まで{{minutes}}分",
+      "groupSize": "{{size}}個体以上",
+      "hours": "{{from}}から{{to}}まで"
+    },
+    "toast": {
+      "created": "検出ルールを作成しました",
+      "createFailed": "検出ルールを作成できませんでした。{{reason}}",
+      "deleted": "検出ルールを削除しました",
+      "deleteFailed": "検出ルールを削除できませんでした。{{reason}}",
+      "updated": "検出ルールを更新しました",
+      "updateFailed": "検出ルールを更新できませんでした。{{reason}}"
+    }
+  },
+  "documents": {
+    "column": {
+      "actions": "操作",
+      "date": "日付",
+      "description": "説明",
+      "filename": "ファイル名",
+      "size": "サイズ",
+      "uploadedBy": "アップロードした人"
+    },
+    "delete": {
+      "deleting": "削除中...",
+      "description": "「{{name}}」を削除しますか？この操作は元に戻せません。",
+      "failed": "ドキュメントを削除できませんでした。{{reason}}",
+      "title": "ドキュメントを削除"
+    },
+    "download": {
+      "failed": "ドキュメントをダウンロードできませんでした。{{reason}}"
+    },
+    "empty": {
+      "hint": "「ドキュメントをアップロード」をクリックして、このプロジェクトにファイルを追加してください",
+      "title": "アップロードされたドキュメントはまだありません"
+    },
+    "page": {
+      "caption": "許可証、野帳、設定ファイルなど、プロジェクトのファイル",
+      "title": "ドキュメント",
+      "upload": "ドキュメントをアップロード"
+    },
+    "table": {
+      "download": "ダウンロード"
+    },
+    "upload": {
+      "description": "このプロジェクトにファイルをアップロードします。最大サイズは10 MBです。",
+      "descriptionExample": "例 調査許可証2026",
+      "descriptionLabel": "説明（任意）",
+      "drop": "ファイルをここにドラッグ＆ドロップするか、クリックして選択",
+      "failed": "アップロードできませんでした。{{reason}}",
+      "submit": "アップロード",
+      "title": "ドキュメントをアップロード",
+      "tooLarge": "ファイルが大きすぎます。最大サイズは10 MBです。",
+      "uploading": "アップロード中..."
+    }
+  },
+  "errorBoundary": {
+    "goHome": "ホームへ",
+    "text": "予期しないエラーが発生しました。エラーは記録されました。原因を調査します。",
+    "title": "問題が発生しました"
+  },
+  "explainer": {
+    "caveats": "注意点",
+    "how": "計算方法",
+    "references": "参考文献",
+    "settings": "プロジェクト設定",
+    "title": "この画面について",
+    "what": "表示内容"
+  },
+  "exports": {
+    "cameras": {
+      "description": "ID、最新の状態、カスタム項目を含むカメラの一覧（カメラ1台につき1行）。",
+      "title": "カメラ"
+    },
+    "camtrapDp": {
+      "description": "GBIFや生物多様性プラットフォームと共有するためのCamera Trap Data Package。",
+      "metadata": "メタデータのみ",
+      "thumbnails": "メタデータとサムネイル"
+    },
+    "detectionHistory": {
+      "description": "調査地点×調査回の在・不在の行列。Rの<code>unmarked</code>や<code>camtrapR</code>での占有率の分析に使えます。",
+      "noImages": "検出履歴を作成できる写真がありません",
+      "title": "検出履歴（R）"
+    },
+    "download": {
+      "button": "ダウンロード",
+      "preparing": "エクスポートを準備中..."
+    },
+    "failed": {
+      "title": "エクスポートの失敗",
+      "tryAgain": "エクスポートできませんでした。もう一度お試しください。"
+    },
+    "noSite": {
+      "confirm": "このままダウンロード",
+      "title": "一部の写真は含まれません"
+    },
+    "observations": {
+      "description": "種の観察記録の表（写真1枚、1種につき1行）。",
+      "title": "観察記録"
+    },
+    "page": {
+      "caption": "プロジェクトのデータを標準的な形式でエクスポート",
+      "title": "エクスポート"
+    },
+    "service": {
+      "description": "日付、作業内容、担当者、メモを含む野外メンテナンスの記録（見回り1回につき1行）。",
+      "title": "見回り"
+    },
+    "spatial": {
+      "description": "GISソフト（QGIS、ArcGIS）用の地理的なポイントデータ。",
+      "title": "地理空間データ"
+    }
+  },
+  "fileManagement": {
+    "ago": {
+      "days": "{{number}}日前",
+      "hours": "{{number}}時間前",
+      "minutes": "{{number}}分前",
+      "seconds": "{{number}}秒前"
+    },
+    "delete": {
+      "busy": "削除中...",
+      "confirm_other": "ファイル{{count}}件を完全に削除しますか？この操作は元に戻せません。",
+      "done_other": "ファイル{{count}}件を削除しました",
+      "doneWithErrors_other": "ファイル{{count}}件を削除しましたが、エラーがありました。{{errors}}",
+      "failed": "ファイルを削除できませんでした。{{reason}}",
+      "title": "拒否されたファイルを削除"
+    },
+    "deleteFile": {
+      "confirm": "<file/>を削除しますか？この操作は元に戻せません。",
+      "failed": "ファイルを削除できませんでした。{{reason}}",
+      "title": "ファイルを削除"
+    },
+    "description": "処理するファイルのアップロードと監視",
+    "details": {
+      "error": "エラーの詳細",
+      "exif": "EXIFメタデータあり",
+      "help": "このファイルが拒否された理由についての情報",
+      "path": "ファイルの場所",
+      "reason": "拒否の理由",
+      "size": "ファイルサイズ",
+      "title": "拒否されたファイルの詳細"
+    },
+    "field": {
+      "filename": "ファイル名",
+      "reason": "理由",
+      "rejectedAt": "拒否日時",
+      "size": "サイズ"
+    },
+    "rejected": {
+      "empty": "拒否されたファイルはありません",
+      "failed": "拒否されたファイルを読み込めませんでした",
+      "help": "取り込み処理で拒否されたファイルです。30日を過ぎたファイルは、毎日UTCの午前0時に自動で削除されます。",
+      "reasons": "拒否の理由",
+      "selected": "選択中",
+      "selectedCount_other": "ファイル{{count}}件を選択中",
+      "title": "拒否されたファイル",
+      "total": "拒否の合計",
+      "waiting_other": "アップロードフォルダーで{{count}}件のファイルが待機中です。"
+    },
+    "reprocess": {
+      "action": "再処理",
+      "busy": "再処理中...",
+      "confirm_other": "ファイル{{count}}件をアップロードフォルダーに戻して再処理しますか？ファイルは自動的に取り込まれます。",
+      "done_other": "ファイル{{count}}件を再処理しました",
+      "doneWithErrors_other": "ファイル{{count}}件を再処理しましたが、エラーがありました。{{errors}}",
+      "failed": "ファイルを再処理できませんでした。{{reason}}",
+      "title": "拒否されたファイルを再処理"
+    },
+    "title": "ファイル管理",
+    "tree": {
+      "empty": "アップロードフォルダーは空です",
+      "files_other": "ファイル{{count}}件",
+      "folders_other": "フォルダー{{count}}個",
+      "help": "現在アップロードフォルダーにあるファイルとフォルダーです。拒否されたファイルは含みません。",
+      "title": "アップロードフォルダー",
+      "total": "{{files}}、合計{{size}}",
+      "totalWithFolders": "{{files}}、{{folders}}、合計{{size}}"
+    },
+    "upload": {
+      "drop": "ファイルをここにドロップするか、クリックして選択",
+      "dropActive": "ここにファイルをドロップ...",
+      "failed": "失敗",
+      "file": "ファイル",
+      "help": "写真ファイル（.jpg）と日次レポートのテキストファイル（.txt）を、FTPSの取り込みフォルダーに直接アップロードします。",
+      "message": "メッセージ",
+      "pending": "待機中...",
+      "status": "状態",
+      "success": "成功",
+      "title": "ファイルをアップロード",
+      "uploading": "アップロード中..."
+    }
+  },
+  "filters": {
+    "all": "すべて",
+    "any": "指定なし",
+    "anyHour": "指定なし",
+    "display": "表示",
+    "fromHour": "{{time}}から",
+    "hourTo": "から",
+    "more": "その他",
+    "remove": "絞り込み「{{name}}」を解除",
+    "untilHour": "{{time}}まで"
+  },
+  "groupSize": {
+    "allSpecies": "選択したすべての種",
+    "compareHelp": "棒は、それぞれの種の独立した撮影に占める割合を示すため、合計が大きく異なる種どうしも比べられます。",
+    "events": "独立した撮影",
+    "eventsAxis": "独立した撮影",
+    "eventShare_other": "独立した撮影{{count}}件（{{pct}}%）",
+    "how": {
+      "events": "プロジェクトの独立間隔内に同じ場所で撮影された同じ種の写真は、1件の独立した撮影にまとめられます。群れサイズはMaxN、つまりその中の1枚に写った個体数の最大値です（O'Brien et al. 2003）。これは自動撮影カメラの標準的な方法で、ほかの統計でも同じまとめ方をしています。",
+      "labels": "初期設定では、すべての写真を数えます。確認済みの写真は人が入力した数を使い、未確認の写真はバウンディングボックス1つにつき1個体と数えます。「その他」のラベルの絞り込みでは、未確認の写真を除く<em>確認済みのみ</em>、または確認済みを含むすべての写真でバウンディングボックス1つにつき1個体と数える<em>AIのみ</em>に切り替えられます。"
+    },
+    "individuals": "1件あたりの個体数",
+    "lowSample_other": "独立した撮影が{{count}}件のみのため、解釈には注意が必要",
+    "max": "最大",
+    "mean": "平均",
+    "min": "最小",
+    "page": {
+      "charts": "グラフ",
+      "combined": "1つのグラフにまとめる",
+      "excluded": "人、車両、何も写っていない写真は除外されます",
+      "loading": "検出を独立した撮影にまとめています",
+      "none": "この条件では、独立した撮影がありません。",
+      "pick": "上で種を1つ以上選択すると、グラフが表示されます。",
+      "pickSpecies": "種を選択",
+      "separate": "種ごとに1つ",
+      "subtitle": "一緒に見られる個体の数を種ごとに表示",
+      "title": "群れサイズ",
+      "verifiedOnly": "確認済みの写真だけを数えているため、まず何枚か確認してみてください。"
+    },
+    "shareAxis": "その種の独立した撮影に占める割合（%）",
+    "size": "群れサイズ {{size}}",
+    "speciesShare": "{{name}} {{pct}}%（独立した撮影{{total}}件中{{events}}件）",
+    "what": {
+      "bars": "種ごとに、何個体が一緒に見られたかを示します。棒は各群れサイズの出現頻度です。各グラフの上の行には、平均、最小と最大の群れサイズ、元になった独立した撮影の件数が表示されます。"
+    }
+  },
+  "health": {
+    "check": {
+      "busy": "サービスの状態を確認中...",
+      "failed": "サービスの状態を確認できませんでした",
+      "unknownError": "不明なエラーが発生しました"
+    },
+    "description": "システムのすべてのサービスの状態を監視",
+    "service": {
+      "classification": "種判別サービス",
+      "detection": "検出サービス",
+      "earthranger": "EarthRanger通知サービス",
+      "email": "メール通知サービス",
+      "frontend": "フロントエンド",
+      "ingestion": "取り込みサービス",
+      "notifications": "通知サービス",
+      "sensingclues": "Sensing Clues通知サービス",
+      "telegram": "Telegram通知サービス",
+      "wildlifenl": "WildlifeNL通知サービス"
+    },
+    "services": "システムのサービス",
+    "status": {
+      "healthy": "正常",
+      "unhealthy": "異常"
+    },
+    "summary": {
+      "all": "すべてのサービスが正常です（{{healthy}}/{{total}}）",
+      "some": "{{total}}件中{{healthy}}件のサービスが正常です"
+    },
+    "title": "システムの状態"
+  },
+  "healthLegend": {
+    "batteryGood": "良い（70%超）",
+    "batteryLow": "低い（30%未満）",
+    "batteryMedium": "中くらい（30〜70%）",
+    "noCamera": "カメラなし",
+    "signalGood": "良い（15以上）",
+    "signalMedium": "中くらい（10〜15）",
+    "signalPoor": "弱い（10未満）"
+  },
+  "imageDetail": {
+    "adjust": {
+      "brightness": "明るさ",
+      "contrast": "コントラスト",
+      "reset": "リセット",
+      "title": "明るさ {{brightness}}%、コントラスト {{contrast}}%"
+    },
+    "copy": {
+      "nothing": "コピーできるものがありません。先に確認を保存するか、確認済みの写真で「編集」を押してください。"
+    },
+    "deployment": {
+      "current": "{{number}}、{{from}}から現在まで",
+      "ended": "{{number}}、{{from}}から{{to}}まで"
+    },
+    "details": {
+      "camera": "カメラ",
+      "cameraModel": "カメラの機種",
+      "coordinates": "座標",
+      "deployment": "設置",
+      "file": "ファイル",
+      "hideExif": "EXIFの元データを隠す",
+      "light": "明暗",
+      "openCamera": "このカメラを開く",
+      "received": "受信日時",
+      "show": "詳細を表示",
+      "showExif": "EXIFの元データを表示",
+      "site": "調査地点",
+      "size": "サイズ",
+      "source": "取得元",
+      "sourceBulk": "一括アップロード",
+      "sourceLive": "カメラから送信",
+      "status": "状態",
+      "taken": "撮影日時"
+    },
+    "light": {
+      "day": "昼",
+      "night": "夜"
+    },
+    "notes": {
+      "add": "+ メモを追加",
+      "done": "完了",
+      "label": "メモ",
+      "placeholder": "この写真についてのメモを追加..."
+    },
+    "notFound": "写真が見つかりません",
+    "predictionsShown": "AIの予測を表示中",
+    "share": {
+      "copied": "リンクをコピーしました",
+      "failed": "リンクをコピーできませんでした"
+    },
+    "shortcut": {
+      "close": "閉じる",
+      "copy": "最後に保存した行と同じ内容",
+      "count": "個体数を入力",
+      "delete": "観察記録を削除",
+      "empty": "何も写っていない + 次へ",
+      "lifeStage": "成獣、亜成獣、幼獣",
+      "move": "観察記録の間を移動",
+      "navigate": "写真を移動",
+      "predictions": "AIの予測の表示を切り替え",
+      "scroll": "スクロール",
+      "sex": "オス、メス",
+      "show": "ショートカットを表示",
+      "species": "種のキー、選択中の観察記録に次の種を設定",
+      "undo": "最後の確認を取り消す",
+      "verify": "確認 + 次へ",
+      "zoom": "拡大・縮小",
+      "zoomKeys": "拡大、縮小"
+    },
+    "status": {
+      "classified": "完了",
+      "classifying": "種を判別中",
+      "detected": "種判別待ち",
+      "failed": "処理に失敗しました",
+      "pending": "処理待ち",
+      "processing": "動物を検出中"
+    },
+    "tags": {
+      "label": "タグ",
+      "placeholder": "例 「捕食」「けがをした動物」"
+    },
+    "toolbar": {
+      "clearFlag": "要確認の印を外す",
+      "download": "写真をダウンロード",
+      "fit": "画面に合わせる",
+      "flag": "要確認の印を付ける",
+      "hidePredictions": "AIの予測を隠す",
+      "like": "いいね",
+      "next": "次の写真",
+      "openMaps": "Googleマップで開く",
+      "previous": "前の写真",
+      "removeBlur": "ぼかしなしで表示",
+      "restoreBlur": "ぼかし処理を元に戻す",
+      "share": "この写真を共有",
+      "showPredictions": "AIの予測を表示",
+      "unlike": "いいねを取り消す",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小"
+    },
+    "undo": {
+      "button": "最後の確認を取り消す（Ctrl+Z）",
+      "done": "確認を取り消しました",
+      "failed": "取り消せませんでした。{{reason}}",
+      "nothing": "取り消せるものはまだありません"
+    }
+  },
+  "images": {
+    "card": {
+      "liked": "いいね済み",
+      "more": "ほか{{number}}件",
+      "needsReview": "要確認",
+      "verified": "確認済み"
+    },
+    "description": "撮影された野生動物の写真を閲覧、絞り込み",
+    "empty": {
+      "clearFilters": "絞り込みをクリア",
+      "filtered": "現在の条件に一致する写真がありません。",
+      "none": "写真はまだありません。"
+    },
+    "filter": {
+      "aiHas": "AIの予測が{{species}}",
+      "allCameras": "すべてのカメラ",
+      "allLabels": "すべてのラベル",
+      "allSites": "すべての調査地点",
+      "anyone": "全員",
+      "anyTags": "指定なし",
+      "cameras": "カメラ",
+      "camerasCount_other": "カメラ{{count}}台",
+      "classificationChip": "種判別",
+      "classificationConfidence": "種判別の信頼度",
+      "dateRange": "期間",
+      "detectionChip": "検出",
+      "detectionConfidence": "検出の信頼度",
+      "humanHas": "人の記録が{{species}}",
+      "imageTags": "写真のタグ",
+      "imageTagsCount_other": "写真のタグ{{count}}件",
+      "labels": "ラベル",
+      "labelsCount_other": "ラベル{{count}}件",
+      "liked": "いいね",
+      "likedNo": "いいねなし",
+      "likedYes": "いいね済み",
+      "noSite": "調査地点なし",
+      "review": "要確認",
+      "reviewNo": "確認不要",
+      "reviewYes": "要確認",
+      "sites": "調査地点",
+      "sitesCount_other": "調査地点{{count}}地点",
+      "siteTags": "調査地点のタグ",
+      "siteTagsCount_other": "タグ{{count}}件",
+      "source": "取得元",
+      "sourceBulk": "一括アップロード",
+      "sourceLive": "カメラから送信",
+      "timeOfDay": "時間帯",
+      "validatedBy": "確認した人",
+      "validatorsCount_other": "確認した人{{count}}人",
+      "verification": "確認",
+      "verifiedNo": "未確認",
+      "verifiedYes": "確認済み"
+    },
+    "loadFailed": "写真を読み込めませんでした",
+    "loading": "写真を読み込み中...",
+    "page": {
+      "next": "次へ",
+      "previous": "前へ",
+      "showing_other": "写真{{written}}枚中{{from}}〜{{to}}枚目を表示"
+    },
+    "title": "写真"
+  },
+  "insights": {
+    "caption": {
+      "interval": "独立間隔 {{minutes}}分",
+      "noInterval": "独立間隔なし、写真1枚を独立した撮影1件と数えます"
+    },
+    "filter": {
+      "allSpecies": "すべての種",
+      "showTop": "上位を表示",
+      "species": "種",
+      "speciesCount_other": "{{count}}種",
+      "viewMode": "表示方法"
+    }
+  },
+  "insightsMap": {
+    "display": {
+      "clusters": "クラスター",
+      "colours": "色",
+      "hexbins": "六角形",
+      "metric": "指標",
+      "points": "点"
+    },
+    "explainer": {
+      "how": "豊富さは、期間内の検出数をカメラ日で割ったものです。調査地点のすべての設置を合計するため、カメラの台数や期間が増えると撮影努力量も増え、値は比較できるまま保たれます。種数とシャノンの多様度は野生動物の種だけを数え、人や車両は含みません。補正をしていない観察値です。長く稼働した調査地点ほど多くの種が記録されやすいため、種数は横に表示されるカメラ日とあわせて判断してください。六角形とクラスターは、調査地点をまとめてから値を計算するため、種数はその範囲全体での異なる種の数になります。継続中の設置は今日まで数えます。プロジェクトの信頼度のしきい値を下回る検出は除かれ、人が確認した写真は常にAIより優先されます。色は現在表示されている範囲に合わせて変わり、プロジェクト間で共通の尺度ではありません。",
+      "what": "調査地点ごとに、その位置に色付きの点を1つ表示します。調査地点はすべての設置をまとめて扱うため、複数の設置がある場所（移設や2台以上のカメラ）も、重なりではなく1つの点になります。色の意味は指標で選びます。豊富さは、100カメラ日あたりの撮影頻度です。種数は、観察された野生動物の種の数で、種を選択している場合はその中だけで数えます。撮影努力量はカメラ日の数です。シャノンの多様度は、種の数と、検出が種の間でどれだけ均等に分かれているかをまとめた値です。表示方法は3つあります。点は調査地点を1つずつ表示し、六角形は近くの調査地点を六角形の格子にまとめ、クラスターは近くの調査地点を1つの円にまとめて、合わせた値を表示します。調査地点のない設置は表示されません。調査地点のない写真（調査地点が設定されるまでのGPSのないカメラの写真）も同様で、その枚数は地図の下の行に表示されます。"
+    },
+    "subtitle": {
+      "abundance": "調査地点ごとの撮影頻度（カメラ日で補正）",
+      "effort": "調査地点ごとの撮影努力量（カメラ日）",
+      "richness": "調査地点ごとの観察された種の数",
+      "shannon": "調査地点ごとのシャノンの多様度"
+    },
+    "title": "地図"
+  },
+  "install": {
+    "button": "アプリをインストール",
+    "hint": {
+      "dismiss": "インストールの案内を閉じる",
+      "install": "インストール",
+      "showSteps": "手順を表示",
+      "text": "AddaxAI Connectは、この端末にアプリとしてインストールできます。"
+    },
+    "ios": {
+      "add": "「追加」をタップします。",
+      "addToHome": "下にスクロールして、「ホーム画面に追加」<plus/>をタップします。",
+      "onlySafari": "iPhoneとiPadでは、Safariでのみアプリをインストールできます。先にこのページをSafariで開いてから、次の手順に従ってください。",
+      "share": "Safariの共有ボタン<share/>をタップします。iPhoneでは画面の下部にあり、右下の<more/>ボタンの中に隠れていることもあります。iPadでは右上にあります。"
+    },
+    "mac": {
+      "add": "「追加」をクリックします。",
+      "addToDock": "「Dockに追加」を選択します。",
+      "openMenu": "Safariの「ファイル」メニューを開きます。"
+    },
+    "title": "アプリとしてインストール"
+  },
+  "integrations": {
+    "account": {
+      "back": "戻る",
+      "change": "接続を変更",
+      "changeTitle": "接続の変更",
+      "notConnected": "アカウントが接続されていないため、何も送信されません。下のルールはそのまま残り、アカウントを接続すると再び動作します。"
+    },
+    "disconnect": {
+      "failed": "接続を解除できませんでした。{{reason}}",
+      "keep": "残す"
+    },
+    "earthranger": {
+      "about": "EarthRangerは、保護区向けの無料の運用プラットフォームで、世界中の数百の公園や保護区で使われています。追跡中の動物、パトロール、車両、報告された出来事を1つのリアルタイムの地図で見られるため、レンジャーは状況を把握し、どこで行動するかを決められます。",
+      "aboutProject": "この連携により、プロジェクトがEarthRangerの報告元の1つになります。このページのルールに該当すると、写真の到着から数秒以内に、バウンディングボックス付きの写真を添えたアラートが、レンジャーの地図のカメラの位置にイベントとして表示されます。レンジャーはほかの出来事と同じように対応できます。写真の完全な記録はAddaxAI Connectに残ります。",
+      "connectTitle": "EarthRangerに接続",
+      "disconnectBody": "APIキーが消去され、イベントは送信されなくなります。ルールは残り、キーを保存すると再び動作します。",
+      "disconnected": "EarthRangerの接続を解除しました",
+      "disconnectTitle": "EarthRangerの接続を解除しますか？",
+      "empty": "<portal>Gundiポータル</portal>で設定してから、接続のAPIキーをここに貼り付けてください。EarthRangerサイトに必要なイベントの種類を含め、手順は<guide>設定ガイド</guide>で説明しています。",
+      "keyHint": "末尾が{{hint}}のキー。",
+      "keyLabel": "GundiのAPIキー",
+      "logo": "EarthRanger、Ai2の製品",
+      "modalHelp": "<portal>Gundiポータル</portal>で接続を開き、APIキーの欄にあるキーをここに貼り付けてください。",
+      "noActiveRules": "キーは保存されていますが、有効なルールがないため、まだ何も送信されません。イベントの送信を始めるには、下で検出、カメラ、盗難監視のいずれかのルールを追加してください。",
+      "notConnected": "APIキーが保存されていないため、何も送信されません。下のルールはそのまま残り、キーを保存すると再び動作します。",
+      "replaceTitle": "GundiのAPIキーを変更",
+      "saved": "APIキーを保存しました。テストイベントを送信して接続を確認してください。",
+      "saveFailed": "キーを保存できませんでした。{{reason}}",
+      "saveKey": "キーを保存",
+      "subtitle": "検出とカメラアラートを、レンジャーの地図のイベントとしてEarthRangerサイトに送信します。",
+      "testExplanation": "キーと送信経路が正しく動作するか確認するため、「{{title}}」という実際のイベントをEarthRangerの地図に送信します。あとでレンジャーの地図で解決済みにしてください。",
+      "testPassed": "テストに成功しました。1分以内にEarthRangerの地図にイベントが表示されます。",
+      "untested": "まだテストしていません。テストイベントを送信して、キーと送信経路を確認してください。"
+    },
+    "page": {
+      "connection": "接続",
+      "documentation": "ドキュメント",
+      "manageCamera": "カメラルールを管理",
+      "manageTheft": "盗難監視ルールを管理"
+    },
+    "sensingclues": {
+      "about": "Sensing Cluesは、非営利財団による自然保護のための技術プラットフォームです。野外用アプリClueyを使うと、レンジャーや研究者が観察を共有グループに記録でき、全員の記録をチームで1つの地図で見られます。グループとメンバーは、ウェブアプリのCentralで管理します。",
+      "aboutProject": "この連携により、プロジェクトがグループのメンバーの1つになります。このページのルールに該当すると、写真の到着から数秒以内に、バウンディングボックス付きの写真を添えたアラートが、カメラの位置の観察としてグループに届きます。チームはClueyでほかの観察と同じように扱えます。写真の完全な記録はAddaxAI Connectに残ります。",
+      "accountHint": "グループ{{group}}、ユーザー{{username}}。",
+      "chooseGroup": "グループを選択",
+      "connected": "接続しました。テスト観察を送信すると、グループに届く様子を確認できます。",
+      "connectTitle": "Sensing Cluesに接続",
+      "disconnectBody": "アカウントとグループの情報が消去され、観察は送信されなくなります。ルールは残り、アカウントを接続すると再び動作します。",
+      "disconnected": "Sensing Cluesの接続を解除しました",
+      "disconnectTitle": "Sensing Cluesの接続を解除しますか？",
+      "empty": "Clueyまたは<central>Central</central>でグループを作成してから、そのグループのメンバーであるSensing Cluesアカウントを接続してください。手順は<guide>設定ガイド</guide>で説明しています。",
+      "group": "グループ",
+      "groupHint": "このグループの全員が観察を見られます。",
+      "groupNumber": "グループ{{id}}",
+      "logIn": "ログイン",
+      "noActiveRules": "アカウントは接続されていますが、有効なルールがないため、まだ何も送信されません。観察の送信を始めるには、下で検出、カメラ、盗難監視のいずれかのルールを追加してください。",
+      "noGroups": "このアカウントはまだどのグループのメンバーでもありません。Centralでグループに招待してから、もう一度ログインしてください。",
+      "password": "パスワード",
+      "passwordHint": "自動で送信できるように、このサーバーに保存されます。",
+      "step1": "ステップ1/2。このプロジェクトの送信に使うSensing Cluesアカウントでログインしてください。個人のログイン情報より、AddaxAI Connect専用のアカウントを使うほうが安全です。",
+      "step2": "ステップ2/2。{{username}}としてログインしています。観察の送信先のグループを選んでください。",
+      "subtitle": "検出とカメラアラートを、Clueyアプリの観察としてSensing Cluesのグループに送信します。",
+      "testExplanation": "実際のアラートがどのように届くか確認できるように、「{{title}}」という実際の観察をSensing Cluesのグループに送信します。ほかの観察と同じようにグループに残ります。",
+      "testPassed": "テストに成功しました。1分以内にClueyのグループに観察が表示されます。",
+      "testSend": "テスト観察を送信",
+      "testTitle": "テスト観察の送信",
+      "untested": "まだ確認していません。テスト観察を送信して、グループに届くか確認してください。",
+      "username": "ユーザー名",
+      "usernamePlaceholder": "Sensing Cluesのアカウント"
+    },
+    "wildlifenl": {
+      "about": "WildlifeNLは、人と野生動物が同じ土地でどう共存するかを調べるオランダの研究プログラムです。プラットフォームはさまざまな情報源から目撃情報を集めます。アプリはそれを地図に表示し、フォローしている地域で動物が確認されたときに知らせることもできます。",
+      "aboutProject": "この連携により、プロジェクトが情報源の1つになります。このページのルールに該当すると、種、時刻、カメラの位置、信頼度を含む検出1件が、プロジェクトのモデルによるAIの予測としてWildlifeNLに届きます。写真は送信されず、AddaxAI Connectに残ります。WildlifeNLは受け取った情報をオープンデータとして公開するため、プロジェクトが公開してよい情報だけを送信してください。",
+      "accountHint": "アカウント{{username}}。",
+      "code": "ログインコード",
+      "codeHint": "自動で送信できるように、ログイン情報はこのサーバーに保存されます。",
+      "connected": "接続しました。検出の送信を始めるには、下で検出ルールを追加してください。",
+      "connectTitle": "WildlifeNLに接続",
+      "disconnectBody": "ログイン情報が消去され、検出は送信されなくなります。ルールは残り、アカウントを接続すると再び動作します。",
+      "disconnected": "WildlifeNLの接続を解除しました",
+      "disconnectTitle": "WildlifeNLの接続を解除しますか？",
+      "email": "メールアドレス",
+      "empty": "検出を送信する権限をメールアドレスに付けるようWildlifeNLチームに依頼してから、そのアドレスでここから接続してください。手順は<guide>設定ガイド</guide>で説明しています。",
+      "noActiveRules": "アカウントは接続されていますが、有効なルールがないため、まだ何も送信されません。検出の送信を始めるには、下で検出ルールを追加してください。",
+      "sendCode": "コードを送信",
+      "step1": "ステップ1/2。WildlifeNLチームから検出の送信を許可されたメールアドレスを入力してください。WildlifeNLからログインコードがメールで届きます。",
+      "step2": "ステップ2/2。WildlifeNLが{{email}}にログインコードを送信しました。接続するには、そのコードを入力してください。",
+      "subtitle": "動物の検出を、写真なしでWildlifeNLに送信します。",
+      "testExplanation": "ログインがまだ有効か、アカウントに検出を送信する権限があるかをWildlifeNLに問い合わせます。データは何も送信されません。",
+      "testPassed": "接続は正常です。ログインは有効で、アカウントには検出を送信する権限があります。",
+      "testSend": "接続を確認",
+      "testTitle": "接続の確認",
+      "untested": "まだ確認していません。接続を確認して、ログインが有効か、アカウントに検出を送信する権限があるかを確かめてください。"
+    }
+  },
+  "labelsFilter": {
+    "ai": "AIのみ",
+    "default": "確認済み、なければAI",
+    "title": "ラベル",
+    "verified": "確認済みのみ"
+  },
+  "lastUpdate": {
+    "none": "更新はまだありません",
+    "when": "最終更新 {{when}}"
+  },
+  "layout": {
+    "missingProject": "このプロジェクトは存在しないか、アクセス権がありません。",
+    "pageFailed": "このページを読み込めませんでした。",
+    "projectsFailed": "プロジェクトを読み込めませんでした。"
+  },
+  "liveFeed": {
+    "blur": {
+      "pending": "AIが人と車両を見つけるまで、ぼかしがかかります。ぼかしは自動で外れます。",
+      "rejected": "拒否されたファイルはAIで処理されないため、ぼかしがかかったままになります。"
+    },
+    "description": "このプロジェクトの最新の写真を、新しい順に表示します。",
+    "empty": "まだ何も届いていません。",
+    "field": {
+      "arrived": "到着日時",
+      "camera": "カメラ",
+      "captured": "撮影日時",
+      "detail": "詳細",
+      "file": "ファイル",
+      "reason": "理由"
+    },
+    "status": {
+      "classifying": "種を判別中",
+      "detected": "検出済み",
+      "done": "完了",
+      "failed": "失敗",
+      "pending": "待機中",
+      "processing": "処理中"
+    },
+    "title": "新着写真"
+  },
+  "login": {
+    "back": "ログインに戻る",
+    "badCredentials": "メールアドレスまたはパスワードが正しくありません",
+    "code": {
+      "help": "スマートフォンが手元にない場合は、リカバリーコードの1つを入力してください。",
+      "label": "認証アプリのコード",
+      "remember": "このブラウザーを30日間記憶する",
+      "submit": "ログイン"
+    },
+    "demo": {
+      "button": "デモ用アカウントでログイン",
+      "failed": "デモ用のログインができませんでした。もう一度お試しください。",
+      "or": "または自分のアカウントでログイン",
+      "subtitle": "デモ用アカウントでプラットフォームを試す"
+    },
+    "email": "メールアドレス",
+    "failed": "ログインできませんでした。もう一度お試しください。",
+    "forgot": "パスワードを忘れた場合",
+    "go": "ログインへ",
+    "notVerified": "ログインの前にメールアドレスを確認してください。受信トレイに確認メールが届いています。",
+    "password": "パスワード",
+    "pleaseWait": "お待ちください...",
+    "recovery": {
+      "last": "最後のリカバリーコードを使いました。新しいコードを発行するには、アカウントページで2要素認証を一度オフにしてからオンにするか、管理者にリセットを依頼してください。",
+      "left_other": "リカバリーコードを使いました。残りは{{count}}個です。"
+    },
+    "return": "ログインに戻る",
+    "setup": {
+      "subtitle": "2要素認証の設定"
+    },
+    "signIn": "ログイン",
+    "signingIn": "ログイン中...",
+    "subtitle": "アカウントにログイン",
+    "tooManyRequests": "現在リクエストが多すぎます。1分ほど待ってから、もう一度お試しください。"
+  },
+  "map": {
+    "clustersHelp": "近くの調査地点がクラスターにまとめられています。各クラスターの色と数字は、含まれる調査地点全体での凡例の値を示します。",
+    "covered": "範囲",
+    "deploymentsPooled": "まとめた設置",
+    "detectionCount_other": "検出{{count}}件",
+    "detections": "検出",
+    "failed": "地図を読み込めませんでした。{{reason}}",
+    "fullscreen": "全画面表示を切り替え",
+    "hexbinsHelp_other": "調査地点が{{count}}個の六角形にまとめられています。各六角形の色は、含まれる調査地点全体での凡例の値を示します。",
+    "loading": "地図データを読み込み中...",
+    "period": "{{from}}から{{to}}まで",
+    "periodOpen": "{{from}}から現在まで",
+    "pointsHelp": "点1つが調査地点1地点です。色は凡例の値を示します。",
+    "sites": "調査地点",
+    "sitesShown_other": "調査地点{{count}}地点を表示中",
+    "thisArea": "この範囲",
+    "trapDays": "カメラ日",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小"
+  },
+  "mapLayer": {
+    "light": "淡色地図",
+    "satellite": "衛星写真",
+    "street": "道路地図"
+  },
+  "mapMetric": {
+    "abundance": "豊富さ",
+    "abundanceLegend": "100カメラ日あたりの検出数",
+    "abundanceValue": "100カメラ日あたり{{value}}件",
+    "effort": "撮影努力量",
+    "effortLegend": "撮影努力量（カメラ日）",
+    "effortValue_other": "{{count}}カメラ日",
+    "noDetections": "検出なし",
+    "noWildlife": "野生動物なし",
+    "richness": "種数",
+    "richnessLegend": "観察された種の数",
+    "richnessValue_other": "{{count}}種",
+    "shannon": "シャノンの多様度",
+    "shannonLegend": "シャノンの多様度 H'"
+  },
+  "mapSelect": {
+    "cameras": {
+      "help": "Shiftキーを押しながらドラッグすると、選択したいカメラを枠で囲めます。点をクリックすると、選択に追加または選択から除外できます。普通にドラッグすると地図が動きます。",
+      "missing_other": "位置情報のないカメラ{{count}}台は地図に表示されません。表での選択状態はそのまま残ります。",
+      "noLocation": "位置情報のあるカメラはまだありません。",
+      "noMatch": "表の条件に一致するカメラがありません。",
+      "selected_other": "カメラ{{count}}台を選択中",
+      "title": "地図でカメラを選択"
+    },
+    "confirm": "この選択を使用",
+    "open": "地図で選択",
+    "sites": {
+      "help": "Shiftキーを押しながらドラッグすると、選択したい調査地点を枠で囲めます。点をクリックすると、選択に追加または選択から除外できます。普通にドラッグすると地図が動きます。",
+      "missing_other": "位置情報のない調査地点{{count}}地点は地図に表示されません。表での選択状態はそのまま残ります。",
+      "noLocation": "位置情報のある調査地点はまだありません。",
+      "noMatch": "表の条件に一致する調査地点がありません。",
+      "selected_other": "調査地点{{count}}地点を選択中",
+      "title": "地図で調査地点を選択"
+    }
+  },
+  "naiveOccupancy": {
+    "axis": "種が検出された稼働中の調査地点の割合",
+    "caption": {
+      "sites_other": "稼働中の調査地点{{count}}地点",
+      "window": "対象期間 {{from}}から{{to}}まで"
+    },
+    "how": {
+      "corrected": "ひし形は、種ごとに1シーズンの占有モデル（MacKenzie 2002）を当てはめた値です。検出確率は一定、調査回は7日間とします。横線は、補正後の値の95%信頼区間（Wald法）です。稼働中の調査地点が3地点未満の場合、すべての調査地点で検出された場合、どこでも検出されなかった場合、モデルから信頼区間が求められない場合は表示されません。共変量を含む論文向けの推定には、エクスポートページから検出履歴のCSVをダウンロードし、Rの<code>unmarked</code>または<code>camtrapR</code>で分析してください。",
+      "naive": "カメラの設置期間が対象期間と1日でも重なれば、稼働中の調査地点として数えます。人と車両の検出は除外されます。確認済みの写真では、人の記録が同じ写真のAIのラベルより優先されます。「見かけの」とは、棒が在の記録をそのまま示し、その種がいたのに見逃された可能性を補正していないという意味です。"
+    },
+    "noSites": "この期間に稼働中の調査地点はありません",
+    "noSpecies": "この期間に検出された種はありません",
+    "subtitle": "それぞれの種が検出された調査地点の割合",
+    "title": "見かけの占有率",
+    "tooltip": {
+      "corrected": "補正後 {{pct}}%",
+      "correctedInterval": "補正後 {{pct}}%（95%信頼区間 {{low}}%〜{{high}}%）",
+      "detected_other": "稼働中の調査地点{{count}}地点中{{detected}}地点で検出（{{pct}}%）"
+    },
+    "what": {
+      "bars": "種ごとに、対象期間中に1回以上検出された調査地点の割合を示します。棒は検出の多い順に並び、標本の小ささに気づきやすいよう「Y地点中X地点で検出」という実数も表示します。データから安定した推定ができる場合は、モデルで補正した占有率を濃い色のひし形で、95%信頼区間を横線で示します。"
+    }
+  },
+  "nav": {
+    "activityOverlap": "日周活動の重複",
+    "adminTools": "管理ツール",
+    "apiKeys": "APIキー",
+    "backToProjects": "プロジェクト一覧に戻る",
+    "bulkUpload": "一括アップロード",
+    "cameras": "カメラ",
+    "confusionMatrix": "混同行列",
+    "curation": "確認",
+    "dashboard": "ダッシュボード",
+    "deployments": "設置",
+    "documents": "ドキュメント",
+    "exports": "エクスポート",
+    "groupSize": "群れサイズ",
+    "images": "写真",
+    "insights": "分析",
+    "integrations": "連携",
+    "liveFeed": "新着写真",
+    "map": "地図",
+    "naiveOccupancy": "見かけの占有率",
+    "notifications": "通知",
+    "openMenu": "メニューを開く",
+    "performance": "AIの性能",
+    "projects": "プロジェクト",
+    "service": "メンテナンス",
+    "settings": "設定",
+    "sites": "調査地点",
+    "timeline": "タイムライン",
+    "trend": "推移",
+    "users": "ユーザー"
+  },
+  "notifications": {
+    "camera": {
+      "description": "カメラの電池残量がしきい値を下回ったとき、SDカードの空きが少なくなったとき、長く通信がないときに、メールまたはTelegramメッセージが届きます。アラートは1つの問題につき1回届き、カメラが回復すると再び有効になります。アラートは自分にだけ届きます。",
+      "manage": "アラートルールを管理"
+    },
+    "detection": {
+      "description": "選択したラベルが検出されるたびに、写真付きのメールまたはTelegramメッセージがすぐに届きます。ルールは調査地点、時間帯、群れサイズで絞り込め、再通知までの待ち時間も設定できます。アラートは自分にだけ届きます。",
+      "manage": "検出ルールを管理"
+    },
+    "excessive": {
+      "description": "カメラの1日の写真の枚数がしきい値を超えると、メールでアラートが届きます。多くの場合、風に揺れる草や直射日光にセンサーが繰り返し反応しているなどの問題があります。",
+      "perDay_other": "1日{{count}}枚",
+      "title": "写真過多アラート"
+    },
+    "inactivity": {
+      "description": "このプロジェクトに48時間写真が1枚も届かない場合、メールが届きます。多くの場合、サーバーまたはネットワークに問題があります。",
+      "title": "プロジェクトの通信なしアラート"
+    },
+    "option": {
+      "disabled": "無効",
+      "enabled": "有効"
+    },
+    "page": {
+      "description": "種の検出やシステムの出来事についてのアラートを設定します。この設定は自分のアカウントにのみ適用されます。",
+      "save": "設定を保存",
+      "title": "通知"
+    },
+    "reminders": {
+      "description": "将来の自分宛てに、1回限りのメールを予約します。プロジェクトの終了日、季節ごとの片付けの期限、機器の交換などに便利です。メールは自分にだけ届きます。",
+      "manage": "リマインダーを管理"
+    },
+    "rule": {
+      "add": "ルールを追加",
+      "allSitesHint": "空欄にすると、プロジェクトのすべての調査地点が対象になります。",
+      "create": "ルールを作成",
+      "delete": "ルールを削除",
+      "edit": "ルールを編集",
+      "keep": "残す",
+      "notifyVia": "通知方法",
+      "pause": "ルールを一時停止",
+      "resume": "ルールを再開",
+      "telegramNeedsLink": "Telegramのアラートには、Telegramアカウントのリンクが必要です。通知ページを確認してください。",
+      "telegramOnly": "Telegramアカウントがリンクされていないため、このルールのアラートは届きません。通知ページでTelegramをリンクするか、メールを追加してください。"
+    },
+    "simExpiry": {
+      "description": "このプロジェクトで、SIMカードの期限が2か月以内に切れるカメラと、すでに切れているカメラの一覧が、毎月1日にメールで届きます。日付を更新するまで、メールは毎月届きます。",
+      "title": "SIMの有効期限アラート"
+    },
+    "species": {
+      "description": "選択した種の数値が、毎週、毎月、または四半期ごとにメールで届きます。レポートには、調査地点ごとの個体数、カメラ日、100カメラ日あたりの検出数の表が含まれます。レポートは自分にだけ届きます。",
+      "manage": "種のレポートを管理"
+    },
+    "telegram": {
+      "contactAdmin": "管理者に連絡",
+      "empty": "Telegramアカウントをリンクすると、アラートルールの写真付きTelegramメッセージがすぐに届きます。",
+      "link": "Telegramをリンク",
+      "linkAgain": "もう一度リンク",
+      "linked": "リンク済み",
+      "linkedDetail": "アラートルールの写真付きTelegramメッセージを受け取れます。スマートフォンを替えてメッセージが届かなくなった場合は、もう一度リンクしてください。",
+      "linkFailed": "リンクを作成できませんでした。{{reason}}",
+      "modalTitle": "Telegramを{{project}}にリンク",
+      "modalTitleThis": "Telegramをこのプロジェクトにリンク",
+      "notAvailable": "Telegramメッセージはまだ利用できません。このサーバーにはTelegramボットが設定されていません。サーバー管理者に設定を依頼してください。",
+      "open": "Telegramで開く",
+      "or": "または",
+      "prepareFailed": "新しいリンクを準備できませんでした。この画面を閉じて、もう一度お試しください。",
+      "serverSettings": "サーバー設定",
+      "stepScan": "上のQRコードをスマートフォンで読み取るか、上のボタンをクリックしてTelegramを開きます",
+      "stepStart": "Telegramで表示されたら「開始」を押します",
+      "title": "Telegramアカウント",
+      "unlink": "リンクを解除",
+      "unlinkFailed": "Telegramのリンクを解除できませんでした。{{reason}}",
+      "waiting": "Telegramからの応答を待っています。リンクが完了すると、この画面は閉じます。"
+    },
+    "theft": {
+      "description": "カメラの盗難やいたずらに気づくための試験的な機能です。人がカメラに異常に近づくとすぐにアラートが届き、カメラがいつもの間隔より長く通信しないと、数時間から数日以内にアラートが届きます。実際の盗難を見逃すことも、誤報が出ることもあります。アラートは自分にだけ届きます。",
+      "manage": "盗難監視を管理"
+    },
+    "toast": {
+      "updated": "通知設定を更新しました",
+      "updateFailed": "通知設定を更新できませんでした。{{reason}}"
+    },
+    "updates": {
+      "daily": "毎日",
+      "description": "前回のレポート以降の新しい写真の枚数、検出された種、カメラの活動など、プロジェクトのまとめが定期的にメールで届きます。",
+      "monthly": "毎月（1日）",
+      "title": "プロジェクトの最新情報",
+      "weekly": "毎週（月曜日）"
+    }
+  },
+  "password": {
+    "change": {
+      "description": "アカウントのパスワードを更新します。",
+      "done": "パスワードを変更しました。",
+      "failed": "パスワードを変更できませんでした",
+      "submitting": "変更中...",
+      "title": "パスワードを変更",
+      "wrongCurrent": "現在のパスワードが正しくありません"
+    },
+    "confirmNew": "新しいパスワード（確認）",
+    "current": "現在のパスワード",
+    "forgot": {
+      "failed": "リセット用のメールを送信できませんでした。もう一度お試しください。",
+      "sending": "送信中...",
+      "sent": "<email/>のアカウントが存在する場合、パスワードのリセット方法をメールで送信しました。",
+      "sentSubtitle": "リセット用リンクの有効期限は1時間です",
+      "sentTitle": "メールを確認してください",
+      "submit": "リセット用リンクを送信",
+      "subtitle": "リセット用リンクを受け取るメールアドレスを入力してください",
+      "title": "パスワードのリセット"
+    },
+    "hint": "{{min}}文字以上で入力してください",
+    "mismatch": "パスワードが一致しません",
+    "new": "新しいパスワード",
+    "reset": {
+      "badToken": "リセット用リンクが無効か、期限切れです。新しいリンクを請求してください。",
+      "done": "パスワードをリセットしました。",
+      "doneTitle": "パスワードのリセット完了",
+      "failed": "パスワードをリセットできませんでした。もう一度お試しください。",
+      "noToken": "無効なリセット用リンク",
+      "noTokenHelp": "リンクがないか、形式が正しくありません",
+      "redirecting": "ログインに移動中...",
+      "requestNew": "新しいリセット用リンクを請求",
+      "submit": "パスワードをリセット",
+      "submitting": "リセット中...",
+      "subtitle": "新しいパスワードを下に入力してください",
+      "title": "新しいパスワードの設定"
+    },
+    "tooShort": "パスワードは{{min}}文字以上にしてください"
+  },
+  "performance": {
+    "caption": {
+      "basedOn_other": "確認済みの写真{{images}}枚の被写体{{subjects}}件に基づく",
+      "basedOnOneImage_other": "確認済みの写真1枚の被写体{{subjects}}件に基づく",
+      "folded_other": "{{count}}クラスを「その他」に集約",
+      "open": "クラスをクリックすると、該当の写真が開きます",
+      "shown_other": "{{count}}クラスを表示"
+    },
+    "filter": {
+      "allClasses": "すべてのクラス",
+      "classes_other": "{{count}}クラス"
+    },
+    "how": {
+      "scores": "F1のセルは、赤（低い）から中間の青緑、濃い青緑（高い）へと変わる配色で、得意なクラスと苦手なクラスがひと目でわかります。行をクリックすると、該当の確認済みの写真が開きます。検出モデルのカテゴリー（<em>何も写っていない</em>、<em>人</em>、<em>車両</em>）は斜体で表示され、種判別の予測ではないため、マクロ平均と加重平均から除外されます。<em>その他</em>の行自体も平均には含まれませんが、その中の各クラスは含まれます。ラベルの絞り込みで、表示するクラスを選べます。選択したクラスの見逃しと誤検出はすべて残るため、スコアは変わりません。AIが知り得ない手入力の種など、既知の不一致がある場合は、両側のラベルの選択を外すと、その被写体をスコアから除けます。調査地点別の表は常にすべてのラベルを対象とします。"
+    },
+    "macroF1": "マクロ平均F1",
+    "other": "その他",
+    "page": {
+      "failed": "性能データを読み込めません",
+      "none": "条件に一致する確認済みの写真がありません",
+      "noneHint": "写真ページで写真を何枚か確認するか、上の条件を広げてください。",
+      "subtitle": "確認済みの写真の被写体に対する、クラスごとの適合率、再現率、F1",
+      "title": "AIの性能"
+    },
+    "sites": {
+      "few": "確認済みの写真が少ない調査地点は慎重に判断してください。枚数が少ないと、割合は大きく変動します",
+      "help": "一致した被写体は、AIと確認した人の判断が一致した被写体の割合です。何も写っていない写真の割合は、確認済みの写真のうち、確認した人が何も記録しなかったものの割合です。",
+      "open": "調査地点をクリックすると、確認済みの写真が開きます",
+      "title": "調査地点別の性能"
+    },
+    "subjectsMatched": "一致した被写体",
+    "table": {
+      "class": "クラス",
+      "detectorHint": "種判別のクラスではなく、検出モデルのカテゴリーです。マクロ平均と加重平均から除外されます。",
+      "emptyRate": "何も写っていない写真の割合",
+      "macro": "マクロ平均",
+      "none": "データがまだ足りません。",
+      "noSite": "場所を特定できなかった写真",
+      "open": "クリックして{{name}}の確認済みの写真を開く",
+      "otherHint": "「上位を表示」の範囲に入らないクラスのまとめです。平均では、これらのクラスを1つずつ数えます。",
+      "precision": "適合率",
+      "recall": "再現率",
+      "site": "調査地点",
+      "subjects": "被写体",
+      "support": "件数",
+      "weighted": "加重平均"
+    },
+    "verifiedImages": "確認済みの写真",
+    "weightedF1": "加重平均F1",
+    "what": {
+      "classes": "1行が1つのクラスです。件数は、人がこのクラスとして記録した確認済みの被写体の数です。適合率は、このクラスと予測された被写体のうち、実際にこのクラスだったものの割合です。再現率は、このクラスの被写体のうち、AIが見つけたものの割合です。F1は、適合率と再現率を1つにまとめたバランスのとれたスコアです。写真全体ではなく被写体を数えるため、車の横に人がいる写真は、片方が誤りになるのではなく、両方とも正解になります。"
+    }
+  },
+  "projects": {
+    "add": "プロジェクトを追加",
+    "card": {
+      "edit": "編集"
+    },
+    "create": {
+      "busy": "作成中...",
+      "description": "1つの地域のカメラと、動物の種を判別する種判別モデルをまとめたものです。",
+      "title": "プロジェクトを作成"
+    },
+    "delete": {
+      "busy": "削除中...",
+      "description": "この操作は元に戻せません。プロジェクトと関連するすべてのデータが完全に削除されます。",
+      "title": "プロジェクトを削除"
+    },
+    "deleted": {
+      "cameras": "カメラ",
+      "classifications": "種判別",
+      "description": "プロジェクトと関連するすべてのデータを完全に削除しました。",
+      "detections": "検出",
+      "images": "写真",
+      "title": "プロジェクトを削除しました"
+    },
+    "edit": {
+      "currentImage": "現在のプロジェクト画像",
+      "description": "プロジェクトの名前、説明、画像を更新します。",
+      "newImage": "新しい画像（現在の画像と置き換わります）",
+      "newImagePreview": "新しい画像のプレビュー",
+      "replaceImage": "クリックして置き換え",
+      "title": "プロジェクトを編集"
+    },
+    "empty": "割り当てられたプロジェクトがありません。管理者に連絡してください。",
+    "emptyAdmin": "プロジェクトはまだありません。上の「プロジェクトを追加」をクリックして、最初のプロジェクトを作成してください。",
+    "form": {
+      "description": "説明<optional>（任意）</optional>",
+      "descriptionPlaceholder": "プロジェクトの簡単な説明",
+      "dropImage": "ここに画像をドロップ",
+      "image": "プロジェクト画像<optional>（任意）</optional>",
+      "imageRules": "JPEGまたはPNG、最大5 MB",
+      "imageTooBig": "画像は5 MB未満にしてください",
+      "imageType": "画像はJPEGまたはPNGにしてください",
+      "name": "プロジェクト名",
+      "namePlaceholder": "例 野生動物モニタリング",
+      "nameRequired": "プロジェクト名は必須です",
+      "pickImage": "画像をドラッグ＆ドロップするか、クリックして選択",
+      "preview": "プレビュー"
+    },
+    "labelChange": {
+      "confirm": "保存して取り除く",
+      "deleted_other": "ほかにラベルのない通知{{count}}件は削除されます",
+      "description": "このプロジェクトには、新しい一覧にないラベルを検出アラートや種のレポートに設定しているユーザーがいます。",
+      "emailed_other": "変更内容を知らせるメールが{{count}}人のユーザーに届きます。",
+      "heading": "取り除かれるもの",
+      "list": "{{labels}}、{{last}}",
+      "removed_other": "通知{{count}}件から{{labels}}",
+      "title": "新しい一覧により、一部の通知が動作しなくなります"
+    },
+    "labels": {
+      "createHelp": "latin列とcommon列のあるCSVです。作り方は<guide>SpeciesNet設定ガイド</guide>を確認してください。",
+      "dialogTitle": "種のラベル（{{rows}}）",
+      "dropCsv": "ここにCSVをドロップ",
+      "label": "ラベル",
+      "latin": "学名",
+      "pickCsv": "ここにCSVをドロップするか、クリックして選択",
+      "removeFile": "ファイルを外す",
+      "required": "種のラベルは必須です",
+      "rows_other": "{{count}}行",
+      "settingsHelp": "SpeciesNetがこのプロジェクトで使うラベルです。<guide>SpeciesNet設定ガイド</guide>のAI taxonomistを使うと、対話しながらCSVを作成、変更できます。",
+      "title": "種のラベル",
+      "viewOrDownload": "<view>現在のラベルを表示（{{rows}}）</view>または<download>CSVをダウンロード</download>。"
+    },
+    "model": {
+      "by": "所有者は{{owner}}です。",
+      "byAndDeveloper": "所有者は{{owner}}、開発者は{{developer}}です。",
+      "details": "モデルの詳細",
+      "fixed": "あとから変更することはできません。",
+      "loadedNow": "現在読み込まれているモデルは{{models}}です。",
+      "loading": "モデルを読み込み中...",
+      "pick": "モデルを選択",
+      "pickHelp": "対象の地域向けに作られたモデルを選んでください。",
+      "required": "種判別モデルは必須です",
+      "title": "種判別モデル",
+      "zoo": "モデル一覧"
+    },
+    "region": {
+      "africa": "アフリカ",
+      "americas": "南北アメリカ",
+      "asia": "アジア",
+      "europe": "ヨーロッパ",
+      "global": "全世界",
+      "oceania": "オセアニア"
+    },
+    "role": {
+      "projectAdmin": "プロジェクト管理者",
+      "projectViewer": "プロジェクト閲覧者",
+      "serverAdmin": "サーバー管理者"
+    },
+    "selectPlaceholder": "プロジェクトを選択",
+    "setupIncomplete": "サーバーの設定が完了していません。先にサーバー管理者がサーバー設定でタイムゾーンを設定する必要があります。",
+    "subtitle": "割り当てられたプロジェクト",
+    "subtitleAdmin": "野生動物モニタリングのプロジェクトを管理",
+    "title": "プロジェクト"
+  },
+  "projectSettings": {
+    "classification": {
+      "help": "信頼度がこの値を下回る種の予測を表示しません。誤りの多い種は<overrides>種ごとの個別設定</overrides>で絞り込めます。",
+      "helpWithOverrides": "信頼度がこの値を下回る種の予測を表示しません。誤りの多い種は<overrides>種ごとの個別設定（{{number}}件設定済み）</overrides>で絞り込めます。",
+      "title": "種判別の信頼度のしきい値"
+    },
+    "deletePhotos": {
+      "confirm": "今後の写真を削除",
+      "text": "人や車両などの対象が写った新しい写真は、到着から1分以内に代替表示に置き換わります。記録と個体数は残ります。この操作は元に戻せません。",
+      "titleBoth": "今後、人と車両の写真を削除",
+      "titlePeople": "今後、人の写真を削除",
+      "titleVehicles": "今後、車両の写真を削除"
+    },
+    "description": "プロジェクト全体の設定",
+    "detection": {
+      "help": "信頼度がこの値を下回る検出を表示しません。未確認の写真にのみ影響します。",
+      "title": "検出の信頼度のしきい値"
+    },
+    "effect": {
+      "detections": "検出",
+      "detectionsHelp": "信頼度のしきい値を超えるすべての検出",
+      "events": "独立した撮影",
+      "eventsHelp": "独立間隔でまとめたあとの件数",
+      "hideBreakdown_other": "内訳を隠す（{{count}}種に変更あり）",
+      "observations": "独立した観察記録",
+      "observationsHelp": "1件あたりの最大個体数を、すべての独立した撮影で合計したもの",
+      "showBreakdown_other": "内訳を表示（{{count}}種に変更あり）",
+      "title": "統計への影響",
+      "unchanged_other": "ほかの{{count}}種は変更なし"
+    },
+    "form": {
+      "reset": "変更をリセット",
+      "restoreDefaults": "初期設定に戻す"
+    },
+    "interval": {
+      "disabled": "無効",
+      "help": "この時間内に同じカメラで連続して検出された同じ種は、1件の独立した撮影にまとめられます。各件の個体数はMaxN、つまりその中の1枚に写った個体数の最大値に基づきます。これにより、連続した写真での二重計上を防ぎます。すべての統計に、過去にさかのぼって影響します。",
+      "minutes_other": "{{count}}分",
+      "title": "独立間隔"
+    },
+    "mergedSites": {
+      "help": "統合した調査地点は、独立間隔の計算で1つの場所として扱われます。同じ調査地点のカメラはもともと1つの場所として数えられるため、野生動物用の横断路の両端など、別々の調査地点をまとめる場合にのみ使ってください。",
+      "manage": "統合した調査地点を管理",
+      "title": "統合した調査地点"
+    },
+    "model": {
+      "details": "モデルの詳細",
+      "help": "このプロジェクトで動物の種を判別するAIモデルです。プロジェクトの作成時に選ばれたもので、変更できません。別のモデルを使うには、新しいプロジェクトを作成してください。",
+      "title": "種判別モデル"
+    },
+    "privacy": {
+      "blur": "ぼかす",
+      "delete": "削除",
+      "help": "「ぼかす」を選ぶと、写真が表示されるすべての場所で人と車両が隠れます。「削除」を選ぶと、写真は到着時に削除され、記録だけが残ります。削除は元に戻せません。以前の写真は残るため、確認ページで削除してください。",
+      "keep": "残す",
+      "people": "人",
+      "title": "プライバシー",
+      "vehicles": "車両"
+    },
+    "saved": {
+      "seeEffect": "影響を見る",
+      "text": "設定を保存しました。"
+    },
+    "speciesFilter": {
+      "help": "初期設定ではすべての種が選択されています。調査地域にいない種を外すと、種判別がより正確になります。新しい写真にのみ適用され、種判別済みの写真には影響しません。",
+      "placeholder": "種を選択...",
+      "title": "種の絞り込み"
+    },
+    "speciesNames": {
+      "help": "このプロジェクトの全員に対して、すべての画面、アラート、レポート、エクスポートで使われる種名の言語です。「元の名前」では、モデルの学習に使われた名前が表示されます。いつでも変更できます。",
+      "original": "元の名前",
+      "title": "種名"
+    },
+    "title": "設定",
+    "twoFactor": {
+      "help": "このプロジェクトを開ける全員が、パスワードに加えて認証アプリのコードでログインする必要があります。サーバー管理者も対象です。まだ設定していない人は、次のログイン時に設定します。",
+      "title": "2要素認証を必須にする"
+    }
+  },
+  "projectUsers": {
+    "add": {
+      "button": "ユーザーを追加",
+      "failed": "ユーザーを追加できませんでした。{{reason}}",
+      "help": "ユーザーのメールアドレスを入力し、役割を割り当ててください。",
+      "title": "プロジェクトにユーザーを追加"
+    },
+    "column": {
+      "actions": "操作",
+      "added": "追加日",
+      "email": "メール",
+      "registered": "登録",
+      "role": "役割",
+      "twoFactor": "2要素認証"
+    },
+    "description": "ユーザーのアクセスと権限を管理",
+    "empty": "このプロジェクトにはまだユーザーがいません。",
+    "invitation": {
+      "cancel": "招待を取り消し",
+      "cancelFailed": "招待を取り消せませんでした。{{reason}}",
+      "confirm": "{{email}}への招待を取り消しますか？"
+    },
+    "registered": {
+      "invited": "招待中",
+      "yes": "登録済み"
+    },
+    "remove": {
+      "action": "プロジェクトから外す",
+      "confirm": "{{email}}をこのプロジェクトから外しますか？プロジェクトのデータに一切アクセスできなくなります。",
+      "failed": "ユーザーを外せませんでした。{{reason}}",
+      "submit": "ユーザーを外す",
+      "title": "プロジェクトからユーザーを外す"
+    },
+    "role": {
+      "change": "役割を変更",
+      "failed": "役割を更新できませんでした。{{reason}}",
+      "help": "このプロジェクトでの{{email}}の役割を変更します",
+      "restricted": "プロジェクト閲覧者（制限付き）",
+      "submit": "役割を更新",
+      "title": "ユーザーの役割を更新"
+    },
+    "sites": {
+      "help": "空欄にすると、すべての調査地点にアクセスできます。選択した場合、閲覧者にはその調査地点のデータだけが表示されます。",
+      "label": "調査地点を制限",
+      "only": "表示できるのは{{sites}}のみ",
+      "unknown": "調査地点{{id}}"
+    },
+    "title": "ユーザー"
+  },
+  "ramp": {
+    "heat": "ヒート",
+    "rainbow": "レインボー",
+    "teal": "青緑",
+    "thermal": "サーマル",
+    "viridis": "Viridis"
+  },
+  "register": {
+    "confirmPassword": "パスワード（確認）",
+    "done": {
+      "subtitle": "登録した情報でログインできます",
+      "title": "アカウントを作成しました"
+    },
+    "emailFixed": "このメールアドレスは招待時のもので、変更できません",
+    "emailTaken": "このメールアドレスのアカウントはすでに存在します",
+    "expired": "この招待は期限切れか、使用済みです。",
+    "failed": "登録できませんでした。もう一度お試しください。",
+    "invalidTitle": "無効な招待",
+    "invalidToken": "招待トークンが無効です。招待メールを確認してください。",
+    "invited": {
+      "project": "<project/>に<role/>として招待されています",
+      "server": "<role/>として招待されています",
+      "siteCount_other": "調査地点{{count}}地点",
+      "sites": "<project/>に<role/>として招待されています。アクセスできる範囲は{{sites}}です"
+    },
+    "join": "{{project}}に参加",
+    "noToken": "招待トークンがありません。登録には招待が必要です。",
+    "submit": "アカウントを作成",
+    "submitting": "アカウントを作成中...",
+    "title": "アカウントの作成",
+    "validateFailed": "招待を確認できませんでした。もう一度試すか、サポートに連絡してください。",
+    "validating": {
+      "text": "招待を確認しています...",
+      "title": "招待の確認中"
+    },
+    "verify": {
+      "already": "このメールアドレスは確認済みです",
+      "badToken": "確認用リンクが無効か、期限切れです",
+      "busy": "メールアドレスを確認しています...",
+      "done": "メールアドレスを確認しました。",
+      "doneSubtitle": "アカウントにログインできます",
+      "doneTitle": "メールアドレスの確認が完了しました",
+      "failed": "確認できませんでした。もう一度お試しください。",
+      "failedTitle": "確認の失敗",
+      "noToken": "無効な確認用リンク",
+      "title": "メールアドレスの確認中"
+    }
+  },
+  "rejection": {
+    "exifExtractionFailed": "メタデータなし",
+    "invalidGps": "無効なGPS",
+    "lateDuplicate": "遅れて届いた重複",
+    "missingDatetime": "日付なし",
+    "missingDeviceId": "カメラIDなし",
+    "missingGps": "GPSなし",
+    "noCameraExif": "カメラ情報なし",
+    "parseFailed": "不正なレポート",
+    "rejected": "拒否",
+    "unknownCamera": "不明なカメラ",
+    "unsupportedCamera": "未対応のカメラ",
+    "unsupportedFileType": "未対応のファイル",
+    "validationFailed": "無効なファイル"
+  },
+  "reminders": {
+    "cancel": {
+      "body": "{{date}}のリマインダーは送信されません。",
+      "keep": "残す",
+      "title": "このリマインダーを取り消しますか？"
+    },
+    "dialog": {
+      "addDescription": "将来の日付を選び、自分に送りたいメッセージを書いてください。メールはその日に届き、繰り返されません。",
+      "addTitle": "リマインダーを追加",
+      "create": "リマインダーを予約",
+      "date": "日付",
+      "editDescription": "日付またはメッセージを変更します。リマインダーは新しい日付に送信されます。",
+      "message": "メッセージ",
+      "placeholder": "例 まもなく繁殖期が始まるため、手遅れになる前にカメラを忘れずに撤去すること。"
+    },
+    "history": {
+      "cancelled": "取り消し済み",
+      "sent": "送信済み",
+      "title": "履歴（{{total}}）"
+    },
+    "sheet": {
+      "add": "リマインダーを追加",
+      "cancel": "リマインダーを取り消し",
+      "description": "将来の自分宛てに、1回限りのメールを予約します。メールはその日に届き、繰り返されません。プロジェクトの終了日、季節ごとの片付けの期限、機器の交換などに便利です。",
+      "edit": "リマインダーを編集",
+      "empty": "予約済みのリマインダーはありません。",
+      "title": "予約済みのリマインダー"
+    },
+    "toast": {
+      "cancelFailed": "リマインダーを取り消せませんでした。{{reason}}",
+      "cancelled": "リマインダーを取り消しました",
+      "created": "リマインダーを予約しました",
+      "createFailed": "リマインダーを予約できませんでした。{{reason}}",
+      "updated": "リマインダーを更新しました",
+      "updateFailed": "リマインダーを更新できませんでした。{{reason}}"
+    }
+  },
+  "rules": {
+    "earthranger": {
+      "cameraDescription": "対応が必要なカメラごとに、レンジャーの地図の調査地点へイベントを1件送信します。1つの問題につき1回だけです。ルールは1日1回確認され、カメラが回復すると再び有効になります。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "cameraRowDescription": "カメラの電池残量の低下、SDカードの空き不足、通信なし、拒否されたファイルの送信があったとき、カメラの調査地点にイベントを送信します。1つの問題につき1回です。",
+      "cameraRowLabel": "カメラの状態のイベント",
+      "cameraTitle": "EarthRanger用のカメラの状態のイベント",
+      "detectionDescription": "ルールに一致するたびに、写真付きのイベントを1件、レンジャーの地図に送信します。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "detectionRowDescription": "選択したラベルが検出されると、イベントを送信します。",
+      "detectionRowLabel": "検出のイベント",
+      "detectionTitle": "EarthRanger用の検出のイベント",
+      "theftDescription": "人がカメラに異常に近づいたとき、またはカメラがいつもの間隔より長く通信しないときに、レンジャーの地図の調査地点へイベントを1件送信します。新しいカメラや移動したカメラは、最初の14日間で通常のパターンを学習します。この機能はベータ版で、誤報が出ることがあります。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "theftRowDescription": "人がカメラに異常に近づいたとき、またはカメラがいつもの間隔より長く通信しないときに、イベントを送信します。ベータ版のため、誤報が出ることがあります。",
+      "theftRowLabel": "盗難監視のイベント",
+      "theftTitle": "EarthRanger用の盗難監視のイベント"
+    },
+    "sensingclues": {
+      "cameraDescription": "対応が必要なカメラごとに、Clueyのグループの調査地点へ観察を1件送信します。1つの問題につき1回だけです。ルールは1日1回確認され、カメラが回復すると再び有効になります。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "cameraRowDescription": "カメラの電池残量の低下、SDカードの空き不足、通信なし、拒否されたファイルの送信があったとき、カメラの調査地点に観察を送信します。1つの問題につき1回です。",
+      "cameraRowLabel": "カメラの状態の観察",
+      "cameraTitle": "Sensing Clues用のカメラの状態の観察",
+      "detectionDescription": "ルールに一致するたびに、写真付きの観察を1件、Clueyのグループに送信します。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "detectionRowDescription": "選択したラベルが検出されると、観察を送信します。",
+      "detectionRowLabel": "検出の観察",
+      "detectionTitle": "Sensing Clues用の検出の観察",
+      "theftDescription": "人がカメラに異常に近づいたとき、またはカメラがいつもの間隔より長く通信しないときに、Clueyのグループの調査地点へ観察を1件送信します。新しいカメラや移動したカメラは、最初の14日間で通常のパターンを学習します。この機能はベータ版で、誤報が出ることがあります。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "theftRowDescription": "人がカメラに異常に近づいたとき、またはカメラがいつもの間隔より長く通信しないときに、観察を送信します。ベータ版のため、誤報が出ることがあります。",
+      "theftRowLabel": "盗難監視の観察",
+      "theftTitle": "Sensing Clues用の盗難監視の観察"
+    },
+    "wildlifenl": {
+      "detectionDescription": "ルールに一致するたびに、種、時刻、カメラの位置、信頼度を含む検出1件を、写真なしでWildlifeNLに送信します。ルールでは、送信する種をWildlifeNLが対応する種の中から指定するため、人、車両、その他の動物がWildlifeNLに送られることはありません。これらのルールはプロジェクトのもので、どの管理者でも変更できます。",
+      "detectionRowDescription": "選択した種が検出されると、検出を送信します。選択できるのはWildlifeNLが対応する種だけです。",
+      "detectionRowLabel": "検出",
+      "detectionTitle": "WildlifeNL用の検出"
+    }
+  },
+  "select": {
+    "clearAll": "すべてクリア",
+    "create": "「{{value}}」を追加",
+    "noOptions": "選択肢なし",
+    "placeholder": "選択...",
+    "selected": "{{selected}}件を選択中",
+    "selectedOf": "{{total}}件中{{selected}}件を選択中",
+    "typePlaceholder": "選択または入力..."
+  },
+  "server": {
+    "refresh": "更新"
+  },
+  "serverAdmins": {
+    "add": {
+      "failed": "サーバー管理者を追加できませんでした。{{reason}}",
+      "help": "サーバー管理者として追加する人のメールアドレスを入力してください。既存のユーザーはサーバー管理者に昇格し、新しいユーザーには招待が送信されます。",
+      "title": "サーバー管理者を追加"
+    },
+    "description": "サーバー管理者は、すべてのプロジェクトにアクセスでき、ユーザーを管理できます。",
+    "empty": "サーバー管理者が見つかりません。",
+    "invitation": {
+      "text": "<email/>への招待を取り消しますか？この招待を使ってサーバー管理者として登録することはできなくなります。",
+      "title": "招待を取り消しますか？"
+    },
+    "remove": {
+      "action": "サーバー管理者から外す",
+      "failed": "サーバー管理者から外せませんでした。{{reason}}",
+      "submit": "外す",
+      "text": "<email/>をサーバー管理者から外しますか？通常のユーザーになりますが、現在参加しているプロジェクトはそのまま残ります。",
+      "title": "サーバー管理者から外しますか？"
+    },
+    "title": "サーバー管理者"
+  },
+  "serverSettings": {
+    "alerts": {
+      "saved": "アラートを保存しました"
+    },
+    "backup": {
+      "help": "毎日の自動バックアップが失敗したとき、または実行されなかったときに、サーバー管理者にメールを送信します。自動バックアップが無効なサーバーでは何も起こりません。",
+      "title": "バックアップ失敗アラート"
+    },
+    "bot": {
+      "configure": "ボットを設定",
+      "configured": "Telegramボットを設定しました",
+      "configureFailed": "Telegramを設定できませんでした。{{reason}}",
+      "configuring": "設定中...",
+      "remove": "ボットを削除",
+      "removed": "Telegramボットを削除しました",
+      "removeFailed": "Telegramを削除できませんでした。{{reason}}",
+      "removing": "削除中...",
+      "title": "Telegramボットの設定",
+      "token": "ボットトークン",
+      "tokenHelp": "@BotFatherから受け取ったトークンです。上に表示されているボットの名前とユーザー名を使ってください。",
+      "tokenMissing": "ボットトークンを入力してください"
+    },
+    "coldTier": {
+      "help": "外部ストレージの監視機能が、保存先に接続できないとき、異常終了したとき、または動作しなくなったときに、サーバー管理者にメールを送信します。外部ストレージが無効なサーバーでは何も起こりません。",
+      "title": "外部ストレージ障害アラート"
+    },
+    "description": "タイムゾーンと通知など、サーバー全体の設定",
+    "picture": {
+      "clickOpen": "メッセージ入力欄の横の<box>Open</box>をクリックします",
+      "download": "ロゴをダウンロード",
+      "logo": "<box>ロゴ<download/></box>をダウンロードします",
+      "openBot": "Telegramで<bot/>を開きます",
+      "select": "ボットを選択し、Edit info、Set New Photoの順に選択します",
+      "title": "プロフィール写真を追加"
+    },
+    "removeBot": {
+      "submit": "削除",
+      "text": "このサーバーのすべてのプロジェクトで、Telegram通知がすべて無効になります。",
+      "title": "Telegramの設定を削除"
+    },
+    "security": {
+      "help": "毎日のセキュリティチェックで問題が見つかったときに、サーバー管理者にメールを送信します。たとえば、ファイアウォールがオフになっている、総当たり攻撃への対策が動いていない、SSHでパスワードログインが有効になっている場合です。チェック自体が動かなくなったときもメールを送信します。",
+      "title": "セキュリティチェックアラート"
+    },
+    "steps": {
+      "account": "スマートフォンにTelegramアプリが入っていて、アカウントがあることを確認します",
+      "command": "コマンド<command/>を送信します",
+      "copyToken": "ボットトークンをコピーします（例 <example/>）",
+      "goTo": "<site/>を開きます",
+      "link": "手順に従って、Telegramをスマートフォンにリンクします",
+      "name": "ボットの名前を<name/>にします",
+      "search": "<bot/>を検索します",
+      "title": "次の手順でTelegramボットを作成してください",
+      "username": "ユーザー名を<username/>にします"
+    },
+    "telegram": {
+      "active": "ボット<bot/>は有効です。ユーザーはプロジェクト設定で自分のチャットをリンクします。<picture>プロフィール写真を追加</picture>。",
+      "help": "Telegramにアラートを送信します。ボットは1つのサーバーにつき1つです。ユーザーはプロジェクト設定で自分のチャットをリンクします。",
+      "title": "Telegram通知"
+    },
+    "timezone": {
+      "help": "カメラの設置時に設定したタイムゾーンです。サーバーの場所やブラウザーとは関係ありません。カメラが夏時間のない固定の時差で動いている場合は「UTC±X fixed」の選択肢を、夏時間に従う地域のタイムゾーンの場合は都市名を選んでください。活動のグラフとエクスポートの日時に使われます。",
+      "saved": "タイムゾーンを保存しました",
+      "title": "カメラの時計のタイムゾーン"
+    },
+    "title": "サーバー設定"
+  },
+  "service": {
+    "action": {
+      "angleAdjustment": "角度の調整",
+      "batteryChange": "電池交換",
+      "cleaning": "清掃",
+      "inspection": "点検",
+      "other": "その他",
+      "repair": "修理",
+      "sdCardSwap": "SDカード交換",
+      "vegetationClearing": "草刈り・枝払い"
+    },
+    "assign": {
+      "button": "担当者を設定",
+      "done_other": "作業{{count}}件の担当者を設定しました",
+      "failed": "作業の担当者を設定できませんでした。{{reason}}",
+      "help": "選択した作業はすべて同じ人の担当になります。担当を外すには「担当者なし」を選んでください。",
+      "nobody": "担当者なし",
+      "title_other": "作業{{count}}件の担当者を設定"
+    },
+    "bulk": {
+      "tasksSelected": "作業{{total}}件中{{selected}}件を選択中",
+      "visitsSelected": "見回り{{total}}件中{{selected}}件を選択中"
+    },
+    "cancel": {
+      "body": "作業は行われなかったため、何も記録されません。",
+      "button": "作業を取り消し",
+      "confirm_other": "作業を取り消し",
+      "failed": "作業を取り消せませんでした。{{reason}}",
+      "keep_other": "作業を残す",
+      "title_other": "作業{{count}}件を取り消しますか？"
+    },
+    "column": {
+      "actions": "作業内容",
+      "assignedTo": "担当者",
+      "camera": "カメラID",
+      "date": "日付",
+      "due": "期日",
+      "note": "メモ",
+      "performedBy": "実施者",
+      "site": "調査地点"
+    },
+    "delete": {
+      "body": "見回りはメンテナンスの履歴から削除されます。この操作は元に戻せません。",
+      "failed": "見回りを削除できませんでした。{{reason}}",
+      "title_other": "見回り{{count}}件を削除しますか？"
+    },
+    "field": {
+      "actions": "作業内容",
+      "assignedTo": "担当者",
+      "cameras": "カメラ",
+      "date": "日付",
+      "dueDate": "期日",
+      "note": "メモ",
+      "performedBy": "実施者",
+      "sendEmail": "担当者にメールを送信"
+    },
+    "filter": {
+      "action": "作業内容",
+      "camera": "カメラ{{name}}",
+      "date": "日付",
+      "due": "期日",
+      "overdue": "期限超過",
+      "person": "人",
+      "site": "調査地点"
+    },
+    "page": {
+      "caption": "カメラの作業予定と、これまでの見回り",
+      "loadingTasks": "作業を読み込み中...",
+      "loadingVisits": "見回りを読み込み中...",
+      "noTasks": "予定はありません。",
+      "noTasksAdmin": "予定はありません。「メンテナンスを計画」で、次の見回りの作業を追加してください。",
+      "noVisits": "記録された見回りはまだありません。",
+      "tasksShown": "作業{{total}}件中{{shown}}件",
+      "title": "メンテナンス",
+      "visitsShown": "見回り{{total}}件中{{shown}}件"
+    },
+    "plan": {
+      "camerasSelected_other": "カメラ{{count}}台を選択中",
+      "editHelp": "作業の内容、期日、担当者を変更します。",
+      "editTitle": "{{name}}の作業を編集",
+      "failed": "作業を保存できませんでした。{{reason}}",
+      "help": "選んだカメラ1台につき、作業が1件作成されます。作業が終わったら、それぞれ完了にしてください。",
+      "notePlaceholder": "任意、例 レンズの前にイバラが伸びている",
+      "planned": "メンテナンスを計画しました",
+      "save": "作業を保存",
+      "saved": "作業を保存しました",
+      "submit": "作業を計画",
+      "submitMany_other": "作業{{count}}件を計画",
+      "title": "メンテナンスを計画"
+    },
+    "summary": {
+      "history": "メンテナンスの履歴",
+      "last": "最後のメンテナンス",
+      "none": "なし",
+      "open": "未完了のメンテナンス作業",
+      "openNextDue": "{{open}}、次の期日は{{date}}",
+      "openOverdue_other": "{{open}}、{{count}}件が期限超過",
+      "show": "表示"
+    },
+    "tab": {
+      "done": "完了",
+      "open": "未完了"
+    },
+    "table": {
+      "noTasksMatch": "条件に一致する未完了の作業がありません。",
+      "noVisitsMatch": "条件に一致する見回りがありません。",
+      "selectAllTasks": "表示中の作業をすべて選択",
+      "selectAllVisits": "表示中の見回りをすべて選択",
+      "selectTask": "{{name}}の作業を選択",
+      "selectVisit": "{{name}}の見回りを選択"
+    },
+    "task": {
+      "done_other": "作業{{count}}件を完了にしました",
+      "markDone": "完了にする",
+      "overdue": "期限超過",
+      "unassigned": "担当者未定"
+    },
+    "visit": {
+      "dateInFuture": "未来の日付は設定できません。",
+      "doneHelp": "作業は、実際に行った内容とともに「完了」に移ります。",
+      "doneHelpMany": "各作業は、それぞれの予定の作業内容とメモとともに「完了」に移ります。",
+      "doneTitle": "{{name}}の作業を完了にする",
+      "doneTitleMany_other": "作業{{count}}件を完了にする",
+      "failed": "見回りを記録できませんでした。{{reason}}",
+      "log": "見回りを記録",
+      "logged": "見回りを記録しました",
+      "logHelp": "選んだすべてのカメラに、同じ日付と作業内容の見回りが1件ずつ記録されます。",
+      "noPerformer": "指定なし",
+      "notePlaceholder": "任意、例 レンズが曇っていたため乾燥剤を交換"
+    }
+  },
+  "signal": {
+    "excellent": "非常に良い",
+    "fair": "普通",
+    "good": "良い",
+    "none": "圏外",
+    "poor": "弱い"
+  },
+  "sim": {
+    "expired_other": "{{count}}日前に期限切れ",
+    "expires_other": "あと{{count}}日で期限切れ",
+    "expiresToday": "今日で期限切れ"
+  },
+  "sites": {
+    "add": {
+      "created": "調査地点を作成しました",
+      "description": "地図をクリックして調査地点を置くか、座標を入力してください。この地点の近くのGPSを報告するカメラは、ここにまとめられます。",
+      "duplicateName": "この名前の調査地点はすでに存在します",
+      "failed": "調査地点を作成できませんでした。{{reason}}",
+      "fromCsv": "CSVからインポート",
+      "namePlaceholder": "例 北の尾根",
+      "single": "調査地点を1地点追加",
+      "title": "調査地点を追加"
+    },
+    "bulk": {
+      "addTags": "タグを追加",
+      "addTagsHelp": "選択した各調査地点にタグを追加します。既存のタグはそのまま残り、重複は1つにまとめられます。",
+      "addTagsTitle_other": "調査地点{{count}}地点にタグを追加",
+      "failed": "一括更新できませんでした。{{reason}}",
+      "notesPlaceholder": "例 川沿いの開けた場所",
+      "planService": "メンテナンスを計画",
+      "removeTags": "タグを外す",
+      "removeTagsHelp": "ここに挙げたタグを、選択したすべての調査地点から外します。調査地点に付いていないタグは無視されます。",
+      "removeTagsTitle_other": "調査地点{{count}}地点からタグを外す",
+      "selected": "調査地点{{total}}地点中{{selected}}地点を選択中",
+      "setHabitat": "生息環境を設定",
+      "setHabitatHelp": "選択したすべての調査地点の生息環境を置き換えます。空欄にすると消去されます。",
+      "setHabitatTitle_other": "調査地点{{count}}地点に生息環境を設定",
+      "setNotes": "メモを設定",
+      "setNotesHelp": "選択したすべての調査地点のメモを、下の文章に置き換えます。空欄にするとメモが消去されます。",
+      "setNotesTitle_other": "調査地点{{count}}地点にメモを設定",
+      "updated_other": "調査地点{{count}}地点を更新しました"
+    },
+    "colour": {
+      "battery": "電池残量",
+      "label": "色",
+      "none": "なし",
+      "signal": "電波状況",
+      "status": "状態"
+    },
+    "column": {
+      "cameras": "カメラ",
+      "coordinates": "座標",
+      "deployments": "設置",
+      "habitat": "生息環境",
+      "images": "写真",
+      "lastActivity": "最後の活動",
+      "notes": "メモ",
+      "tags": "タグ"
+    },
+    "delete": {
+      "body": "「{{name}}」を削除しますか？削除できるのは、カメラが一度も設置されていない調査地点だけです。使用中の調査地点を整理するには、別の調査地点に統合してください。",
+      "done": "調査地点を削除しました",
+      "failed": "調査地点を削除できませんでした。{{reason}}",
+      "title": "調査地点を削除"
+    },
+    "empty": {
+      "title": "調査地点はまだありません"
+    },
+    "field": {
+      "label": "調査地点",
+      "new": "新しい調査地点",
+      "placeholder": "調査地点を選択"
+    },
+    "filter": {
+      "habitat": "生息環境",
+      "searchPlaceholder": "名前、生息環境、タグ、メモ...",
+      "site": "調査地点",
+      "tag": "タグ",
+      "thisSite": "この調査地点"
+    },
+    "groups": {
+      "description": "統合した調査地点は、独立間隔の計算で1つの場所として扱われます。",
+      "namePlaceholder": "統合した調査地点の名前",
+      "new": "新しい統合",
+      "noSites": "割り当てられた調査地点がありません",
+      "notMerged": "統合していない調査地点（{{number}}）",
+      "selectSites": "調査地点を選択...",
+      "siteById": "調査地点{{id}}",
+      "title": "統合した調査地点"
+    },
+    "import": {
+      "added": "追加済み",
+      "addedCount": "{{number}}件を追加",
+      "description": "カメラが写真を送信する前に、プロジェクトの調査地点をまとめて追加します。",
+      "dropHere": "ここにCSVファイルをドロップ",
+      "dropOrBrowse": "CSVファイルをここにドラッグ＆ドロップするか、クリックして選択",
+      "failed": "ファイルをインポートできませんでした。{{reason}}",
+      "formatHelp": "緯度と経度は十進法の度で、小数点にはピリオドを使ってください。<code>Notes</code>列は任意です。",
+      "formatTitle": "調査地点ごとに名前と位置",
+      "notAddedCount": "{{number}}件は追加されませんでした",
+      "result": "結果",
+      "row": "行",
+      "submit": "インポート",
+      "title": "CSVから調査地点をインポート"
+    },
+    "map": {
+      "empty": "表示できる位置情報のある調査地点がありません。"
+    },
+    "merge": {
+      "deployments_other": "設置{{shown}}件",
+      "description": "残す調査地点を選んでください。「{{name}}」はそこに統合され、そのあと削除されます。この操作は元に戻せません。",
+      "destination": "統合先",
+      "done": "調査地点を統合しました",
+      "failed": "調査地点を統合できませんでした。{{reason}}",
+      "images_other": "写真{{shown}}枚",
+      "noOther": "統合先にできる調査地点がほかにありません。",
+      "otherSites": "ほかの調査地点",
+      "pick": "<source/>の統合先の調査地点を地図で選んでください。",
+      "removed": "削除される調査地点",
+      "submit": "統合",
+      "summary": "<source/>は<target/>に統合されます。{{deployments}}と{{images}}が<target/>に移り、そのあと<source/>は削除されます。この操作は元に戻せません。",
+      "title": "調査地点を統合"
+    },
+    "noSite": {
+      "inExport_other": "写真{{shown}}枚にはまだ調査地点がないため、このエクスポートに含まれません。",
+      "inOccupancy_other": "写真{{shown}}枚にはまだ調査地点がないため、この占有率の数値に含まれません。",
+      "inRates_other": "写真{{shown}}枚にはまだ調査地点がないため、これらの撮影頻度に含まれません。",
+      "inTrapDayRate_other": "写真{{shown}}枚にはまだ調査地点がないため、この100カメラ日あたりの撮影頻度に含まれません。",
+      "link": "調査地点を設定",
+      "onMap_other": "写真{{shown}}枚にはまだ調査地点がないため、この地図に表示されません。",
+      "onTimeline_other": "写真{{shown}}枚にはまだ調査地点がないため、このタイムラインに表示されません。"
+    },
+    "page": {
+      "caption": "カメラの設置をまとめる実際の場所",
+      "empty": "調査地点はまだありません。カメラが位置を報告すると自動で作成されます。「調査地点を追加」で追加することもできます。",
+      "loading": "調査地点を読み込み中",
+      "title": "調査地点"
+    },
+    "panel": {
+      "actions": "操作",
+      "earlierHere": "以前ここにあったカメラ（{{number}}）",
+      "habitatPlaceholder": "例 混交林",
+      "nameThisSite": "この調査地点に名前を付ける",
+      "noCameraNow": "現在ここにカメラはありません。",
+      "noTags": "タグなし",
+      "notesPlaceholder": "例 雨のあとはぬかるむため長靴を持参",
+      "openInCameras": "カメラページで開く",
+      "overview": "概要",
+      "tagsPlaceholder": "例 「湿地」「カワウソの縄張り」",
+      "updated": "調査地点を更新しました",
+      "updateFailed": "調査地点を更新できませんでした。{{reason}}",
+      "upload": "アップロード"
+    },
+    "plan": {
+      "skipped_other": "{{names}}には現在カメラがないため、スキップされます。"
+    },
+    "table": {
+      "noMatch": "条件に一致する調査地点がありません。",
+      "selectAll": "表示中の調査地点をすべて選択",
+      "selectOne": "調査地点{{name}}を選択",
+      "shownOfTotal": "調査地点{{total}}地点中{{shown}}地点",
+      "visibleColumns": "表示する列"
+    },
+    "tag": {
+      "alreadyOn": "この調査地点に付いています",
+      "count_other": "調査地点{{count}}地点",
+      "deleteBody_other": "調査地点{{count}}地点から「{{tag}}」を外します。ほかのタグはそのまま残ります。",
+      "deleteConfirm": "すべての場所で削除",
+      "deleteFailed": "削除できませんでした。{{reason}}",
+      "deleteTitle": "タグをすべての場所で削除",
+      "removed_other": "調査地点{{count}}地点からタグを外しました",
+      "renamed_other": "調査地点{{count}}地点のタグの名前を変更しました",
+      "renameFailed": "名前を変更できませんでした。{{reason}}"
+    },
+    "unnamed": {
+      "chip": "名称未設定",
+      "hint": "この調査地点の名前は自動で付けられたままです。わかりやすい名前を付けてください。"
+    },
+    "view": {
+      "map": "地図",
+      "table": "表"
+    }
+  },
+  "speciesReports": {
+    "delete": {
+      "body": "{{species}}のレポートが届かなくなります。",
+      "keep": "残す",
+      "title": "この種のレポートを削除しますか？"
+    },
+    "dialog": {
+      "addTitle": "種のレポートを追加",
+      "create": "レポートを作成",
+      "description": "選択した種の数値が、期間ごとに1通のメールで届きます。",
+      "editTitle": "種のレポートを編集",
+      "labelsHint": "ラベルが1つ以上必要です。複数のラベルは1通のメールにまとめられます。",
+      "rhythm": "頻度",
+      "selectLabels": "ラベルを選択"
+    },
+    "frequency": {
+      "monthly": "毎月",
+      "quarterly": "四半期ごと",
+      "weekly": "毎週"
+    },
+    "hint": {
+      "monthly": "毎月1日に、前月分を送信",
+      "quarterly": "1月、4月、7月、10月の1日に、前の四半期分を送信",
+      "weekly": "毎週月曜日に、前週分を送信"
+    },
+    "sheet": {
+      "add": "レポートを追加",
+      "delete": "レポートを削除",
+      "description": "選択した種の数値が、毎週、毎月、または四半期の終わりにメールで届きます。レポートには、合計と前の期間からの変化、調査地点ごとの個体数、カメラ日、100カメラ日あたりの検出数の表が含まれます。レポートは自分にだけ届きます。",
+      "edit": "レポートを編集",
+      "empty": "種のレポートはまだありません。",
+      "pause": "レポートを一時停止",
+      "resume": "レポートを再開",
+      "title": "種のレポート"
+    },
+    "summary": {
+      "monthly": "毎月、前月分",
+      "quarterly": "四半期ごと、前の四半期分",
+      "weekly": "毎週、前週分"
+    },
+    "toast": {
+      "created": "種のレポートを作成しました",
+      "createFailed": "種のレポートを作成できませんでした。{{reason}}",
+      "deleted": "種のレポートを削除しました",
+      "deleteFailed": "種のレポートを削除できませんでした。{{reason}}",
+      "updated": "種のレポートを更新しました",
+      "updateFailed": "種のレポートを更新できませんでした。{{reason}}"
+    }
+  },
+  "sun": {
+    "dawn": "明け方",
+    "day": "昼",
+    "dusk": "夕暮れ",
+    "midnight": "真夜中",
+    "night": "夜",
+    "noon": "正午",
+    "sunrise": "日の出",
+    "sunset": "日の入り"
+  },
+  "tagInput": {
+    "deleteTag": "「{{tag}}」をすべての場所で削除",
+    "placeholder": "タグを追加...",
+    "renameEverywhere": "すべての場所で名前を変更",
+    "renameTag": "「{{tag}}」の名前をすべての場所で変更"
+  },
+  "theftWatch": {
+    "delete": {
+      "high": "感度「高」のルールのアラートが届かなくなります。",
+      "low": "感度「低」のルールのアラートが届かなくなります。",
+      "medium": "感度「中」のルールのアラートが届かなくなります。",
+      "title": "この盗難監視ルールを削除しますか？"
+    },
+    "dialog": {
+      "addDescription": "人のアラートはすぐに届きます。通信なしのアラートは、カメラによって数時間から数日以内に届きます。",
+      "addTitle": "盗難監視ルールを追加",
+      "editDescription": "感度または調査地点を変えるとルールがリセットされるため、次の確認で再びアラートが届くことがあります。",
+      "editTitle": "盗難監視ルールを編集",
+      "high": "高（アラートが多く、警告が早い）",
+      "low": "低（アラートが少なく、明らかな異常のみ）",
+      "medium": "中（バランス重視）",
+      "sensitivity": "感度",
+      "sensitivityHint": "感度を高くすると反応は早くなりますが、誤報が増えます。"
+    },
+    "sensitivity": {
+      "high": "感度 高",
+      "low": "感度 低",
+      "medium": "感度 中"
+    },
+    "sheet": {
+      "beta": "ベータ版",
+      "description": "2つの条件でカメラを見守ります。人がカメラに異常に近づくと、すぐにアラートが届きます。人がよく通る場所では、いつもよりずっと近い人だけが対象になり、人がめったに来ない場所では、どの人も対象になります。カメラがいつもの間隔より長く通信しないと、数時間から数日以内にアラートが届きます。新しいカメラや移動したカメラは、最初の14日間で通常のパターンを学習し、そのあとアラートが始まります。この機能はベータ版です。実際の盗難を見逃すことも、誤報が出ることもあります。アラートは自分にだけ届きます。",
+      "empty": "盗難監視ルールはまだありません。",
+      "title": "盗難監視"
+    },
+    "toast": {
+      "created": "盗難監視ルールを作成しました",
+      "createFailed": "ルールを作成できませんでした。{{reason}}",
+      "deleted": "盗難監視ルールを削除しました",
+      "deleteFailed": "ルールを削除できませんでした。{{reason}}",
+      "updated": "盗難監視ルールを更新しました",
+      "updateFailed": "ルールを更新できませんでした。{{reason}}"
+    }
+  },
+  "thresholds": {
+    "chart": {
+      "at": "しきい値 {{value}}",
+      "axis": "しきい値",
+      "best": "最適",
+      "f1": "F1",
+      "none": "なし",
+      "now": "現在",
+      "precision": "適合率",
+      "recall": "再現率"
+    },
+    "check": {
+      "button": "確認済みの写真で検証",
+      "examples_other": "確認済みの例{{count}}件",
+      "explanation": "適合率は、AIが「ある」と答えたときに正しい割合です。再現率は、実際にあるもののうちAIが見つける割合です。F1は、この2つのバランスをとった値です。{{images}}の{{examples}}に基づくため、結果の良し悪しは、どの写真が確認されたかに左右されます。",
+      "failed": "検証を計算できませんでした。あとでもう一度お試しください。",
+      "images_other": "確認済みの写真{{count}}枚",
+      "use": "{{value}}を使用",
+      "useSuggestion": "提案を使用"
+    },
+    "default": {
+      "none": "初期設定のしきい値を使う確認済みの種がまだないため、提案はありません。",
+      "text": "初期設定のしきい値を使う種をAIがどれだけ正しく判別するかを、人が確認した写真をもとに、しきい値ごとに示します。よく写る種の影響が最も大きいため、まれな種はその種の行で個別に検証してください。",
+      "title": "種判別の初期設定のしきい値を検証"
+    },
+    "detection": {
+      "none": "確認済みの写真には、動物、人、車両がまだありません。",
+      "text": "種に関係なく、AIが動物、人、車両をどれだけ検出できるかを、人が確認した写真をもとに、しきい値ごとに示します。",
+      "title": "検出のしきい値を検証"
+    },
+    "oneSpecies": {
+      "none": "確認済みの{{species}}がまだないため、提案はありません。",
+      "text": "AIが{{species}}をどれだけ正しく判別するかを、人が確認した写真をもとに、しきい値ごとに示します。",
+      "title": "{{species}}のしきい値を検証"
+    },
+    "species": {
+      "done": "完了",
+      "empty": "利用できる種がまだありません。観察記録を追加するか、プロジェクトの種の絞り込みを設定してください。",
+      "help": "初期設定のしきい値（{{threshold}}）の代わりに、種ごとの値を設定します。チェックのない種には初期設定が使われます。",
+      "title": "種ごとの種判別のしきい値"
+    },
+    "verdict": {
+      "alreadyBest": "現在の設定{{current}}が、すでに最もバランスのよい値です。",
+      "noImages": "確認済みの写真がまだありません。先に写真を何枚か確認してから、もう一度検証してください。",
+      "noneRight": "どのしきい値でもAIの正解が1件もないため、設定を変えても改善しません。",
+      "suggestion": "最もバランスがよいのは{{suggested}}です。現在の設定は{{current}}です。",
+      "tooFew_other": "確認済みの例は{{count}}件のみです。提案には{{minimum}}件以上必要です。"
+    }
+  },
+  "timeline": {
+    "caption": {
+      "busiestDay_other": "最多の日は調査地点{{count}}地点",
+      "days_other": "写真のある日{{shown}}日",
+      "sites_other": "調査地点{{count}}地点",
+      "zoom": "ドラッグして拡大"
+    },
+    "daysWithSignal_other": "通信のあった日{{count}}日",
+    "display": {
+      "bars": "棒",
+      "compact": "狭い",
+      "daysWithImages": "写真のある日数",
+      "density": "行の間隔",
+      "heatmap": "ヒートマップ",
+      "lastImage": "最後の写真",
+      "normal": "標準",
+      "siteName": "調査地点の名前",
+      "sortRows": "行の並べ替え"
+    },
+    "how": {
+      "days": "調査地点のカメラが、その日に写真または日次レポートを1件以上送信すると、その日が塗りつぶされます。どちらもない日は空白になるため、空白はその調査地点からの通信がなかったことを意味します。状態を示す点は、カメラページと同じ基準です（過去1週間に調査地点のカメラから通信があれば緑）。薄い目盛りは、新しい設置が始まった日を示します。ヒートマップでは、表示期間が1年を超えると、1日ごとのセルが1週間ごとのセルに切り替わります。"
+    },
+    "images_other": "写真{{written}}枚",
+    "newDeployment": "{{date}}に新しい設置を開始",
+    "ofTotal": "{{total}}地点中{{active}}地点",
+    "page": {
+      "imagesPerDay": "1日あたりの写真",
+      "none": "現在の条件に一致する調査地点の活動はありません。",
+      "subtitle": "調査地点ごとの活動の推移と、写真が届いた調査地点の数を日ごとに表示",
+      "title": "タイムライン"
+    },
+    "sitesActive": "稼働中の調査地点",
+    "title": "タイムライン",
+    "what": {
+      "rows": "1行が1つの調査地点です。その日に調査地点のカメラから写真か日次レポートのどちらかが届くと、その日が塗りつぶされます。どちらもない日は空白になります。下の帯は、通信のあった調査地点の数を日ごとに数えたものです。ヒートマップでは、棒の代わりに1日1つのセルが表示され、その日に届いた写真の枚数で色が変わります。"
+    }
+  },
+  "timezone": {
+    "fixed": "{{offset}}（固定、夏時間なし）",
+    "fixedGroup": "固定の時差",
+    "locationsGroup": "地域",
+    "search": "タイムゾーンを検索..."
+  },
+  "todo": {
+    "dismiss": "非表示",
+    "dismissAll": "すべて非表示",
+    "dismissHint": "新しい項目が出るまで、自分の画面では表示されません",
+    "empty": "対応が必要なものはありません",
+    "forYou": "自分の担当",
+    "line": {
+      "apiKeys_other": "APIキー{{count}}件が期限切れ、または期限切れ間近",
+      "chooseSpecies": "このプロジェクトの種を選択",
+      "inactive_other": "非稼働のカメラ{{count}}台",
+      "integrationFailing": "{{name}}でエラーが発生中",
+      "lowBattery_other": "電池残量の少ないカメラ{{count}}台",
+      "myTasks_other": "自分のメンテナンス作業{{count}}件",
+      "overdueTasks_other": "期限を過ぎたメンテナンス作業{{count}}件",
+      "rejecting_other": "ファイルを拒否中のカメラ{{count}}台",
+      "sdFull_other": "ほぼいっぱいのSDカード{{count}}枚",
+      "servicesDown_other": "停止中のサービス{{count}}件",
+      "simExpiring_other": "期限切れ間近のSIMカード{{count}}枚",
+      "suspiciousMoves_other": "要注意の移動{{count}}件",
+      "telegram": "Telegramが設定されていません",
+      "unknownFiles_other": "今週、不明なカメラから届いたファイル{{count}}件",
+      "unknownIntegrationFailing": "連携でエラーが発生中",
+      "unplacedPhotos_other": "調査地点のない写真があるカメラ{{count}}台",
+      "update": "バージョン{{version}}を利用できます"
+    },
+    "new": "新着{{new}}件",
+    "overdue": "期限超過{{overdue}}件",
+    "server": "サーバー",
+    "title": "要対応",
+    "titleNew": "要対応、新着{{new}}件"
+  },
+  "trend": {
+    "axis": "100カメラ日あたりの検出数",
+    "how": {
+      "dashboard": "調査地点によって稼働期間が異なる場合、調査地点ごとの撮影頻度の平均は、ダッシュボードの全体の撮影頻度と一致しません。ここでは、すべての調査地点を同じ重みで扱います。",
+      "interval": "次に、n地点の調査地点の平均と標準偏差を求め、95%信頼区間 = 平均 ± t × SD / √nを計算します。tは自由度n − 1のスチューデントのt分布の値で、ニュージーランドの自動撮影カメラの撮影指標（Sweetapple & Hickling 2024）の方法です。下限は0で止めます。調査地点が少ないと区間は広く、大まかになるため、横に表示される調査地点の数とあわせて見てください。",
+      "periods": "調査地点は、その週または月の日数の80%以上で稼働していた場合に数えます。そのため、途中で始まったり止まったりしたカメラが結果をゆがめることはありません。該当する調査地点がない期間は、0ではなく空白になります。選択した期間の端で途切れる週や月も同様です。調査地点のない写真は含まれません。",
+      "rate": "調査地点ごとに、撮影頻度 = 検出数 / カメラ日 × 100とします。検出数は個体数で、独立した撮影ごとに見られた最大の群れの数を使います。1カメラ日は、カメラが調査地点に1日設置されていたことを表すため、1つの調査地点に2台あれば1日あたり2カメラ日になります。カメラ日があって検出がない調査地点の撮影頻度は0です。統合した調査地点は1つの調査地点として数えます。"
+    },
+    "interval": "95%区間 {{low}}〜{{high}}",
+    "lines": {
+      "charts": "種ごとに1つのグラフ",
+      "label": "線",
+      "species": "種ごと",
+      "summed": "合計"
+    },
+    "meanRate": "平均撮影頻度",
+    "noEffort": "この条件では、撮影努力量のある調査地点がありません。",
+    "noFullMonth": "この条件では、月の80%以上で稼働していた調査地点がありません。",
+    "noFullWeek": "この条件では、週の80%以上で稼働していた調査地点がありません。",
+    "oneMonth": "選択した期間は1か月のみのため、推移を描くには短すぎます。",
+    "oneWeek": "選択した期間は1週間のみのため、推移を描くには短すぎます。",
+    "page": {
+      "loading": "すべての調査地点の撮影頻度を計算中",
+      "pick": "1〜4種を選ぶと種ごとに線が表示されます。または「線」を「合計」にしてください。",
+      "subtitle": "撮影頻度の時間的な変化と、その不確かさ",
+      "title": "推移"
+    },
+    "period": {
+      "label": "期間",
+      "month": "月ごと",
+      "week": "週ごと"
+    },
+    "rate": "{{name}} 100カメラ日あたり{{rate}}件",
+    "sites_other": "調査地点{{count}}地点",
+    "what": {
+      "index": "撮影頻度は、動物がカメラの前を通る頻度の指標であり、動物の数ではありません。生息密度とよく連動することもありますが（Rovero & Marshall 2009）、季節による違いなど、動物の活発さによっても上下します。",
+      "lines": "「線」では、1本の線が何を表すかを選びます。<em>合計</em>は、絞り込んだすべての種をまとめて1本の線で描きます。<em>種ごと</em>は、最大4種までそれぞれ1本の線で描きます。<em>種ごとに1つのグラフ</em>は、種ごとに別のグラフと目盛りを使うため、まれな種とよく写る種を並べて見るのに向いています。",
+      "rate": "調査地点ごとに撮影頻度を計算します。線は、それらの週ごとまたは月ごとの平均で、周りの帯はその平均の確かさを示します。調査地点が多いほど、また調査地点間の差が小さいほど、帯は狭くなります。点にカーソルを合わせると、日付、95%信頼区間、元になった調査地点の数が表示されます。"
+    }
+  },
+  "twoFactor": {
+    "alreadyOn": "このアカウントの2要素認証はすでにオンです。",
+    "badCode": "コードが正しくありません。もう一度お試しください。",
+    "cannotSwitchOff": "参加しているプロジェクトの1つで2要素認証が必須のため、オフにできません。",
+    "checking": "確認中...",
+    "codes": {
+      "continue": "続行",
+      "download": "テキストファイルでダウンロード",
+      "on": "2要素認証はオンです。",
+      "save": "リカバリーコードを、パスワード管理アプリなどの安全な場所に保存してください。スマートフォンがないとき、コード1つにつき1回ログインできます。コードは二度と表示されません。",
+      "title": "リカバリーコード"
+    },
+    "dialog": {
+      "off": "2段階の認証でアカウントを保護します。",
+      "on": "2要素認証はオンです。パスワードと認証アプリのコードでログインします。"
+    },
+    "disable": {
+      "busy": "オフにしています...",
+      "label": "オフにするには、アプリのコードまたはリカバリーコードを入力してください",
+      "submit": "オフにする"
+    },
+    "file": {
+      "account": "アカウント {{email}}",
+      "explanation": "スマートフォンがないとき、コード1つにつき1回ログインできます。",
+      "server": "サーバー {{server}}",
+      "title": "AddaxAI Connectのリカバリーコード"
+    },
+    "noSetup": "設定を最初からやり直してください。",
+    "notForDemo": "デモ用アカウントでは2要素認証を使えません。",
+    "notOn": "このアカウントの2要素認証はオンになっていません。",
+    "reset": {
+      "ownChoice": "本人がアカウントページで再びオンにできます。",
+      "requiredByProject": "このプロジェクトではすべてのユーザーに2要素認証が必須のため、本人が次のログイン時に設定し直します。",
+      "requiredByServer": "このサーバーのプロジェクトの1つで2要素認証が必須で、サーバー管理者はすべてのプロジェクトを開けるため、本人が次のログイン時に設定し直します。",
+      "text": "<email/>の2要素認証をオフにします。本人にはメールで通知されます。",
+      "title": "2要素認証をリセット"
+    },
+    "setup": {
+      "install": "スマートフォンに認証アプリをインストールします",
+      "installHelp": "例として、Google AuthenticatorやMicrosoft Authenticatorがあります。どちらもApp StoreとGoogle Playで無料です。",
+      "openApp": "認証アプリで開く",
+      "scan": "アプリでこのQRコードを読み取ります",
+      "sixDigits": "アプリに表示される6桁の数字を入力してください。",
+      "submit": "2要素認証をオンにする",
+      "typeCode": "アプリに表示される6桁のコードを入力します",
+      "typeKey": "読み取れない場合は、このキーをアプリに入力してください。"
+    },
+    "setUpToContinue": "参加しているプロジェクトの1つで2要素認証が必須です。続けるには設定してください。",
+    "switchedOff": "2要素認証をオフにしました",
+    "switchedOn": "2要素認証をオンにしました",
+    "title": "2要素認証",
+    "tooLong": "時間切れになりました。もう一度ログインしてください。",
+    "tooManyCodes": "間違ったコードの入力が多すぎます。15分待ってから、もう一度お試しください。",
+    "unavailable": "2要素認証は現在利用できません。1分後にもう一度お試しください。"
+  },
+  "verification": {
+    "addObservation": "観察記録を追加",
+    "behavior": {
+      "aggression": "攻撃",
+      "courtship": "求愛",
+      "drinking": "飲水",
+      "foraging": "採食",
+      "grooming": "グルーミング",
+      "label": "行動",
+      "marking": "マーキング",
+      "nursing": "授乳",
+      "resting": "休息",
+      "traveling": "移動",
+      "unknown": "行動 不明",
+      "vigilance": "警戒"
+    },
+    "decrease": "個体数を減らす",
+    "details": "詳細",
+    "edit": "編集",
+    "empty": {
+      "animal": "検出のしきい値により、何も写っていないとされました。検出モデルは、動物の可能性があるものを信頼度{{confidence}}で見つけました。",
+      "animalThreshold": "検出のしきい値により、何も写っていないとされました。検出モデルは、動物の可能性があるものを信頼度{{confidence}}で見つけましたが、しきい値は{{threshold}}です。",
+      "label": "何も写っていない",
+      "noGuess": "種判別のしきい値により、何も写っていないとされました。動物は信頼度{{confidence}}で検出されましたが、種の予測はしきい値を下回りました。",
+      "nothing": "検出モデルは、この写真で何も見つけませんでした。信頼度の低い検出もありません。",
+      "person": "検出のしきい値により、何も写っていないとされました。検出モデルは、人の可能性があるものを信頼度{{confidence}}で見つけました。",
+      "personThreshold": "検出のしきい値により、何も写っていないとされました。検出モデルは、人の可能性があるものを信頼度{{confidence}}で見つけましたが、しきい値は{{threshold}}です。",
+      "species": "種判別のしきい値により、何も写っていないとされました。動物は信頼度{{confidence}}で検出されましたが、種の予測（{{species}}、{{speciesConfidence}}）はしきい値を下回りました。",
+      "speciesThreshold": "種判別のしきい値により、何も写っていないとされました。動物は信頼度{{confidence}}で検出されましたが、種の予測（{{species}}、{{speciesConfidence}}）には{{threshold}}が必要でした。",
+      "vehicle": "検出のしきい値により、何も写っていないとされました。検出モデルは、車両の可能性があるものを信頼度{{confidence}}で見つけました。",
+      "vehicleThreshold": "検出のしきい値により、何も写っていないとされました。検出モデルは、車両の可能性があるものを信頼度{{confidence}}で見つけましたが、しきい値は{{threshold}}です。"
+    },
+    "increase": "個体数を増やす",
+    "lifeStage": {
+      "adult": "成獣",
+      "juvenile": "幼獣",
+      "label": "成長段階",
+      "subadult": "亜成獣",
+      "unknown": "成長段階 不明"
+    },
+    "noDetections": "検出なし",
+    "notVerified": "まだ確認されていません",
+    "remove": "削除",
+    "sameAsLast": {
+      "button": "前回と同じ",
+      "hint": "最後に保存した写真と同じ行（C）",
+      "nothing": "今回はまだ何も保存していません"
+    },
+    "saveFailed": "確認を保存できませんでした。{{reason}}",
+    "sex": {
+      "female": "メス",
+      "label": "性別",
+      "male": "オス",
+      "unknown": "性別 不明"
+    },
+    "speciesPlaceholder": "選択または入力...",
+    "split": "2行に分ける",
+    "verified": "確認済み",
+    "verifiedBy": "{{email}}が確認",
+    "verify": "確認",
+    "verifying": "確認中..."
+  }
+}

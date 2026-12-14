@@ -13,4 +13,5 @@ export const LANGUAGES: Record<string, string> = {
   es: 'Español',
   fr: 'Français',
   de: 'Deutsch',
+  ja: '日本語',
 };

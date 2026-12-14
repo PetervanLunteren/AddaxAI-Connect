@@ -1,0 +1,1141 @@
+# Japanese translations for AddaxAI Connect.
+# Copyright (C) 2026 Addax Data Science
+# This file is distributed under the same license as the AddaxAI Connect
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AddaxAI Connect VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
+"POT-Creation-Date: 2026-12-14 12:50+0100\n"
+"PO-Revision-Date: 2026-12-14 18:51+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ja\n"
+"Language-Team: ja <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on for your AddaxAI Connect account"
+msgstr "AddaxAI Connectアカウントの2要素認証がオンになりました"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on"
+msgstr "2要素認証はオンです"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched on for your account. From now on you need a code from your authenticator app to log in."
+msgstr "アカウントの2要素認証がオンになりました。今後は、ログイン時に認証アプリのコードが必要です。"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off for your AddaxAI Connect account"
+msgstr "AddaxAI Connectアカウントの2要素認証がオフになりました"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off"
+msgstr "2要素認証はオフです"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched off for your account. You now log in with your password only."
+msgstr "アカウントの2要素認証がオフになりました。今後は、パスワードだけでログインします。"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset for your AddaxAI Connect account"
+msgstr "AddaxAI Connectアカウントの2要素認証がリセットされました"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset"
+msgstr "2要素認証がリセットされました"
+
+#: services/api/mailer/sender.py
+msgid "An admin reset the two-factor login of your account, for example because of a lost phone. Your authenticator app and your recovery codes no longer work for this account. You can set it up again after you log in."
+msgstr "スマートフォンの紛失などの理由で、管理者がアカウントの2要素認証をリセットしました。これまでの認証アプリとリカバリーコードは、このアカウントでは使えなくなりました。ログイン後に、もう一度設定できます。"
+
+#: services/api/mailer/sender.py
+msgid "project admin"
+msgstr "プロジェクト管理者"
+
+#: services/api/mailer/sender.py
+msgid "project viewer"
+msgstr "プロジェクト閲覧者"
+
+#: services/api/mailer/sender.py
+#: shared/shared/templates/email_verification.html
+msgid "Verify your email"
+msgstr "メールアドレスの確認"
+
+#: services/api/mailer/sender.py
+msgid "Password reset"
+msgstr "パスワードのリセット"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been invited to join %(project)s on AddaxAI Connect"
+msgstr "AddaxAI Connectの%(project)sに招待されました"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been added to %(project)s on AddaxAI Connect"
+msgstr "AddaxAI Connectの%(project)sに追加されました"
+
+#: services/api/mailer/sender.py
+msgid "You've been promoted to server admin on AddaxAI Connect"
+msgstr "AddaxAI Connectのサーバー管理者に昇格しました"
+
+#: services/api/mailer/sender.py
+msgid "You've been invited as server admin on AddaxAI Connect"
+msgstr "AddaxAI Connectにサーバー管理者として招待されました"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Your role in %(project)s has been updated"
+msgstr "%(project)sでの役割が更新されました"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Service tasks for you in %(project)s"
+msgstr "%(project)sの担当メンテナンス作業"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Species labels changed in %(project)s"
+msgstr "%(project)sの種のラベルが変更されました"
+
+#: services/api/routers/service.py
+msgid "Battery change"
+msgstr "電池交換"
+
+#: services/api/routers/service.py
+msgid "SD card swap"
+msgstr "SDカード交換"
+
+#: services/api/routers/service.py
+msgid "Cleaning"
+msgstr "清掃"
+
+#: services/api/routers/service.py
+msgid "Vegetation clearing"
+msgstr "草刈り・枝払い"
+
+#: services/api/routers/service.py
+msgid "Inspection / check"
+msgstr "点検"
+
+#: services/api/routers/service.py
+msgid "Adjusted angle"
+msgstr "角度の調整"
+
+#: services/api/routers/service.py
+msgid "Repair"
+msgstr "修理"
+
+#: services/api/routers/service.py
+msgid "Other"
+msgstr "その他"
+
+#: services/notifications-telegram/worker.py
+#, python-format
+msgid "Linked to project %(project)s."
+msgstr "プロジェクト%(project)sにリンクしました。"
+
+#: services/notifications-telegram/worker.py
+msgid "Alerts from this project now come to this chat. To get alerts from another project here too, link it from that project's Notifications page."
+msgstr "今後、このプロジェクトのアラートはこのチャットに届きます。別のプロジェクトのアラートもここで受け取るには、そのプロジェクトの通知ページからリンクしてください。"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with battery below %(threshold)s%%"
+msgid_plural "%(count)s cameras with battery below %(threshold)s%%"
+msgstr[0] "電池残量が%(threshold)s%%未満のカメラ%(count)s台"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with the SD card above %(threshold)s%% full"
+msgid_plural "%(count)s cameras with the SD card above %(threshold)s%% full"
+msgstr[0] "SDカードの使用率が%(threshold)s%%を超えるカメラ%(count)s台"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] "%(count)s日"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera silent for more than %(days)s"
+msgid_plural "%(count)s cameras silent for more than %(days)s"
+msgstr[0] "%(days)sを超えて通信のないカメラ%(count)s台"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera still rejecting files, %(threshold)s or more in the last day"
+msgid_plural "%(count)s cameras still rejecting files, %(threshold)s or more in the last day"
+msgstr[0] "過去1日に%(threshold)s件以上のファイルを拒否し続けているカメラ%(count)s台"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(percent)s%% full"
+msgstr "使用率%(percent)s%%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "last seen %(date)s"
+msgstr "最後の通信 %(date)s"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s rejected file"
+msgid_plural "%(count)s rejected files"
+msgstr[0] "拒否されたファイル%(count)s件"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "Camera %(id)s"
+msgstr "カメラ%(id)s"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No site"
+msgstr "調査地点なし"
+
+#: services/notifications/camera_alerts.py
+#: shared/shared/templates/camera_alert.html
+msgid "View cameras"
+msgstr "カメラを表示"
+
+#: services/notifications/delivery_liveness.py
+msgid "Ingestion worker"
+msgstr "取り込みサービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "Detection worker"
+msgstr "検出サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "Classification worker"
+msgstr "種判別サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "Email delivery worker"
+msgstr "メール送信サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "Telegram delivery worker"
+msgstr "Telegram送信サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "EarthRanger delivery worker"
+msgstr "EarthRanger送信サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "Sensing Clues delivery worker"
+msgstr "Sensing Clues送信サービス"
+
+#: services/notifications/delivery_liveness.py
+msgid "WildlifeNL delivery worker"
+msgstr "WildlifeNL送信サービス"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "%(server)s: %(worker)s down"
+msgstr "%(server)s %(worker)sが停止しています"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "Queue %(queue)s depth %(depth)s."
+msgstr "キュー%(queue)sの待ち件数は%(depth)s件です。"
+
+#: services/notifications/delivery_liveness.py
+msgid "Stale after"
+msgstr "停止とみなす時間"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue"
+msgstr "キュー"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue depth"
+msgstr "キューの待ち件数"
+
+#: services/notifications/delivery_liveness.py
+msgid "Open health page"
+msgstr "システムの状態を開く"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Unknown"
+msgstr "不明"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(species)s detected!"
+msgstr "%(species)sを検出しました"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Site"
+msgstr "調査地点"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Time"
+msgstr "時刻"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Date"
+msgstr "日付"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Project"
+msgstr "プロジェクト"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(project)s: %(species)s detected at %(site)s"
+msgstr "%(project)s %(site)sで%(species)sを検出"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Show on map"
+msgstr "地図で表示"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "View images"
+msgstr "写真を表示"
+
+#: services/notifications/disk_usage_alert.py
+#, python-format
+msgid "%(server)s - Disk usage alert (%(level)s%% crossed)"
+msgstr "%(server)s - ディスク使用量アラート（%(level)s%%を超過）"
+
+#: services/notifications/email_report.py
+msgid "Daily report"
+msgstr "日次レポート"
+
+#: services/notifications/email_report.py
+msgid "Weekly report"
+msgstr "週次レポート"
+
+#: services/notifications/email_report.py
+msgid "Monthly report"
+msgstr "月次レポート"
+
+#: services/notifications/excessive_images.py
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Excessive image alert"
+msgstr "写真過多アラート"
+
+#: services/notifications/infra_alert.py
+#, python-format
+msgid "%(server)s - %(feature)s failed"
+msgstr "%(server)s - %(feature)sの失敗"
+
+#: services/notifications/infra_alert.py
+msgid "Hot disk"
+msgstr "ローカルディスク"
+
+#: services/notifications/infra_alert.py
+msgid "Budget"
+msgstr "上限"
+
+#: services/notifications/infra_alert.py
+msgid "Objects hot / cold"
+msgstr "ローカル / 外部のファイル数"
+
+#: services/notifications/infra_alert.py
+msgid "Cold tier migration"
+msgstr "外部ストレージへの移動"
+
+#: services/notifications/infra_alert.py
+msgid "Automated backup"
+msgstr "自動バックアップ"
+
+#: services/notifications/infra_alert.py
+msgid "Checks passed"
+msgstr "合格したチェック"
+
+#: services/notifications/infra_alert.py
+msgid "Checks failed"
+msgstr "不合格のチェック"
+
+#: services/notifications/infra_alert.py
+msgid "Warnings"
+msgstr "警告"
+
+#: services/notifications/infra_alert.py
+msgid "Security check"
+msgstr "セキュリティチェック"
+
+#: services/notifications/project_inactivity.py
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "No images received in 48 hours"
+msgstr "48時間写真が届いていません"
+
+#: services/notifications/reminders.py
+#, python-format
+msgid "%(project)s: reminder"
+msgstr "%(project)s リマインダー"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Weekly species report"
+msgstr "週次の種のレポート"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Monthly species report"
+msgstr "月次の種のレポート"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Quarterly species report"
+msgstr "四半期の種のレポート"
+
+#: services/notifications/sim_expiry.py
+#, python-format
+msgid "%(count)s SIM card expiring soon"
+msgid_plural "%(count)s SIM cards expiring soon"
+msgstr[0] "期限切れ間近のSIMカード%(count)s枚"
+
+#: services/notifications/theft_watch.py
+msgid "People are rarely seen by this camera."
+msgstr "このカメラに人が写ることはめったにありません。"
+
+#: services/notifications/theft_watch.py
+msgid "The person is unusually close for this camera."
+msgstr "このカメラとしては、人が異常に近くにいます。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "A person was detected at %(site)s."
+msgstr "%(site)sで人が検出されました。"
+
+#: services/notifications/theft_watch.py
+msgid "Theft watch (beta)"
+msgstr "盗難監視（ベータ版）"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(project)s: person close to the camera at %(site)s"
+msgstr "%(project)s %(site)sでカメラの近くに人を検出"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s"
+msgstr "最後の通信 %(date)s %(time)s"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s, battery was %(percent)s%%"
+msgstr "最後の通信 %(date)s %(time)s、電池残量 %(percent)s%%"
+
+#: services/notifications/theft_watch.py
+msgid "No other nearby cameras are silent."
+msgstr "近くのほかのカメラはすべて通信しています。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s other nearby camera is also silent."
+msgid_plural "%(count)s other nearby cameras are also silent."
+msgstr[0] "近くのほかのカメラ%(count)s台も通信していません。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s camera silent for longer than usual"
+msgid_plural "%(count)s cameras silent for longer than usual"
+msgstr[0] "いつもより長く通信のないカメラ%(count)s台"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "and %(count)s more"
+msgstr "ほか%(count)s件"
+
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/theft_watch_silence.html
+msgid "View last images"
+msgstr "最後の写真を表示"
+
+#: shared/shared/templates/base_email.html
+msgid "Camera trap image processing platform"
+msgstr "自動撮影カメラの写真処理プラットフォーム"
+
+#: shared/shared/templates/camera_alert.html
+msgid "Camera alert"
+msgstr "カメラアラート"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Cameras"
+msgstr "カメラ"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "This alert fires once per incident and re-arms when a camera recovers."
+msgstr "このアラートは1つの問題につき1回届き、カメラが回復すると再び有効になります。"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
+msgstr "アラートルールを管理"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Detection alert"
+msgstr "検出アラート"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+#, python-format
+msgid "detected at %(site)s"
+msgstr "%(site)sで検出"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Count"
+msgstr "個体数"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Confidence"
+msgstr "信頼度"
+
+#: shared/shared/templates/detection_alert.html
+msgid "This alert comes from one of your detection alert rules."
+msgstr "このアラートは、自分で設定した検出アラートルールによるものです。"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Disk usage alert"
+msgstr "ディスク使用量アラート"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "Crossed %(threshold)s%% threshold"
+msgstr "しきい値%(threshold)s%%を超過"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "of root filesystem used"
+msgstr "ルートファイルシステムの使用率"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Breakdown"
+msgstr "内訳"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Total"
+msgstr "合計"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Used"
+msgstr "使用済み"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Free"
+msgstr "空き"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "This alert will not repeat while usage stays at or above %(threshold)s%%. If usage drops below %(threshold)s%% and later crosses it again, a fresh alert is sent."
+msgstr "使用率が%(threshold)s%%以上の間、このアラートは繰り返されません。%(threshold)s%%を下回ったあとに再び超えると、新しいアラートが送信されます。"
+
+#: shared/shared/templates/email_report.html
+#, python-format
+msgid "Showing results of %(period)s"
+msgstr "%(period)sの結果"
+
+#: shared/shared/templates/email_report.html
+msgid "images"
+msgstr "写真"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "detections"
+msgstr "検出"
+
+#: shared/shared/templates/email_report.html
+msgid "species"
+msgstr "種"
+
+#: shared/shared/templates/email_report.html
+msgid "Top species"
+msgstr "上位の種"
+
+#: shared/shared/templates/email_report.html
+msgid "cameras"
+msgstr "カメラ"
+
+#: shared/shared/templates/email_report.html
+msgid "inactive"
+msgstr "非稼働"
+
+#: shared/shared/templates/email_report.html
+msgid "avg battery"
+msgstr "平均電池残量"
+
+#: shared/shared/templates/email_report.html
+msgid "avg SD used"
+msgstr "平均SD使用率"
+
+#: shared/shared/templates/email_report.html
+msgid "Low battery"
+msgstr "電池残量が少ない"
+
+#: shared/shared/templates/email_report.html
+msgid "High SD usage"
+msgstr "SD使用率が高い"
+
+#: shared/shared/templates/email_report.html
+msgid "Inactive"
+msgstr "非稼働"
+
+#: shared/shared/templates/email_report.html
+msgid "All cameras OK"
+msgstr "すべてのカメラが正常です"
+
+#: shared/shared/templates/email_report.html
+msgid "Not sending daily reports"
+msgstr "日次レポートの送信なし"
+
+#: shared/shared/templates/email_report.html
+msgid "Battery and SD status not available for these cameras."
+msgstr "これらのカメラの電池残量とSDカードの状態は確認できません。"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Visit project"
+msgstr "プロジェクトを開く"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/excessive_images_alert.html
+#: shared/shared/templates/project_inactivity_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Manage notification settings"
+msgstr "通知設定を管理"
+
+#: shared/shared/templates/email_verification.html
+msgid "Welcome to AddaxAI Connect! Please verify your email address to complete your registration."
+msgstr "AddaxAI Connectへようこそ。登録を完了するには、メールアドレスを確認してください。"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#, python-format
+msgid "This link will expire in %(count)s hour."
+msgid_plural "This link will expire in %(count)s hours."
+msgstr[0] "このリンクの有効期限は%(count)s時間です。"
+
+#: shared/shared/templates/email_verification.html
+msgid "Verify email"
+msgstr "メールアドレスを確認"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "Or copy this link: %(url)s"
+msgstr "または、このリンクをコピーしてください %(url)s"
+
+#: shared/shared/templates/email_verification.html
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "アカウントを作成した覚えがない場合は、このメールを無視してください。"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "camera went over your threshold of %(threshold)s images a day"
+msgid_plural "cameras went over your threshold of %(threshold)s images a day"
+msgstr[0] "1日%(threshold)s枚のしきい値を超えたカメラの台数"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Flagged cameras"
+msgstr "対象のカメラ"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(number)s image"
+msgid_plural "%(number)s images"
+msgstr[0] "写真%(number)s枚"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(images)s received between %(first)s and %(last)s"
+msgstr "%(first)sから%(last)sまでに%(images)sを受信"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "View on map"
+msgstr "地図で表示"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Inspect triggers"
+msgstr "撮影された写真を確認"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Infrastructure alert"
+msgstr "システムアラート"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Failure: %(feature)s"
+msgstr "%(feature)sの失敗"
+
+#: shared/shared/templates/infra_alert.html
+msgid "FAILED"
+msgstr "失敗"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "last run %(timestamp)s"
+msgstr "最後の実行 %(timestamp)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "last run unknown"
+msgstr "最後の実行は不明"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Details"
+msgstr "詳細"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Duration"
+msgstr "所要時間"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Error"
+msgstr "エラー"
+
+#: shared/shared/templates/infra_alert.html
+msgid "System health"
+msgstr "システムの状態"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Open %(page)s for the full picture."
+msgstr "全体の状況は%(page)sで確認してください。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "Species labels changed"
+msgstr "種のラベルの変更"
+
+#: shared/shared/templates/labels_removed.html
+msgid "A project admin changed the species labels of this project."
+msgstr "プロジェクト管理者が、このプロジェクトの種のラベルを変更しました。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "This label no longer exists, and your notifications used it."
+msgid_plural "These labels no longer exist, and your notifications used them."
+msgstr[0] "次のラベルはなくなりましたが、通知の設定で使われていました。"
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s of your notifications also uses other labels and still works for those."
+msgid_plural "%(count)s of your notifications also use other labels and still work for those."
+msgstr[0] "通知%(count)s件は、ほかのラベルも使っているため、そのラベルについては引き続き届きます。"
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s notification had no other label and was deleted."
+msgid_plural "%(count)s notifications had no other label and were deleted."
+msgstr[0] "ほかにラベルのない通知%(count)s件は削除されました。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "Open notifications"
+msgstr "通知を開く"
+
+#: shared/shared/templates/labels_removed.html
+msgid "You received this email because your own notifications in this project used a label that was removed."
+msgstr "このメールは、このプロジェクトで自分が設定した通知に、削除されたラベルが使われていたため送信されました。"
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset your password"
+msgstr "パスワードのリセット"
+
+#: shared/shared/templates/password_reset.html
+msgid "We received a request to reset your password. Click the button below to choose a new password."
+msgstr "パスワードのリセットのリクエストを受け付けました。下のボタンをクリックして、新しいパスワードを設定してください。"
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset password"
+msgstr "パスワードをリセット"
+
+#: shared/shared/templates/password_reset.html
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "パスワードのリセットをリクエストした覚えがない場合は、このメールを無視してください。"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "Added to %(project)s"
+msgstr "%(project)sに追加されました"
+
+#: shared/shared/templates/project_assignment.html
+msgid "Added to project"
+msgstr "プロジェクトへの追加"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "%(inviter)s has added you to the project %(project)s as %(role)s."
+msgstr "%(inviter)sにより、プロジェクト%(project)sに%(role)sとして追加されました。"
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "Your access is limited to %(count)s site, %(sites)s. Data from other sites in the project stays hidden."
+msgid_plural "Your access is limited to %(count)s sites, %(sites)s. Data from other sites in the project stays hidden."
+msgstr[0] "アクセスできるのは調査地点%(count)s地点（%(sites)s）のみです。プロジェクト内のほかの調査地点のデータは表示されません。"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You can now access this project from your dashboard."
+msgstr "ダッシュボードからこのプロジェクトにアクセスできます。"
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_role_change.html
+msgid "View project"
+msgstr "プロジェクトを表示"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You received this email because you were added to a project on AddaxAI Connect."
+msgstr "このメールは、AddaxAI Connectのプロジェクトに追加されたため送信されました。"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "Project inactivity alert"
+msgstr "プロジェクトの通信なしアラート"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "images received in the last 48 hours"
+msgstr "過去48時間に届いた写真"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "This may indicate a problem with the FTPS server, network connectivity, or all cameras in this project."
+msgstr "FTPSサーバー、ネットワーク接続、またはこのプロジェクトのすべてのカメラに問題がある可能性があります。"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "View project dashboard"
+msgstr "プロジェクトのダッシュボードを表示"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "You're invited to %(project)s"
+msgstr "%(project)sへの招待"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Project invitation"
+msgstr "プロジェクトへの招待"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join the project %(project)s as %(role)s."
+msgstr "%(inviter)sにより、プロジェクト%(project)sに%(role)sとして招待されました。"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Create an account to accept this invitation and start collaborating."
+msgstr "アカウントを作成して招待を承諾し、共同作業を始めてください。"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "This invitation will expire in %(count)s day."
+msgid_plural "This invitation will expire in %(count)s days."
+msgstr[0] "この招待の有効期限は%(count)s日です。"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Accept invitation"
+msgstr "招待を承諾"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "If you don't recognize this invitation, you can safely ignore this email."
+msgstr "この招待に心当たりがない場合は、このメールを無視してください。"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Reminder"
+msgstr "リマインダー"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Scheduled reminder"
+msgstr "予約済みのリマインダー"
+
+#: shared/shared/templates/project_reminder.html
+msgid "You set up this reminder yourself. It will not repeat."
+msgstr "これは自分で設定したリマインダーです。繰り返されません。"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Manage scheduled reminders"
+msgstr "予約済みのリマインダーを管理"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Role updated in %(project)s"
+msgstr "%(project)sでの役割の更新"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Role updated"
+msgstr "役割の更新"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Your role in %(project)s has been changed by %(changer)s."
+msgstr "%(project)sでの役割が%(changer)sにより変更されました。"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Previous role:"
+msgstr "以前の役割"
+
+#: shared/shared/templates/project_role_change.html
+msgid "New role:"
+msgstr "新しい役割"
+
+#: shared/shared/templates/project_role_change.html
+msgid "You received this email because your role was updated on AddaxAI Connect."
+msgstr "このメールは、AddaxAI Connectでの役割が更新されたため送信されました。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "n/a"
+msgstr "該当なし"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "events"
+msgstr "独立した撮影"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "vs previous period"
+msgstr "前の期間との比較"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "active sites"
+msgstr "稼働中の調査地点"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(total)s in this period (%(change)s vs previous), detected at %(detected)s of %(active)s active sites"
+msgstr "この期間は%(total)s件（前の期間比 %(change)s）、稼働中の調査地点%(active)s地点中%(detected)s地点で検出"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in this period."
+msgstr "この期間の撮影努力量は記録されていません。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Trap-days"
+msgstr "カメラ日"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Per 100 trap-days"
+msgstr "100カメラ日あたり"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "稼働中のほかの調査地点%(count)s地点では検出がありませんでした（%(trap_days)sカメラ日）。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "稼働中の調査地点%(count)s地点では検出がありませんでした（%(trap_days)sカメラ日）。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s of the counted individuals could not be assigned to a site."
+msgstr "数えた個体のうち%(count)s個体は、調査地点に割り当てられませんでした。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "About these numbers"
+msgstr "数値について"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Counted as independent events with a %(minutes)s minute interval."
+msgstr "%(minutes)s分の独立間隔で、独立した撮影として数えています。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counted as raw detections without an independence interval."
+msgstr "独立間隔を使わず、検出をそのまま数えています。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counts include unverified AI identifications."
+msgstr "未確認のAIの判別結果も含みます。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Camera effort is counted within the report period only."
+msgstr "撮影努力量は、レポートの期間内だけを数えています。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgstr "撮影努力量の合計は%(total)sカメラ日、前の期間は%(previous)sカメラ日です。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s site had no camera effort in this period and is not shown."
+msgid_plural "%(count)s sites had no camera effort in this period and are not shown."
+msgstr[0] "この期間に撮影努力量のない調査地点%(count)s地点は表示されていません。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in the previous period, so no comparison is shown."
+msgstr "前の期間の撮影努力量が記録されていないため、比較は表示されません。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Camera effort changed by %(percent)s%% compared with the previous period, so the rates of the two periods are not directly comparable."
+msgstr "撮影努力量が前の期間から%(percent)s%%変化したため、2つの期間の撮影頻度を直接比べることはできません。"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Server admin invitation"
+msgstr "サーバー管理者への招待"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Admin invitation"
+msgstr "管理者への招待"
+
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join AddaxAI Connect as a server administrator."
+msgstr "%(inviter)sにより、AddaxAI Connectにサーバー管理者として招待されました。"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Create an account to accept this invitation and manage the platform."
+msgstr "アカウントを作成して招待を承諾し、プラットフォームを管理してください。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Server admin access granted"
+msgstr "サーバー管理者の権限の付与"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Admin access granted"
+msgstr "管理者の権限の付与"
+
+#: shared/shared/templates/server_admin_promotion.html
+#, python-format
+msgid "%(promoter)s has granted you server admin access on AddaxAI Connect."
+msgstr "%(promoter)sにより、AddaxAI Connectのサーバー管理者の権限が付与されました。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "As a server admin, you can manage users, projects, and system settings."
+msgstr "サーバー管理者は、ユーザー、プロジェクト、システム設定を管理できます。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Go to dashboard"
+msgstr "ダッシュボードへ"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "You received this email because you were granted admin access on AddaxAI Connect."
+msgstr "このメールは、AddaxAI Connectの管理者の権限が付与されたため送信されました。"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Service tasks"
+msgstr "メンテナンス作業"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "%(count)s service task for you"
+msgid_plural "%(count)s service tasks for you"
+msgstr[0] "担当のメンテナンス作業%(count)s件"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Assigned by %(assigner)s"
+msgstr "%(assigner)sが担当者に設定"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Due %(date)s"
+msgstr "期日 %(date)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No due date"
+msgstr "期日なし"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Open service tasks"
+msgstr "メンテナンス作業を開く"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "You received this email because a project admin assigned you a service task."
+msgstr "このメールは、プロジェクト管理者からメンテナンス作業の担当者に設定されたため送信されました。"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "SIM expiry alert"
+msgstr "SIMの有効期限アラート"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "SIM card expiring on or before %(date)s"
+msgid_plural "SIM cards expiring on or before %(date)s"
+msgstr[0] "%(date)sまでに期限が切れるSIMカードの枚数"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expired %(count)s day ago"
+msgid_plural "Expired %(count)s days ago"
+msgstr[0] "%(count)s日前に期限切れ"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Expires today"
+msgstr "今日で期限切れ"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expires in %(count)s day"
+msgid_plural "Expires in %(count)s days"
+msgstr[0] "あと%(count)s日で期限切れ"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Open camera list"
+msgstr "カメラの一覧を開く"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch"
+msgstr "盗難監視"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "beta"
+msgstr "ベータ版"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Person"
+msgstr "人"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Why this alert"
+msgstr "このアラートの理由"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Theft watch is in beta. It can miss real events and it can raise false alarms. Please check the image before acting."
+msgstr "盗難監視はベータ版です。実際の出来事を見逃すことも、誤報が出ることもあります。行動する前に写真を確認してください。"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Manage rules"
+msgstr "ルールを管理"
+
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch is in beta. A silent camera can also mean an empty battery, a full SD card, or bad signal."
+msgstr "盗難監視はベータ版です。カメラの通信がない原因は、電池切れ、SDカードの容量不足、電波状況の悪さかもしれません。"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Did you not expect this? Change your password and contact your project admin."
+msgstr "心当たりがない場合は、パスワードを変更し、プロジェクト管理者に連絡してください。"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Go to login"
+msgstr "ログインへ"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "You received this email because the login settings of your AddaxAI Connect account changed."
+msgstr "このメールは、AddaxAI Connectアカウントのログイン設定が変更されたため送信されました。"
+
