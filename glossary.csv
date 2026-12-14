@@ -1,110 +1,110 @@
-term,explanation,nl,es,fr
-(form of address),"How the app speaks to the user, informal or formal.","je, jij, jouw (informal)","tú, tu, ti (informal)","vous, votre, vos (formal)"
-(buttons),The form of a button or menu item.,"infinitive, as in Opslaan and Verwijderen","infinitive, as in Guardar and Eliminar","infinitive, as in Enregistrer and Supprimer"
-(writing rules),"What a writer of the language does without thinking: punctuation, quotes, capitals, gender, loan words.","No title case. Words the field keeps in English stay English (heatmap, recall, dashboard).","Neutral Spanish for Spain and Latin America: no vosotros, no voseo, no local words. Capital only on the first word of a title or button. Open questions and exclamations with ¿ and ¡. Quotes are « ». No slashes or @ for gender, reword instead (personas, quien). No English words where the field has a Spanish one; tag stays English, because etiqueta is the label.","Neutral French for France, Belgium, Switzerland, Canada and Africa: e-mail, no local words. Non-breaking space before : ; ! ? and % and inside the quotes « ». Curly apostrophe ’. Accents also on capitals (État, Événement). Capital only on the first word of a title or button. No middle dot for gender (utilisateur·rice): reword where it is easy (personne, équipe), otherwise the masculine form. No English words where the field has a French one; tag stays English, because étiquette is the label."
-site,"A physical place where cameras stand. Has a name, a location and photos.",locatie,sitio,site
-camera,"A camera trap, known by its device ID.",camera,cámara,caméra
-camera trap,A camera in the field that takes a photo by itself when something moves.,cameraval,cámara trampa,piège photographique
-deployment,One camera standing at one site from a first day to a last day.,plaatsing,despliegue,déploiement
-merged sites,Sites that count as one place for the independence interval.,samengevoegde locaties,sitios combinados,sites fusionnés
-unnamed site,A site that still has the name the app gave it.,naamloze locatie,sitio sin nombre,site sans nom
-photos without a site,Photos of a camera whose place is not known yet.,foto's zonder locatie,fotos sin sitio,photos sans site
-habitat,"The kind of land at a site, typed by the user.",habitat,hábitat,habitat
-tag,A free label an admin puts on a site or camera to group them.,tag,tag,tag
-coordinates,Latitude and longitude of a place.,coördinaten,coordenadas,coordonnées
-latitude,North-south position in decimal degrees.,breedtegraad,latitud,latitude
-longitude,East-west position in decimal degrees.,lengtegraad,longitud,longitude
-photo,One picture a camera took. The app also says image.,foto,foto,photo
-image,The same as photo. Use one word for both in a language if that reads better.,foto,foto,photo
-detection,"An animal, person or vehicle the AI found in a photo.",detectie,detección,détection
-classification,The species the AI gives to a detection.,classificatie,clasificación,classification
-species,The kind of animal.,soort,especie,espèce
-label,"The name a detection is shown with: a species, person, vehicle or unknown animal.",label,etiqueta,étiquette
-unknown animal,An animal the AI found but could not name.,onbekend dier,animal desconocido,animal non identifié
-person,"A human in a photo, found by the AI.",persoon,persona,personne
-vehicle,"A car, bike or other vehicle in a photo, found by the AI.",voertuig,vehículo,véhicule
-empty,A photo in which the AI found nothing.,leeg,en blanco,vide
-bounding box,The rectangle the AI draws around what it found.,kader,cuadro delimitador,cadre
-confidence,"How sure the AI is, as a percentage.",zekerheid,confianza,confiance
-detection confidence,How sure the AI is that something is there.,detectiezekerheid,confianza de la detección,confiance de la détection
-classification confidence,How sure the AI is of the species.,classificatiezekerheid,confianza de la clasificación,confiance de la classification
-threshold,The confidence below which a result is not shown.,drempelwaarde,umbral,seuil
-species model,The AI model that names the species.,soortmodel,modelo de especies,modèle de classification
-privacy blur,Making people and vehicles unreadable in a photo.,privacyvervaging,difuminado de privacidad,floutage
-verification,A person checks and corrects what the AI said about a photo.,controle,verificación,vérification
-verified,A photo a person has checked.,gecontroleerd,verificado,vérifié
-curation,The page where photos are checked one after another.,controle,revisión,vérification
-needs review,A photo that a person should look at.,te controleren,por revisar,à vérifier
-count,How many animals of one species are in a photo.,aantal,número,nombre
-sex,"Male or female, set by a person during verification.",geslacht,sexo,sexe
-age class,"Adult, juvenile and so on, set by a person during verification.",leeftijdsklasse,clase de edad,classe d’âge
-trap-day,One camera working for one day. The unit of effort.,cameradag,día-trampa,jour-caméra
-effort,"How long the cameras worked, in trap-days.",inspanning,esfuerzo de muestreo,effort d’échantillonnage
-independence interval,The time after which the same species at the same place counts as a new visit.,onafhankelijkheidsinterval,intervalo de independencia,temps d’indépendance
-independent event,"One visit of a species, after the independence interval is applied.",onafhankelijke waarneming,evento independiente,événement indépendant
-detection rate,Detections per 100 trap-days.,detectiegraad,tasa de detección,taux de détection
-naive occupancy,"The share of sites where a species was seen, without correcting for missed animals.",naïeve bezetting,ocupación naïve,occupation naïve
-activity overlap,How much the daily activity of two species falls at the same hours.,activiteitsoverlap,solapamiento de actividad,recouvrement d’activité
-activity pattern,At which hours of the day a species is seen.,activiteitspatroon,patrón de actividad,rythme d’activité
-group size,How many animals of a species are together in one photo.,groepsgrootte,tamaño del grupo,taille du groupe
-trend,How the detection rate of a species changes over time.,trend,tendencia,tendance
-timeline,"When each camera stood where, drawn over time.",tijdlijn,línea de tiempo,chronologie
-heatmap,A map or chart where colour shows how much.,heatmap,mapa de calor,carte de chaleur
-confusion matrix,A table of what the AI said against what a person said.,verwarringsmatrix,matriz de confusión,matrice de confusion
-precision,"Of what the AI called a species, the share that was right.",precisie,precisión,précision
-recall,"Of the real animals of a species, the share the AI found.",recall,sensibilidad,rappel
-battery,The battery level of a camera.,batterij,batería,batterie
-signal,The strength of the mobile network at a camera.,signaal,señal,signal
-SD card,The memory card in a camera.,SD-kaart,tarjeta SD,carte SD
-SIM card,The card that gives a camera its mobile connection.,simkaart,tarjeta SIM,carte SIM
-daily report,"The message a camera sends once a day with its battery, signal and card.",dagrapport,informe diario,rapport quotidien
-camera status,"Whether a camera is active, inactive or never reported.",camerastatus,estado de la cámara,état de la caméra
-active,A camera that sent something recently.,actief,activa,active
-inactive,A camera that has been silent too long.,inactief,inactiva,inactive
-camera clock,The time the camera itself writes on a photo.,cameraklok,reloj de la cámara,horloge de la caméra
-service,"Work on a camera in the field, such as a battery change.",onderhoud,mantenimiento,maintenance
-service task,One planned piece of work on a camera.,onderhoudstaak,tarea de mantenimiento,tâche de maintenance
-service visit,A trip to a camera in which tasks were done.,onderhoudsbezoek,visita de mantenimiento,visite de maintenance
-theft watch,"Alerts when a camera sees a person or goes silent, to catch theft.",diefstalbewaking,vigilancia antirrobo,surveillance antivol
-bulk upload,Uploading the photos of an SD card in one go.,bulkupload,carga masiva,import en masse
-rejected file,"A file a camera sent that the app refused, with the reason.",geweigerd bestand,archivo rechazado,fichier rejeté
-live feed,The page that shows new photos as they come in.,livefeed,fotos en vivo,photos en direct
-detection alert,A message when a chosen species is seen.,detectiemelding,alerta de detección,alerte de détection
-camera alert,"A message when a camera has a low battery, a full card or another problem.",cameramelding,alerta de cámara,alerte caméra
-alert rule,"What a user set up to get an alert: which species, where, when.",meldingsregel,regla de alerta,règle d’alerte
-cooldown,The time after an alert in which the same alert is not sent again.,wachttijd,tiempo de espera,délai entre deux alertes
-scheduled report,"An email with numbers of the last day, week or month.",gepland rapport,informe programado,rapport planifié
-reminder,A message an admin plans for a later date.,herinnering,recordatorio,rappel
-needs attention,The list of things in a project that ask for action.,aandacht nodig,requiere atención,à traiter
-notification,"Any message the app sends: an alert, a report or a reminder.",notificatie,notificación,notification
-project,"One study with its own cameras, sites, users and species list.",project,proyecto,projet
-server admin,A user who manages the whole server.,serverbeheerder,administrador del servidor,administrateur du serveur
-project admin,A user who manages one project.,projectbeheerder,administrador del proyecto,administrateur du projet
-project viewer,A user who can only look at one project.,meekijker,visor del proyecto,lecteur du projet
-invitation,The email that lets a new user make an account.,uitnodiging,invitación,invitation
-two-factor login,Logging in with a password and a code from a phone app.,tweestapsverificatie,verificación en dos pasos,authentification à deux facteurs
-recovery code,A one-time code to log in when the phone is gone.,herstelcode,código de recuperación,code de récupération
-API key,A secret that lets another system read data from a project.,API-sleutel,clave de API,clé API
-export,A file with data from a project to download.,export,exportación,export
-integration,A link that sends detections to another platform.,koppeling,integración,intégration
-dashboard,"The first page of a project, with the main numbers.",dashboard,panel,tableau de bord
-insights,"The pages with the analyses: occupancy, activity, trend and others.",inzichten,análisis,analyses
-silent,A camera that has sent nothing for some time.,stil,sin contacto,silencieuse
-beta,A feature that works but is still being tried out.,bèta,beta,bêta
-false alarm,An alert that turned out to be nothing.,vals alarm,falsa alarma,fausse alerte
-individual,"One animal, when animals are counted.",individu,individuo,individu
-subject,"One animal, person or vehicle on a photo, in the pages that compare the AI with people.",onderwerp,sujeto,sujet
-occasion,"One time window of an occupancy analysis, such as 7 days.",tijdvak,ocasión de muestreo,occasion d’échantillonnage
-system health,The page for server admins that shows whether every part of the server works.,systeemstatus,estado del sistema,état du système
-worker,"A program on the server that does one job, such as detection or sending emails.",dienst,servicio,service
-queue,The line of photos or messages that wait for a worker.,wachtrij,cola,file d’attente
-cold tier,The remote storage older photos move to.,externe opslag,almacenamiento externo,stockage externe
-AddaxAI Connect,"Name, never translated.",AddaxAI Connect,AddaxAI Connect,AddaxAI Connect
-MegaDetector,"Name, never translated.",MegaDetector,MegaDetector,MegaDetector
-SpeciesNet,"Name, never translated.",SpeciesNet,SpeciesNet,SpeciesNet
-DeepFaune,"Name, never translated.",DeepFaune,DeepFaune,DeepFaune
-EarthRanger,"Name, never translated.",EarthRanger,EarthRanger,EarthRanger
-Sensing Clues,"Name, never translated.",Sensing Clues,Sensing Clues,Sensing Clues
-WildlifeNL,"Name, never translated.",WildlifeNL,WildlifeNL,WildlifeNL
-Telegram,"Name, never translated.",Telegram,Telegram,Telegram
-Camtrap DP,"Name, never translated.",Camtrap DP,Camtrap DP,Camtrap DP
+term,explanation,nl,es,fr,de
+(form of address),"How the app speaks to the user, informal or formal.","je, jij, jouw (informal)","tú, tu, ti (informal)","vous, votre, vos (formal)","du, dich, dir, dein (informal)"
+(buttons),The form of a button or menu item.,"infinitive, as in Opslaan and Verwijderen","infinitive, as in Guardar and Eliminar","infinitive, as in Enregistrer and Supprimer","infinitive, as in Speichern and Löschen"
+(writing rules),"What a writer of the language does without thinking: punctuation, quotes, capitals, gender, loan words.","No title case. Words the field keeps in English stay English (heatmap, recall, dashboard).","Neutral Spanish for Spain and Latin America: no vosotros, no voseo, no local words. Capital only on the first word of a title or button. Open questions and exclamations with ¿ and ¡. Quotes are « ». No slashes or @ for gender, reword instead (personas, quien). No English words where the field has a Spanish one; tag stays English, because etiqueta is the label.","Neutral French for France, Belgium, Switzerland, Canada and Africa: e-mail, no local words. Non-breaking space before : ; ! ? and % and inside the quotes « ». Curly apostrophe ’. Accents also on capitals (État, Événement). Capital only on the first word of a title or button. No middle dot for gender (utilisateur·rice): reword where it is easy (personne, équipe), otherwise the masculine form. No English words where the field has a French one; tag stays English, because étiquette is the label.","Neutral German for Germany, Austria and Switzerland: no local words, ß where the standard spelling has it. Nouns with a capital, otherwise a capital only on the first word of a title or button. du and dein in lower case inside a sentence. Compounds in one word, with a hyphen when a part is a name, an abbreviation or an English word (SD-Karte, Server-Admin), never with a space. Quotes are „ “. Non-breaking space before %. No asterisk, colon or capital I for gender: reword where it is easy (Person, Team, wer), otherwise the masculine form. Words the field keeps in English stay English (Heatmap, Precision, Recall, Occupancy, Dashboard). tag is Schlagwort, because Tag means day."
+site,"A physical place where cameras stand. Has a name, a location and photos.",locatie,sitio,site,Standort
+camera,"A camera trap, known by its device ID.",camera,cámara,caméra,Kamera
+camera trap,A camera in the field that takes a photo by itself when something moves.,cameraval,cámara trampa,piège photographique,Fotofalle
+deployment,One camera standing at one site from a first day to a last day.,plaatsing,despliegue,déploiement,Einsatz
+merged sites,Sites that count as one place for the independence interval.,samengevoegde locaties,sitios combinados,sites fusionnés,zusammengeführte Standorte
+unnamed site,A site that still has the name the app gave it.,naamloze locatie,sitio sin nombre,site sans nom,unbenannter Standort
+photos without a site,Photos of a camera whose place is not known yet.,foto's zonder locatie,fotos sin sitio,photos sans site,Fotos ohne Standort
+habitat,"The kind of land at a site, typed by the user.",habitat,hábitat,habitat,Habitat
+tag,A free label an admin puts on a site or camera to group them.,tag,tag,tag,Schlagwort
+coordinates,Latitude and longitude of a place.,coördinaten,coordenadas,coordonnées,Koordinaten
+latitude,North-south position in decimal degrees.,breedtegraad,latitud,latitude,Breitengrad
+longitude,East-west position in decimal degrees.,lengtegraad,longitud,longitude,Längengrad
+photo,One picture a camera took. The app also says image.,foto,foto,photo,Foto
+image,The same as photo. Use one word for both in a language if that reads better.,foto,foto,photo,Foto
+detection,"An animal, person or vehicle the AI found in a photo.",detectie,detección,détection,Detektion
+classification,The species the AI gives to a detection.,classificatie,clasificación,classification,Klassifikation
+species,The kind of animal.,soort,especie,espèce,Art
+label,"The name a detection is shown with: a species, person, vehicle or unknown animal.",label,etiqueta,étiquette,Label
+unknown animal,An animal the AI found but could not name.,onbekend dier,animal desconocido,animal non identifié,unbekanntes Tier
+person,"A human in a photo, found by the AI.",persoon,persona,personne,Mensch
+vehicle,"A car, bike or other vehicle in a photo, found by the AI.",voertuig,vehículo,véhicule,Fahrzeug
+empty,A photo in which the AI found nothing.,leeg,en blanco,vide,leer
+bounding box,The rectangle the AI draws around what it found.,kader,cuadro delimitador,cadre,Begrenzungsrahmen
+confidence,"How sure the AI is, as a percentage.",zekerheid,confianza,confiance,Konfidenz
+detection confidence,How sure the AI is that something is there.,detectiezekerheid,confianza de la detección,confiance de la détection,Detektionskonfidenz
+classification confidence,How sure the AI is of the species.,classificatiezekerheid,confianza de la clasificación,confiance de la classification,Klassifikationskonfidenz
+threshold,The confidence below which a result is not shown.,drempelwaarde,umbral,seuil,Schwellenwert
+species model,The AI model that names the species.,soortmodel,modelo de especies,modèle de classification,Klassifikationsmodell
+privacy blur,Making people and vehicles unreadable in a photo.,privacyvervaging,difuminado de privacidad,floutage,Unkenntlichmachung
+verification,A person checks and corrects what the AI said about a photo.,controle,verificación,vérification,Überprüfung
+verified,A photo a person has checked.,gecontroleerd,verificado,vérifié,überprüft
+curation,The page where photos are checked one after another.,controle,revisión,vérification,Überprüfung
+needs review,A photo that a person should look at.,te controleren,por revisar,à vérifier,zu überprüfen
+count,How many animals of one species are in a photo.,aantal,número,nombre,Anzahl
+sex,"Male or female, set by a person during verification.",geslacht,sexo,sexe,Geschlecht
+age class,"Adult, juvenile and so on, set by a person during verification.",leeftijdsklasse,clase de edad,classe d’âge,Altersklasse
+trap-day,One camera working for one day. The unit of effort.,cameradag,día-trampa,jour-caméra,Fotofallentag
+effort,"How long the cameras worked, in trap-days.",inspanning,esfuerzo de muestreo,effort d’échantillonnage,Erfassungsaufwand
+independence interval,The time after which the same species at the same place counts as a new visit.,onafhankelijkheidsinterval,intervalo de independencia,temps d’indépendance,Unabhängigkeitsintervall
+independent event,"One visit of a species, after the independence interval is applied.",onafhankelijke waarneming,evento independiente,événement indépendant,unabhängiges Ereignis
+detection rate,Detections per 100 trap-days.,detectiegraad,tasa de detección,taux de détection,Detektionsrate
+naive occupancy,"The share of sites where a species was seen, without correcting for missed animals.",naïeve bezetting,ocupación naïve,occupation naïve,naive Occupancy
+activity overlap,How much the daily activity of two species falls at the same hours.,activiteitsoverlap,solapamiento de actividad,recouvrement d’activité,Aktivitätsüberlappung
+activity pattern,At which hours of the day a species is seen.,activiteitspatroon,patrón de actividad,rythme d’activité,Aktivitätsmuster
+group size,How many animals of a species are together in one photo.,groepsgrootte,tamaño del grupo,taille du groupe,Gruppengröße
+trend,How the detection rate of a species changes over time.,trend,tendencia,tendance,Trend
+timeline,"When each camera stood where, drawn over time.",tijdlijn,línea de tiempo,chronologie,Zeitleiste
+heatmap,A map or chart where colour shows how much.,heatmap,mapa de calor,carte de chaleur,Heatmap
+confusion matrix,A table of what the AI said against what a person said.,verwarringsmatrix,matriz de confusión,matrice de confusion,Konfusionsmatrix
+precision,"Of what the AI called a species, the share that was right.",precisie,precisión,précision,Precision
+recall,"Of the real animals of a species, the share the AI found.",recall,sensibilidad,rappel,Recall
+battery,The battery level of a camera.,batterij,batería,batterie,Batterie
+signal,The strength of the mobile network at a camera.,signaal,señal,signal,Signal
+SD card,The memory card in a camera.,SD-kaart,tarjeta SD,carte SD,SD-Karte
+SIM card,The card that gives a camera its mobile connection.,simkaart,tarjeta SIM,carte SIM,SIM-Karte
+daily report,"The message a camera sends once a day with its battery, signal and card.",dagrapport,informe diario,rapport quotidien,Tagesbericht
+camera status,"Whether a camera is active, inactive or never reported.",camerastatus,estado de la cámara,état de la caméra,Kamerastatus
+active,A camera that sent something recently.,actief,activa,active,aktiv
+inactive,A camera that has been silent too long.,inactief,inactiva,inactive,inaktiv
+camera clock,The time the camera itself writes on a photo.,cameraklok,reloj de la cámara,horloge de la caméra,Kamerauhr
+service,"Work on a camera in the field, such as a battery change.",onderhoud,mantenimiento,maintenance,Wartung
+service task,One planned piece of work on a camera.,onderhoudstaak,tarea de mantenimiento,tâche de maintenance,Wartungsaufgabe
+service visit,A trip to a camera in which tasks were done.,onderhoudsbezoek,visita de mantenimiento,visite de maintenance,Wartungsbesuch
+theft watch,"Alerts when a camera sees a person or goes silent, to catch theft.",diefstalbewaking,vigilancia antirrobo,surveillance antivol,Diebstahlüberwachung
+bulk upload,Uploading the photos of an SD card in one go.,bulkupload,carga masiva,import en masse,Massenupload
+rejected file,"A file a camera sent that the app refused, with the reason.",geweigerd bestand,archivo rechazado,fichier rejeté,abgelehnte Datei
+live feed,The page that shows new photos as they come in.,livefeed,fotos en vivo,photos en direct,Live-Feed
+detection alert,A message when a chosen species is seen.,detectiemelding,alerta de detección,alerte de détection,Detektionsmeldung
+camera alert,"A message when a camera has a low battery, a full card or another problem.",cameramelding,alerta de cámara,alerte caméra,Kamerameldung
+alert rule,"What a user set up to get an alert: which species, where, when.",meldingsregel,regla de alerta,règle d’alerte,Meldungsregel
+cooldown,The time after an alert in which the same alert is not sent again.,wachttijd,tiempo de espera,délai entre deux alertes,Wartezeit
+scheduled report,"An email with numbers of the last day, week or month.",gepland rapport,informe programado,rapport planifié,geplanter Bericht
+reminder,A message an admin plans for a later date.,herinnering,recordatorio,rappel,Erinnerung
+needs attention,The list of things in a project that ask for action.,aandacht nodig,requiere atención,à traiter,Handlungsbedarf
+notification,"Any message the app sends: an alert, a report or a reminder.",notificatie,notificación,notification,Benachrichtigung
+project,"One study with its own cameras, sites, users and species list.",project,proyecto,projet,Projekt
+server admin,A user who manages the whole server.,serverbeheerder,administrador del servidor,administrateur du serveur,Server-Admin
+project admin,A user who manages one project.,projectbeheerder,administrador del proyecto,administrateur du projet,Projekt-Admin
+project viewer,A user who can only look at one project.,meekijker,visor del proyecto,lecteur du projet,Projektbetrachter
+invitation,The email that lets a new user make an account.,uitnodiging,invitación,invitation,Einladung
+two-factor login,Logging in with a password and a code from a phone app.,tweestapsverificatie,verificación en dos pasos,authentification à deux facteurs,Zwei-Faktor-Authentifizierung
+recovery code,A one-time code to log in when the phone is gone.,herstelcode,código de recuperación,code de récupération,Wiederherstellungscode
+API key,A secret that lets another system read data from a project.,API-sleutel,clave de API,clé API,API-Schlüssel
+export,A file with data from a project to download.,export,exportación,export,Export
+integration,A link that sends detections to another platform.,koppeling,integración,intégration,Integration
+dashboard,"The first page of a project, with the main numbers.",dashboard,panel,tableau de bord,Dashboard
+insights,"The pages with the analyses: occupancy, activity, trend and others.",inzichten,análisis,analyses,Auswertungen
+silent,A camera that has sent nothing for some time.,stil,sin contacto,silencieuse,ohne Kontakt
+beta,A feature that works but is still being tried out.,bèta,beta,bêta,Beta
+false alarm,An alert that turned out to be nothing.,vals alarm,falsa alarma,fausse alerte,Fehlalarm
+individual,"One animal, when animals are counted.",individu,individuo,individu,Individuum
+subject,"One animal, person or vehicle on a photo, in the pages that compare the AI with people.",onderwerp,sujeto,sujet,Objekt
+occasion,"One time window of an occupancy analysis, such as 7 days.",tijdvak,ocasión de muestreo,occasion d’échantillonnage,Erfassungsdurchgang
+system health,The page for server admins that shows whether every part of the server works.,systeemstatus,estado del sistema,état du système,Systemstatus
+worker,"A program on the server that does one job, such as detection or sending emails.",dienst,servicio,service,Dienst
+queue,The line of photos or messages that wait for a worker.,wachtrij,cola,file d’attente,Warteschlange
+cold tier,The remote storage older photos move to.,externe opslag,almacenamiento externo,stockage externe,externer Speicher
+AddaxAI Connect,"Name, never translated.",AddaxAI Connect,AddaxAI Connect,AddaxAI Connect,AddaxAI Connect
+MegaDetector,"Name, never translated.",MegaDetector,MegaDetector,MegaDetector,MegaDetector
+SpeciesNet,"Name, never translated.",SpeciesNet,SpeciesNet,SpeciesNet,SpeciesNet
+DeepFaune,"Name, never translated.",DeepFaune,DeepFaune,DeepFaune,DeepFaune
+EarthRanger,"Name, never translated.",EarthRanger,EarthRanger,EarthRanger,EarthRanger
+Sensing Clues,"Name, never translated.",Sensing Clues,Sensing Clues,Sensing Clues,Sensing Clues
+WildlifeNL,"Name, never translated.",WildlifeNL,WildlifeNL,WildlifeNL,WildlifeNL
+Telegram,"Name, never translated.",Telegram,Telegram,Telegram,Telegram
+Camtrap DP,"Name, never translated.",Camtrap DP,Camtrap DP,Camtrap DP,Camtrap DP
