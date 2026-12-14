@@ -13,6 +13,7 @@
 //   SWEEP_PASSWORD    its password
 //   SWEEP_PROJECT_ID  optional, defaults to the first project of the account
 //   SWEEP_BASE_URL    optional, defaults to http://localhost:5173
+//   SWEEP_LANGUAGE    optional, a code such as de or ja, defaults to en
 //   SWEEP_FAKE_LANGUAGE  optional, 1 shows translated texts in brackets and
 //                     longer, so forgotten and too long texts stand out
 //
@@ -157,6 +158,19 @@ async function assertDevServer(token) {
   console.log(`Target confirmed as development server (${BASE})`);
 }
 
+// Saved on the account, because after login the account's language wins over
+// the one of the browser. Always set, so a run never inherits the last one.
+async function setLanguage(token, language) {
+  const response = await fetch(`${BASE}/users/me/language`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ language }),
+  });
+  if (!response.ok) {
+    throw new Error(`Could not switch the sweep account to "${language}" (status ${response.status})`);
+  }
+}
+
 async function getProjectId(token) {
   if (env.SWEEP_PROJECT_ID) return env.SWEEP_PROJECT_ID;
   const response = await fetch(`${BASE}/api/projects`, {
@@ -175,6 +189,8 @@ function slug(route) {
 async function main() {
   const token = await login();
   await assertDevServer(token);
+  const language = env.SWEEP_LANGUAGE || 'en';
+  await setLanguage(token, language);
   const projectId = await getProjectId(token);
   const routes = [
     ...PUBLIC_ROUTES,
@@ -196,10 +212,11 @@ async function main() {
       // Phone and tablet get touch so the app behaves as on a real device
       hasTouch: viewport.name !== 'desktop',
     });
-    await context.addInitScript(([t, fake]) => {
+    await context.addInitScript(([t, lang, fake]) => {
       window.localStorage.setItem('access_token', t);
+      window.localStorage.setItem('language', lang);
       if (fake) window.localStorage.setItem('fake-language', '1');
-    }, [token, env.SWEEP_FAKE_LANGUAGE === '1']);
+    }, [token, language, env.SWEEP_FAKE_LANGUAGE === '1']);
 
     const page = await context.newPage();
     let consoleErrors = [];

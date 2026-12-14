@@ -196,7 +196,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               <TableBody>
                 {serverAdmins.map((serverAdmin) => (
                   <TableRow key={serverAdmin.id}>
-                    <TableCell className="font-medium break-all">{serverAdmin.email}</TableCell>
+                    <TableCell className="min-w-48 font-medium break-all">{serverAdmin.email}</TableCell>
                     {/* The same two columns as the project Users page */}
                     <TableCell>
                       {serverAdmin.is_pending_invitation

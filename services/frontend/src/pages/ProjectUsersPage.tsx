@@ -299,7 +299,7 @@ export const ProjectUsersPage: React.FC = () => {
               <TableBody>
                 {projectUsers.map((user, index) => (
                   <TableRow key={user.user_id || `pending-${index}`}>
-                    <TableCell className="font-medium break-all">{user.email}</TableCell>
+                    <TableCell className="min-w-48 font-medium break-all">{user.email}</TableCell>
                     <TableCell>{getRoleBadge(user.role, user.site_ids)}</TableCell>
                     {/* Two plain yes-or-no facts, each in its own column.
                         Only "Invited" is a label, it is the one that still

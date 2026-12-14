@@ -32,7 +32,7 @@ export function SortableHeader<C extends string>({
     <button
       type="button"
       className={cn(
-        'flex items-center gap-1 hover:text-foreground transition-colors -my-1',
+        'flex items-center gap-1 hover:text-foreground transition-colors -my-1 [&_svg]:shrink-0',
         align === 'right' ? 'ml-auto' : '',
       )}
       onClick={() => onSort(column)}

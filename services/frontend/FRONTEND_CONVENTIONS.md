@@ -115,6 +115,7 @@ A text is longer in the next language, a short one up to twice as long. So a box
 - **A menu or small panel** takes `MENU_SIZE` (`components/ui/menu-size.ts`): as wide as its longest line, up to a maximum. No `w-48`.
 - **A dropdown** is as wide as its longest option. Give it no width.
 - An icon next to a text never shrinks. `Button` does this for its own icons.
+- **Japanese and Chinese** have no spaces to break a line at. Table cells and buttons break them only at punctuation (`styles/index.css`). A narrow box elsewhere needs a minimum width.
 
 A panel with form fields (the filter panels) keeps its fixed width, and tables and tabs scroll sideways. Check a change with the fake language and with `npm run sweep`, which reports `TEXT-DOES-NOT-FIT`.
 

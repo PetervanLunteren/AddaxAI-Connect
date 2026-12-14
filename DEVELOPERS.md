@@ -2207,6 +2207,9 @@ npm run sweep
 
 Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tablet (768px), and desktop (1440px) widths, and writes screenshots plus `report.txt` to `services/frontend/ui-sweep-output/` (gitignored). The report flags console errors, page-level horizontal overflow and buttons whose text does not fit (`TEXT-DOES-NOT-FIT`) per route. The vite dev server must be running. Run the sweep before and after UI changes and compare the screenshots.
 
+`SWEEP_LANGUAGE=de npm run sweep` does the same in another language. German
+has the longest words, Japanese has no spaces to break a line at.
+
 The route list lives at the top of `scripts/ui-sweep.mjs`. When adding a page to `src/App.tsx`, add it there too.
 
 The sweep refuses to run against anything but a dev server. It asks the target API via `/api/admin/dev-mode-status`, which answers from the server's `ENVIRONMENT` setting, so a wrong proxy target cannot point it at production.
