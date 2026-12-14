@@ -9,6 +9,8 @@
  */
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { Download, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -22,6 +24,7 @@ import {
   DropdownMenuItem,
 } from '../components/ui/DropdownMenu';
 import { useProject } from '../contexts/ProjectContext';
+import { apiErrorMessage } from '../api/client';
 import { exportApi } from '../api/export';
 import { statisticsApi } from '../api/statistics';
 import { downloadBlob } from '../utils/download';
@@ -31,12 +34,12 @@ async function extractErrorMessage(err: any): Promise<string> {
     try {
       const text = await err.response.data.text();
       const json = JSON.parse(text);
-      return json.detail || 'Export failed';
+      return json.detail || t('exports.failed.title', 'Export failed');
     } catch {
-      return 'Export failed. Please try again.';
+      return t('exports.failed.tryAgain', 'Export failed. Please try again.');
     }
   }
-  return err.response?.data?.detail || err.message || 'Export failed';
+  return apiErrorMessage(err);
 }
 
 interface DownloadOption {
@@ -51,6 +54,7 @@ interface DownloadDropdownProps {
 }
 
 function DownloadDropdown({ options, onSelect, isLoading }: DownloadDropdownProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -58,12 +62,12 @@ function DownloadDropdown({ options, onSelect, isLoading }: DownloadDropdownProp
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Preparing export...
+              {t('exports.download.preparing', 'Preparing export...')}
             </>
           ) : (
             <>
               <Download className="h-4 w-4" />
-              Download
+              {t('exports.download.button', 'Download')}
               <ChevronDown className="h-4 w-4" />
             </>
           )}
@@ -118,13 +122,13 @@ const OBSERVATION_OPTIONS: DownloadOption[] = [
 ];
 const CAMERAS_OPTIONS = OBSERVATION_OPTIONS;
 const SPATIAL_OPTIONS: DownloadOption[] = [
-  { value: 'geojson', label: 'GeoJSON' },
-  { value: 'shapefile', label: 'Shapefile' },
-  { value: 'gpkg', label: 'GeoPackage' },
+  { value: 'geojson', label: 'GeoJSON' }, // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
+  { value: 'shapefile', label: 'Shapefile' }, // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
+  { value: 'gpkg', label: 'GeoPackage' }, // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
 ];
 const CAMTRAP_DP_OPTIONS: DownloadOption[] = [
-  { value: 'metadata', label: 'Metadata only' },
-  { value: 'with-thumbnails', label: 'Metadata and thumbnails' },
+  { value: 'metadata', label: t('exports.camtrapDp.metadata', 'Metadata only') },
+  { value: 'with-thumbnails', label: t('exports.camtrapDp.thumbnails', 'Metadata and thumbnails') },
 ];
 const DETECTION_HISTORY_OPTIONS: DownloadOption[] = [{ value: 'csv', label: 'CSV' }];
 
@@ -139,6 +143,7 @@ const SPATIAL_EXTENSIONS: Record<SpatialFormat, string> = {
 };
 
 export const ExportsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = parseInt(projectId || '0', 10);
   // Photos without a site have no coordinates, so the three exports that
@@ -249,7 +254,7 @@ export const ExportsPage: React.FC = () => {
     try {
       const overview = await statisticsApi.getOverview(projectIdNum);
       if (!overview.first_image_date || !overview.last_image_date) {
-        throw new Error('No images available to build a detection history');
+        throw new Error(t('exports.detectionHistory.noImages', 'No images available to build a detection history'));
       }
       const { blob, filename } = await statisticsApi.downloadDetectionHistoryCsv(
         projectIdNum,
@@ -267,16 +272,16 @@ export const ExportsPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">Exports</h1>
+      <h1 className="text-2xl font-bold mb-0">{t('exports.page.title', 'Exports')}</h1>
       <p className="text-sm text-gray-600 mt-1 mb-6">
-        Export your project data in standardized formats
+        {t('exports.page.caption', 'Export your project data in standardized formats')}
       </p>
 
       <Card>
         <CardContent className="pt-6">
           <ExportRow
-            title="Observations"
-            description="Species observations spreadsheet (one row per species per image)."
+            title={t('exports.observations.title', 'Observations')}
+            description={t('exports.observations.description', 'Species observations spreadsheet (one row per species per image).')}
             options={OBSERVATION_OPTIONS}
             isLoading={isExportingObs}
             onSelect={handleObservations}
@@ -286,8 +291,8 @@ export const ExportsPage: React.FC = () => {
           <div className="border-t my-6" />
 
           <ExportRow
-            title="Cameras"
-            description="Cameras list with identity, last health snapshot, and any custom fields (one row per camera)."
+            title={t('exports.cameras.title', 'Cameras')}
+            description={t('exports.cameras.description', 'Cameras list with identity, last health snapshot, and any custom fields (one row per camera).')}
             options={CAMERAS_OPTIONS}
             isLoading={isExportingCameras}
             onSelect={handleCameras}
@@ -299,8 +304,8 @@ export const ExportsPage: React.FC = () => {
               <div className="border-t my-6" />
 
               <ExportRow
-                title="Service visits"
-                description="Field service log with the date, actions, who serviced the camera, and notes (one row per visit)."
+                title={t('exports.service.title', 'Service visits')}
+                description={t('exports.service.description', 'Field service log with the date, actions, who serviced the camera, and notes (one row per visit).')}
                 options={CAMERAS_OPTIONS}
                 isLoading={isExportingMaintenance}
                 onSelect={handleMaintenance}
@@ -312,8 +317,8 @@ export const ExportsPage: React.FC = () => {
           <div className="border-t my-6" />
 
           <ExportRow
-            title="Spatial"
-            description="Geographic point data for GIS tools (QGIS, ArcGIS)."
+            title={t('exports.spatial.title', 'Spatial')}
+            description={t('exports.spatial.description', 'Geographic point data for GIS tools (QGIS, ArcGIS).')}
             options={SPATIAL_OPTIONS}
             isLoading={isExportingSpatial}
             onSelect={placeNeeded(handleSpatial)}
@@ -323,13 +328,13 @@ export const ExportsPage: React.FC = () => {
           <div className="border-t my-6" />
 
           <ExportRow
-            title="Detection history (R)"
+            title={t('exports.detectionHistory.title', 'Detection history (R)')}
             description={
-              <>
-                Site by occasion presence/absence matrix for occupancy analysis in R with{' '}
-                <code className="bg-muted px-1 py-0.5 rounded">unmarked</code> or{' '}
-                <code className="bg-muted px-1 py-0.5 rounded">camtrapR</code>.
-              </>
+              <Trans
+                i18nKey="exports.detectionHistory.description"
+                defaults="Site by occasion presence/absence matrix for occupancy analysis in R with <code>unmarked</code> or <code>camtrapR</code>."
+                components={{ code: <code className="bg-muted px-1 py-0.5 rounded" /> }}
+              />
             }
             options={DETECTION_HISTORY_OPTIONS}
             isLoading={isExportingDh}
@@ -340,8 +345,8 @@ export const ExportsPage: React.FC = () => {
           <div className="border-t my-6" />
 
           <ExportRow
-            title="Camtrap DP"
-            description="Camera Trap Data Package for sharing with GBIF and biodiversity platforms."
+            title="Camtrap DP" // eslint-disable-line i18next/no-literal-string
+            description={t('exports.camtrapDp.description', 'Camera Trap Data Package for sharing with GBIF and biodiversity platforms.')}
             options={CAMTRAP_DP_OPTIONS}
             isLoading={isExportingDP}
             onSelect={placeNeeded(handleCamtrapDP)}
@@ -357,17 +362,20 @@ export const ExportsPage: React.FC = () => {
           askFirst?.();
           setAskFirst(null);
         }}
-        title="Some photos are left out"
+        title={t('exports.noSite.title', 'Some photos are left out')}
         body={
           unplaced ? (
             <NoSiteText
               projectId={projectIdNum}
               count={unplaced}
-              consequence={['is left out of this export', 'are left out of this export']}
+              consequence={[
+                t('exports.noSite.leftOutOne', 'is left out of this export'),
+                t('exports.noSite.leftOutMany', 'are left out of this export'),
+              ]}
             />
           ) : ''
         }
-        confirmLabel="Download anyway"
+        confirmLabel={t('exports.noSite.confirm', 'Download anyway')}
       />
     </div>
   );

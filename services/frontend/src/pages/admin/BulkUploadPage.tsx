@@ -9,6 +9,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2,
@@ -58,6 +59,7 @@ const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 
 export const BulkUploadPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
   const [modalOpen, setModalOpen] = useState(false);
@@ -89,10 +91,10 @@ export const BulkUploadPage: React.FC = () => {
     mutationFn: (uuid: string) => bulkUploadApi.cancel(projectId!, uuid),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId!) });
-      toast.success('Upload stopped');
+      toast.success(t('bulkUpload.stop.done', 'Upload stopped'));
     },
     onError: (err: unknown) => {
-      toast.error(`Stop failed, ${apiErrorMessage(err)}`);
+      toast.error(t('bulkUpload.stop.failed', 'Stop failed, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -100,10 +102,15 @@ export const BulkUploadPage: React.FC = () => {
     mutationFn: (uuid: string) => bulkUploadApi.deleteImages(projectId!, uuid),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: bulkUploadJobsKey(projectId!) });
-      toast.success(`Deleted ${res.deleted} photo${res.deleted === 1 ? '' : 's'}`);
+      toast.success(t('bulkUpload.deletePhotos.done', {
+        count: res.deleted,
+        shown: formatNumber(res.deleted),
+        defaultValue_one: 'Deleted {{shown}} photo',
+        defaultValue_other: 'Deleted {{shown}} photos',
+      }));
     },
     onError: (err: unknown) => {
-      toast.error(`Delete failed, ${apiErrorMessage(err)}`);
+      toast.error(t('bulkUpload.deletePhotos.failed', 'Delete failed, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -155,8 +162,8 @@ export const BulkUploadPage: React.FC = () => {
       if (becameTerminal) {
         const happy = job.status === 'done';
         const body = happy
-          ? `Upload ${job.number} is done`
-          : `Upload ${job.number} failed`;
+          ? t('bulkUpload.finished.done', 'Upload {{number}} is done', { number: job.number })
+          : t('bulkUpload.finished.failed', 'Upload {{number}} failed', { number: job.number });
         if (happy) toast.success(body);
         else toast.error(body);
         // Fire a desktop notification only when the user has already
@@ -164,7 +171,7 @@ export const BulkUploadPage: React.FC = () => {
         // prompt with no user gesture and would be ignored anyway.
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           try {
-            new Notification('Bulk upload finished', { body });
+            new Notification(t('bulkUpload.finished.title', 'Bulk upload finished'), { body });
           } catch {
             // Some browsers reject notifications from non-secure
             // contexts; that's fine, the toast already fired.
@@ -173,7 +180,7 @@ export const BulkUploadPage: React.FC = () => {
       }
       prevStatusesRef.current.set(job.uuid, job.status);
     }
-  }, [jobs, toast]);
+  }, [jobs, toast, t]);
 
   // The modal can open in two modes: a fresh upload (no preset), or
   // a resume of a specific job (resumeIntent set). The resume mode
@@ -223,22 +230,24 @@ export const BulkUploadPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Bulk upload</h1>
-          <p className="text-sm text-gray-600 mt-1">Upload photos from SD cards and follow their analysis</p>
+          <h1 className="text-2xl font-bold mb-0">{t('bulkUpload.page.title', 'Bulk upload')}</h1>
+          <p className="text-sm text-gray-600 mt-1">{t('bulkUpload.page.caption', 'Upload photos from SD cards and follow their analysis')}</p>
         </div>
         <Button onClick={openModal} className="whitespace-nowrap self-start sm:self-auto">
           <Plus className="h-4 w-4 mr-2" />
-          Bulk upload
+          {t('bulkUpload.page.upload', 'Bulk upload')}
         </Button>
       </div>
 
       {blocked !== null && waiting[0] && (
         <Callout
           variant="error"
-          action={<Button size="sm" variant="outline" onClick={continueLine}>Continue</Button>}
+          action={<Button size="sm" variant="outline" onClick={continueLine}>{t('bulkUpload.blocked.continue', 'Continue')}</Button>}
         >
-          {queuedSummary(waiting[0]).folder} could not start. {blocked.replace(/\.?$/, '.')} The
-          uploads after it wait until you click Continue.
+          {t('bulkUpload.blocked.text', '{{folder}} could not start. {{reason}} The uploads after it wait until you click Continue.', {
+            folder: queuedSummary(waiting[0]).folder,
+            reason: blocked.replace(/\.?$/, '.'),
+          })}
         </Callout>
       )}
 
@@ -270,14 +279,18 @@ export const BulkUploadPage: React.FC = () => {
         variant="destructive"
         // Deleting images has no way back; stopping an upload keeps what was analysed.
         focusCancel={confirm?.kind === 'delete-images'}
-        title={confirm?.kind === 'delete-images' ? 'Delete imported photos?' : 'Stop this upload?'}
-        confirmLabel={confirm?.kind === 'delete-images' ? 'Delete photos' : 'Stop'}
+        title={confirm?.kind === 'delete-images'
+          ? t('bulkUpload.deletePhotos.title', 'Delete imported photos?')
+          : t('bulkUpload.stop.title', 'Stop this upload?')}
+        confirmLabel={confirm?.kind === 'delete-images'
+          ? t('bulkUpload.panel.deletePhotos', 'Delete photos')
+          : t('bulkUpload.panel.stop', 'Stop')}
         body={
           confirm?.kind === 'delete-images' ? (
-            'This permanently deletes the photos this upload added, with their detections and stored files. The upload stays in the list.'
+            t('bulkUpload.deletePhotos.body', 'This permanently deletes the photos this upload added, with their detections and stored files. The upload stays in the list.')
           ) : (
             <>
-              Photos already analysed stay in the project. The remaining photos are skipped.
+              {t('bulkUpload.stop.body', 'Photos already analysed stay in the project. The remaining photos are skipped.')}
               {confirm && confirm.job.processed_files > 0 && (
                 <label className="mt-3 flex items-center gap-2 text-foreground">
                   <input
@@ -285,8 +298,12 @@ export const BulkUploadPage: React.FC = () => {
                     checked={alsoDelete}
                     onChange={(e) => setAlsoDelete(e.target.checked)}
                   />
-                  Also delete the {confirm.job.processed_files} photo
-                  {confirm.job.processed_files === 1 ? '' : 's'} already imported
+                  {t('bulkUpload.stop.alsoDelete', {
+                    count: confirm.job.processed_files,
+                    shown: formatNumber(confirm.job.processed_files),
+                    defaultValue_one: 'Also delete the {{shown}} photo already imported',
+                    defaultValue_other: 'Also delete the {{shown}} photos already imported',
+                  })}
                 </label>
               )}
             </>
@@ -367,6 +384,7 @@ const BulkUploadModal: React.FC<{
   // The site of the site panel the user came from, for the review step.
   initialSiteId: number | null;
 }> = ({ open, onClose, projectId, resumableJobs, initialResumeJob, initialSiteId }) => {
+  const { t } = useTranslation();
   const toast = useToast();
 
   const [step, setStep] = useState<Step>('pick');
@@ -397,7 +415,7 @@ const BulkUploadModal: React.FC<{
 
   // Shown when the folder waits behind another upload in this tab's line.
   const sayQueued = (waits: boolean) => {
-    if (waits) toast.success('Added to the upload line');
+    if (waits) toast.success(t('bulkUpload.modal.queued', 'Added to the upload line'));
   };
 
   return (
@@ -413,20 +431,18 @@ const BulkUploadModal: React.FC<{
       >
         <DialogHeader>
           <DialogTitle>
-            {step === 'pick' && 'New bulk upload'}
-            {step === 'scan' && 'Scanning folder'}
-            {step === 'review' && 'Review upload'}
+            {step === 'pick' && t('bulkUpload.modal.titlePick', 'New bulk upload')}
+            {step === 'scan' && t('bulkUpload.modal.titleScan', 'Scanning folder')}
+            {step === 'review' && t('bulkUpload.modal.titleReview', 'Review upload')}
           </DialogTitle>
           <DialogDescription>
-            {step === 'pick' && (
-              <>One camera and one site per upload. Up to {formatNumber(MAX_FILES_PER_JOB)} photos per upload.</>
+            {step === 'pick' && t(
+              'bulkUpload.modal.captionPick',
+              'One camera and one site per upload. Up to {{max}} photos per upload.',
+              { max: formatNumber(MAX_FILES_PER_JOB) },
             )}
-            {step === 'scan' && (
-              <>Reading the date and camera details from every photo.</>
-            )}
-            {step === 'review' && (
-              <>Check the details and start uploading.</>
-            )}
+            {step === 'scan' && t('bulkUpload.modal.captionScan', 'Reading the date and camera details from every photo.')}
+            {step === 'review' && t('bulkUpload.modal.captionReview', 'Check the details and start uploading.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -459,7 +475,7 @@ const BulkUploadModal: React.FC<{
                   const corrected = shiftEntries(entries, resumeJob.time_offset_seconds);
                   if (!manifestsLookCompatible(resumeJob, corrected)) {
                     toast.error(
-                      'This folder does not match the upload you are resuming. Pick the original folder, or cancel and start a new upload.',
+                      t('bulkUpload.modal.wrongFolder', 'This folder does not match the upload you are resuming. Pick the original folder, or cancel and start a new upload.'),
                     );
                     setStep('pick');
                     return;
@@ -472,7 +488,7 @@ const BulkUploadModal: React.FC<{
                     files: scanned.files,
                     entries: corrected,
                     onError: (msg) => toast.error(msg),
-                    onSuccess: () => toast.success(`${resumeJob.original_filename}, processing started`),
+                    onSuccess: () => toast.success(t('bulkUpload.modal.started', '{{folder}}, processing started', { folder: resumeJob.original_filename })),
                   }));
                   closeModal();
                 } else {
@@ -504,7 +520,7 @@ const BulkUploadModal: React.FC<{
                   files: scanned.files,
                   entries: ctx.entries,
                   onError: (msg) => toast.error(msg),
-                  onSuccess: () => toast.success(`${ctx.folder_name}, processing started`),
+                  onSuccess: () => toast.success(t('bulkUpload.modal.started', '{{folder}}, processing started', { folder: ctx.folder_name })),
                 }));
                 closeModal();
               }}
@@ -525,6 +541,7 @@ const PickStep: React.FC<{
   onCancel: () => void;
   onFolder: (folderName: string, files: File[]) => void;
 }> = ({ resumableJobs, resumeJob, onResumePick, onCancel, onFolder }) => {
+  const { t } = useTranslation();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -536,25 +553,32 @@ const PickStep: React.FC<{
         /\.jpe?g$/i.test(f.name)
       );
       if (images.length === 0) {
-        toast.error('No JPEG photos found in the folder');
+        toast.error(t('bulkUpload.pick.noPhotos', 'No JPEG photos found in the folder'));
         return;
       }
       if (images.length > MAX_FILES_PER_JOB) {
         toast.error(
-          `Folder has ${formatNumber(images.length)} images, the cap is ${formatNumber(MAX_FILES_PER_JOB)}. Split into smaller batches.`,
+          t('bulkUpload.pick.tooMany', 'Folder has {{shown}} images, the cap is {{max}}. Split into smaller batches.', {
+            shown: formatNumber(images.length),
+            max: formatNumber(MAX_FILES_PER_JOB),
+          }),
         );
         return;
       }
       const oversize = images.find((f) => f.size > MAX_FILE_SIZE_BYTES);
       if (oversize) {
         toast.error(
-          `${oversize.name} is larger than the ${MAX_FILE_SIZE_BYTES / (1024 * 1024)} MB per-file cap`,
+          t('bulkUpload.pick.tooLarge', '{{name}} is larger than the {{max}} MB per-file cap', {
+            name: oversize.name,
+            max: MAX_FILE_SIZE_BYTES / (1024 * 1024),
+          }),
         );
         return;
       }
+      // The folder's name is stored with the upload, so it is not translated.
       onFolder(folderName || 'folder', images);
     },
-    [onFolder, toast],
+    [onFolder, toast, t],
   );
 
   const onDrop = useCallback(
@@ -615,21 +639,31 @@ const PickStep: React.FC<{
       {resumeJob ? (
         <div className="border rounded-md p-3 bg-primary/5 text-sm flex items-center justify-between gap-3">
           <div>
-            Resuming upload {resumeJob.number}. Pick the folder{' '}
-            <span className="font-medium">{resumeJob.original_filename}</span> again to continue.
+            <Trans
+              i18nKey="bulkUpload.pick.resuming"
+              defaults="Resuming upload {{number}}. Pick the folder <folder/> again to continue."
+              values={{ number: resumeJob.number }}
+              components={{ folder: <span className="font-medium">{resumeJob.original_filename}</span> }}
+            />
           </div>
           <button
             type="button"
             className="text-xs text-muted-foreground hover:text-foreground"
             onClick={() => onResumePick(null)}
           >
-            Cancel resume
+            {t('bulkUpload.pick.cancelResume', 'Cancel resume')}
           </button>
         </div>
       ) : (
         resumableJobs.length > 0 && (
           <div className="border rounded-md p-3 bg-muted/30 space-y-2">
-            <div className="text-sm font-medium">Unfinished upload{resumableJobs.length === 1 ? '' : 's'}</div>
+            <div className="text-sm font-medium">
+              {t('bulkUpload.pick.unfinished', {
+                count: resumableJobs.length,
+                defaultValue_one: 'Unfinished upload',
+                defaultValue_other: 'Unfinished uploads',
+              })}
+            </div>
             <div className="space-y-1">
               {resumableJobs.map((job) => (
                 <div
@@ -637,11 +671,36 @@ const PickStep: React.FC<{
                   className="flex items-center justify-between gap-2 text-sm"
                 >
                   <div className="truncate">
-                    <span className="font-medium">{job.original_filename}</span>
-                    <span className="text-muted-foreground">
-                      , {formatNumber(job.total_files)} photos
-                      {job.camera_name ? `, for ${job.camera_name}` : ''}
-                    </span>
+                    {job.camera_name ? (
+                      <Trans
+                        i18nKey="bulkUpload.pick.unfinishedCamera"
+                        count={job.total_files}
+                        values={{ shown: formatNumber(job.total_files) }}
+                        tOptions={{
+                          defaultValue_one: '<folder/><muted>, {{shown}} photo, for <camera/></muted>',
+                          defaultValue_other: '<folder/><muted>, {{shown}} photos, for <camera/></muted>',
+                        }}
+                        components={{
+                          folder: <span className="font-medium">{job.original_filename}</span>,
+                          muted: <span className="text-muted-foreground" />,
+                          camera: <span>{job.camera_name}</span>,
+                        }}
+                      />
+                    ) : (
+                      <Trans
+                        i18nKey="bulkUpload.pick.unfinishedFolder"
+                        count={job.total_files}
+                        values={{ shown: formatNumber(job.total_files) }}
+                        tOptions={{
+                          defaultValue_one: '<folder/><muted>, {{shown}} photo</muted>',
+                          defaultValue_other: '<folder/><muted>, {{shown}} photos</muted>',
+                        }}
+                        components={{
+                          folder: <span className="font-medium">{job.original_filename}</span>,
+                          muted: <span className="text-muted-foreground" />,
+                        }}
+                      />
+                    )}
                   </div>
                   <Button
                     type="button"
@@ -650,7 +709,7 @@ const PickStep: React.FC<{
                     onClick={() => onResumePick(job)}
                   >
                     <RotateCw className="h-3.5 w-3.5 mr-1" />
-                    Resume
+                    {t('bulkUpload.panel.resume', 'Resume')}
                   </Button>
                 </div>
               ))}
@@ -689,20 +748,20 @@ const PickStep: React.FC<{
         {pending ? (
           <div className="text-sm text-muted-foreground flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Reading folder
+            {t('bulkUpload.pick.reading', 'Reading folder')}
           </div>
         ) : (
           <div className="text-sm text-muted-foreground text-center">
             {resumeJob
-              ? 'Drop the original SD-card folder here, or click to pick.'
-              : 'Drop the SD-card folder here, or click to pick.'}
+              ? t('bulkUpload.pick.dropOriginal', 'Drop the original SD-card folder here, or click to pick.')
+              : t('bulkUpload.pick.drop', 'Drop the SD-card folder here, or click to pick.')}
           </div>
         )}
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel', 'Cancel')}
         </Button>
       </div>
     </>
@@ -765,6 +824,7 @@ const ScanStep: React.FC<{
   onCancel: () => void;
   onDone: (entries: ScanEntry[]) => void;
 }> = ({ files, progress, onProgress, onCancel, onDone }) => {
+  const { t } = useTranslation();
   // One worker per folder. The parent's inline onDone/onProgress callbacks
   // change reference on every progress-driven re-render, so if we depended
   // on them the useEffect would terminate the running worker and restart
@@ -807,8 +867,11 @@ const ScanStep: React.FC<{
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground shrink-0" />
         <span className="text-sm text-muted-foreground">
           {progress
-            ? `Reading EXIF, ${formatNumber(progress.done)} of ${formatNumber(progress.total)} done.`
-            : 'Starting...'}
+            ? t('bulkUpload.scan.progress', 'Reading EXIF, {{done}} of {{total}} done.', {
+                done: formatNumber(progress.done),
+                total: formatNumber(progress.total),
+              })
+            : t('bulkUpload.scan.starting', 'Starting...')}
         </span>
       </div>
       <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
@@ -819,7 +882,7 @@ const ScanStep: React.FC<{
       </div>
       <div className="flex justify-end">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel', 'Cancel')}
         </Button>
       </div>
     </div>
@@ -840,6 +903,7 @@ const ReviewStep: React.FC<{
   onCancel: () => void;
   onConfirm: (ctx: UploadContext) => void;
 }> = ({ projectId, folderName, entries: rawEntries, files, initialSiteId, onBack, onCancel, onConfirm }) => {
+  const { t } = useTranslation();
   const toast = useToast();
   const [siteId, setSiteId] = useState<string>(initialSiteId === null ? '' : String(initialSiteId));
   const [camera, setCamera] = useState<Camera | null>(null);
@@ -987,13 +1051,13 @@ const ReviewStep: React.FC<{
   // leak memory across modal opens.
   useEffect(() => {
     return () => {
-      for (const t of thumbnails) URL.revokeObjectURL(t.url);
+      for (const thumbnail of thumbnails) URL.revokeObjectURL(thumbnail.url);
     };
   }, [thumbnails]);
 
   const handleConfirm = () => {
     if (validCount === 0) {
-      toast.error('No photos can be uploaded from this folder');
+      toast.error(t('bulkUpload.review.nothingToUpload', 'No photos can be uploaded from this folder'));
       return;
     }
     // Mode A: the profile-matched camera (auto-created server-side if new).
@@ -1011,7 +1075,7 @@ const ReviewStep: React.FC<{
     }
     // Mode B: no profile, so the whole batch is pinned to the chosen site.
     if (!siteId) {
-      toast.error('Pick a site before uploading');
+      toast.error(t('bulkUpload.review.pickSite', 'Pick a site before uploading'));
       return;
     }
     onConfirm({
@@ -1029,32 +1093,78 @@ const ReviewStep: React.FC<{
     <div className="space-y-4">
       <div className="border rounded-md p-3 space-y-2 bg-muted/30">
         <div className="text-sm">
-          <span className="font-medium">{formatNumber(manifest.total_entries)}</span>
-          {manifest.total_entries === 1 ? ' photo' : ' photos'}
-          {folderCount > 1 ? ` in ${formatNumber(folderCount)} folders, ` : ' in the folder, '}
-          <span className="font-medium">{formatNumber(validCount)}</span>
-          {' ready to process'}
+          {/* A list of facts, each its own text because each has its own plural */}
+          {folderCount > 1 ? (
+            <Trans
+              i18nKey="bulkUpload.review.inFolders"
+              count={manifest.total_entries}
+              values={{ shown: formatNumber(manifest.total_entries), folders: formatNumber(folderCount) }}
+              tOptions={{
+                defaultValue_one: '<bold>{{shown}}</bold> photo in {{folders}} folders',
+                defaultValue_other: '<bold>{{shown}}</bold> photos in {{folders}} folders',
+              }}
+              components={{ bold: <span className="font-medium" /> }}
+            />
+          ) : (
+            <Trans
+              i18nKey="bulkUpload.review.inFolder"
+              count={manifest.total_entries}
+              values={{ shown: formatNumber(manifest.total_entries) }}
+              tOptions={{
+                defaultValue_one: '<bold>{{shown}}</bold> photo in the folder',
+                defaultValue_other: '<bold>{{shown}}</bold> photos in the folder',
+              }}
+              components={{ bold: <span className="font-medium" /> }}
+            />
+          )}
+          {', '}
+          <Trans
+            i18nKey="bulkUpload.review.ready"
+            count={validCount}
+            values={{ shown: formatNumber(validCount) }}
+            tOptions={{
+              defaultValue_one: '<bold>{{shown}}</bold> ready to process',
+              defaultValue_other: '<bold>{{shown}}</bold> ready to process',
+            }}
+            components={{ bold: <span className="font-medium" /> }}
+          />
           {duplicateCount > 0 && (
             <>
               {', '}
-              <span className="font-medium">{formatNumber(duplicateCount)}</span>
-              {' already in the project'}
+              <Trans
+                i18nKey="bulkUpload.review.alreadyInProject"
+                count={duplicateCount}
+                values={{ shown: formatNumber(duplicateCount) }}
+                tOptions={{
+                  defaultValue_one: '<bold>{{shown}}</bold> already in the project',
+                  defaultValue_other: '<bold>{{shown}}</bold> already in the project',
+                }}
+                components={{ bold: <span className="font-medium" /> }}
+              />
             </>
           )}
         </div>
         {manifest.date_range.start && (
           <div className="text-xs text-muted-foreground">
-            Date range, {formatDateRange(manifest.date_range.start, manifest.date_range.end)}
-            {timeOffset !== 0 && <>, corrected by {formatOffset(timeOffset)}</>}
+            {timeOffset === 0
+              ? t('bulkUpload.review.dateRange', 'Date range, {{range}}.', {
+                  range: formatDateRange(manifest.date_range.start, manifest.date_range.end),
+                })
+              : t('bulkUpload.review.dateRangeCorrected', 'Date range, {{range}}, corrected by {{offset}}.', {
+                  range: formatDateRange(manifest.date_range.start, manifest.date_range.end),
+                  offset: formatOffset(timeOffset),
+                })}
             {clockSamples.length > 0 && (
               <>
-                {'. '}
+                {' '}
                 <button
                   type="button"
                   onClick={() => setShowClockOffset(true)}
                   className="text-primary underline underline-offset-2 hover:text-primary/80"
                 >
-                  {timeOffset === 0 ? 'Wrong dates? Correct the camera clock' : 'Change the correction'}
+                  {timeOffset === 0
+                    ? t('bulkUpload.review.wrongDates', 'Wrong dates? Correct the camera clock')
+                    : t('bulkUpload.review.changeCorrection', 'Change the correction')}
                 </button>
               </>
             )}
@@ -1071,12 +1181,12 @@ const ReviewStep: React.FC<{
 
       {thumbnails.length > 0 && (
         <div className="space-y-1">
-          <div className="text-xs text-muted-foreground">Quick check you picked the right folder.</div>
+          <div className="text-xs text-muted-foreground">{t('bulkUpload.review.thumbnails', 'Quick check you picked the right folder.')}</div>
           <div className="flex gap-1.5 overflow-x-auto">
-            {thumbnails.map((t) => (
+            {thumbnails.map((thumbnail) => (
               <img
-                key={t.entry.index}
-                src={t.url}
+                key={thumbnail.entry.index}
+                src={thumbnail.url}
                 alt=""
                 className="h-16 w-16 object-cover rounded border border-input shrink-0"
               />
@@ -1088,34 +1198,43 @@ const ReviewStep: React.FC<{
       {profileLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Checking which camera these photos came from
+          {t('bulkUpload.review.checkingCamera', 'Checking which camera these photos came from')}
         </div>
       ) : profileFailed ? (
         // Never fall through to choosing a site by hand: the photos of a
         // known camera would go to the wrong place.
         <Callout variant="error">
-          <span className="font-medium">Could not check which camera these photos came from.</span>
+          <span className="font-medium">{t('bulkUpload.review.cameraCheckFailed', 'Could not check which camera these photos came from.')}</span>
           {' '}
           <button
             type="button"
             onClick={() => retryProfile()}
             className="underline underline-offset-2"
           >
-            Try again
+            {t('common.tryAgain', 'Try again')}
           </button>
         </Callout>
       ) : profile?.multiple_cameras ? (
         <Callout variant="warning">
-          <span className="font-medium">This folder holds more than one camera.</span>
-          {' '}
-          Bulk upload handles one camera per folder. Split the photos per camera and
-          upload each set separately.
+          <Trans
+            i18nKey="bulkUpload.review.multipleCameras"
+            defaults="<bold>This folder holds more than one camera.</bold> Bulk upload handles one camera per folder. Split the photos per camera and upload each set separately."
+            components={{ bold: <span className="font-medium" /> }}
+          />
         </Callout>
       ) : profile?.mode === 'profile' ? (
         <Callout variant="info">
-          Detected camera ID <span className="font-medium">{profile.device_id}</span>.
-          {!profile.camera_registered && ' This camera will be added to this project.'}
-          {initialSiteId !== null && ' These photos follow this camera, not the site you came from.'}
+          <Trans
+            i18nKey="bulkUpload.review.detectedCamera"
+            defaults="Detected camera ID <camera/>."
+            components={{ camera: <span className="font-medium">{profile.device_id}</span> }}
+          />
+          {!profile.camera_registered && (
+            <> {t('bulkUpload.review.cameraAdded', 'This camera will be added to this project.')}</>
+          )}
+          {initialSiteId !== null && (
+            <> {t('bulkUpload.review.followsCamera', 'These photos follow this camera, not the site you came from.')}</>
+          )}
         </Callout>
       ) : (
         <>
@@ -1123,27 +1242,27 @@ const ReviewStep: React.FC<{
             projectId={projectId}
             value={siteId ? Number(siteId) : null}
             onChange={(id) => setSiteId(id === null ? '' : String(id))}
-            caption="The place they were taken. All photos in one upload must be from a single site and a single camera."
+            caption={t('bulkUpload.review.siteCaption', 'The place they were taken. All photos in one upload must be from a single site and a single camera.')}
           />
           <CameraField
             projectId={projectId}
             value={camera}
             onChange={setCamera}
-            caption="Optional. Only cameras with no live signal are listed."
+            caption={t('bulkUpload.review.cameraCaption', 'Optional. Only cameras with no live signal are listed.')}
           />
         </>
       )}
 
       {duplicatesFailed && (
         <Callout variant="error">
-          <span className="font-medium">Could not check which photos are already in the project.</span>
+          <span className="font-medium">{t('bulkUpload.review.duplicateCheckFailed', 'Could not check which photos are already in the project.')}</span>
           {' '}
           <button
             type="button"
             onClick={() => retryDuplicates()}
             className="underline underline-offset-2"
           >
-            Try again
+            {t('common.tryAgain', 'Try again')}
           </button>
         </Callout>
       )}
@@ -1152,12 +1271,17 @@ const ReviewStep: React.FC<{
         <Callout variant="warning">
           {unreadableCount > 0 && (
             <>
-              <span className="font-medium">
-                {formatNumber(unreadableCount)} photo{unreadableCount === 1 ? '' : 's'} cannot be opened and will not be uploaded.
-              </span>
-              {' '}Copy the folder to this computer and pick that copy. The browser cannot
-              {' '}read files that are only online in OneDrive, iCloud or Google Drive, or
-              {' '}that are on a network drive.{' '}
+              <Trans
+                i18nKey="bulkUpload.review.unreadable"
+                count={unreadableCount}
+                values={{ shown: formatNumber(unreadableCount) }}
+                tOptions={{
+                  defaultValue_one: '<bold>{{shown}} photo cannot be opened and will not be uploaded.</bold> Copy the folder to this computer and pick that copy. The browser cannot read files that are only online in OneDrive, iCloud or Google Drive, or that are on a network drive.',
+                  defaultValue_other: '<bold>{{shown}} photos cannot be opened and will not be uploaded.</bold> Copy the folder to this computer and pick that copy. The browser cannot read files that are only online in OneDrive, iCloud or Google Drive, or that are on a network drive.',
+                }}
+                components={{ bold: <span className="font-medium" /> }}
+              />
+              {' '}
             </>
           )}
           {undatedCount > 0 && rawValidCount === 0 ? (
@@ -1165,52 +1289,64 @@ const ReviewStep: React.FC<{
             // try. Copying through a chat app or cloud service often strips
             // the EXIF (issue #99).
             <>
-              <span className="font-medium">
-                None of these photos has a date, so there is nothing to upload.
-              </span>
-              {' '}The date comes from the camera, which writes it into each photo.
-              {' '}Copy the folder straight from the SD card, because sending photos
-              {' '}through a chat app, a cloud service or a photo editor can remove it.
-              {' '}If that does not help,{' '}
-              <a
-                href="https://github.com/PetervanLunteren/AddaxAI-Connect/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2"
-              >
-                open an issue on GitHub
-              </a>
-              {' '}with a few photos.{' '}
+              <Trans
+                i18nKey="bulkUpload.review.noDates"
+                defaults="<bold>None of these photos has a date, so there is nothing to upload.</bold> The date comes from the camera, which writes it into each photo. Copy the folder straight from the SD card, because sending photos through a chat app, a cloud service or a photo editor can remove it. If that does not help, <issues>open an issue on GitHub</issues> with a few photos."
+                components={{
+                  bold: <span className="font-medium" />,
+                  issues: (
+                    <a
+                      href="https://github.com/PetervanLunteren/AddaxAI-Connect/issues"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2"
+                    />
+                  ),
+                }}
+              />
+              {' '}
             </>
           ) : undatedCount > 0 && (
             <>
               <span className="font-medium">
-                {formatNumber(undatedCount)} photo{undatedCount === 1 ? ' has' : 's have'} no date and will not be uploaded.
+                {t('bulkUpload.review.undated', {
+                  count: undatedCount,
+                  shown: formatNumber(undatedCount),
+                  defaultValue_one: '{{shown}} photo has no date and will not be uploaded.',
+                  defaultValue_other: '{{shown}} photos have no date and will not be uploaded.',
+                })}
               </span>
               {' '}
             </>
           )}
           {noLocationCount > 0 && (
             <span className="font-medium">
-              {formatNumber(noLocationCount)} photo{noLocationCount === 1 ? ' has' : 's have'} no location. {noLocationCount === 1 ? 'It gets' : 'They get'} the site the camera has on {noLocationCount === 1 ? 'that day' : 'those days'}. If it has none, set the site on the camera afterwards.
+              {t('bulkUpload.review.noLocation', {
+                count: noLocationCount,
+                shown: formatNumber(noLocationCount),
+                defaultValue_one: '{{shown}} photo has no location. It gets the site the camera has on that day. If it has none, set the site on the camera afterwards.',
+                defaultValue_other: '{{shown}} photos have no location. They get the site the camera has on those days. If it has none, set the site on the camera afterwards.',
+              })}
             </span>
           )}
         </Callout>
       )}
 
       <Callout variant="warning">
-        <span className="font-medium">Keep this tab open during the upload.</span>
-        {' '}
-        Once the analysis starts, you can close it.
+        <Trans
+          i18nKey="bulkUpload.review.keepOpen"
+          defaults="<bold>Keep this tab open during the upload.</bold> Once the analysis starts, you can close it."
+          components={{ bold: <span className="font-medium" /> }}
+        />
       </Callout>
 
       <div className="flex justify-between gap-2 pt-2">
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={onBack}>
-            Back
+            {t('bulkUpload.review.back', 'Back')}
           </Button>
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
         </div>
         <Button
@@ -1226,7 +1362,12 @@ const ReviewStep: React.FC<{
           onClick={handleConfirm}
         >
           <Upload className="h-4 w-4 mr-1" />
-          Upload {formatNumber(validCount)} photo{validCount === 1 ? '' : 's'}
+          {t('bulkUpload.review.upload', {
+            count: validCount,
+            shown: formatNumber(validCount),
+            defaultValue_one: 'Upload {{shown}} photo',
+            defaultValue_other: 'Upload {{shown}} photos',
+          })}
         </Button>
       </div>
 

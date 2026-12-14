@@ -5,9 +5,11 @@
  */
 import React, { useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDropzone } from 'react-dropzone';
 import { FileText, Upload, Download, Trash2, Loader2, AlertCircle } from 'lucide-react';
+import { apiErrorMessage } from '../api/client';
 import { documentsApi } from '../api/documents';
 import { useProject } from '../contexts/ProjectContext';
 import { Card, CardContent } from '../components/ui/Card';
@@ -34,6 +36,7 @@ import { downloadBlob } from '../utils/download';
 import { formatFileSize } from '../utils/file-size';
 
 export const DocumentsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = parseInt(projectId || '0', 10);
   const { canAdminCurrentProject } = useProject();
@@ -64,8 +67,8 @@ export const DocumentsPage: React.FC = () => {
       setUploadDescription('');
       setUploadError(null);
     },
-    onError: (err: any) => {
-      setUploadError(err.response?.data?.detail || 'Upload failed');
+    onError: (err) => {
+      setUploadError(t('documents.upload.failed', 'Upload failed, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -93,7 +96,7 @@ export const DocumentsPage: React.FC = () => {
     maxSize: 10 * 1024 * 1024, // 10 MB
     onDropRejected: (rejections) => {
       if (rejections[0]?.errors[0]?.code === 'file-too-large') {
-        setUploadError('File too large. Maximum size is 10 MB.');
+        setUploadError(t('documents.upload.tooLarge', 'File too large. Maximum size is 10 MB.'));
       }
     },
   });
@@ -124,9 +127,9 @@ export const DocumentsPage: React.FC = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Documents</h1>
+          <h1 className="text-2xl font-bold mb-0">{t('documents.page.title', 'Documents')}</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Project files such as permits, field notes, and configuration files
+            {t('documents.page.caption', 'Project files such as permits, field notes, and configuration files')}
           </p>
         </div>
         {canAdminCurrentProject && (
@@ -135,7 +138,7 @@ export const DocumentsPage: React.FC = () => {
             className="self-start whitespace-nowrap"
           >
             <Upload className="h-4 w-4 mr-2" />
-            Upload document
+            {t('documents.page.upload', 'Upload document')}
           </Button>
         )}
       </div>
@@ -148,10 +151,10 @@ export const DocumentsPage: React.FC = () => {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm">No documents uploaded yet</p>
+            <p className="text-muted-foreground text-sm">{t('documents.empty.title', 'No documents uploaded yet')}</p>
             {canAdminCurrentProject && (
               <p className="text-muted-foreground text-xs mt-1">
-                Click "Upload document" to add files to this project
+                {t('documents.empty.hint', 'Click "Upload document" to add files to this project')}
               </p>
             )}
           </CardContent>
@@ -161,12 +164,12 @@ export const DocumentsPage: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Filename</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead>Uploaded by</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('documents.column.filename', 'Filename')}</TableHead>
+                <TableHead>{t('documents.column.description', 'Description')}</TableHead>
+                <TableHead>{t('documents.column.size', 'Size')}</TableHead>
+                <TableHead>{t('documents.column.uploadedBy', 'Uploaded by')}</TableHead>
+                <TableHead>{t('documents.column.date', 'Date')}</TableHead>
+                <TableHead className="text-right">{t('documents.column.actions', 'Actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -201,7 +204,7 @@ export const DocumentsPage: React.FC = () => {
                         onClick={() => handleDownload(doc)}
                         disabled={downloadingId === doc.id}
                         className="p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                        title="Download"
+                        title={t('documents.table.download', 'Download')}
                       >
                         {downloadingId === doc.id ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -213,7 +216,7 @@ export const DocumentsPage: React.FC = () => {
                         <button
                           onClick={() => openDeleteDialog(doc)}
                           className="p-2 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                          title="Delete"
+                          title={t('common.delete', 'Delete')}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -231,9 +234,9 @@ export const DocumentsPage: React.FC = () => {
       <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
         <DialogContent onClose={() => setShowUploadDialog(false)}>
           <DialogHeader>
-            <DialogTitle>Upload document</DialogTitle>
+            <DialogTitle>{t('documents.upload.title', 'Upload document')}</DialogTitle>
             <DialogDescription>
-              Upload a file to this project. Maximum size: 10 MB.
+              {t('documents.upload.description', 'Upload a file to this project. Maximum size: 10 MB.')}
             </DialogDescription>
           </DialogHeader>
 
@@ -266,7 +269,7 @@ export const DocumentsPage: React.FC = () => {
                 <div>
                   <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground">
-                    Drag & drop a file here, or click to browse
+                    {t('documents.upload.drop', 'Drag & drop a file here, or click to browse')}
                   </p>
                 </div>
               )}
@@ -274,7 +277,7 @@ export const DocumentsPage: React.FC = () => {
 
             <div>
               <label htmlFor="doc-description" className="block text-sm font-medium mb-1">
-                Description (optional)
+                {t('documents.upload.descriptionLabel', 'Description (optional)')}
               </label>
               <input
                 id="doc-description"
@@ -282,7 +285,7 @@ export const DocumentsPage: React.FC = () => {
                 value={uploadDescription}
                 onChange={(e) => setUploadDescription(e.target.value)}
                 maxLength={500}
-                placeholder="e.g., Research permit 2026"
+                placeholder={t('documents.upload.descriptionExample', 'e.g., Research permit 2026')}
                 className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -293,7 +296,7 @@ export const DocumentsPage: React.FC = () => {
               variant="outline"
               onClick={() => setShowUploadDialog(false)}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={handleUploadSubmit}
@@ -302,10 +305,10 @@ export const DocumentsPage: React.FC = () => {
               {uploadMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Uploading...
+                  {t('documents.upload.uploading', 'Uploading...')}
                 </>
               ) : (
-                'Upload'
+                t('documents.upload.submit', 'Upload')
               )}
             </Button>
           </DialogFooter>
@@ -316,9 +319,11 @@ export const DocumentsPage: React.FC = () => {
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <DialogContent onClose={() => setShowDeleteDialog(false)}>
           <DialogHeader>
-            <DialogTitle>Delete document</DialogTitle>
+            <DialogTitle>{t('documents.delete.title', 'Delete document')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete "{deleteTarget?.original_filename}"? This action cannot be undone.
+              {t('documents.delete.description', 'Are you sure you want to delete "{{name}}"? This action cannot be undone.', {
+                name: deleteTarget?.original_filename,
+              })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -326,7 +331,7 @@ export const DocumentsPage: React.FC = () => {
               variant="outline"
               onClick={() => setShowDeleteDialog(false)}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -336,10 +341,10 @@ export const DocumentsPage: React.FC = () => {
               {deleteMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Deleting...
+                  {t('documents.delete.deleting', 'Deleting...')}
                 </>
               ) : (
-                'Delete'
+                t('common.delete', 'Delete')
               )}
             </Button>
           </DialogFooter>

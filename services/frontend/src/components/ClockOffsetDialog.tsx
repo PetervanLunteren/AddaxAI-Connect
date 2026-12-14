@@ -11,6 +11,7 @@
  * it.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
 import {
@@ -37,12 +38,8 @@ export interface ClockOffsetSample {
   captured_at: string;
 }
 
-const QUICK_FIXES = [
-  { label: '-12 hours', seconds: -12 * 3600 },
-  { label: '+12 hours', seconds: 12 * 3600 },
-  { label: '-1 hour', seconds: -3600 },
-  { label: '+1 hour', seconds: 3600 },
-];
+/** In seconds. */
+const QUICK_FIXES = [-12 * 3600, 12 * 3600, -3600, 3600];
 
 const MAX_ZOOM = 5;
 
@@ -62,6 +59,7 @@ export function ClockOffsetDialog({
   currentOffsetSeconds,
   onApply,
 }: ClockOffsetDialogProps) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [offset, setOffset] = useState(currentOffsetSeconds);
   const [zoom, setZoom] = useState(1);
@@ -131,13 +129,9 @@ export function ClockOffsetDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose} className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Correct the camera clock</DialogTitle>
+          <DialogTitle>{t('clockOffset.dialog.title', 'Correct the camera clock')}</DialogTitle>
           <DialogDescription>
-            A wrong camera clock is off by the same amount on every photo. Scroll
-            on the photo to zoom in and read its printed date stamp. If it differs
-            from the camera date, set the right date for one photo, browse a few
-            more to check, then apply. Photos already in the project keep their
-            old date, so delete those first if they need correcting too.
+            {t('clockOffset.dialog.description', 'A wrong camera clock is off by the same amount on every photo. Scroll on the photo to zoom in and read its printed date stamp. If it differs from the camera date, set the right date for one photo, browse a few more to check, then apply. Photos already in the project keep their old date, so delete those first if they need correcting too.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -188,19 +182,22 @@ export function ClockOffsetDialog({
                   size="sm"
                   onClick={() => setIndex((i) => i - 1)}
                   disabled={index === 0}
-                  aria-label="Previous photo"
+                  aria-label={t('clockOffset.dialog.previous', 'Previous photo')}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatNumber(index + 1)} of {formatNumber(samples.length)}
+                  {t('clockOffset.dialog.position', '{{current}} of {{total}}', {
+                    current: formatNumber(index + 1),
+                    total: formatNumber(samples.length),
+                  })}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setIndex((i) => i + 1)}
                   disabled={index === samples.length - 1}
-                  aria-label="Next photo"
+                  aria-label={t('clockOffset.dialog.next', 'Next photo')}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
@@ -209,23 +206,23 @@ export function ClockOffsetDialog({
 
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <div className="text-xs font-medium">Date from the camera</div>
+                <div className="text-xs font-medium">{t('clockOffset.dialog.cameraDate', 'Date from the camera')}</div>
                 <div className="rounded-md border bg-muted px-3 py-2 text-sm">
                   {formatNaive(sample.captured_at)}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <div className="text-xs font-medium">Common fixes</div>
+                <div className="text-xs font-medium">{t('clockOffset.dialog.commonFixes', 'Common fixes')}</div>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {QUICK_FIXES.map((q) => (
+                  {QUICK_FIXES.map((seconds) => (
                     <Button
-                      key={q.label}
+                      key={seconds}
                       variant="outline"
                       size="sm"
-                      onClick={() => setOffset((o) => o + q.seconds)}
+                      onClick={() => setOffset((o) => o + seconds)}
                     >
-                      {q.label}
+                      {formatOffset(seconds)}
                     </Button>
                   ))}
                 </div>
@@ -233,7 +230,7 @@ export function ClockOffsetDialog({
 
               <div className="space-y-1.5">
                 <label htmlFor="clock-offset-true-date" className="text-xs font-medium block">
-                  What the date really is
+                  {t('clockOffset.dialog.trueDate', 'What the date really is')}
                 </label>
                 <input
                   id="clock-offset-true-date"
@@ -250,15 +247,15 @@ export function ClockOffsetDialog({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <div className="text-xs text-muted-foreground">All dates will be shifted by</div>
+                    <div className="text-xs text-muted-foreground">{t('clockOffset.dialog.shiftedBy', 'All dates will be shifted by')}</div>
                     <div className="text-sm font-medium">{formatOffset(offset)}</div>
                   </div>
                   {offset !== 0 && (
                     <button
                       type="button"
                       onClick={() => setOffset(0)}
-                      title="Clear the correction"
-                      aria-label="Clear the correction"
+                      title={t('clockOffset.dialog.clear', 'Clear the correction')}
+                      aria-label={t('clockOffset.dialog.clear', 'Clear the correction')}
                       className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <RotateCcw className="h-4 w-4" />
@@ -267,7 +264,7 @@ export function ClockOffsetDialog({
                 </div>
                 {tooFar && (
                   <p className="mt-2 text-xs text-destructive">
-                    More than 30 years. Check the year you typed.
+                    {t('clockOffset.dialog.tooFar', 'More than 30 years. Check the year you typed.')}
                   </p>
                 )}
               </div>
@@ -275,13 +272,13 @@ export function ClockOffsetDialog({
           </div>
         ) : (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            None of these photos has a date to correct.
+            {t('clockOffset.dialog.noDates', 'None of these photos has a date to correct.')}
           </p>
         )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() => {
@@ -290,7 +287,7 @@ export function ClockOffsetDialog({
             }}
             disabled={!sample || tooFar}
           >
-            Apply
+            {t('clockOffset.dialog.apply', 'Apply')}
           </Button>
         </DialogFooter>
       </DialogContent>

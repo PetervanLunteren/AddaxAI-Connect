@@ -10,6 +10,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 
 import type { BulkUploadJob } from '../../api/bulkUpload';
 import { daysOverlap } from '../deployments/format';
@@ -35,10 +37,10 @@ type Column = 'id' | 'uploaded' | 'site' | 'first' | 'last' | 'photos' | 'status
 const FILTER_SCHEMA: FilterSchema = { status: 'string', site: 'string', from: 'date', to: 'date' };
 
 const STATUS_OPTIONS: { value: StatusGroup; label: string }[] = [
-  { value: 'active', label: 'Active' },
-  { value: 'done', label: 'Done' },
-  { value: 'failed', label: 'Failed' },
-  { value: 'stopped', label: 'Stopped' },
+  { value: 'active', label: t('bulkUpload.status.active', 'Active') },
+  { value: 'done', label: t('bulkUpload.status.done', 'Done') },
+  { value: 'failed', label: t('bulkUpload.status.failed', 'Failed') },
+  { value: 'stopped', label: t('bulkUpload.status.stopped', 'Stopped') },
 ];
 
 // A folder still waiting in the line has no number and no upload day yet,
@@ -68,6 +70,7 @@ interface UploadsTableProps {
 export const UploadsTable: React.FC<UploadsTableProps> = ({
   projectId, jobs, onResume, onStop, onDeleteImages,
 }) => {
+  const { t } = useTranslation();
   const { filters: f, values, write } = useStringFilters('bulk-upload', FILTER_SCHEMA);
   const [sort, setSort] = useState<SortState<Column>>({ column: 'status', direction: 'asc' });
 
@@ -92,22 +95,21 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
   const openedRow = rows.find((r) => r.key === opened);
 
   const siteOptions = useMemo(
-    () => [...new Set(rows.flatMap((r) => (r.sites.length ? r.sites : [r.site])).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b))
-      .map((s) => ({ value: s, label: s })),
+    () => [...new Map(rows.flatMap((r) => r.siteOptions).map((o) => [o.value, o])).values()]
+      .sort((a, b) => a.label.localeCompare(b.label)),
     [rows],
   );
 
   const fields: FilterFieldDef[] = [
-    { kind: 'select', key: 'status', label: 'Status', options: STATUS_OPTIONS },
-    { kind: 'select', key: 'site', label: 'Site', options: siteOptions },
-    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Photo dates' },
+    { kind: 'select', key: 'status', label: t('bulkUpload.filter.status', 'Status'), options: STATUS_OPTIONS },
+    { kind: 'select', key: 'site', label: t('bulkUpload.filter.site', 'Site'), options: siteOptions },
+    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('bulkUpload.filter.photoDates', 'Photo dates') },
   ];
 
   const shown = useMemo(() => {
     const matches = rows.filter((row) =>
       (!f.status || row.status.group === f.status) &&
-      (!f.site || row.site === f.site || row.sites.includes(f.site)) &&
+      (!f.site || row.siteOptions.some((o) => o.value === f.site)) &&
       // Photo dates: the photos of the upload overlap the chosen days, as
       // the Date filter on Deployments.
       ((!f.from && !f.to) ||
@@ -142,14 +144,19 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
           onClearAll={() => write({})}
         />
         {isFiltered && rows.length > 0 && (
-          <p className="text-sm text-muted-foreground">{shown.length} of {rows.length} uploads</p>
+          <p className="text-sm text-muted-foreground">
+            {t('bulkUpload.table.shownOfTotal', '{{shown}} of {{total}} uploads', {
+              shown: formatNumber(shown.length),
+              total: formatNumber(rows.length),
+            })}
+          </p>
         )}
       </div>
 
       {jobs === undefined ? (
-        <p className="py-8 text-center text-muted-foreground">Loading uploads...</p>
+        <p className="py-8 text-center text-muted-foreground">{t('bulkUpload.table.loading', 'Loading uploads...')}</p>
       ) : rows.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">No uploads yet.</p>
+        <p className="py-8 text-center text-muted-foreground">{t('bulkUpload.table.empty', 'No uploads yet.')}</p>
       ) : (
         <Card>
           <CardContent className="p-0">
@@ -160,20 +167,20 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('ID', 'id')}
-                    {header('Uploaded', 'uploaded')}
-                    {header('Site', 'site')}
-                    {header('First photo', 'first')}
-                    {header('Last photo', 'last')}
-                    {header('Photos', 'photos')}
-                    {header('Status', 'status')}
+                    {header(t('bulkUpload.column.id', 'ID'), 'id')}
+                    {header(t('bulkUpload.column.uploaded', 'Uploaded'), 'uploaded')}
+                    {header(t('bulkUpload.column.site', 'Site'), 'site')}
+                    {header(t('bulkUpload.column.firstPhoto', 'First photo'), 'first')}
+                    {header(t('bulkUpload.column.lastPhoto', 'Last photo'), 'last')}
+                    {header(t('bulkUpload.column.photos', 'Photos'), 'photos')}
+                    {header(t('bulkUpload.column.status', 'Status'), 'status')}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                        No uploads match your filters.
+                        {t('bulkUpload.table.noMatch', 'No uploads match your filters.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -185,7 +192,7 @@ export const UploadsTable: React.FC<UploadsTableProps> = ({
                       <TableCell className="whitespace-nowrap">
                         <DayText value={row.startedAt} title={row.startedAt ? formatDateTime(row.startedAt) : undefined} />
                       </TableCell>
-                      <TableCell className={!row.site || row.site === DELETED_SITE ? 'text-muted-foreground' : undefined}>
+                      <TableCell className={!row.site || row.siteOptions[0].value === DELETED_SITE ? 'text-muted-foreground' : undefined}>
                         <Clip text={row.site || '-'} />
                       </TableCell>
                       <TableCell className="whitespace-nowrap"><DayText value={row.firstPhoto} /></TableCell>

@@ -17,6 +17,7 @@
  */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { CircleStop, FileDown, Images, RotateCw, Trash2, X, type LucideIcon } from 'lucide-react';
 
 import { bulkUploadApi, type BulkUploadJob } from '../../api/bulkUpload';
@@ -38,6 +39,7 @@ import { buildCurationHref, resultLines, type UploadRow } from './upload-rows';
 import { formatNumber } from '../../utils/numbers';
 
 interface Action {
+  id: string;
   label: string;
   icon: LucideIcon;
   onClick: () => void;
@@ -57,6 +59,7 @@ interface UploadSheetProps {
 export const UploadSheet: React.FC<UploadSheetProps> = ({
   projectId, row, onClose, onResume, onStop, onDeleteImages,
 }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
   const removeWaiting = useBulkUploadStore((s) => s.removeWaiting);
@@ -71,7 +74,7 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
       const { blob, filename } = await bulkUploadApi.downloadLog(projectId, j.uuid);
       downloadBlob(blob, filename);
     } catch (err) {
-      toast.error(`Log download failed, ${apiErrorMessage(err)}`);
+      toast.error(t('bulkUpload.panel.logFailed', 'Log download failed, {{reason}}', { reason: apiErrorMessage(err) }));
     }
   };
 
@@ -86,21 +89,37 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
   const actions = ((): Action[] => {
     if (row.queuedId !== null || job === null) {
       const id = row.queuedId ?? row.key;
-      return [{ label: 'Remove', icon: X, onClick: closeThen(() => removeWaiting(id)), destructive: true }];
+      return [{
+        id: 'remove', label: t('bulkUpload.panel.remove', 'Remove'), icon: X,
+        onClick: closeThen(() => removeWaiting(id)), destructive: true,
+      }];
     }
     const curationHref = buildCurationHref(projectId, job);
     const running = row.live || job.status === 'uploading' || job.status === 'processing';
     return [
-      ...(paused ? [{ label: 'Resume', icon: RotateCw, onClick: closeThen(() => onResume(job)) }] : []),
-      ...(curationHref
-        ? [{ label: 'Review in curation', icon: Images, onClick: closeThen(() => navigate(curationHref)) }]
+      ...(paused
+        ? [{ id: 'resume', label: t('bulkUpload.panel.resume', 'Resume'), icon: RotateCw, onClick: closeThen(() => onResume(job)) }]
         : []),
-      ...(!running ? [{ label: 'Log', icon: FileDown, onClick: () => downloadLog(job) }] : []),
-      ...(running ? [{ label: 'Stop', icon: CircleStop, onClick: closeThen(() => onStop(job)), destructive: true }] : []),
+      ...(curationHref
+        ? [{
+            id: 'curation', label: t('bulkUpload.panel.curation', 'Review in curation'), icon: Images,
+            onClick: closeThen(() => navigate(curationHref)),
+          }]
+        : []),
+      ...(!running ? [{ id: 'log', label: t('bulkUpload.panel.log', 'Log'), icon: FileDown, onClick: () => downloadLog(job) }] : []),
+      ...(running
+        ? [{
+            id: 'stop', label: t('bulkUpload.panel.stop', 'Stop'), icon: CircleStop,
+            onClick: closeThen(() => onStop(job)), destructive: true,
+          }]
+        : []),
       // The worker stamps process_started_at before it imports the first
       // photo. Without it the upload brought nothing in to delete.
       ...(job.status === 'cancelled' && job.process_started_at
-        ? [{ label: 'Delete photos', icon: Trash2, onClick: closeThen(() => onDeleteImages(job)), destructive: true }]
+        ? [{
+            id: 'delete', label: t('bulkUpload.panel.deletePhotos', 'Delete photos'), icon: Trash2,
+            onClick: closeThen(() => onDeleteImages(job)), destructive: true,
+          }]
         : []),
     ];
   })();
@@ -110,18 +129,18 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
       <SheetContent onClose={onClose}>
         <SheetHeader>
           <SheetTitle className="pr-8 break-words">
-            {row.number !== null ? `Upload ${row.number}` : row.folder}
+            {row.number !== null ? t('bulkUpload.panel.title', 'Upload {{number}}', { number: row.number }) : row.folder}
           </SheetTitle>
         </SheetHeader>
 
         <SheetBody className="space-y-6">
           {/* grid-cols-2 caps each button at half the width, as in the camera panel. */}
           <div>
-            <p className="text-xs text-muted-foreground">Actions</p>
+            <p className="text-xs text-muted-foreground">{t('bulkUpload.panel.actions', 'Actions')}</p>
             <div className="mt-1 grid grid-cols-2 gap-2">
-              {actions.map(({ label, icon: Icon, onClick, destructive }) => (
+              {actions.map(({ id, label, icon: Icon, onClick, destructive }) => (
                 <Button
-                  key={label}
+                  key={id}
                   variant="outline"
                   onClick={onClick}
                   className={cn(destructive && 'text-destructive hover:text-destructive')}
@@ -134,32 +153,34 @@ export const UploadSheet: React.FC<UploadSheetProps> = ({
           </div>
 
           {job?.status === 'failed' && job.error_message && <Callout variant="error">{job.error_message}</Callout>}
-          {paused && <p className="text-sm">Resume to send the rest of the folder.</p>}
+          {paused && <p className="text-sm">{t('bulkUpload.panel.pausedHint', 'Resume to send the rest of the folder.')}</p>}
 
           <div className="rounded-lg border p-4 space-y-3 text-sm">
-            <DetailRow label="Status"><UploadStatusLabel status={row.status} /></DetailRow>
-            <DetailRow label="Progress">{row.status.detail}</DetailRow>
-            <DetailRow label="Uploaded">{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
-            <DetailRow label="Site">{row.site}</DetailRow>
+            <DetailRow label={t('bulkUpload.column.status', 'Status')}><UploadStatusLabel status={row.status} /></DetailRow>
+            <DetailRow label={t('bulkUpload.panel.progress', 'Progress')}>{row.status.detail}</DetailRow>
+            <DetailRow label={t('bulkUpload.column.uploaded', 'Uploaded')}>{row.startedAt && formatDateTime(row.startedAt)}</DetailRow>
+            <DetailRow label={t('bulkUpload.column.site', 'Site')}>{row.site}</DetailRow>
             {/* Only when the photos are not (all) where the upload was pointed. */}
-            <DetailRow label="Chosen at upload">{row.chosenSite !== row.site && row.chosenSite}</DetailRow>
-            <DetailRow label="First photo"><DayText value={row.firstPhoto} /></DetailRow>
-            <DetailRow label="Last photo"><DayText value={row.lastPhoto} /></DetailRow>
-            <DetailRow label="Photos">{formatNumber(row.photos)}</DetailRow>
-            <DetailRow label="Folder">{row.folder}</DetailRow>
-            <DetailRow label="Camera">{cameraLabel(row.camera)}</DetailRow>
-            <DetailRow label="Clock correction">
+            <DetailRow label={t('bulkUpload.panel.chosenSite', 'Chosen at upload')}>
+              {row.chosenSite !== row.site && row.chosenSite}
+            </DetailRow>
+            <DetailRow label={t('bulkUpload.column.firstPhoto', 'First photo')}><DayText value={row.firstPhoto} /></DetailRow>
+            <DetailRow label={t('bulkUpload.column.lastPhoto', 'Last photo')}><DayText value={row.lastPhoto} /></DetailRow>
+            <DetailRow label={t('bulkUpload.column.photos', 'Photos')}>{formatNumber(row.photos)}</DetailRow>
+            <DetailRow label={t('bulkUpload.panel.folder', 'Folder')}>{row.folder}</DetailRow>
+            <DetailRow label={t('bulkUpload.panel.camera', 'Camera')}>{cameraLabel(row.camera)}</DetailRow>
+            <DetailRow label={t('bulkUpload.panel.clockCorrection', 'Clock correction')}>
               {row.timeOffsetSeconds !== 0 && formatOffset(row.timeOffsetSeconds)}
             </DetailRow>
-            <DetailRow label="By">{row.startedBy}</DetailRow>
+            <DetailRow label={t('bulkUpload.panel.by', 'By')}>{row.startedBy}</DetailRow>
           </div>
 
           {lines.length > 0 && (
             <div>
-              <p className="text-xs text-muted-foreground">Result</p>
+              <p className="text-xs text-muted-foreground">{t('bulkUpload.panel.result', 'Result')}</p>
               <div className="mt-1 rounded-lg border p-4 space-y-3 text-sm">
-                {lines.map(({ label, value }) => (
-                  <DetailRow key={label} label={label}>{formatNumber(value)}</DetailRow>
+                {lines.map(({ id, label, value }) => (
+                  <DetailRow key={id} label={label}>{formatNumber(value)}</DetailRow>
                 ))}
               </div>
             </div>

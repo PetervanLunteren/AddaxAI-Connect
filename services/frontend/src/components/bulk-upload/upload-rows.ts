@@ -9,9 +9,12 @@
  * is sending and the folders waiting in its line, the server for everything
  * else. A resume that waits is its job's row, so an upload never shows twice.
  */
+import { t } from 'i18next';
+
 import type { BulkUploadJob } from '../../api/bulkUpload';
 import { siteLabel } from '../deployments/format';
 import { queuedSummary, type ActiveUpload, type Queued } from '../../lib/bulkUploadStore';
+import { NO_SITE } from '../../lib/panel-links';
 import type { PillTone } from '../ui/StatusPill';
 import { formatDate } from '../../utils/datetime';
 import { formatNumber } from '../../utils/numbers';
@@ -33,8 +36,8 @@ export interface UploadStatus {
   order: number;
 }
 
-/** The Site column of an upload whose chosen site has been deleted since. */
-export const DELETED_SITE = 'Deleted site';
+/** The Site filter's value for a chosen site that has been deleted since. */
+export const DELETED_SITE = 'deleted';
 
 export interface UploadRow {
   key: string;
@@ -53,11 +56,15 @@ export interface UploadRow {
   startedBy: string | null;
   /** The site the user chose for the whole upload, or null when the photos find their own by GPS. */
   siteId: number | null;
-  /** The chosen site's name, DELETED_SITE, or '' when none was chosen. */
+  /** The chosen site's name, "Deleted site", or '' when none was chosen. */
   chosenSite: string;
-  /** Where the photos are today, "No site" last for photos without one. Empty while there are none. */
-  sites: string[];
-  /** The Site column: the photos' sites, else the chosen site, else ''. */
+  /**
+   * What the Site filter finds this row by: where the photos are today, "No
+   * site" last for photos without one, else the chosen site. The value is the
+   * site's name, NO_SITE or DELETED_SITE, so it does not follow the language.
+   */
+  siteOptions: { value: string; label: string }[];
+  /** The Site column: the labels of siteOptions, or ''. */
   site: string;
   /** The day of the first and of the last photo, "2026-09-02", after the clock correction. */
   firstPhoto: string | null;
@@ -79,13 +86,18 @@ export function uploadRows(
 ): UploadRow[] {
   const siteOf = (siteId: number | null) => {
     if (siteId === null || siteNames === null) return '';
-    return siteNames.get(siteId) ?? DELETED_SITE;
+    return siteNames.get(siteId) ?? t('bulkUpload.site.deleted', 'Deleted site');
   };
   // One rule for every upload: where its photos are. Until it has photos in
   // the project, the site that was chosen for it, if any.
-  const sitesOf = (siteId: number | null, sites: string[]) => {
+  const sitesOf = (siteId: number | null, sites: string[], withoutSite: boolean) => {
     const chosenSite = siteOf(siteId);
-    return { siteId, chosenSite, sites, site: sites.length ? sites.join(', ') : chosenSite };
+    const siteOptions = sites.map((name) => ({ value: name, label: name }));
+    if (withoutSite) siteOptions.push({ value: NO_SITE, label: siteLabel(null) });
+    if (siteOptions.length === 0 && siteId !== null && chosenSite) {
+      siteOptions.push({ value: siteNames?.has(siteId) ? chosenSite : DELETED_SITE, label: chosenSite });
+    }
+    return { siteId, chosenSite, siteOptions, site: siteOptions.map((o) => o.label).join(', ') };
   };
 
   // The line is the tab's, over all projects: what is ahead counts in full.
@@ -101,7 +113,6 @@ export function uploadRows(
   const jobRows = jobs.map((job): UploadRow => {
     const live = active !== null && active.jobUuid === job.uuid ? active : null;
     const queued = waitingStatusOf(job.uuid);
-    const photoSites = job.photos_without_site ? [...job.sites, siteLabel(null)] : job.sites;
     return {
       key: job.uuid,
       number: job.number,
@@ -113,7 +124,7 @@ export function uploadRows(
       photos: job.total_files,
       startedAt: job.created_at,
       startedBy: job.created_by_email,
-      ...sitesOf(job.manifest?.site_id ?? null, photoSites),
+      ...sitesOf(job.manifest?.site_id ?? null, job.sites, !!job.photos_without_site),
       firstPhoto: day(job.manifest?.date_range.start),
       lastPhoto: day(job.manifest?.date_range.end),
       timeOffsetSeconds: job.time_offset_seconds,
@@ -136,7 +147,7 @@ export function uploadRows(
         photos: summary.photos,
         startedAt: null,
         startedBy: null,
-        ...sitesOf(q.args.siteId ?? null, []),
+        ...sitesOf(q.args.siteId ?? null, [], false),
         firstPhoto: day(q.args.manifest.date_range.start),
         lastPhoto: day(q.args.manifest.date_range.end),
         timeOffsetSeconds: q.args.timeOffsetSeconds,
@@ -147,13 +158,22 @@ export function uploadRows(
   return [...jobRows, ...newRows];
 }
 
+const uploadsAhead = (count: number) => t('bulkUpload.status.ahead', {
+  count,
+  defaultValue_one: '{{count}} upload ahead',
+  defaultValue_other: '{{count}} uploads ahead',
+});
+
 function waitingStatus(ahead: number, blocked: boolean): UploadStatus {
   if (blocked) {
-    return { label: 'Could not start', detail: null, tone: 'error', spinner: false, group: 'active', order: 3 };
+    return {
+      label: t('bulkUpload.status.notStarted', 'Could not start'),
+      detail: null, tone: 'error', spinner: false, group: 'active', order: 3,
+    };
   }
   return {
-    label: 'Waiting to upload',
-    detail: ahead > 0 ? `${ahead} upload${ahead === 1 ? '' : 's'} ahead` : null,
+    label: t('bulkUpload.status.waitingUpload', 'Waiting to upload'),
+    detail: ahead > 0 ? uploadsAhead(ahead) : null,
     tone: 'muted', spinner: false, group: 'active', order: 3,
   };
 }
@@ -167,11 +187,18 @@ export function uploadStatus(
   const counts = deriveRowCounts(job, live);
   if (live) {
     const parts = [
-      uploadEta ? `${uploadEta} left` : null,
-      live.failed > 0 ? `${formatNumber(live.failed)} failed` : null,
+      uploadEta,
+      live.failed > 0
+        ? t('bulkUpload.status.filesFailed', {
+            count: live.failed,
+            shown: formatNumber(live.failed),
+            defaultValue_one: '{{shown}} failed',
+            defaultValue_other: '{{shown}} failed',
+          })
+        : null,
     ].filter(Boolean);
     return {
-      label: `Uploading ${counts.uploadPercent} %`,
+      label: t('bulkUpload.status.uploading', 'Uploading {{percent}} %', { percent: counts.uploadPercent }),
       detail: parts.length ? parts.join(', ') : null,
       tone: 'neutral', spinner: true, group: 'active', order: 0,
     };
@@ -183,32 +210,32 @@ export function uploadStatus(
       const ahead = job.queue_position ?? 0;
       if (ahead > 0 && counts.processDone === 0) {
         return {
-          label: 'Waiting for analysis',
-          detail: `${ahead} upload${ahead === 1 ? '' : 's'} ahead`,
+          label: t('bulkUpload.status.waitingAnalysis', 'Waiting for analysis'),
+          detail: uploadsAhead(ahead),
           tone: 'muted', spinner: false, group: 'active', order: 2,
         };
       }
       return {
-        label: `Analysing ${counts.processPercent} %`,
-        detail: processEta ? `${processEta} left` : null,
+        label: t('bulkUpload.status.analysing', 'Analysing {{percent}} %', { percent: counts.processPercent }),
+        detail: processEta,
         tone: 'neutral', spinner: true, group: 'active', order: 1,
       };
     }
     case 'uploading':
-      return { label: 'Paused', detail: null, tone: 'warning', spinner: false, group: 'active', order: 4 };
+      return { label: t('bulkUpload.status.paused', 'Paused'), detail: null, tone: 'warning', spinner: false, group: 'active', order: 4 };
     case 'failed':
-      return { label: 'Failed', detail: null, tone: 'error', spinner: false, group: 'failed', order: 5 };
+      return { label: t('bulkUpload.status.failed', 'Failed'), detail: null, tone: 'error', spinner: false, group: 'failed', order: 5 };
     case 'done':
-      return { label: 'Done', detail: null, tone: null, spinner: false, group: 'done', order: 6 };
+      return { label: t('bulkUpload.status.done', 'Done'), detail: null, tone: null, spinner: false, group: 'done', order: 6 };
     case 'cancelled':
-      return { label: 'Stopped', detail: null, tone: null, spinner: false, group: 'stopped', order: 7 };
+      return { label: t('bulkUpload.status.stopped', 'Stopped'), detail: null, tone: null, spinner: false, group: 'stopped', order: 7 };
   }
 }
 
 /** "3 Jun 2026", or "3 Jun 2026 to 9 Jun 2026", in the language of the app. */
 export function formatDateRange(start: string | null, end: string | null): string {
   if (start && end && start.slice(0, 10) === end.slice(0, 10)) return formatDate(start);
-  return `${formatDate(start, '?')} to ${formatDate(end, '?')}`;
+  return t('common.dateRange', '{{from}} to {{to}}', { from: formatDate(start, '?'), to: formatDate(end, '?') });
 }
 
 export function buildCurationHref(projectId: number, job: BulkUploadJob): string | null {
@@ -226,23 +253,35 @@ export function buildCurationHref(projectId: number, job: BulkUploadJob): string
 // ----- What came of a finished job -----
 
 export interface ResultLine {
+  id: string;
   label: string;
   value: number;
 }
 
+// The line a skipped photo counts on.
+const SKIP_LABELS = {
+  noLocation: t('bulkUpload.result.noLocation', 'Skipped without location'),
+  noDate: t('bulkUpload.result.noDate', 'Skipped without date'),
+  tooLarge: t('bulkUpload.result.tooLarge', 'Skipped as too large'),
+  notJpeg: t('bulkUpload.result.notJpeg', 'Skipped as not a JPEG photo'),
+  unknownCamera: t('bulkUpload.result.unknownCamera', 'Skipped from an unknown camera'),
+  unreadable: t('bulkUpload.result.unreadable', 'Skipped as unreadable'),
+  other: t('bulkUpload.result.otherReason', 'Skipped for another reason'),
+};
+
 // Why the worker skipped a photo. The keys are the reasons in
 // services/bulk-upload/worker.py. Unknown keys fall back to "for another
 // reason", so a new reason never breaks the list.
-const SKIP_REASON_LABELS: Record<string, string> = {
+const SKIP_REASONS: Record<string, keyof typeof SKIP_LABELS> = {
   // Jobs from before photos without a usable location were kept.
-  invalid_gps: 'without location',
-  missing_gps: 'without location',
-  missing_datetime: 'without date',
-  too_large: 'as too large',
-  not_a_photo: 'as not a JPEG photo',
-  unsupported_camera: 'from an unknown camera',
-  processing_timeout: 'as unreadable',
-  unexpected_error: 'as unreadable',
+  invalid_gps: 'noLocation',
+  missing_gps: 'noLocation',
+  missing_datetime: 'noDate',
+  too_large: 'tooLarge',
+  not_a_photo: 'notJpeg',
+  unsupported_camera: 'unknownCamera',
+  processing_timeout: 'unreadable',
+  unexpected_error: 'unreadable',
 };
 
 /**
@@ -253,22 +292,27 @@ const SKIP_REASON_LABELS: Record<string, string> = {
 export function resultLines(job: BulkUploadJob): ResultLine[] {
   if (!TERMINAL_STATUSES.has(job.status)) return [];
   const summary = job.manifest?.process_summary;
+  const skippedTotal = (value: number): ResultLine => (
+    { id: 'skipped', label: t('bulkUpload.result.skipped', 'Skipped'), value }
+  );
   if (!summary) {
     // Jobs from before the worker kept a summary, or that ended before it.
     return [
-      { label: 'Analysed', value: job.processed_files },
-      { label: 'Skipped', value: job.skipped_files },
+      { id: 'analysed', label: t('bulkUpload.result.analysed', 'Analysed'), value: job.processed_files },
+      skippedTotal(job.skipped_files),
     ].filter((line) => line.value > 0);
   }
-  const skipped = new Map<string, number>();
+  let skipped: ResultLine[];
   if (summary.skip_reasons) {
+    const counts = new Map<keyof typeof SKIP_LABELS, number>();
     for (const [reason, n] of Object.entries(summary.skip_reasons)) {
-      const label = `Skipped ${SKIP_REASON_LABELS[reason] ?? 'for another reason'}`;
-      skipped.set(label, (skipped.get(label) ?? 0) + n);
+      const id = SKIP_REASONS[reason] ?? 'other';
+      counts.set(id, (counts.get(id) ?? 0) + n);
     }
-  } else if (summary.other_skipped > 0) {
+    skipped = Array.from(counts, ([id, value]) => ({ id, label: SKIP_LABELS[id], value }));
+  } else {
     // Jobs from before the worker recorded reasons only have the total.
-    skipped.set('Skipped', summary.other_skipped);
+    skipped = [skippedTotal(summary.other_skipped)];
   }
   // Two lines show also at 0, because the 0 is the answer. New photos: it
   // explains an upload without a Curation button. And for a stopped upload,
@@ -276,13 +320,17 @@ export function resultLines(job: BulkUploadJob): ResultLine[] {
   // "New photos 300" reads as if all 300 came in. The count drops when
   // photos are deleted, so the label says what is there now.
   return [
-    { label: 'New photos', value: summary.queued_for_pipeline },
+    { id: 'new', label: t('bulkUpload.result.newPhotos', 'New photos'), value: summary.queued_for_pipeline },
     ...(job.status === 'cancelled'
-      ? [{ label: 'Analysed photos in the project', value: job.processed_files }]
+      ? [{
+          id: 'analysed',
+          label: t('bulkUpload.result.analysedInProject', 'Analysed photos in the project'),
+          value: job.processed_files,
+        }]
       : []),
     ...[
-      { label: 'Already in the project', value: summary.duplicates },
-      ...Array.from(skipped, ([label, value]) => ({ label, value })),
+      { id: 'duplicates', label: t('bulkUpload.result.alreadyInProject', 'Already in the project'), value: summary.duplicates },
+      ...skipped,
     ].filter((line) => line.value > 0),
   ];
 }
@@ -363,16 +411,14 @@ function jobRate(job: BulkUploadJob): number {
 }
 
 function bucketEta(seconds: number): string {
-  // First-word-capitalised so the value can lead the line
-  // ("About 10 minutes left") without further fixup at the call site.
-  if (seconds < 60) return 'Less than a minute';
-  if (seconds < 5 * 60) return 'A few minutes';
-  if (seconds < 15 * 60) return 'About 10 minutes';
-  if (seconds < 30 * 60) return 'About 20 minutes';
-  if (seconds < 60 * 60) return 'About half an hour';
-  if (seconds < 2 * 3600) return 'About an hour';
-  if (seconds < 4 * 3600) return 'A few hours';
-  return 'Several hours';
+  if (seconds < 60) return t('bulkUpload.timeLeft.underMinute', 'Less than a minute left');
+  if (seconds < 5 * 60) return t('bulkUpload.timeLeft.fewMinutes', 'A few minutes left');
+  if (seconds < 15 * 60) return t('bulkUpload.timeLeft.tenMinutes', 'About 10 minutes left');
+  if (seconds < 30 * 60) return t('bulkUpload.timeLeft.twentyMinutes', 'About 20 minutes left');
+  if (seconds < 60 * 60) return t('bulkUpload.timeLeft.halfHour', 'About half an hour left');
+  if (seconds < 2 * 3600) return t('bulkUpload.timeLeft.hour', 'About an hour left');
+  if (seconds < 4 * 3600) return t('bulkUpload.timeLeft.fewHours', 'A few hours left');
+  return t('bulkUpload.timeLeft.severalHours', 'Several hours left');
 }
 
 // Time left for a job in analysis: its own remaining files plus those of
