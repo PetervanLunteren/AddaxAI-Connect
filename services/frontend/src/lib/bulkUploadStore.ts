@@ -19,6 +19,7 @@
  *
  * One runner, `drain`, is the only thing that starts an upload.
  */
+import { t } from 'i18next';
 import { create } from 'zustand';
 import {
   bulkUploadApi,
@@ -298,15 +299,19 @@ async function runSession(
     // Resume, which sends only the files that are missing.
     const failed = getState().active!.failed;
     args.onError(
-      `${formatNumber(failed)} file${failed === 1 ? '' : 's'} did not upload. `
-      + 'Check the connection and resume the upload.',
+      t('bulkUpload.filesFailed', {
+        count: failed,
+        written: formatNumber(failed),
+        defaultValue_one: '{{written}} file did not upload. Check the connection and resume the upload.',
+        defaultValue_other: '{{written}} files did not upload. Check the connection and resume the upload.',
+      }),
     );
   } else {
     try {
       await bulkUploadApi.finalize(args.projectId, jobUuid, toSend.length);
       args.onSuccess();
     } catch (err) {
-      args.onError(`Failed to start processing, ${apiErrorMessage(err)}`);
+      args.onError(t('bulkUpload.startFailed', 'Failed to start processing, {{reason}}', { reason: apiErrorMessage(err) }));
     }
   }
 

@@ -3,6 +3,7 @@
  * Verified-image count, the share of subjects where the AI agreed with the
  * validator, weighted F1, macro F1.
  */
+import { t } from 'i18next';
 import React, { useMemo } from 'react';
 import { Activity, BarChart3, CheckCircle2, Target } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
@@ -14,13 +15,13 @@ const CARD_COLOR = '#0f6064';
 
 export const PerformanceSummaryCards: React.FC<{ data: PerformanceData }> = ({ data }) => {
   const m = useMemo(() => computeDetailedMetrics(data), [data]);
-  const fmt = (v: number | null) => (v === null ? 'n/a' : formatPercent(v));
+  const fmt = (v: number | null) => (v === null ? t('common.notAvailable', 'N/A') : formatPercent(v));
 
   const cards = [
-    { title: 'Verified images', value: formatNumber(data.total_verified_images), icon: CheckCircle2 },
-    { title: 'Subjects matched', value: fmt(data.matrix_accuracy), icon: Target },
-    { title: 'Weighted avg F1', value: fmt(m.weightedF1), icon: Activity },
-    { title: 'Macro avg F1', value: fmt(m.macroF1), icon: BarChart3 },
+    { title: t('performance.verifiedImages', 'Verified images'), value: formatNumber(data.total_verified_images), icon: CheckCircle2 },
+    { title: t('performance.subjectsMatched', 'Subjects matched'), value: fmt(data.matrix_accuracy), icon: Target },
+    { title: t('performance.weightedF1', 'Weighted avg F1'), value: fmt(m.weightedF1), icon: Activity },
+    { title: t('performance.macroF1', 'Macro avg F1'), value: fmt(m.macroF1), icon: BarChart3 },
   ];
 
   return (

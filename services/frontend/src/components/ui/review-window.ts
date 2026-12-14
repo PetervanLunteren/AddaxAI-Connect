@@ -8,5 +8,5 @@
  * map inside then keeps its first, narrower size.
  */
 export const REVIEW_WINDOW_CLASS =
-  'bg-background p-3 sm:p-6 rounded-lg shadow-lg w-[calc(100vw-1rem)] sm:w-[calc(100vw-2rem)] sm:max-w-7xl ' +
+  'bg-background p-3 sm:p-6 rounded-lg shadow-lg w-[calc(100vw-1rem)] sm:w-[calc(100vw-2rem)] sm:max-w-7xl ' + // eslint-disable-line no-restricted-syntax
   'max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_1rem)] sm:max-h-[90vh]';

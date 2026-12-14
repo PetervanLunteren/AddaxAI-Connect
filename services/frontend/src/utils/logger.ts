@@ -159,7 +159,7 @@ export const logger = new Logger();
 export function logUnhandledError(error: Error | ErrorEvent, context?: LogContext): void {
   const errorContext: LogContext = {
     ...context,
-    error_name: error instanceof Error ? error.name : 'ErrorEvent',
+    error_name: error instanceof Error ? error.name : 'ErrorEvent', // eslint-disable-line i18next/no-literal-string
     error_message: error instanceof Error ? error.message : (error as ErrorEvent).message,
     error_stack: error instanceof Error ? error.stack : undefined,
   };
@@ -173,7 +173,7 @@ export function logUnhandledError(error: Error | ErrorEvent, context?: LogContex
 export function logUnhandledRejection(event: PromiseRejectionEvent, context?: LogContext): void {
   const errorContext: LogContext = {
     ...context,
-    rejection_reason: event.reason?.toString() || 'Unknown',
+    rejection_reason: event.reason?.toString() || 'Unknown', // eslint-disable-line i18next/no-literal-string
     rejection_stack: event.reason instanceof Error ? event.reason.stack : undefined,
   };
 

@@ -64,7 +64,7 @@ When two sites lie close together, the app can put a camera on the wrong one. Cl
 
 ### Recording the real field dates
 
-The app only knows the photos, so a deployment runs from its first photo to its last, and the trap-nights are counted over those days. When you put a camera up days before its first photo, or took it down days after its last, click Edit and set the real first and last day. The trap-nights then follow your days.
+The app only knows the photos, so a deployment runs from its first photo to its last, and the trap-days are counted over those days. When you put a camera up days before its first photo, or took it down days after its last, click Edit and set the real first and last day. The trap-days then follow your days.
 
 ### Several cameras at one place
 

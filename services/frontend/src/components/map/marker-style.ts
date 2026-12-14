@@ -36,8 +36,8 @@ export function dotCss(color: string, size = 16, faded = false) {
     height: `${size}px`,
     borderRadius: '50%',
     backgroundColor: color,
-    border: `${MARKER_RING_WIDTH}px solid ${MARKER_RING}`,
-    boxShadow: '0 0 0 1px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.4)',
+    border: `${MARKER_RING_WIDTH}px solid ${MARKER_RING}`, // eslint-disable-line i18next/no-literal-string
+    boxShadow: '0 0 0 1px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.4)', // eslint-disable-line i18next/no-literal-string
     boxSizing: 'border-box' as const,
     opacity: faded ? 0.4 : 1,
   };
@@ -59,7 +59,7 @@ export function dotIcon(color: string, size = 16, faded = false): L.DivIcon {
   if (!icon) {
     icon = L.divIcon({
       className: 'site-marker-icon',
-      html: `<div style="${dotStyle(color, size, faded)}"></div>`,
+      html: `<div style="${dotStyle(color, size, faded)}"></div>`, // eslint-disable-line i18next/no-literal-string
       iconSize: [size, size],
       iconAnchor: [size / 2, size / 2],
     });

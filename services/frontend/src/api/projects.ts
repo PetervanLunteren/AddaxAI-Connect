@@ -126,7 +126,7 @@ export const projectsApi = {
 
   delete: async (id: number, confirmName: string): Promise<ProjectDeleteResponse> => {
     const response = await apiClient.delete<ProjectDeleteResponse>(
-      `/api/projects/${id}?confirm=${encodeURIComponent(confirmName)}`
+      `/api/projects/${id}?confirm=${encodeURIComponent(confirmName)}` // eslint-disable-line i18next/no-literal-string
     );
     return response.data;
   },

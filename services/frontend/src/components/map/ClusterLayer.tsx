@@ -46,9 +46,10 @@ export function ClusterLayer({ sites, metric, cap, ramp, getMarkerColor }: Clust
     const color = getRateColor(value, cap, ramp);
     const background = isZero ? 'transparent' : color;
     const textColor = isZero ? '#333333' : 'white';
-    const textShadow = isZero ? 'none' : '0 0 2px rgba(0,0,0,0.5)';
+    const textShadow = isZero ? 'none' : '0 0 2px rgba(0,0,0,0.5)'; // eslint-disable-line i18next/no-literal-string
 
     return L.divIcon({
+      // eslint-disable-next-line i18next/no-literal-string
       html: `<div style="
         background-color: ${background};
         width: 40px;

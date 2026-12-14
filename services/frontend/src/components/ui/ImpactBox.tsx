@@ -40,12 +40,12 @@ interface ImpactBoxProps {
 
 const TONES: Record<ImpactTone, { box: string; heading: string; Icon: typeof Info }> = {
   destructive: {
-    box: 'border-2 border-destructive bg-destructive/5',
+    box: 'border-2 border-destructive bg-destructive/5', // eslint-disable-line no-restricted-syntax
     heading: 'text-destructive',
     Icon: AlertTriangle,
   },
   neutral: {
-    box: 'border bg-muted/40',
+    box: 'border bg-muted/40', // eslint-disable-line no-restricted-syntax
     heading: '',
     Icon: Info,
   },

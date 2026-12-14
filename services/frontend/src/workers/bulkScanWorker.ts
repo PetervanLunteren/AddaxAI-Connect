@@ -117,7 +117,7 @@ self.onmessage = async (event: MessageEvent<ScanRequest>) => {
   (self as unknown as Worker).postMessage(result);
 };
 
-const TIMED_OUT = Symbol('timed out');
+const TIMED_OUT = Symbol('timed out'); // eslint-disable-line no-restricted-syntax
 
 // Null when the parse fails (no usable metadata), TIMED_OUT when it takes
 // too long (the file may be fine, the read was slow).
@@ -223,11 +223,11 @@ function parseExifDateNaive(value: Date | string): string | null {
     if (isNaN(value.getTime())) return null;
     return (
       `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`
-      + `T${pad2(value.getHours())}:${pad2(value.getMinutes())}:${pad2(value.getSeconds())}`
+      + `T${pad2(value.getHours())}:${pad2(value.getMinutes())}:${pad2(value.getSeconds())}` // eslint-disable-line i18next/no-literal-string
     );
   }
   const match = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(value);
   if (!match) return null;
   const [, y, mo, d, h, mi, s] = match;
-  return `${y}-${mo}-${d}T${h}:${mi}:${s}`;
+  return `${y}-${mo}-${d}T${h}:${mi}:${s}`; // eslint-disable-line i18next/no-literal-string
 }

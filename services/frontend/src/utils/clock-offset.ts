@@ -10,6 +10,7 @@
  * exact bug shifted every corrected date by an hour in the desktop
  * AddaxAI, where this design comes from.
  */
+import { t } from 'i18next';
 import { formatLocale } from './locale';
 
 /** The largest correction the API accepts, kept equal to
@@ -57,7 +58,7 @@ export function shiftEntries<T extends { captured_at: string | null }>(
 /** "3 Jun 2026, 14:31:07" for a naive wall-clock string, as written. */
 export function formatNaive(value: string | null | undefined): string {
   const ms = naiveMs(value);
-  if (ms === null) return 'Unknown';
+  if (ms === null) return t('common.unknown', 'Unknown');
   return new Intl.DateTimeFormat(formatLocale(), {
     day: 'numeric',
     month: 'short',
@@ -72,15 +73,16 @@ export function formatNaive(value: string | null | undefined): string {
 
 /** "+1 hour", "-7 days, 3 hours", "No correction". */
 export function formatOffset(seconds: number): string {
-  if (seconds === 0) return 'No correction';
+  if (seconds === 0) return t('clockOffset.none', 'No correction');
   const abs = Math.abs(seconds);
   const parts: string[] = [];
-  const add = (n: number, unit: string) => {
-    if (n) parts.push(`${n} ${unit}${n === 1 ? '' : 's'}`);
-  };
-  add(Math.floor(abs / 86400), 'day');
-  add(Math.floor((abs % 86400) / 3600), 'hour');
-  add(Math.floor((abs % 3600) / 60), 'minute');
-  add(abs % 60, 'second');
+  const days = Math.floor(abs / 86400);
+  const hours = Math.floor((abs % 86400) / 3600);
+  const minutes = Math.floor((abs % 3600) / 60);
+  const secs = abs % 60;
+  if (days) parts.push(t('clockOffset.days', { count: days, defaultValue_one: '{{count}} day', defaultValue_other: '{{count}} days' }));
+  if (hours) parts.push(t('clockOffset.hours', { count: hours, defaultValue_one: '{{count}} hour', defaultValue_other: '{{count}} hours' }));
+  if (minutes) parts.push(t('clockOffset.minutes', { count: minutes, defaultValue_one: '{{count}} minute', defaultValue_other: '{{count}} minutes' }));
+  if (secs) parts.push(t('clockOffset.seconds', { count: secs, defaultValue_one: '{{count}} second', defaultValue_other: '{{count}} seconds' }));
   return `${seconds > 0 ? '+' : '-'}${parts.join(', ')}`;
 }

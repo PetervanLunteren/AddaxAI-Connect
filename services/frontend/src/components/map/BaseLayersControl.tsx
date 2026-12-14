@@ -13,6 +13,7 @@
  * key and has no usage limits. MapLibre needs WebGL2, so devices without it
  * fall back to the Street raster tiles.
  */
+import { t } from 'i18next';
 import { lazy, Suspense } from 'react';
 import { AttributionControl, LayersControl, TileLayer, useMapEvents } from 'react-leaflet';
 
@@ -44,6 +45,7 @@ const LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 // their own name. What is left is required: OpenMapTiles built the tiles and
 // OpenStreetMap is the data.
 const LIGHT_ATTRIBUTION =
+  /* eslint-disable no-restricted-syntax -- the credit the makers ask for, word for word */
   '<a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> ' +
   'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
 
@@ -60,13 +62,14 @@ export const STREET_LAYER = {
   attribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 };
+/* eslint-enable no-restricted-syntax */
 
 // The 'positron' key predates the OpenFreeMap switch; it stays so stored
 // preferences keep working.
 const LAYERS = [
-  { key: 'positron', name: 'Light' },
-  { key: 'satellite', name: 'Satellite' },
-  { key: 'osm', name: 'Street' },
+  { key: 'positron', name: t('mapLayer.light', 'Light') },
+  { key: 'satellite', name: t('mapLayer.satellite', 'Satellite') },
+  { key: 'osm', name: t('mapLayer.street', 'Street') },
 ];
 
 let hasWebGL2: boolean | null = null;
@@ -143,13 +146,13 @@ export function BaseLayersControl({ initial }: { initial?: 'positron' | 'satelli
         sortLayers
         sortFunction={(_a, _b, nameA, nameB) => order.indexOf(nameA) - order.indexOf(nameB)}
       >
-        <LayersControl.BaseLayer name="Light" checked={checkedKey === 'positron'}>
+        <LayersControl.BaseLayer name={LAYERS[0].name} checked={checkedKey === 'positron'}>
           <LightBaseLayer />
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Satellite" checked={checkedKey === 'satellite'}>
+        <LayersControl.BaseLayer name={LAYERS[1].name} checked={checkedKey === 'satellite'}>
           <TileLayer url={SATELLITE_LAYER.url} attribution={SATELLITE_LAYER.attribution} />
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Street" checked={checkedKey === 'osm'}>
+        <LayersControl.BaseLayer name={LAYERS[2].name} checked={checkedKey === 'osm'}>
           <TileLayer url={STREET_LAYER.url} attribution={STREET_LAYER.attribution} />
         </LayersControl.BaseLayer>
       </LayersControl>

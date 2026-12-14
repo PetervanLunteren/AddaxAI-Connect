@@ -5,12 +5,17 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { defaults as chartDefaults } from 'chart.js';
 import App from './App';
 // react-day-picker's default stylesheet must load before our index.css
 // so the brand-teal `--rdp-*` overrides in index.css win the cascade.
 import 'react-day-picker/style.css';
 import './styles/index.css';
 import { queryClient } from './lib/query-client';
+import { formatLocale } from './utils/locale';
+
+// The numbers on the axes of every chart, in the language of the app
+chartDefaults.locale = formatLocale();
 
 // Windows has no flag glyphs, so flag emojis show as letter pairs there. On
 // those platforms the polyfill registers a flags-only Twemoji font, served

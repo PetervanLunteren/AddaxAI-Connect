@@ -14,6 +14,7 @@
  * services/api/utils/activity_analysis.py so this file is purely visual.
  * Ported from AddaxAI WebUI's ActivityOverlapChart.tsx.
  */
+import { t } from 'i18next';
 import { useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import {
@@ -31,6 +32,7 @@ import {
 } from 'chart.js';
 
 import type { ActivityOverlapResponse, SunBands } from '../../api/types';
+import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
 
 ChartJS.register(
@@ -45,6 +47,7 @@ ChartJS.register(
 
 export const SPECIES_A_COLOR = '#0f6064';
 export const SPECIES_B_COLOR = '#ff8945';
+const OVERLAP_LABEL = t('activity.overlap', 'Overlap');
 const OVERLAP_FILL = 'rgba(120, 120, 120, 0.28)';
 const RUG_HEIGHT_PX = 6;
 
@@ -62,10 +65,10 @@ const twilightBandsPlugin: Plugin<'line'> = {
     const xAt = (h: number) => xScale.getPixelForValue(h);
 
     ctx.save();
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.06)';
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.06)'; // eslint-disable-line i18next/no-literal-string
     ctx.fillRect(chartArea.left, top, xAt(dawn) - chartArea.left, bottom - top);
     ctx.fillRect(xAt(dusk), top, chartArea.right - xAt(dusk), bottom - top);
-    ctx.fillStyle = 'rgba(255, 165, 0, 0.10)';
+    ctx.fillStyle = 'rgba(255, 165, 0, 0.10)'; // eslint-disable-line i18next/no-literal-string
     ctx.fillRect(xAt(dawn), top, xAt(sunrise) - xAt(dawn), bottom - top);
     ctx.fillRect(xAt(sunset), top, xAt(dusk) - xAt(sunset), bottom - top);
     ctx.restore();
@@ -135,7 +138,7 @@ export function ActivityOverlapChart({ data }: ActivityOverlapChartProps) {
 
     if (overlapMin && data.species_b) {
       datasets.push({
-        label: 'Overlap',
+        label: OVERLAP_LABEL,
         data: overlapMin,
         borderColor: 'transparent',
         backgroundColor: OVERLAP_FILL,
@@ -177,7 +180,7 @@ export function ActivityOverlapChart({ data }: ActivityOverlapChartProps) {
 
   const options: ChartOptions<'line'> = useMemo(() => {
     const isSun = timeAxis === 'sun';
-    const xTitle = isSun ? '' : 'Hour of day (server local)';
+    const xTitle = isSun ? '' : t('activity.hourAxis', 'Hour of day (server local)');
     const rawBands = isSun ? data.anchor_sun_bands : data.sun_bands;
     const bandsForMode = rawBands
       ? {
@@ -198,12 +201,12 @@ export function ActivityOverlapChart({ data }: ActivityOverlapChartProps) {
     const TOL = 0.01;
     const fmtTick = (value: number): string => {
       if (!isSun) return `${String(value).padStart(2, '0')}:00`;
-      if (Math.abs(value - xMin) < TOL || Math.abs(value - xMax) < TOL) return 'midnight';
-      if (Math.abs(value - dawnPos) < TOL) return 'dawn';
-      if (Math.abs(value - sunrisePos) < TOL) return 'sunrise';
-      if (Math.abs(value - noonPos) < TOL) return 'noon';
-      if (Math.abs(value - sunsetPos) < TOL) return 'sunset';
-      if (Math.abs(value - duskPos) < TOL) return 'dusk';
+      if (Math.abs(value - xMin) < TOL || Math.abs(value - xMax) < TOL) return t('sun.midnight', 'midnight');
+      if (Math.abs(value - dawnPos) < TOL) return t('sun.dawn', 'dawn');
+      if (Math.abs(value - sunrisePos) < TOL) return t('sun.sunrise', 'sunrise');
+      if (Math.abs(value - noonPos) < TOL) return t('sun.noon', 'noon');
+      if (Math.abs(value - sunsetPos) < TOL) return t('sun.sunset', 'sunset');
+      if (Math.abs(value - duskPos) < TOL) return t('sun.dusk', 'dusk');
       return '';
     };
     return {
@@ -237,15 +240,15 @@ export function ActivityOverlapChart({ data }: ActivityOverlapChartProps) {
         },
         y: {
           beginAtZero: true,
-          title: { display: true, text: 'Activity density' },
-          ticks: { callback: (value) => Number(value).toFixed(2) },
+          title: { display: true, text: t('activity.densityAxis', 'Activity density') },
+          ticks: { callback: (value) => formatDecimals(Number(value), 2) },
         },
       },
       plugins: {
         legend: {
           display: true,
           position: 'top',
-          labels: { filter: (item) => item.text !== 'Overlap' },
+          labels: { filter: (item) => item.text !== OVERLAP_LABEL },
         },
         tooltip: {
           callbacks: {
@@ -254,20 +257,20 @@ export function ActivityOverlapChart({ data }: ActivityOverlapChartProps) {
               // browser's locale ("10,2" in German), which Number() cannot read.
               const x = items[0]?.parsed.x ?? 0;
               if (isSun) {
-                if (x < dawnPos) return 'night';
-                if (x < sunrisePos) return 'dawn';
-                if (x < sunsetPos) return 'day';
-                if (x < duskPos) return 'dusk';
-                return 'night';
+                if (x < dawnPos) return t('sun.night', 'night');
+                if (x < sunrisePos) return t('sun.dawn', 'dawn');
+                if (x < sunsetPos) return t('sun.day', 'day');
+                if (x < duskPos) return t('sun.dusk', 'dusk');
+                return t('sun.night', 'night');
               }
               const h = Math.floor(x);
               const m = Math.round((x - h) * 60);
               return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
             },
             label: (item) => {
-              if (item.dataset.label === 'Overlap') return '';
+              if (item.dataset.label === OVERLAP_LABEL) return '';
               if (item.parsed.y === null) return '';
-              return `${item.dataset.label} ${item.parsed.y.toFixed(3)}`;
+              return `${item.dataset.label} ${formatDecimals(item.parsed.y, 3)}`;
             },
           },
         },

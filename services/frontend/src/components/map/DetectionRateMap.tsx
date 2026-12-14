@@ -2,6 +2,8 @@
  * Detection rate map component
  * Displays sites with detection rates as colored markers, clusters or hexbins
  */
+import { apiErrorMessage } from '../../api/client';
+import { t } from 'i18next';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { MapContainer, useMap, useMapEvents } from 'react-leaflet';
@@ -198,7 +200,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[600px]">
-        <div className="text-gray-500">Loading map data...</div>
+        <div className="text-gray-500">{t('map.loading', 'Loading map data...')}</div>
       </div>
     );
   }
@@ -207,7 +209,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
     return (
       <div className="flex items-center justify-center h-[600px]">
         <div className="text-red-500">
-          Failed to load map: {error instanceof Error ? error.message : 'unknown error'}
+          {t('map.failed', 'Failed to load map, {{reason}}', { reason: apiErrorMessage(error) })}
         </div>
       </div>
     );
@@ -215,14 +217,17 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
 
   // Get description based on view mode
   const getViewDescription = () => {
-    const noun = metric.label.toLowerCase();
     switch (viewMode) {
       case 'hexbins':
-        return `Sites are grouped into ${hexCellsCount} hexagonal cells. Each hexagon's color shows the overall ${noun} across the sites within it.`;
+        return t('map.hexbinsHelp', {
+          count: hexCellsCount,
+          defaultValue_one: 'Sites are grouped into {{count}} hexagonal cell. Its color shows the value in the legend, over the sites within it.',
+          defaultValue_other: "Sites are grouped into {{count}} hexagonal cells. Each hexagon's color shows the value in the legend, over the sites within it.",
+        });
       case 'points':
-        return `Each point represents one site. Color shows its ${noun}.`;
+        return t('map.pointsHelp', 'Each point is one site. Its color shows the value in the legend.');
       case 'clusters':
-        return `Nearby sites are grouped into clusters. Each cluster's color and number show the overall ${noun} across the sites within it.`;
+        return t('map.clustersHelp', "Nearby sites are grouped into clusters. Each cluster's color and number show the value in the legend, over the sites within it.");
       default:
         return '';
     }
@@ -284,7 +289,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
         <MapLegend
           domain={colorDomain}
           ramp={ramp}
-          title={metric.legendLines}
+          title={metric.legendTitle}
           emptyLabel={metric.emptyLabel}
           formatShort={metric.formatShort}
         />
@@ -294,7 +299,11 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
       <CardCaption
         className="mt-3"
         parts={[
-          visibleSites && visibleSites.length > 0 && `${visibleSites.length} site${visibleSites.length === 1 ? '' : 's'} shown`,
+          visibleSites && visibleSites.length > 0 && t('map.sitesShown', {
+            count: visibleSites.length,
+            defaultValue_one: '{{count}} site shown',
+            defaultValue_other: '{{count}} sites shown',
+          }),
           visibleSites && visibleSites.length > 0 && getViewDescription(),
           captionExtra,
         ]}

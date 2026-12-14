@@ -152,7 +152,7 @@ export const statisticsApi = {
   /**
    * Daily count of cameras deployed on each calendar day. Aligned to
    * the same date conventions as getDetectionTrend so the two
-   * responses can be bucketed together for per-100-trap-night views.
+   * responses can be bucketed together for per-100-trap-day views.
    */
   getTrapEffort: async (
     projectId?: number,
@@ -313,7 +313,7 @@ export const statisticsApi = {
     const disposition = response.headers?.['content-disposition'] as string | undefined;
     const match = disposition?.match(/filename="?([^";]+)"?/i);
     const filename =
-      match?.[1] ?? `detection-history-project-${projectId}-${startDate}-to-${endDate}.csv`;
+      match?.[1] ?? `detection-history-project-${projectId}-${startDate}-to-${endDate}.csv`; // eslint-disable-line i18next/no-literal-string
     return { blob: response.data as Blob, filename };
   },
 

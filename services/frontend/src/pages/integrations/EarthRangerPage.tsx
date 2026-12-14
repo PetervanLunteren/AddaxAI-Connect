@@ -53,7 +53,6 @@ export const EarthRangerPage: React.FC = () => {
           </p>
         </>
       }
-      sentTerm="event"
       statusHint={(status) => (status.api_key_hint ? `Key ending ${status.api_key_hint}. ` : '')}
       untestedText="Not tested yet. Send a test event to check the key and the route."
       emptyDescription={

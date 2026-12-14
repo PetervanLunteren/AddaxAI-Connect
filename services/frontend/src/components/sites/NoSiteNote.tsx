@@ -1,6 +1,6 @@
 /**
  * Says that a view leaves out photos without a site. Maps, occupancy, the
- * timeline, the trend per trap-night and three exports need a place, and
+ * timeline, the trend per trap-day and three exports need a place, and
  * a photo of a camera without GPS has none until a person sets its site.
  * They are left out there (never given a made-up place), and the view
  * says how many, so a number that differs from the dashboard has its

@@ -3,6 +3,7 @@
  * table, the camera status badge, and the sites map (which colours each site
  * by the worst camera there).
  */
+import { t } from 'i18next';
 import { ALERT_COLOR } from '../components/map/marker-style';
 
 // Status colors. Red is the shared alert red of the maps (marker-style.ts),
@@ -19,10 +20,10 @@ export const STATUS_COLORS = {
 // has yet to send its first photo and one that never will, such as a camera
 // whose SD cards are uploaded.
 export const STATUS_LABELS = {
-  active: 'Active',
-  inactive: 'Inactive',
-  never_reported: 'No live signal',
-  retired: 'Retired',
+  active: t('cameraStatus.active', 'Active'),
+  inactive: t('cameraStatus.inactive', 'Inactive'),
+  never_reported: t('cameraStatus.noSignal', 'No live signal'),
+  retired: t('cameraStatus.retired', 'Retired'),
 } as const;
 
 // Unknown/null value color
@@ -89,12 +90,12 @@ export function getSignalColor(csq: number | null): string {
  * The number alone means nothing to a user, so map it to words.
  */
 export function getSignalLabel(csq: number | null): string {
-  if (csq === null) return 'N/A';
-  if (csq >= 20) return 'Excellent';
-  if (csq >= 15) return 'Good';
-  if (csq >= 10) return 'Fair';
-  if (csq >= 2) return 'Poor';
-  return 'No signal';
+  if (csq === null) return t('common.notAvailable', 'N/A');
+  if (csq >= 20) return t('signal.excellent', 'Excellent');
+  if (csq >= 15) return t('signal.good', 'Good');
+  if (csq >= 10) return t('signal.fair', 'Fair');
+  if (csq >= 2) return t('signal.poor', 'Poor');
+  return t('signal.none', 'No signal');
 }
 
 /**
@@ -113,21 +114,21 @@ export function getLegendItems(colorBy: ColorByMetric): LegendItem[] {
         { color: STATUS_COLORS.inactive, label: STATUS_LABELS.inactive },
         { color: STATUS_COLORS.never_reported, label: STATUS_LABELS.never_reported },
         // A site, not a camera: grey is a site where no camera stands now.
-        { color: UNKNOWN_COLOR, label: 'No camera' },
+        { color: UNKNOWN_COLOR, label: t('healthLegend.noCamera', 'No camera') },
       ];
     case 'battery':
       return [
-        { color: '#0f6064', label: 'Good (>70%)' },
-        { color: '#71b7ba', label: 'Medium (30-70%)' },
-        { color: ALERT_COLOR, label: 'Low (<30%)' },
-        { color: UNKNOWN_COLOR, label: 'Unknown' },
+        { color: '#0f6064', label: t('healthLegend.batteryGood', 'Good (>70%)') },
+        { color: '#71b7ba', label: t('healthLegend.batteryMedium', 'Medium (30-70%)') },
+        { color: ALERT_COLOR, label: t('healthLegend.batteryLow', 'Low (<30%)') },
+        { color: UNKNOWN_COLOR, label: t('common.unknown', 'Unknown') },
       ];
     case 'signal':
       return [
-        { color: '#0f6064', label: 'Good (\u226515)' },
-        { color: '#71b7ba', label: 'Medium (10-15)' },
-        { color: ALERT_COLOR, label: 'Poor (<10)' },
-        { color: UNKNOWN_COLOR, label: 'Unknown' },
+        { color: '#0f6064', label: t('healthLegend.signalGood', 'Good (\u226515)') },
+        { color: '#71b7ba', label: t('healthLegend.signalMedium', 'Medium (10-15)') },
+        { color: ALERT_COLOR, label: t('healthLegend.signalPoor', 'Poor (<10)') },
+        { color: UNKNOWN_COLOR, label: t('common.unknown', 'Unknown') },
       ];
   }
 }

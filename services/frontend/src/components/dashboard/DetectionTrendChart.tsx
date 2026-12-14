@@ -139,10 +139,10 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   projectLastDate,
   insightsHref,
 }) => {
-  // Photos without a site are not in this rate: trap-nights need a site.
+  // Photos without a site are not in this rate: trap-days need a site.
   const noSite = useNoSiteText(
     projectId,
-    ['is not in this rate per 100 trap-nights', 'are not in this rate per 100 trap-nights'],
+    ['is not in this rate per 100 trap-days', 'are not in this rate per 100 trap-days'],
     siteIds !== undefined,
   );
   // Effective span = user filter when set, else the project's full
@@ -176,7 +176,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   });
 
   // Daily active-camera counts. Always fetched so the user can toggle
-  // to per-100-trap-nights without a wait, and so the bucketed series
+  // to per-100-trap-days without a wait, and so the bucketed series
   // stays aligned with the detection series.
   const { data: trapEffort } = useQuery({
     queryKey: ['statistics', 'trap-effort', projectId, dateRange.startDate, dateRange.endDate, siteIds],
@@ -189,7 +189,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     enabled: projectId !== undefined,
   });
 
-  // Bucket detections AND trap-nights to the same key set, zero-filled
+  // Bucket detections AND trap-days to the same key set, zero-filled
   // across the effective span so days/weeks/months without detections
   // still appear on the chart.
   const data = useMemo(() => {
@@ -264,7 +264,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   };
 
   // Always show the relative-abundance index (detections per 100
-  // trap-nights). This is the standard wildlife camera-trap metric
+  // trap-days). This is the standard wildlife camera-trap metric
   // and the only view people care about, so a toggle would add UI
   // noise without adding insight.
   const displayValues = useMemo(() => {
@@ -282,7 +282,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     labels: data?.map((d) => formatLabel(d.key)) ?? [],
     datasets: [
       {
-        label: 'Detections per 100 trap-nights',
+        label: 'Detections per 100 trap-days',
         data: displayValues,
         borderColor: lineColor,
         backgroundColor: (context) => {
@@ -347,7 +347,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
             if (val === null || val === undefined) return '';
             const dsLabel = context.dataset.label ?? '';
             if (dsLabel.endsWith('avg')) return `${dsLabel}: ${val.toFixed(2)}`;
-            return `${val.toFixed(2)} per 100 trap-nights`;
+            return `${val.toFixed(2)} per 100 trap-days`;
           },
         },
       },
@@ -407,7 +407,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
         </div>
         {data && data.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            Average {overallRate.toFixed(1)} detections per 100 trap-nights across {periodCount} {granularityLabel}
+            Average {overallRate.toFixed(1)} detections per 100 trap-days across {periodCount} {granularityLabel}
           </p>
         )}
       </CardHeader>

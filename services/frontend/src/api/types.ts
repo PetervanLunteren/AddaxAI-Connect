@@ -671,7 +671,7 @@ export interface RateTrendPeriod {
   start: string;   // YYYY-MM-DD
   end: string;
   n_sites: number;
-  // Per 100 trap-nights. mean is null for a gap: no site ran long enough.
+  // Per 100 trap-days. mean is null for a gap: no site ran long enough.
   mean: number | null;
   sd: number | null;
   ci_low: number | null;

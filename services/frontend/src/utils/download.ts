@@ -28,5 +28,5 @@ function csvLine(fields: string[]): string {
  */
 export function downloadCsv(header: string[], rows: string[][], filename: string): void {
   const text = [header, ...rows].map(csvLine).join('\n') + '\n';
-  downloadBlob(new Blob(['﻿', text], { type: 'text/csv;charset=utf-8' }), filename);
+  downloadBlob(new Blob(['﻿', text], { type: 'text/csv;charset=utf-8' }), filename); // eslint-disable-line i18next/no-literal-string
 }

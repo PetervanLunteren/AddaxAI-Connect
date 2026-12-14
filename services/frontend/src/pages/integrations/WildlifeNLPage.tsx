@@ -61,7 +61,6 @@ export const WildlifeNLPage: React.FC = () => {
           </p>
         </>
       }
-      sentTerm="detection"
       statusHint={(status) => (status.username ? `Account ${status.username}. ` : '')}
       untestedText="Not checked yet. Check the connection to see that WildlifeNL accepts the login and that the account may send detections."
       emptyDescription={

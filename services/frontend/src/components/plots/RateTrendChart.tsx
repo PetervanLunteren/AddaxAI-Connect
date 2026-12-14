@@ -7,6 +7,7 @@
  * The upper edge fills down to the lower one, and a gap (no site ran long
  * enough) is a null, which breaks the line and the band alike.
  */
+import { t } from 'i18next';
 import React from 'react';
 import { Line } from 'react-chartjs-2';
 import {
@@ -22,15 +23,15 @@ import {
 import type { ChartData, ChartOptions } from 'chart.js';
 import type { RateTrendPeriod, RateTrendSeries, TrendPeriodSize } from '../../api/types';
 import { formatDate, formatDateShort, formatMonth } from '../../utils/datetime';
+import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
 import { SERIES_COLORS } from '../../utils/series-colors';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 
-const RATE_UNIT = 'per 100 trap-nights';
 // Two decimals, like the dashboard trend card and the map: a rare species
 // sits well below 1 and would read as 0.0 with one.
-const formatRate = (value: number) => value.toFixed(2);
+const formatRate = (value: number) => formatDecimals(value, 2);
 // 0.18 as a hex alpha, the wash every pale fill in the app uses.
 const BAND_ALPHA = '2e';
 // The line and the two band edges of a series, in the order they are drawn.
@@ -39,19 +40,23 @@ const LINE_AT = 2;
 
 /** The name of a line: its species, or what the summed line adds up. */
 export const seriesLabel = (series: RateTrendSeries): string =>
-  series.species === null ? 'Mean rate' : normalizeLabel(series.species);
+  series.species === null ? t('trend.meanRate', 'Mean rate') : normalizeLabel(series.species);
 
 /**
  * Why there is no chart to draw, or null when there is one. Effort is the
  * same for every series, so one series answers for all.
  */
 export function trendEmptyText(periods: RateTrendPeriod[], periodSize: TrendPeriodSize): string | null {
-  if (periods.length === 0) return 'No site with camera effort in this selection.';
+  if (periods.length === 0) return t('trend.noEffort', 'No site with camera effort in this selection.');
   if (periods.length === 1) {
-    return `This date range is a single ${periodSize}, too short to draw a trend.`;
+    return periodSize === 'week'
+      ? t('trend.oneWeek', 'This date range is a single week, too short to draw a trend.')
+      : t('trend.oneMonth', 'This date range is a single month, too short to draw a trend.');
   }
   if (periods.every((p) => p.mean === null)) {
-    return `No site was active for 80% of any ${periodSize} in this selection.`;
+    return periodSize === 'week'
+      ? t('trend.noFullWeek', 'No site was active for 80% of any week in this selection.')
+      : t('trend.noFullMonth', 'No site was active for 80% of any month in this selection.');
   }
   return null;
 }
@@ -146,17 +151,21 @@ export const RateTrendChart: React.FC<Props> = ({
           title: (items) => {
             if (items.length === 0) return '';
             const p = periods[items[0].dataIndex];
-            return `${formatDate(p.start)} to ${formatDate(p.end)}`;
+            return t('common.dateRange', '{{from}} to {{to}}', { from: formatDate(p.start), to: formatDate(p.end) });
           },
           label: (item) => {
             const p = periodOf(item.datasetIndex, item.dataIndex);
-            return `${item.dataset.label} ${formatRate(p.mean ?? 0)} ${RATE_UNIT}`;
+            return t('trend.rate', '{{name}} {{rate}} per 100 trap-days', {
+              name: item.dataset.label,
+              rate: formatRate(p.mean ?? 0),
+            });
           },
           afterLabel: (item) => {
             const p = periodOf(item.datasetIndex, item.dataIndex);
-            const sites = `${p.n_sites} ${p.n_sites === 1 ? 'site' : 'sites'}`;
+            const sites = t('trend.sites', { count: p.n_sites, defaultValue_one: '{{count}} site', defaultValue_other: '{{count}} sites' });
             if (p.ci_low === null || p.ci_high === null) return sites;
-            return `95% interval ${formatRate(p.ci_low)} to ${formatRate(p.ci_high)}, ${sites}`;
+            const interval = t('trend.interval', '95% interval {{low}} to {{high}}', { low: formatRate(p.ci_low), high: formatRate(p.ci_high) });
+            return `${interval}, ${sites}`;
           },
         },
       },
@@ -164,7 +173,7 @@ export const RateTrendChart: React.FC<Props> = ({
     scales: {
       y: {
         beginAtZero: true,
-        title: { display: true, text: `Detections ${RATE_UNIT}` },
+        title: { display: true, text: t('trend.axis', 'Detections per 100 trap-days') },
       },
       x: { grid: { display: false } },
     },

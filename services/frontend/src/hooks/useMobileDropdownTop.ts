@@ -20,7 +20,7 @@ export function useMobileDropdownTop(
     }
     const update = () => {
       if (!triggerRef.current) return;
-      const mq = window.matchMedia('(max-width: 639px)');
+      const mq = window.matchMedia('(max-width: 639px)'); // eslint-disable-line i18next/no-literal-string
       if (mq.matches) {
         const rect = triggerRef.current.getBoundingClientRect();
         setTop(rect.bottom + gapPx);

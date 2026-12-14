@@ -11,6 +11,20 @@ import i18next from 'eslint-plugin-i18next';
 // nothing. The comments stay as notes for the reader.
 const reactHooksNames = { rules: { 'exhaustive-deps': { create: () => ({}) } } };
 
+// The plugin skips two places on purpose: a constant in capitals, such as
+// STATUS_LABELS, and the event handlers of a plain HTML element. This finds the
+// text in those: a word with a capital, or two words, not inside t() and not
+// in a comparison (e.key === 'Enter').
+const TEXT = '/^[A-Z][a-z]+$|[A-Za-z,.]+ [A-Za-z]+/';
+const IN_T = ':not(CallExpression[callee.name="t"], Property[key.name=/^defaultValue/], BinaryExpression[operator="==="])';
+const textThePluginSkips = [
+  'VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]*$/]',
+  'JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name=/^(on[A-Z]|label$)/]',
+].flatMap((place) => [`Literal[value=${TEXT}]`, `TemplateElement[value.raw=${TEXT}]`].flatMap((text) => [
+  { selector: `${place} > ${text}`, message: 'Text for people goes through t()' },
+  { selector: `${place} ${IN_T} > ${text}`, message: 'Text for people goes through t()' },
+]));
+
 export default [
   // The react-hooks comments never match a report, see above
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
@@ -25,7 +39,11 @@ export default [
       'src/components/BulkEditDialogs.tsx',
       'src/components/DeleteImpactList.tsx',
       'src/components/TagInput.tsx',
-      'src/components/map/MapSelectDialog.tsx',
+      'src/components/map/**/*.{ts,tsx}',
+      'src/components/plots/**/*.{ts,tsx}',
+      'src/components/performance/**/*.{ts,tsx}',
+      'src/{api,contexts,hooks,lib,utils,workers}/**/*.{ts,tsx}',
+      'src/App.tsx',
     ],
     languageOptions: {
       parser: tsParser,
@@ -50,13 +68,18 @@ export default [
             '[^A-Za-z]*',
             // A colour from the theme, such as '1px solid hsl(var(--border))'
             '.*hsl\\(var\\(--.*',
+            // A colour code, and one word in capitals such as 'POST' or 'UTC'
+            '#[0-9a-fA-F]+',
+            '[A-Z]+',
             // Names that are never translated, see glossary.csv
             'AddaxAI Connect|EarthRanger|Sensing Clues|WildlifeNL',
           ],
         },
-        // cn and cva take class names, the console is for developers
-        callees: { exclude: ['t', 'cn', 'cva', 'navigate', 'console\\..*'] },
+        // cn and cva take class names, the console, the log and a thrown
+        // Error are for developers
+        callees: { exclude: ['t', 'cn', 'cva', 'navigate', 'console\\..*', 'logger\\..*', 'Error'] },
       }],
+      'no-restricted-syntax': ['error', ...textThePluginSkips],
     },
   },
 ];

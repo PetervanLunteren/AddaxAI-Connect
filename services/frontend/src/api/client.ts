@@ -1,6 +1,7 @@
 /**
  * Axios HTTP client with authentication interceptors
  */
+import { t } from 'i18next';
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosError } from 'axios';
 import { logger } from '../utils/logger';
 
@@ -19,7 +20,7 @@ apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('access_token');
     if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`; // eslint-disable-line i18next/no-literal-string
     }
     return config;
   },
@@ -126,7 +127,7 @@ export function apiErrorMessage(error: unknown): string {
     return detail.map((d) => (d && typeof d === 'object' && 'msg' in d ? String(d.msg) : String(d))).join(', ');
   }
   if (detail && typeof detail === 'object' && 'reason' in detail) return String(detail.reason);
-  return err.message || 'Unknown error';
+  return err.message || t('common.unknownError', 'Unknown error');
 }
 
 export default apiClient;

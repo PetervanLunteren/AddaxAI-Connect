@@ -53,7 +53,6 @@ export const SensingCluesPage: React.FC = () => {
           </p>
         </>
       }
-      sentTerm="observation"
       statusHint={(status) =>
         status.group_id != null
           ? `${status.group_name || `Group ${status.group_id}`} as ${status.username}. `

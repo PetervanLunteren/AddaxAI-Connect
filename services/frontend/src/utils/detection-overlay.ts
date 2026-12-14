@@ -73,7 +73,7 @@ function measureTextWidth(
   fontSize: number,
   bold: boolean,
 ): number {
-  ctx.font = `${bold ? 'bold ' : ''}${fontSize}px sans-serif`;
+  ctx.font = `${bold ? 'bold ' : ''}${fontSize}px sans-serif`; // eslint-disable-line i18next/no-literal-string
   return ctx.measureText(text).width;
 }
 
@@ -268,15 +268,15 @@ export function drawDetectionOverlay(
       // Two-line layout: category (small, dimmed) + species (large, bold)
       // Category line
       ctx.save();
-      ctx.font = `${fontSm}px sans-serif`;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.font = `${fontSm}px sans-serif`; // eslint-disable-line i18next/no-literal-string
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'; // eslint-disable-line i18next/no-literal-string
       ctx.textBaseline = 'top';
       ctx.fillText(pill.categoryText, textX, pill.y + padY);
       ctx.restore();
 
       // Species line
       ctx.save();
-      ctx.font = `bold ${fontLg}px sans-serif`;
+      ctx.font = `bold ${fontLg}px sans-serif`; // eslint-disable-line i18next/no-literal-string
       ctx.fillStyle = 'white';
       ctx.textBaseline = 'top';
       ctx.fillText(pill.speciesText, textX, pill.y + padY + fontSm + lineGap);
@@ -284,7 +284,7 @@ export function drawDetectionOverlay(
     } else {
       // Single-line (person/vehicle): large bold white
       ctx.save();
-      ctx.font = `bold ${fontLg}px sans-serif`;
+      ctx.font = `bold ${fontLg}px sans-serif`; // eslint-disable-line i18next/no-literal-string
       ctx.fillStyle = 'white';
       ctx.textBaseline = 'middle';
       ctx.fillText(pill.categoryText, textX, pill.y + pill.height / 2);

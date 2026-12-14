@@ -53,8 +53,6 @@ interface Props {
   logo: { src: string; alt: string };
   /** The paragraphs of the about box. */
   about: React.ReactNode;
-  /** What one sent item is called on the other platform: event, observation. */
-  sentTerm: string;
   /** Start of the status line, such as which key or account is connected. */
   statusHint: (status: IntegrationStatus) => string;
   /** Status line before the first send or test. */
@@ -83,7 +81,7 @@ const activeCount = (rules: { is_active: boolean }[] | undefined) =>
   (rules || []).filter((r) => r.is_active).length;
 
 export const IntegrationPage: React.FC<Props> = ({
-  channel, title, subtitle, docsUrl, logo, about, sentTerm, statusHint, untestedText,
+  channel, title, subtitle, docsUrl, logo, about, statusHint, untestedText,
   emptyDescription, notes, disconnect, connection, species,
 }) => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -153,7 +151,7 @@ export const IntegrationPage: React.FC<Props> = ({
   // Connection status shown on the row: a pill plus a one-line detail.
   const pill = connectionPill(status);
   const statusDetail = status
-    ? connectionDetail(status, statusHint(status), sentTerm, untestedText)
+    ? connectionDetail(status, statusHint(status), untestedText)
     : null;
 
   // The note under the Connection row covers the two idle states the pill

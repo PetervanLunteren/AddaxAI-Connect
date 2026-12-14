@@ -144,7 +144,7 @@ export function gradientStyle(t: number): React.CSSProperties {
   const g = lerp(TEAL_LOW.g, TEAL_HIGH.g, clamped);
   const b = lerp(TEAL_LOW.b, TEAL_HIGH.b, clamped);
   return {
-    backgroundColor: `rgb(${r}, ${g}, ${b})`,
+    backgroundColor: `rgb(${r}, ${g}, ${b})`, // eslint-disable-line i18next/no-literal-string
     // Flip text colour to white once the background gets dark enough that
     // the default near-black foreground washes out.
     color: clamped > 0.55 ? '#ffffff' : '#1f2937',
@@ -181,7 +181,7 @@ export function f1DivergingColor(value: number | null): React.CSSProperties {
   // Black text near the mid teal, white text near both ends.
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return {
-    backgroundColor: `rgb(${r}, ${g}, ${b})`,
+    backgroundColor: `rgb(${r}, ${g}, ${b})`, // eslint-disable-line i18next/no-literal-string
     color: lum > 0.55 ? '#1f2937' : '#ffffff',
   };
 }

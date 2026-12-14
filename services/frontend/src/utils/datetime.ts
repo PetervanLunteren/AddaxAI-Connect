@@ -11,6 +11,7 @@
  * and unparseable input all return the caller-provided fallback.
  */
 
+import { t } from 'i18next';
 import { formatLocale } from './locale';
 
 type DateInput = string | number | Date | null | undefined;
@@ -89,7 +90,7 @@ export function formatDateTime(value: DateInput, fallback = '—'): string {
  * en: "now", "5 minutes ago", "3 hours ago", "yesterday", "3 days ago", "3 Apr 2026"
  * nl: "nu", "5 minuten geleden", "3 uur geleden", "gisteren", "3 dagen geleden", "3 apr. 2026"
  */
-export function formatRelative(value: DateInput, fallback = 'Never'): string {
+export function formatRelative(value: DateInput, fallback = t('common.never', 'Never')): string {
   const date = parseDate(value);
   if (!date) return fallback;
   const diffMs = Date.now() - date.getTime();

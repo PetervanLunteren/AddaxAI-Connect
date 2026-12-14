@@ -6,6 +6,11 @@
       "title": "Taal"
     }
   },
+  "activity": {
+    "densityAxis": "Activiteitsdichtheid",
+    "hourAxis": "Uur van de dag (tijd van de server)",
+    "overlap": "Overlap"
+  },
   "bulk": {
     "addTags": "Tags toevoegen",
     "clearDate": "Datum wissen",
@@ -18,6 +23,11 @@
     "replaceNotes": "Notities vervangen",
     "setDate": "Datum instellen",
     "setHabitat": "Habitat instellen"
+  },
+  "bulkUpload": {
+    "filesFailed_one": "{{written}} bestand is niet geüpload. Controleer de verbinding en hervat de upload.",
+    "filesFailed_other": "{{written}} bestanden zijn niet geüpload. Controleer de verbinding en hervat de upload.",
+    "startFailed": "Kon de verwerking niet starten, {{reason}}"
   },
   "calendar": {
     "next": "Naar de volgende maand",
@@ -42,6 +52,23 @@
       "setSimExpiryTitle_other": "Vervaldatum van de simkaart instellen voor {{count}} camera's"
     }
   },
+  "cameraStatus": {
+    "active": "Actief",
+    "inactive": "Inactief",
+    "noSignal": "Geen live signaal",
+    "retired": "Uit gebruik"
+  },
+  "clockOffset": {
+    "days_one": "{{count}} dag",
+    "days_other": "{{count}} dagen",
+    "hours_one": "{{count}} uur",
+    "hours_other": "{{count}} uur",
+    "minutes_one": "{{count}} minuut",
+    "minutes_other": "{{count}} minuten",
+    "none": "Geen correctie",
+    "seconds_one": "{{count}} seconde",
+    "seconds_other": "{{count}} seconden"
+  },
   "columns": {
     "always": "altijd",
     "alwaysShown": "Altijd zichtbaar",
@@ -57,22 +84,40 @@
     "close": "Sluiten",
     "copy": "Kopiëren naar klembord",
     "create": "Aanmaken",
+    "dateRange": "{{from}} t/m {{to}}",
     "delete": "Verwijderen",
     "discard": "Negeren",
     "dismissNotification": "Melding sluiten",
+    "email": "E-mail",
     "latitude": "Breedtegraad",
     "loading": "Laden",
     "loadingDots": "Laden...",
     "longitude": "Lengtegraad",
     "name": "Naam",
+    "never": "Nooit",
     "noResults": "Geen resultaten",
+    "notAvailable": "Geen gegevens",
+    "notSet": "Niet ingesteld",
     "saveChanges": "Wijzigingen opslaan",
     "saving": "Opslaan...",
     "search": "Zoeken",
     "searchDots": "Zoeken...",
     "selectAll": "Alles selecteren",
+    "somethingWrong": "Er ging iets mis. Probeer het opnieuw.",
     "tryAgain": "Opnieuw proberen",
-    "typeToConfirm": "Typ <word/><copy/> om te bevestigen"
+    "typeToConfirm": "Typ <word/><copy/> om te bevestigen",
+    "unknown": "Onbekend",
+    "unknownError": "Onbekende fout"
+  },
+  "connection": {
+    "confirmed": "Laatst bevestigd {{when}}.",
+    "connected": "Verbonden",
+    "error": "Fout",
+    "failed": "Laatste poging mislukt.",
+    "failedOn": "Laatste poging mislukt op {{when}}.",
+    "never": "nooit",
+    "sent": "Laatst verzonden {{when}}, {{total}} in totaal.",
+    "untested": "Niet getest"
   },
   "dateRange": {
     "all": "Alle datums",
@@ -109,6 +154,14 @@
     "tasks_one": "{{count}} open onderhoudstaak",
     "tasks_other": "{{count}} open onderhoudstaken"
   },
+  "explainer": {
+    "caveats": "Kanttekeningen",
+    "how": "Hoe het wordt berekend",
+    "references": "Bronnen",
+    "settings": "Projectinstellingen",
+    "title": "Over deze weergave",
+    "what": "Wat je ziet"
+  },
   "filters": {
     "all": "Alle",
     "any": "Alle",
@@ -120,10 +173,88 @@
     "remove": "Filter {{name}} verwijderen",
     "untilHour": "Tot {{time}}"
   },
+  "groupSize": {
+    "allSpecies": "Alle geselecteerde soorten",
+    "compareHelp": "De balken tonen per soort het aandeel van de eigen waarnemingen, zodat je soorten met heel verschillende totalen kunt vergelijken.",
+    "events": "waarnemingen",
+    "eventsAxis": "Waarnemingen",
+    "eventShare_one": "{{count}} waarneming ({{pct}}%)",
+    "eventShare_other": "{{count}} waarnemingen ({{pct}}%)",
+    "individuals": "Individuen per waarneming",
+    "lowSample_one": "Slechts {{count}} waarneming, trek hier niet te snel conclusies uit",
+    "lowSample_other": "Slechts {{count}} waarnemingen, trek hier niet te snel conclusies uit",
+    "max": "max.",
+    "mean": "gemiddeld",
+    "min": "min.",
+    "shareAxis": "Aandeel van de waarnemingen van die soort (%)",
+    "size": "Groepsgrootte {{size}}",
+    "speciesShare": "{{name}}: {{pct}}% ({{events}} van {{total}} waarnemingen)"
+  },
+  "healthLegend": {
+    "batteryGood": "Goed (>70%)",
+    "batteryLow": "Laag (<30%)",
+    "batteryMedium": "Gemiddeld (30-70%)",
+    "noCamera": "Geen camera",
+    "signalGood": "Goed (≥15)",
+    "signalMedium": "Gemiddeld (10-15)",
+    "signalPoor": "Slecht (<10)"
+  },
+  "labelsFilter": {
+    "ai": "Alleen AI",
+    "default": "Gecontroleerd, anders AI",
+    "title": "Labels",
+    "verified": "Alleen gecontroleerd"
+  },
   "layout": {
     "missingProject": "Dit project bestaat niet, of je hebt er geen toegang toe.",
     "pageFailed": "Kon deze pagina niet laden.",
     "projectsFailed": "Kon je projecten niet laden."
+  },
+  "login": {
+    "tooManyRequests": "Te veel verzoeken op dit moment. Wacht een minuut en probeer het opnieuw."
+  },
+  "map": {
+    "clustersHelp": "Locaties dicht bij elkaar zijn gegroepeerd in clusters. De kleur en het getal van elk cluster tonen de waarde uit de legenda, over de locaties in dat cluster.",
+    "covered": "Periode",
+    "deploymentsPooled": "Samengenomen plaatsingen",
+    "detectionCount_one": "{{count}} detectie",
+    "detectionCount_other": "{{count}} detecties",
+    "detections": "Detecties",
+    "failed": "Kon de kaart niet laden, {{reason}}",
+    "fullscreen": "Volledig scherm aan of uit",
+    "hexbinsHelp_one": "De locaties zijn gegroepeerd in {{count}} zeshoek. De kleur toont de waarde uit de legenda, over de locaties in die zeshoek.",
+    "hexbinsHelp_other": "De locaties zijn gegroepeerd in {{count}} zeshoeken. De kleur van elke zeshoek toont de waarde uit de legenda, over de locaties in die zeshoek.",
+    "loading": "Kaartgegevens laden...",
+    "period": "{{from}} t/m {{to}}",
+    "periodOpen": "{{from}} tot nu",
+    "pointsHelp": "Elke stip is één locatie. De kleur toont de waarde uit de legenda.",
+    "sites": "Locaties",
+    "sitesShown_one": "{{count}} locatie zichtbaar",
+    "sitesShown_other": "{{count}} locaties zichtbaar",
+    "thisArea": "Dit gebied",
+    "trapDays": "Cameradagen"
+  },
+  "mapLayer": {
+    "light": "Licht",
+    "satellite": "Satelliet",
+    "street": "Straten"
+  },
+  "mapMetric": {
+    "abundance": "Abundantie",
+    "abundanceLegend": "Detecties per 100 cameradagen",
+    "abundanceValue": "{{value}} per 100 cameradagen",
+    "effort": "Inspanning",
+    "effortLegend": "Inspanning in cameradagen",
+    "effortValue_one": "{{count}} cameradag",
+    "effortValue_other": "{{count}} cameradagen",
+    "noDetections": "Geen detecties",
+    "noWildlife": "Geen dieren",
+    "richness": "Soortenrijkdom",
+    "richnessLegend": "Waargenomen soorten",
+    "richnessValue_one": "{{count}} soort",
+    "richnessValue_other": "{{count}} soorten",
+    "shannon": "Shannon-diversiteit",
+    "shannonLegend": "Shannon-diversiteit H'"
   },
   "mapSelect": {
     "cameras": {
@@ -180,6 +311,74 @@
     "trend": "Trend",
     "users": "Gebruikers"
   },
+  "password": {
+    "hint": "Minstens {{min}} tekens",
+    "tooShort": "Het wachtwoord moet minstens {{min}} tekens hebben"
+  },
+  "performance": {
+    "macroF1": "Macrogemiddelde F1",
+    "subjectsMatched": "Juist herkend",
+    "verifiedImages": "Gecontroleerde foto's",
+    "weightedF1": "Gewogen gemiddelde F1"
+  },
+  "ramp": {
+    "heat": "Warmte",
+    "rainbow": "Regenboog",
+    "teal": "Blauwgroen",
+    "thermal": "Thermisch",
+    "viridis": "Viridis"
+  },
+  "rejection": {
+    "exifExtractionFailed": "Geen metadata",
+    "invalidGps": "Ongeldige GPS",
+    "lateDuplicate": "Te laat dubbel ontvangen",
+    "missingDatetime": "Datum ontbreekt",
+    "missingDeviceId": "Camera-ID ontbreekt",
+    "missingGps": "GPS ontbreekt",
+    "noCameraExif": "Geen cameragegevens",
+    "parseFailed": "Onleesbaar dagrapport",
+    "rejected": "Geweigerd",
+    "unknownCamera": "Onbekende camera",
+    "unsupportedCamera": "Camera niet ondersteund",
+    "unsupportedFileType": "Bestandstype niet ondersteund",
+    "validationFailed": "Ongeldig bestand"
+  },
+  "rules": {
+    "earthranger": {
+      "cameraDescription": "Elke camera die aandacht nodig heeft, plaatst één event bij zijn locatie op de rangerkaart, één keer per incident. De regels worden één keer per dag nagekeken en gaan weer aan zodra de camera hersteld is. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "cameraRowDescription": "Plaats een event bij de locatie van de camera als de batterij leegraakt, de SD-kaart volraakt, de camera stil is of geweigerde bestanden stuurt. Eén keer per incident.",
+      "cameraRowLabel": "Events over cameraproblemen",
+      "cameraTitle": "Events over cameraproblemen voor EarthRanger",
+      "detectionDescription": "Elke match plaatst één event met de foto op de rangerkaart. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "detectionRowDescription": "Plaats een event als een gekozen label wordt gedetecteerd.",
+      "detectionRowLabel": "Events bij detecties",
+      "detectionTitle": "Events bij detecties voor EarthRanger",
+      "theftDescription": "Een persoon die ongewoon dicht bij een camera komt, of een camera die langer stil is dan zijn eigen ritme, plaatst één event bij de locatie op de rangerkaart. Een nieuwe of verplaatste camera leert eerst 14 dagen zijn normale patroon. Deze functie is in bèta en kan vals alarm geven. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "theftRowDescription": "Plaats een event als een persoon ongewoon dicht bij een camera komt, of als een camera langer stil is dan zijn eigen ritme. Bèta, kan vals alarm geven.",
+      "theftRowLabel": "Events van diefstalbewaking",
+      "theftTitle": "Events van diefstalbewaking voor EarthRanger"
+    },
+    "sensingclues": {
+      "cameraDescription": "Elke camera die aandacht nodig heeft, plaatst één waarneming bij zijn locatie in je Cluey-groep, één keer per incident. De regels worden één keer per dag nagekeken en gaan weer aan zodra de camera hersteld is. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "cameraRowDescription": "Plaats een waarneming bij de locatie van de camera als de batterij leegraakt, de SD-kaart volraakt, de camera stil is of geweigerde bestanden stuurt. Eén keer per incident.",
+      "cameraRowLabel": "Waarnemingen over cameraproblemen",
+      "cameraTitle": "Waarnemingen over cameraproblemen voor Sensing Clues",
+      "detectionDescription": "Elke match plaatst één waarneming met de foto in je Cluey-groep. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "detectionRowDescription": "Plaats een waarneming als een gekozen label wordt gedetecteerd.",
+      "detectionRowLabel": "Waarnemingen bij detecties",
+      "detectionTitle": "Waarnemingen bij detecties voor Sensing Clues",
+      "theftDescription": "Een persoon die ongewoon dicht bij een camera komt, of een camera die langer stil is dan zijn eigen ritme, plaatst één waarneming bij de locatie in je Cluey-groep. Een nieuwe of verplaatste camera leert eerst 14 dagen zijn normale patroon. Deze functie is in bèta en kan vals alarm geven. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "theftRowDescription": "Plaats een waarneming als een persoon ongewoon dicht bij een camera komt, of als een camera langer stil is dan zijn eigen ritme. Bèta, kan vals alarm geven.",
+      "theftRowLabel": "Waarnemingen van diefstalbewaking",
+      "theftTitle": "Waarnemingen van diefstalbewaking voor Sensing Clues"
+    },
+    "wildlifenl": {
+      "detectionDescription": "Elke match stuurt één detectie naar WildlifeNL met de soort, de tijd, de locatie van de camera en de zekerheid, zonder de foto. In een regel kies je welke soorten worden verstuurd, uit de soorten die WildlifeNL kent. Personen, voertuigen en andere dieren gaan dus nooit naar WildlifeNL. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
+      "detectionRowDescription": "Stuur een detectie als een gekozen soort wordt gedetecteerd. Je kunt alleen soorten kiezen die WildlifeNL kent.",
+      "detectionRowLabel": "Detecties",
+      "detectionTitle": "Detecties voor WildlifeNL"
+    }
+  },
   "select": {
     "clearAll": "Alles deselecteren",
     "create": "\"{{value}}\" toevoegen",
@@ -190,6 +389,16 @@
     "typePlaceholder": "Kies of typ..."
   },
   "service": {
+    "action": {
+      "angleAdjustment": "Hoek aanpassen",
+      "batteryChange": "Batterij vervangen",
+      "cleaning": "Schoonmaken",
+      "inspection": "Inspecteren / nakijken",
+      "other": "Overig",
+      "repair": "Repareren",
+      "sdCardSwap": "SD-kaart wisselen",
+      "vegetationClearing": "Begroeiing weghalen"
+    },
     "bulk": {
       "tasksSelected": "{{selected}} van {{total}} taken geselecteerd",
       "visitsSelected": "{{selected}} van {{total}} bezoeken geselecteerd"
@@ -198,6 +407,20 @@
       "camerasSelected_one": "{{count}} camera geselecteerd",
       "camerasSelected_other": "{{count}} camera's geselecteerd"
     }
+  },
+  "signal": {
+    "excellent": "Uitstekend",
+    "fair": "Matig",
+    "good": "Goed",
+    "none": "Geen signaal",
+    "poor": "Slecht"
+  },
+  "sim": {
+    "expired_one": "{{count}} dag geleden verlopen",
+    "expired_other": "{{count}} dagen geleden verlopen",
+    "expires_one": "Verloopt over {{count}} dag",
+    "expires_other": "Verloopt over {{count}} dagen",
+    "expiresToday": "Verloopt vandaag"
   },
   "sites": {
     "add": {
@@ -380,11 +603,31 @@
       "table": "Tabel"
     }
   },
+  "sun": {
+    "dawn": "ochtendschemering",
+    "day": "dag",
+    "dusk": "avondschemering",
+    "midnight": "middernacht",
+    "night": "nacht",
+    "noon": "middag",
+    "sunrise": "zonsopkomst",
+    "sunset": "zonsondergang"
+  },
   "tagInput": {
     "deleteTag": "\"{{tag}}\" overal verwijderen",
     "placeholder": "Tag toevoegen...",
     "renameEverywhere": "Overal hernoemen",
     "renameTag": "\"{{tag}}\" overal hernoemen"
+  },
+  "timeline": {
+    "daysWithSignal_one": "{{count}} dag met signaal",
+    "daysWithSignal_other": "{{count}} dagen met signaal",
+    "images_one": "{{written}} foto",
+    "images_other": "{{written}} foto's",
+    "newDeployment": "Nieuwe plaatsing begonnen op {{date}}",
+    "ofTotal": "{{active}} van {{total}}",
+    "sitesActive": "Actieve locaties",
+    "title": "Tijdlijn"
   },
   "timezone": {
     "fixed": "{{offset}} (vast, geen zomertijd)",
@@ -398,10 +641,66 @@
     "dismissHint": "Stil voor jou tot er iets nieuws bij komt",
     "empty": "Niets heeft aandacht nodig",
     "forYou": "Voor jou",
+    "line": {
+      "apiKeys_one": "{{count}} API-sleutel verloopt binnenkort of is verlopen",
+      "apiKeys_other": "{{count}} API-sleutels verlopen binnenkort of zijn verlopen",
+      "chooseSpecies": "Kies de soorten voor dit project",
+      "inactive_one": "{{count}} inactieve camera",
+      "inactive_other": "{{count}} inactieve camera's",
+      "integrationFailing": "{{name}} werkt niet",
+      "lowBattery_one": "{{count}} camera met een bijna lege batterij",
+      "lowBattery_other": "{{count}} camera's met een bijna lege batterij",
+      "myTasks_one": "{{count}} onderhoudstaak voor jou",
+      "myTasks_other": "{{count}} onderhoudstaken voor jou",
+      "overdueTasks_one": "{{count}} onderhoudstaak te laat",
+      "overdueTasks_other": "{{count}} onderhoudstaken te laat",
+      "rejecting_one": "{{count}} camera met geweigerde bestanden",
+      "rejecting_other": "{{count}} camera's met geweigerde bestanden",
+      "sdFull_one": "{{count}} SD-kaart bijna vol",
+      "sdFull_other": "{{count}} SD-kaarten bijna vol",
+      "servicesDown_one": "{{count}} dienst werkt niet",
+      "servicesDown_other": "{{count}} diensten werken niet",
+      "simExpiring_one": "{{count}} simkaart verloopt binnenkort",
+      "simExpiring_other": "{{count}} simkaarten verlopen binnenkort",
+      "suspiciousMoves_one": "{{count}} verdachte verplaatsing",
+      "suspiciousMoves_other": "{{count}} verdachte verplaatsingen",
+      "telegram": "Telegram is niet ingesteld",
+      "unknownFiles_one": "{{count}} bestand van onbekende camera's deze week",
+      "unknownFiles_other": "{{count}} bestanden van onbekende camera's deze week",
+      "unknownIntegrationFailing": "Een koppeling werkt niet",
+      "unplacedPhotos_one": "{{count}} camera met foto's zonder locatie",
+      "unplacedPhotos_other": "{{count}} camera's met foto's zonder locatie",
+      "update": "Versie {{version}} is beschikbaar"
+    },
     "new": "{{new}} nieuw",
     "overdue": "{{overdue}} te laat",
     "server": "Server",
     "title": "Aandacht nodig",
     "titleNew": "Aandacht nodig, {{new}} nieuw"
+  },
+  "trend": {
+    "axis": "Detecties per 100 cameradagen",
+    "interval": "95%-interval {{low}} tot {{high}}",
+    "meanRate": "Gemiddelde detectiegraad",
+    "noEffort": "Geen locatie met camera-inspanning in deze selectie.",
+    "noFullMonth": "In deze selectie was geen enkele locatie 80% van een maand actief.",
+    "noFullWeek": "In deze selectie was geen enkele locatie 80% van een week actief.",
+    "oneMonth": "Deze periode is één maand, te kort om een trend te tekenen.",
+    "oneWeek": "Deze periode is één week, te kort om een trend te tekenen.",
+    "rate": "{{name}} {{rate}} per 100 cameradagen",
+    "sites_one": "{{count}} locatie",
+    "sites_other": "{{count}} locaties"
+  },
+  "twoFactor": {
+    "alreadyOn": "Tweestapsverificatie staat al aan voor dit account.",
+    "badCode": "Die code klopt niet. Probeer het opnieuw.",
+    "cannotSwitchOff": "Een van je projecten vereist tweestapsverificatie, dus je kunt die niet uitzetten.",
+    "noSetup": "Begin opnieuw met instellen.",
+    "notForDemo": "Het demo-account kan geen tweestapsverificatie gebruiken.",
+    "notOn": "Tweestapsverificatie staat niet aan voor dit account.",
+    "setUpToContinue": "Een van je projecten vereist tweestapsverificatie. Stel die in om door te gaan.",
+    "tooLong": "Dat duurde te lang. Log opnieuw in.",
+    "tooManyCodes": "Te veel verkeerde codes. Wacht 15 minuten en probeer het opnieuw.",
+    "unavailable": "Tweestapsverificatie is nu niet beschikbaar. Probeer het over een minuut opnieuw."
   }
 }

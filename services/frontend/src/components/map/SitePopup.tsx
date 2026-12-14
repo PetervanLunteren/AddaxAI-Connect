@@ -4,8 +4,11 @@
  * always stay visible so effort-sensitive metrics like richness can be judged
  * honestly.
  */
+import { t } from 'i18next';
+import { parseISO } from 'date-fns';
 import type { SiteFeatureProperties } from '../../api/types';
 import type { MapMetric } from '../../utils/map-metrics';
+import { formatDate } from '../../utils/datetime';
 
 interface SitePopupProps {
   properties: SiteFeatureProperties;
@@ -21,6 +24,7 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
     trap_days,
     detection_count,
   } = properties;
+  const from = formatDate(first_date && parseISO(first_date));
 
   return (
     <div className="p-1 min-w-[200px]">
@@ -34,21 +38,23 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">Detections</span>
+          <span className="text-gray-600">{t('map.detections', 'Detections')}</span>
           <span className="font-medium">{detection_count}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">Trap-days</span>
+          <span className="text-gray-600">{t('map.trapDays', 'Trap-days')}</span>
           <span className="font-medium">{trap_days}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">Deployments pooled</span>
+          <span className="text-gray-600">{t('map.deploymentsPooled', 'Deployments pooled')}</span>
           <span className="font-medium">{deployment_count}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">Covered</span>
+          <span className="text-gray-600">{t('map.covered', 'Covered')}</span>
           <span className="font-medium">
-            {first_date} to {last_date || 'now'}
+            {last_date
+              ? t('map.period', '{{from}} to {{to}}', { from, to: formatDate(parseISO(last_date)) })
+              : t('map.periodOpen', '{{from}} to now', { from })}
           </span>
         </div>
       </div>

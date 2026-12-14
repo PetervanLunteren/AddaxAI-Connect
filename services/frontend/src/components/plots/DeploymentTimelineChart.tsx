@@ -16,6 +16,7 @@
  *
  * Drag-to-zoom on the chart writes back to the parent's date filter.
  */
+import { t } from 'i18next';
 import { useMemo, useState } from 'react';
 import type {
   CdpTransition,
@@ -205,6 +206,7 @@ export function DeploymentTimelineChart({
     if (pts.length === 0) return '';
     const parts: string[] = [];
     const firstX = xToPx(parseDate(pts[0].date));
+    /* eslint-disable i18next/no-literal-string -- SVG path commands */
     parts.push(`M ${firstX} ${concurrentBottom}`);
     let prevDateMs = parseDate(pts[0].date);
     let prevY = concurrentYToPx(pts[0].count);
@@ -233,6 +235,7 @@ export function DeploymentTimelineChart({
     parts.push(`L ${tailX} ${prevY}`);
     parts.push(`L ${tailX} ${concurrentBottom}`);
     parts.push('Z');
+    /* eslint-enable i18next/no-literal-string */
     return parts.join(' ');
   }, [data, xMinMs, xMaxMs, plotWidth]);
 
@@ -272,8 +275,8 @@ export function DeploymentTimelineChart({
     setHover({
       x,
       y: concurrentTop,
-      title: 'Sites active',
-      subtitle: `${formatShortDate(cursorDayMs)} · ${count} of ${data.sites.length}`,
+      title: t('timeline.sitesActive', 'Sites active'),
+      subtitle: `${formatShortDate(cursorDayMs)} · ${t('timeline.ofTotal', '{{active}} of {{total}}', { active: count, total: data.sites.length })}`,
     });
   };
 
@@ -290,7 +293,7 @@ export function DeploymentTimelineChart({
         width={width}
         height={totalHeight}
         role="img"
-        aria-label="Timeline"
+        aria-label={t('timeline.title', 'Timeline')}
         {...handlers}
         style={{ cursor: drag ? 'ew-resize' : 'crosshair' }}
       >
@@ -366,7 +369,11 @@ export function DeploymentTimelineChart({
                           title: site.site_name,
                           subtitle:
                             `${formatShortDate(ivStartMs)} – ${formatShortDate(ivEndMs)}` +
-                            ` · ${iv.trap_nights} day${iv.trap_nights === 1 ? '' : 's'} with signal`,
+                            ` · ${t('timeline.daysWithSignal', {
+                              count: iv.trap_nights,
+                              defaultValue_one: '{{count}} day with signal',
+                              defaultValue_other: '{{count}} days with signal',
+                            })}`,
                         })
                       }
                       onMouseLeave={() => setHover(null)}
@@ -425,12 +432,12 @@ export function DeploymentTimelineChart({
                 })}
 
               {/* CDP transition ticks. Vertical mark on the boundary day. */}
-              {transitions.map((t) => {
-                const tx = xToPx(parseDate(t.transition_date));
+              {transitions.map((transition) => {
+                const tx = xToPx(parseDate(transition.transition_date));
                 if (tx < plotLeft || tx > plotLeft + plotWidth) return null;
                 return (
                   <line
-                    key={t.transition_date}
+                    key={transition.transition_date}
                     x1={tx}
                     x2={tx}
                     y1={rowTop + 1}
@@ -443,7 +450,9 @@ export function DeploymentTimelineChart({
                         x: tx,
                         y: rowTop,
                         title: site.site_name,
-                        subtitle: `New deployment started on ${formatShortDate(parseDate(t.transition_date))}`,
+                        subtitle: t('timeline.newDeployment', 'New deployment started on {{date}}', {
+                          date: formatShortDate(parseDate(transition.transition_date)),
+                        }),
                       })
                     }
                     onMouseLeave={() => setHover(null)}
@@ -490,7 +499,7 @@ export function DeploymentTimelineChart({
           fill={AXIS_TEXT}
           transform={`rotate(-90 ${plotLeft - CONCURRENT_Y_LABEL_WIDTH - 6} ${(concurrentTop + concurrentBottom) / 2})`}
         >
-          Sites active
+          {t('timeline.sitesActive', 'Sites active')}
         </text>
 
         {/* Concurrent-strip hover capture. Transparent so it does not
@@ -524,11 +533,16 @@ function labelForStatus(status: string): string {
 }
 
 function heatmapCellTooltip(cellMs: number, count: number, weekly: boolean): string {
-  if (weekly) {
-    const end = cellMs + 6 * MS_PER_DAY;
-    return `${formatShortDate(cellMs)} – ${formatShortDate(end)} · ${formatNumber(count)} images`;
-  }
-  return `${formatShortDate(cellMs)} · ${formatNumber(count)} image${count === 1 ? '' : 's'}`;
+  const images = t('timeline.images', {
+    count,
+    written: formatNumber(count),
+    defaultValue_one: '{{written}} image',
+    defaultValue_other: '{{written}} images',
+  });
+  const day = formatShortDate(cellMs);
+  return weekly
+    ? `${day} – ${formatShortDate(cellMs + 6 * MS_PER_DAY)} · ${images}`
+    : `${day} · ${images}`;
 }
 
 function buildHeatmapIndex(

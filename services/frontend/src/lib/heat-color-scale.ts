@@ -11,6 +11,7 @@
  * teal gradient of FRONTEND_CONVENTIONS.md.
  */
 
+import { t } from 'i18next';
 import chroma from 'chroma-js';
 
 /** Every ramp the app knows. */
@@ -18,14 +19,14 @@ export const RATE_RAMPS = [
   // ColorBrewer yellow-orange-red, stopped at its bright red: its last
   // quarter runs into a dark burgundy that sinks into dark imagery as
   // much as teal does, and there the highest rates must stand out.
-  { id: 'heat', label: 'Heat', scale: chroma.scale('YlOrRd').padding([0, 0.25]) },
-  { id: 'teal', label: 'Teal', scale: chroma.scale(['#f9f871', '#0f6064']).mode('lab') },
+  { id: 'heat', label: t('ramp.heat', 'Heat'), scale: chroma.scale('YlOrRd').padding([0, 0.25]) },
+  { id: 'teal', label: t('ramp.teal', 'Teal'), scale: chroma.scale(['#f9f871', '#0f6064']).mode('lab') },
   // Colour-blind safe, and the usual choice in scientific figures. Its
   // five stops written out: the chroma types in this repo do not know the
   // named palette (AddaxAI uses chroma.scale('viridis'), the same colours).
   {
     id: 'viridis',
-    label: 'Viridis',
+    label: t('ramp.viridis', 'Viridis'),
     scale: chroma.scale(['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725']),
   },
   // The two classic heat map looks, offered because people know them.
@@ -33,12 +34,12 @@ export const RATE_RAMPS = [
   // it is a choice, never a default. Thermal ("hot") starts at black.
   {
     id: 'rainbow',
-    label: 'Rainbow',
+    label: t('ramp.rainbow', 'Rainbow'),
     scale: chroma.scale(['#0000ff', '#00ffff', '#00ff00', '#ffff00', '#ff0000']),
   },
   {
     id: 'thermal',
-    label: 'Thermal',
+    label: t('ramp.thermal', 'Thermal'),
     scale: chroma.scale(['#000000', '#ff0000', '#ffff00', '#ffffff']),
   },
 ] as const;
@@ -72,7 +73,7 @@ export function getRateColor(rate: number, cap?: number, ramp: RateRamp = DEFAUL
 export function rampGradient(ramp: RateRamp, direction: string): string {
   // Eleven stops: enough to follow a ramp with several colours.
   const stops = Array.from({ length: 11 }, (_, i) => scaleOf(ramp)(i / 10).hex());
-  return `linear-gradient(${direction}, ${stops.join(', ')})`;
+  return `linear-gradient(${direction}, ${stops.join(', ')})`; // eslint-disable-line i18next/no-literal-string
 }
 
 export interface RateScaleDomain {

@@ -14,6 +14,7 @@
  * popover on every page, on purpose: few people use it, and one place to
  * find it beats one more control in the bar.
  */
+import { t } from 'i18next';
 import type { FilterFieldDef } from '../components/ui/FilterBar';
 import type { LabelSource } from '../api/types';
 import type { FilterSchema } from './filter-url';
@@ -24,17 +25,17 @@ export const LABELS_SCHEMA: FilterSchema = { [LABELS_KEY]: 'string' };
 
 /** The default, shown as the empty option so it stays out of the URL and off
  *  the chip row, and so Clear all returns to it. */
-const DEFAULT_LABEL = 'Verified, else AI';
+const DEFAULT_LABEL = t('labelsFilter.default', 'Verified, else AI');
 
 const OPTIONS: Array<{ value: Exclude<LabelSource, 'merged'>; label: string }> = [
-  { value: 'verified', label: 'Verified only' },
-  { value: 'ai', label: 'AI only' },
+  { value: 'verified', label: t('labelsFilter.verified', 'Verified only') },
+  { value: 'ai', label: t('labelsFilter.ai', 'AI only') },
 ];
 
 export const LABELS_FIELD: FilterFieldDef = {
   kind: 'select',
   key: LABELS_KEY,
-  label: 'Labels',
+  label: t('labelsFilter.title', 'Labels'),
   placeholder: DEFAULT_LABEL,
   options: OPTIONS,
   primary: false,

@@ -3,6 +3,7 @@
  * metric and the sites inside it. Trap-days stay visible on every metric so
  * effort-sensitive numbers like richness can be judged honestly.
  */
+import { t } from 'i18next';
 import type { HexCell } from '../../utils/hex-grid';
 import type { MapMetric } from '../../utils/map-metrics';
 
@@ -20,22 +21,22 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
     <div className="p-2 min-w-[280px] max-w-[400px]">
       {/* Pooled metrics for the cell */}
       <div className="mb-3 pb-2 border-b border-gray-200">
-        <div className="font-semibold text-gray-900 mb-1">This area</div>
+        <div className="font-semibold text-gray-900 mb-1">{t('map.thisArea', 'This area')}</div>
         <div className="space-y-1 text-sm">
           <div className="flex justify-between">
             <span className="text-gray-600">{metric.label}</span>
             <span className="font-medium">{metric.formatValue(value)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Sites</span>
+            <span className="text-gray-600">{t('map.sites', 'Sites')}</span>
             <span className="font-medium">{site_count}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Trap-days</span>
+            <span className="text-gray-600">{t('map.trapDays', 'Trap-days')}</span>
             <span className="font-medium">{trap_days}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Detections</span>
+            <span className="text-gray-600">{t('map.detections', 'Detections')}</span>
             <span className="font-medium">{detection_count}</span>
           </div>
         </div>
@@ -44,7 +45,7 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
       {/* The sites pooled into this cell */}
       <div>
         <div className="font-semibold text-gray-900 mb-2">
-          {sites.length === 1 ? 'Site' : 'Sites'} ({sites.length})
+          {t('map.sites', 'Sites')} ({sites.length})
         </div>
         <div className="max-h-[200px] overflow-y-auto space-y-2">
           {sites.map((site) => {
@@ -59,10 +60,13 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
               >
                 <div className="font-medium text-gray-900">{site_name}</div>
                 <div className="flex justify-between text-gray-700">
-                  <span>{trap_days} trap-days</span>
+                  <span>{t('mapMetric.effortValue', { count: trap_days, defaultValue_one: '{{count}} trap-day', defaultValue_other: '{{count}} trap-days' })}</span>
                   <span>
-                    {detection_count} detections
-                    {detection_count === 0 && <span className="text-gray-500 ml-1">(none)</span>}
+                    {t('map.detectionCount', {
+                      count: detection_count,
+                      defaultValue_one: '{{count}} detection',
+                      defaultValue_other: '{{count}} detections',
+                    })}
                   </span>
                 </div>
                 {!isEmpty && (

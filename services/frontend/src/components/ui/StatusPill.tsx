@@ -14,7 +14,7 @@ const TONES: Record<PillTone, string> = {
   error: 'bg-red-100 text-red-700',
   warning: 'bg-amber-100 text-amber-800',
   neutral: 'bg-primary/10 text-primary',
-  muted: 'bg-muted text-muted-foreground',
+  muted: 'bg-muted text-muted-foreground', // eslint-disable-line no-restricted-syntax
 };
 
 interface StatusPillProps {

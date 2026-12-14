@@ -19,6 +19,7 @@
  * exist. The mean is printed in the stat row above each chart instead, where it
  * does not compete with the bars.
  */
+import { t } from 'i18next';
 import React from 'react';
 import { Bar } from 'react-chartjs-2';
 import {
@@ -30,6 +31,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import type { GroupSizeSpecies } from '../../api/types';
+import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
 import { SERIES_COLORS } from '../../utils/series-colors';
 
@@ -47,21 +49,25 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Legend, Tooltip);
 
 const StatRow: React.FC<{ species: GroupSizeSpecies }> = ({ species }) => (
   <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground tabular-nums">
-    <span>mean <strong className="text-foreground">{species.mean.toFixed(2)}</strong></span>
-    <span>min <strong className="text-foreground">{species.min}</strong></span>
-    <span>max <strong className="text-foreground">{species.max}</strong></span>
-    <span>events <strong className="text-foreground">{species.events}</strong></span>
+    <span>{t('groupSize.mean', 'mean')} <strong className="text-foreground">{formatDecimals(species.mean, 2)}</strong></span>
+    <span>{t('groupSize.min', 'min')} <strong className="text-foreground">{species.min}</strong></span>
+    <span>{t('groupSize.max', 'max')} <strong className="text-foreground">{species.max}</strong></span>
+    <span>{t('groupSize.events', 'events')} <strong className="text-foreground">{species.events}</strong></span>
   </div>
 );
 
 const LowSampleNote: React.FC<{ events: number }> = ({ events }) => (
   <p className="mt-3 border-t pt-3 text-xs text-amber-700 dark:text-amber-400">
-    Only {events} events, interpret with caution
+    {t('groupSize.lowSample', {
+      count: events,
+      defaultValue_one: 'Only {{count}} event, interpret with caution',
+      defaultValue_other: 'Only {{count}} events, interpret with caution',
+    })}
   </p>
 );
 
 const axisTitles = (yText: string) => ({
-  x: { title: { display: true, text: 'Individuals per event' }, grid: { display: false } },
+  x: { title: { display: true, text: t('groupSize.individuals', 'Individuals per event') }, grid: { display: false } },
   y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: yText } },
 });
 
@@ -93,16 +99,16 @@ export const GroupSizeChart: React.FC<SingleProps> = ({ species }) => {
       legend: { display: false },
       tooltip: {
         callbacks: {
-          title: (items: any[]) => `Group size ${items[0].label}`,
+          title: (items: any[]) => t('groupSize.size', 'Group size {{size}}', { size: items[0].label }),
           label: (ctx: any) => {
             const events = ctx.parsed.y as number;
             const pct = species.events > 0 ? ((events / species.events) * 100).toFixed(0) : '0';
-            return ` ${events} event${events === 1 ? '' : 's'} (${pct}%)`;
+            return ` ${t('groupSize.eventShare', { count: events, pct, defaultValue_one: '{{count}} event ({{pct}}%)', defaultValue_other: '{{count}} events ({{pct}}%)' })}`;
           },
         },
       },
     },
-    scales: axisTitles('Events'),
+    scales: axisTitles(t('groupSize.eventsAxis', 'Events')),
   };
 
   return (
@@ -149,21 +155,23 @@ export const GroupSizeComparisonChart: React.FC<CombinedProps> = ({ species }) =
       legend: { position: 'bottom' as const, labels: { usePointStyle: true, pointStyle: 'circle' } },
       tooltip: {
         callbacks: {
-          title: (items: any[]) => `Group size ${items[0].label}`,
+          title: (items: any[]) => t('groupSize.size', 'Group size {{size}}', { size: items[0].label }),
           label: (ctx: any) => {
             const s = species[ctx.datasetIndex];
             const size = Number(ctx.label);
             const events = s.histogram.find((b) => b.group_size === size)?.events ?? 0;
-            return ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(0)}% (${events} of ${s.events} events)`;
+            return ` ${t('groupSize.speciesShare', '{{name}}: {{pct}}% ({{events}} of {{total}} events)', {
+              name: ctx.dataset.label, pct: ctx.parsed.y.toFixed(0), events, total: s.events,
+            })}`;
           },
         },
       },
     },
     scales: {
-      x: { title: { display: true, text: 'Individuals per event' }, grid: { display: false } },
+      x: { title: { display: true, text: t('groupSize.individuals', 'Individuals per event') }, grid: { display: false } },
       y: {
         beginAtZero: true,
-        title: { display: true, text: 'Share of that species events (%)' },
+        title: { display: true, text: t('groupSize.shareAxis', 'Share of that species events (%)') },
         ticks: { callback: (v: any) => `${v}%` },
       },
     },
@@ -174,12 +182,13 @@ export const GroupSizeComparisonChart: React.FC<CombinedProps> = ({ species }) =
   return (
     <div className="rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <h3 className="font-semibold">All selected species</h3>
+        <h3 className="font-semibold">{t('groupSize.allSpecies', 'All selected species')}</h3>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
           {species.map((s) => (
             <span key={s.species}>
               {normalizeLabel(s.species)}{' '}
-              <strong className="text-foreground">{s.mean.toFixed(2)}</strong>{' '}
+              <strong className="text-foreground">{formatDecimals(s.mean, 2)}</strong>{' '}
+              {/* eslint-disable-next-line i18next/no-literal-string -- the sign of statistics */}
               <span className="text-xs">n={s.events}</span>
             </span>
           ))}
@@ -189,8 +198,7 @@ export const GroupSizeComparisonChart: React.FC<CombinedProps> = ({ species }) =
         <Bar data={{ labels, datasets }} options={options} />
       </div>
       <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
-        Bars show each species as a share of its own events, so species with very
-        different totals can be compared.
+        {t('groupSize.compareHelp', 'Bars show each species as a share of its own events, so species with very different totals can be compared.')}
       </p>
       {thin.length > 0 && (
         <LowSampleNote events={Math.min(...thin.map((s) => s.events))} />

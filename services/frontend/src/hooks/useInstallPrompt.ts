@@ -47,7 +47,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 const isStandalone = (): boolean =>
-  window.matchMedia('(display-mode: standalone)').matches ||
+  window.matchMedia('(display-mode: standalone)').matches || // eslint-disable-line i18next/no-literal-string
   (navigator as { standalone?: boolean }).standalone === true;
 
 // iPadOS Safari reports itself as a Mac, touch support is the tell.

@@ -1,6 +1,7 @@
 /**
  * Authentication API functions
  */
+import { t } from 'i18next';
 import apiClient from './client';
 import { ProjectWithRole } from './types';
 
@@ -273,21 +274,20 @@ export const TWO_FACTOR_PENDING_EXPIRED = 'TWO_FACTOR_PENDING_EXPIRED';
  * Why two-factor login is not a free choice for this account. One wording,
  * used by the setup at login, by the account dialog and for the API's refusal.
  */
-const TWO_FACTOR_REQUIRED_REASON = 'One of your projects requires two-factor login';
-export const TWO_FACTOR_SET_UP_TO_CONTINUE = `${TWO_FACTOR_REQUIRED_REASON}. Set it up to continue.`;
-export const TWO_FACTOR_CANNOT_SWITCH_OFF = `${TWO_FACTOR_REQUIRED_REASON}, so you cannot switch it off.`;
+export const TWO_FACTOR_SET_UP_TO_CONTINUE = t('twoFactor.setUpToContinue', 'One of your projects requires two-factor login. Set it up to continue.');
+export const TWO_FACTOR_CANNOT_SWITCH_OFF = t('twoFactor.cannotSwitchOff', 'One of your projects requires two-factor login, so you cannot switch it off.');
 
 const TWO_FACTOR_MESSAGES: Record<string, string> = {
   // One wording for a code from the app and for a recovery code, the field takes both
-  TWO_FACTOR_BAD_CODE: 'That code is not right. Try again.',
-  [TWO_FACTOR_PENDING_EXPIRED]: 'That took too long. Log in again.',
-  TWO_FACTOR_TOO_MANY_ATTEMPTS: 'Too many wrong codes. Wait 15 minutes and try again.',
-  TWO_FACTOR_UNAVAILABLE: 'Two-factor login is not available right now. Try again in a minute.',
+  TWO_FACTOR_BAD_CODE: t('twoFactor.badCode', 'That code is not right. Try again.'),
+  [TWO_FACTOR_PENDING_EXPIRED]: t('twoFactor.tooLong', 'That took too long. Log in again.'),
+  TWO_FACTOR_TOO_MANY_ATTEMPTS: t('twoFactor.tooManyCodes', 'Too many wrong codes. Wait 15 minutes and try again.'),
+  TWO_FACTOR_UNAVAILABLE: t('twoFactor.unavailable', 'Two-factor login is not available right now. Try again in a minute.'),
   TWO_FACTOR_REQUIRED: TWO_FACTOR_CANNOT_SWITCH_OFF,
-  TWO_FACTOR_ALREADY_ON: 'Two-factor login is already on for this account.',
-  TWO_FACTOR_NOT_ON: 'Two-factor login is not on for this account.',
-  TWO_FACTOR_NO_SETUP: 'Start the setup again.',
-  TWO_FACTOR_NOT_FOR_DEMO: 'The demo account cannot use two-factor login.',
+  TWO_FACTOR_ALREADY_ON: t('twoFactor.alreadyOn', 'Two-factor login is already on for this account.'),
+  TWO_FACTOR_NOT_ON: t('twoFactor.notOn', 'Two-factor login is not on for this account.'),
+  TWO_FACTOR_NO_SETUP: t('twoFactor.noSetup', 'Start the setup again.'),
+  TWO_FACTOR_NOT_FOR_DEMO: t('twoFactor.notForDemo', 'The demo account cannot use two-factor login.'),
 };
 
 /**
@@ -299,7 +299,7 @@ const TWO_FACTOR_MESSAGES: Record<string, string> = {
 export const rateLimitMessage = (err: any): string | undefined => {
   const status = err?.response?.status;
   return status === 429 || status === 503
-    ? 'Too many requests right now. Wait a minute and try again.'
+    ? t('login.tooManyRequests', 'Too many requests right now. Wait a minute and try again.')
     : undefined;
 };
 
@@ -312,5 +312,5 @@ export const twoFactorErrorMessage = (err: any): string => {
   if (typeof detail === 'string' && TWO_FACTOR_MESSAGES[detail]) {
     return TWO_FACTOR_MESSAGES[detail];
   }
-  return rateLimitMessage(err) ?? 'Something went wrong. Try again.';
+  return rateLimitMessage(err) ?? t('common.somethingWrong', 'Something went wrong. Try again.');
 };

@@ -6,6 +6,11 @@
       "title": "Language"
     }
   },
+  "activity": {
+    "densityAxis": "Activity density",
+    "hourAxis": "Hour of day (server local)",
+    "overlap": "Overlap"
+  },
   "bulk": {
     "addTags": "Add tags",
     "clearDate": "Clear date",
@@ -18,6 +23,11 @@
     "replaceNotes": "Replace notes",
     "setDate": "Set date",
     "setHabitat": "Set habitat"
+  },
+  "bulkUpload": {
+    "filesFailed_one": "{{written}} file did not upload. Check the connection and resume the upload.",
+    "filesFailed_other": "{{written}} files did not upload. Check the connection and resume the upload.",
+    "startFailed": "Failed to start processing, {{reason}}"
   },
   "calendar": {
     "next": "Go to the next month",
@@ -42,6 +52,23 @@
       "setSimExpiryTitle_other": "Set SIM expiry on {{count}} cameras"
     }
   },
+  "cameraStatus": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "noSignal": "No live signal",
+    "retired": "Retired"
+  },
+  "clockOffset": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "none": "No correction",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
+  },
   "columns": {
     "always": "always",
     "alwaysShown": "Always shown",
@@ -57,22 +84,40 @@
     "close": "Close",
     "copy": "Copy to clipboard",
     "create": "Create",
+    "dateRange": "{{from}} to {{to}}",
     "delete": "Delete",
     "discard": "Discard",
     "dismissNotification": "Dismiss notification",
+    "email": "Email",
     "latitude": "Latitude",
     "loading": "Loading",
     "loadingDots": "Loading...",
     "longitude": "Longitude",
     "name": "Name",
+    "never": "Never",
     "noResults": "No results",
+    "notAvailable": "N/A",
+    "notSet": "Not set",
     "saveChanges": "Save changes",
     "saving": "Saving...",
     "search": "Search",
     "searchDots": "Search...",
     "selectAll": "Select all",
+    "somethingWrong": "Something went wrong. Try again.",
     "tryAgain": "Try again",
-    "typeToConfirm": "Type <word/><copy/> to confirm"
+    "typeToConfirm": "Type <word/><copy/> to confirm",
+    "unknown": "Unknown",
+    "unknownError": "Unknown error"
+  },
+  "connection": {
+    "confirmed": "Last confirmed {{when}}.",
+    "connected": "Connected",
+    "error": "Error",
+    "failed": "Last attempt failed.",
+    "failedOn": "Last attempt failed on {{when}}.",
+    "never": "never",
+    "sent": "Last sent {{when}}, {{total}} in total.",
+    "untested": "Untested"
   },
   "dateRange": {
     "all": "All dates",
@@ -109,6 +154,14 @@
     "tasks_one": "{{count}} open service task",
     "tasks_other": "{{count}} open service tasks"
   },
+  "explainer": {
+    "caveats": "Caveats",
+    "how": "How it's computed",
+    "references": "References",
+    "settings": "Project settings",
+    "title": "About this view",
+    "what": "What it shows"
+  },
   "filters": {
     "all": "All",
     "any": "Any",
@@ -120,10 +173,88 @@
     "remove": "Remove filter {{name}}",
     "untilHour": "Until {{time}}"
   },
+  "groupSize": {
+    "allSpecies": "All selected species",
+    "compareHelp": "Bars show each species as a share of its own events, so species with very different totals can be compared.",
+    "events": "events",
+    "eventsAxis": "Events",
+    "eventShare_one": "{{count}} event ({{pct}}%)",
+    "eventShare_other": "{{count}} events ({{pct}}%)",
+    "individuals": "Individuals per event",
+    "lowSample_one": "Only {{count}} event, interpret with caution",
+    "lowSample_other": "Only {{count}} events, interpret with caution",
+    "max": "max",
+    "mean": "mean",
+    "min": "min",
+    "shareAxis": "Share of that species events (%)",
+    "size": "Group size {{size}}",
+    "speciesShare": "{{name}}: {{pct}}% ({{events}} of {{total}} events)"
+  },
+  "healthLegend": {
+    "batteryGood": "Good (>70%)",
+    "batteryLow": "Low (<30%)",
+    "batteryMedium": "Medium (30-70%)",
+    "noCamera": "No camera",
+    "signalGood": "Good (≥15)",
+    "signalMedium": "Medium (10-15)",
+    "signalPoor": "Poor (<10)"
+  },
+  "labelsFilter": {
+    "ai": "AI only",
+    "default": "Verified, else AI",
+    "title": "Labels",
+    "verified": "Verified only"
+  },
   "layout": {
     "missingProject": "This project does not exist, or you have no access to it.",
     "pageFailed": "Could not load this page.",
     "projectsFailed": "Could not load your projects."
+  },
+  "login": {
+    "tooManyRequests": "Too many requests right now. Wait a minute and try again."
+  },
+  "map": {
+    "clustersHelp": "Nearby sites are grouped into clusters. Each cluster's color and number show the value in the legend, over the sites within it.",
+    "covered": "Covered",
+    "deploymentsPooled": "Deployments pooled",
+    "detectionCount_one": "{{count}} detection",
+    "detectionCount_other": "{{count}} detections",
+    "detections": "Detections",
+    "failed": "Failed to load map, {{reason}}",
+    "fullscreen": "Toggle fullscreen",
+    "hexbinsHelp_one": "Sites are grouped into {{count}} hexagonal cell. Its color shows the value in the legend, over the sites within it.",
+    "hexbinsHelp_other": "Sites are grouped into {{count}} hexagonal cells. Each hexagon's color shows the value in the legend, over the sites within it.",
+    "loading": "Loading map data...",
+    "period": "{{from}} to {{to}}",
+    "periodOpen": "{{from}} to now",
+    "pointsHelp": "Each point is one site. Its color shows the value in the legend.",
+    "sites": "Sites",
+    "sitesShown_one": "{{count}} site shown",
+    "sitesShown_other": "{{count}} sites shown",
+    "thisArea": "This area",
+    "trapDays": "Trap-days"
+  },
+  "mapLayer": {
+    "light": "Light",
+    "satellite": "Satellite",
+    "street": "Street"
+  },
+  "mapMetric": {
+    "abundance": "Abundance",
+    "abundanceLegend": "Detections per 100 trap-days",
+    "abundanceValue": "{{value}} per 100 trap-days",
+    "effort": "Trap effort",
+    "effortLegend": "Trap-days of effort",
+    "effortValue_one": "{{count}} trap-day",
+    "effortValue_other": "{{count}} trap-days",
+    "noDetections": "No detections",
+    "noWildlife": "No wildlife",
+    "richness": "Species richness",
+    "richnessLegend": "Species observed",
+    "richnessValue_one": "{{count}} species",
+    "richnessValue_other": "{{count}} species",
+    "shannon": "Shannon diversity",
+    "shannonLegend": "Shannon diversity H'"
   },
   "mapSelect": {
     "cameras": {
@@ -180,6 +311,74 @@
     "trend": "Trend",
     "users": "Users"
   },
+  "password": {
+    "hint": "Must be at least {{min}} characters",
+    "tooShort": "Password must be at least {{min}} characters"
+  },
+  "performance": {
+    "macroF1": "Macro avg F1",
+    "subjectsMatched": "Subjects matched",
+    "verifiedImages": "Verified images",
+    "weightedF1": "Weighted avg F1"
+  },
+  "ramp": {
+    "heat": "Heat",
+    "rainbow": "Rainbow",
+    "teal": "Teal",
+    "thermal": "Thermal",
+    "viridis": "Viridis"
+  },
+  "rejection": {
+    "exifExtractionFailed": "No metadata",
+    "invalidGps": "Invalid GPS",
+    "lateDuplicate": "Late duplicate",
+    "missingDatetime": "Missing date",
+    "missingDeviceId": "Missing camera ID",
+    "missingGps": "Missing GPS",
+    "noCameraExif": "No camera info",
+    "parseFailed": "Bad report",
+    "rejected": "Rejected",
+    "unknownCamera": "Unknown camera",
+    "unsupportedCamera": "Unsupported camera",
+    "unsupportedFileType": "Unsupported file",
+    "validationFailed": "Invalid file"
+  },
+  "rules": {
+    "earthranger": {
+      "cameraDescription": "Each camera that needs attention posts one event at its site on the ranger map, once per incident. Rules are checked once a day and re-arm when the camera recovers. These rules belong to the project and any admin can change them.",
+      "cameraRowDescription": "Post an event at the camera's site when its battery drops, its SD card fills up, it goes silent, or it sends rejected files. Once per incident.",
+      "cameraRowLabel": "Camera condition events",
+      "cameraTitle": "Camera condition events for EarthRanger",
+      "detectionDescription": "Each match posts one event with the photo on the ranger map. These rules belong to the project and any admin can change them.",
+      "detectionRowDescription": "Post an event when a selected label is detected.",
+      "detectionRowLabel": "Detection events",
+      "detectionTitle": "Detection events for EarthRanger",
+      "theftDescription": "A person unusually close to a camera, or a camera silent for longer than its own rhythm, posts one event at the site on the ranger map. A new or moved camera first learns its normal pattern for 14 days. This feature is in beta and can raise false alarms. These rules belong to the project and any admin can change them.",
+      "theftRowDescription": "Post an event when a person is unusually close to a camera, or a camera stays silent for longer than its own rhythm. Beta, can raise false alarms.",
+      "theftRowLabel": "Theft watch events",
+      "theftTitle": "Theft watch events for EarthRanger"
+    },
+    "sensingclues": {
+      "cameraDescription": "Each camera that needs attention posts one observation at its site in your Cluey group, once per incident. Rules are checked once a day and re-arm when the camera recovers. These rules belong to the project and any admin can change them.",
+      "cameraRowDescription": "Post an observation at the camera's site when its battery drops, its SD card fills up, it goes silent, or it sends rejected files. Once per incident.",
+      "cameraRowLabel": "Camera condition observations",
+      "cameraTitle": "Camera condition observations for Sensing Clues",
+      "detectionDescription": "Each match posts one observation with the photo in your Cluey group. These rules belong to the project and any admin can change them.",
+      "detectionRowDescription": "Post an observation when a selected label is detected.",
+      "detectionRowLabel": "Detection observations",
+      "detectionTitle": "Detection observations for Sensing Clues",
+      "theftDescription": "A person unusually close to a camera, or a camera silent for longer than its own rhythm, posts one observation at the site in your Cluey group. A new or moved camera first learns its normal pattern for 14 days. This feature is in beta and can raise false alarms. These rules belong to the project and any admin can change them.",
+      "theftRowDescription": "Post an observation when a person is unusually close to a camera, or a camera stays silent for longer than its own rhythm. Beta, can raise false alarms.",
+      "theftRowLabel": "Theft watch observations",
+      "theftTitle": "Theft watch observations for Sensing Clues"
+    },
+    "wildlifenl": {
+      "detectionDescription": "Each match sends one detection to WildlifeNL with the species, the time, the camera's location and the confidence, without the photo. A rule names the species to send, from the ones WildlifeNL knows, so people, vehicles and other animals never go to WildlifeNL. These rules belong to the project and any admin can change them.",
+      "detectionRowDescription": "Send a detection when a selected species is detected. Only species WildlifeNL knows can be picked.",
+      "detectionRowLabel": "Detections",
+      "detectionTitle": "Detections for WildlifeNL"
+    }
+  },
   "select": {
     "clearAll": "Clear all",
     "create": "Add \"{{value}}\"",
@@ -190,6 +389,16 @@
     "typePlaceholder": "Select or type..."
   },
   "service": {
+    "action": {
+      "angleAdjustment": "Adjusted angle",
+      "batteryChange": "Battery change",
+      "cleaning": "Cleaning",
+      "inspection": "Inspection / check",
+      "other": "Other",
+      "repair": "Repair",
+      "sdCardSwap": "SD card swap",
+      "vegetationClearing": "Vegetation clearing"
+    },
     "bulk": {
       "tasksSelected": "{{selected}} of {{total}} tasks selected",
       "visitsSelected": "{{selected}} of {{total}} visits selected"
@@ -198,6 +407,20 @@
       "camerasSelected_one": "{{count}} camera selected",
       "camerasSelected_other": "{{count}} cameras selected"
     }
+  },
+  "signal": {
+    "excellent": "Excellent",
+    "fair": "Fair",
+    "good": "Good",
+    "none": "No signal",
+    "poor": "Poor"
+  },
+  "sim": {
+    "expired_one": "Expired {{count}} day ago",
+    "expired_other": "Expired {{count}} days ago",
+    "expires_one": "Expires in {{count}} day",
+    "expires_other": "Expires in {{count}} days",
+    "expiresToday": "Expires today"
   },
   "sites": {
     "add": {
@@ -380,11 +603,31 @@
       "table": "Table"
     }
   },
+  "sun": {
+    "dawn": "dawn",
+    "day": "day",
+    "dusk": "dusk",
+    "midnight": "midnight",
+    "night": "night",
+    "noon": "noon",
+    "sunrise": "sunrise",
+    "sunset": "sunset"
+  },
   "tagInput": {
     "deleteTag": "Delete \"{{tag}}\" everywhere",
     "placeholder": "Add tag...",
     "renameEverywhere": "Rename everywhere",
     "renameTag": "Rename \"{{tag}}\" everywhere"
+  },
+  "timeline": {
+    "daysWithSignal_one": "{{count}} day with signal",
+    "daysWithSignal_other": "{{count}} days with signal",
+    "images_one": "{{written}} image",
+    "images_other": "{{written}} images",
+    "newDeployment": "New deployment started on {{date}}",
+    "ofTotal": "{{active}} of {{total}}",
+    "sitesActive": "Sites active",
+    "title": "Timeline"
   },
   "timezone": {
     "fixed": "{{offset}} (fixed, no daylight saving)",
@@ -398,10 +641,66 @@
     "dismissHint": "Quiet for you until something new appears",
     "empty": "Nothing needs attention",
     "forYou": "For you",
+    "line": {
+      "apiKeys_one": "{{count}} API key expiring or expired",
+      "apiKeys_other": "{{count}} API keys expiring or expired",
+      "chooseSpecies": "Choose the species for this project",
+      "inactive_one": "{{count}} inactive camera",
+      "inactive_other": "{{count}} inactive cameras",
+      "integrationFailing": "{{name}} is failing",
+      "lowBattery_one": "{{count}} camera low on battery",
+      "lowBattery_other": "{{count}} cameras low on battery",
+      "myTasks_one": "{{count}} service task for you",
+      "myTasks_other": "{{count}} service tasks for you",
+      "overdueTasks_one": "{{count}} overdue service task",
+      "overdueTasks_other": "{{count}} overdue service tasks",
+      "rejecting_one": "{{count}} camera rejecting files",
+      "rejecting_other": "{{count}} cameras rejecting files",
+      "sdFull_one": "{{count}} SD card nearly full",
+      "sdFull_other": "{{count}} SD cards nearly full",
+      "servicesDown_one": "{{count}} service not running",
+      "servicesDown_other": "{{count}} services not running",
+      "simExpiring_one": "{{count}} SIM card expiring",
+      "simExpiring_other": "{{count}} SIM cards expiring",
+      "suspiciousMoves_one": "{{count}} suspicious move",
+      "suspiciousMoves_other": "{{count}} suspicious moves",
+      "telegram": "Telegram is not set up",
+      "unknownFiles_one": "{{count}} file from unknown cameras this week",
+      "unknownFiles_other": "{{count}} files from unknown cameras this week",
+      "unknownIntegrationFailing": "An integration is failing",
+      "unplacedPhotos_one": "{{count}} camera with photos without a site",
+      "unplacedPhotos_other": "{{count}} cameras with photos without a site",
+      "update": "Version {{version}} is available"
+    },
     "new": "{{new}} new",
     "overdue": "{{overdue}} overdue",
     "server": "Server",
     "title": "Needs attention",
     "titleNew": "Needs attention, {{new}} new"
+  },
+  "trend": {
+    "axis": "Detections per 100 trap-days",
+    "interval": "95% interval {{low}} to {{high}}",
+    "meanRate": "Mean rate",
+    "noEffort": "No site with camera effort in this selection.",
+    "noFullMonth": "No site was active for 80% of any month in this selection.",
+    "noFullWeek": "No site was active for 80% of any week in this selection.",
+    "oneMonth": "This date range is a single month, too short to draw a trend.",
+    "oneWeek": "This date range is a single week, too short to draw a trend.",
+    "rate": "{{name}} {{rate}} per 100 trap-days",
+    "sites_one": "{{count}} site",
+    "sites_other": "{{count}} sites"
+  },
+  "twoFactor": {
+    "alreadyOn": "Two-factor login is already on for this account.",
+    "badCode": "That code is not right. Try again.",
+    "cannotSwitchOff": "One of your projects requires two-factor login, so you cannot switch it off.",
+    "noSetup": "Start the setup again.",
+    "notForDemo": "The demo account cannot use two-factor login.",
+    "notOn": "Two-factor login is not on for this account.",
+    "setUpToContinue": "One of your projects requires two-factor login. Set it up to continue.",
+    "tooLong": "That took too long. Log in again.",
+    "tooManyCodes": "Too many wrong codes. Wait 15 minutes and try again.",
+    "unavailable": "Two-factor login is not available right now. Try again in a minute."
   }
 }

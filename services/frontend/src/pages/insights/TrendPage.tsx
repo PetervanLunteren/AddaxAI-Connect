@@ -354,10 +354,10 @@ export const TrendPage: React.FC = () => {
         how={
           <>
             <p>
-              Per site, rate = detections / trap-nights × 100. A detection counts
-              individuals, the largest group seen in each independent event. A trap-night
+              Per site, rate = detections / trap-days × 100. A detection counts
+              individuals, the largest group seen in each independent event. A trap-day
               is one day a camera stood at the site, so two cameras at one site are two
-              trap-nights a day. A site with trap-nights and no detections is a rate of
+              trap-days a day. A site with trap-days and no detections is a rate of
               zero. Sites in a merged group count as one site.
             </p>
             <p>

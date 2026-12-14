@@ -2,6 +2,7 @@
  * The connection row's pill and one-line detail, shared by the integration
  * pages so EarthRanger and Sensing Clues describe their state the same way.
  */
+import { t } from 'i18next';
 import { PillTone } from '../components/ui/StatusPill';
 import { formatDateTime } from './datetime';
 
@@ -14,33 +15,38 @@ export interface ConnectionHealth {
 }
 
 export const formatWhen = (iso: string | null): string =>
-  formatDateTime(iso, 'never');
+  formatDateTime(iso, t('connection.never', 'never'));
 
 export const connectionPill = (status: ConnectionHealth | undefined): { tone: PillTone; label: string } =>
-  status?.health_status === 'healthy' ? { tone: 'success', label: 'Connected' }
-  : status?.health_status === 'error' ? { tone: 'error', label: 'Error' }
-  : { tone: 'muted', label: 'Untested' };
+  status?.health_status === 'healthy' ? { tone: 'success', label: t('connection.connected', 'Connected') }
+  : status?.health_status === 'error' ? { tone: 'error', label: t('connection.error', 'Error') }
+  : { tone: 'muted', label: t('connection.untested', 'Untested') };
 
 /**
  * One line after the pill. hint is the leading fragment that identifies
- * the setting ("Key ending abcd. " or "Group 3523928. "), sentTerm is what
- * the integration sends ("event", "observation"), untested is the text for
- * a connection that has never been tried.
+ * the setting ("Key ending abcd. " or "Group 3523928. "), untested is the
+ * text for a connection that has never been tried.
  */
 export const connectionDetail = (
   status: ConnectionHealth,
   hint: string,
-  sentTerm: string,
   untested: string,
 ): string => {
   if (status.health_status === 'error') {
-    return `${hint}Last attempt failed${status.last_health_check ? ` on ${formatWhen(status.last_health_check)}` : ''}.${status.last_error ? ` ${status.last_error}` : ''}`;
+    const failed = status.last_health_check
+      ? t('connection.failedOn', 'Last attempt failed on {{when}}.', { when: formatWhen(status.last_health_check) })
+      : t('connection.failed', 'Last attempt failed.');
+    return `${hint}${failed}${status.last_error ? ` ${status.last_error}` : ''}`;
   }
   if (status.health_status === 'healthy') {
+    const confirmed = t('connection.confirmed', 'Last confirmed {{when}}.', { when: formatWhen(status.last_health_check) });
     const sent = status.events_sent > 0
-      ? ` Last ${sentTerm} sent ${formatWhen(status.last_sent_at)}, ${status.events_sent} ${sentTerm}${status.events_sent !== 1 ? 's' : ''} in total.`
+      ? ` ${t('connection.sent', 'Last sent {{when}}, {{total}} in total.', {
+          when: formatWhen(status.last_sent_at),
+          total: status.events_sent,
+        })}`
       : '';
-    return `${hint}Last confirmed ${formatWhen(status.last_health_check)}.${sent}`;
+    return `${hint}${confirmed}${sent}`;
   }
   return `${hint}${untested}`;
 };

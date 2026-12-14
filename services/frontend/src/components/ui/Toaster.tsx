@@ -104,7 +104,7 @@ export function useToast(): ToastContextValue {
   if (!ctx) {
     // Crash early so a forgotten <Toaster> wrapper does not silently swallow
     // notifications. CONVENTIONS rule #1.
-    throw new Error('useToast() used outside <Toaster>. Wrap the app in <Toaster> in App.tsx.'); // eslint-disable-line i18next/no-literal-string
+    throw new Error('useToast() used outside <Toaster>. Wrap the app in <Toaster> in App.tsx.');
   }
   return ctx;
 }

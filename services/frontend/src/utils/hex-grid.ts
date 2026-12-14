@@ -132,10 +132,10 @@ export function aggregateSitesToHexes(
       const props = pt.properties as SiteFeatureProperties;
       const [lon, lat] = (pt.geometry as Point).coordinates;
       return {
-        type: 'Feature' as const,
+        type: 'Feature' as const, // eslint-disable-line i18next/no-literal-string
         id: `site-${props.site_id}`,
         geometry: {
-          type: 'Point' as const,
+          type: 'Point' as const, // eslint-disable-line i18next/no-literal-string
           coordinates: [lon, lat],
         },
         properties: props,

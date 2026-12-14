@@ -13,8 +13,10 @@
  * detector categories, not species, so they never contribute to
  * biodiversity numbers. Abundance keeps counting them, unchanged.
  */
+import { t } from 'i18next';
 import type { SiteFeatureProperties } from '../api/types';
 import { isWildlifeLabel } from './labels';
+import { formatDecimals } from './numbers';
 
 export type MapMetricId = 'abundance' | 'richness' | 'effort' | 'shannon';
 
@@ -24,8 +26,8 @@ export interface MapMetric {
   id: MapMetricId;
   /** Option label in the metric select and popup row label. */
   label: string;
-  /** Two-line legend title. */
-  legendLines: [string, string];
+  /** Legend title, with the unit. */
+  legendTitle: string;
   /** Legend footer for the hollow marker, null hides the footer. */
   emptyLabel: string | null;
   /** The number for a single site. */
@@ -76,9 +78,9 @@ const pooledWildlifeCounts = (list: SiteFeatureProperties[]): number[] => {
 export const MAP_METRICS: Record<MapMetricId, MapMetric> = {
   abundance: {
     id: 'abundance',
-    label: 'Abundance',
-    legendLines: ['Detections per', '100 trap-days'],
-    emptyLabel: 'No detections',
+    label: t('mapMetric.abundance', 'Abundance'),
+    legendTitle: t('mapMetric.abundanceLegend', 'Detections per 100 trap-days'),
+    emptyLabel: t('mapMetric.noDetections', 'No detections'),
     siteValue: (p) => p.detection_rate_per_100,
     // Effort-weighted ratio of sums, identical to the pre-metric behaviour
     aggregate: (list) => {
@@ -87,14 +89,14 @@ export const MAP_METRICS: Record<MapMetricId, MapMetric> = {
       return trapDays > 0 ? (detections / trapDays) * 100 : 0;
     },
     isEmpty: (p) => p.detection_count === 0,
-    formatValue: (v) => `${v.toFixed(2)} per 100 trap-days`,
+    formatValue: (v) => t('mapMetric.abundanceValue', '{{value}} per 100 trap-days', { value: formatDecimals(v, 2) }),
     formatShort: (v) => String(Math.round(v)),
   },
   richness: {
     id: 'richness',
-    label: 'Species richness',
-    legendLines: ['Species', 'observed'],
-    emptyLabel: 'No wildlife',
+    label: t('mapMetric.richness', 'Species richness'),
+    legendTitle: t('mapMetric.richnessLegend', 'Species observed'),
+    emptyLabel: t('mapMetric.noWildlife', 'No wildlife'),
     siteValue: (p) => wildlifeSpecies(p).length,
     // Union of species across the pooled sites, not a sum
     aggregate: (list) => {
@@ -105,31 +107,31 @@ export const MAP_METRICS: Record<MapMetricId, MapMetric> = {
       return union.size;
     },
     isEmpty: (p) => wildlifeSpecies(p).length === 0,
-    formatValue: (v) => `${v} species`,
+    formatValue: (v) => t('mapMetric.richnessValue', { count: v, defaultValue_one: '{{count}} species', defaultValue_other: '{{count}} species' }),
     formatShort: (v) => String(v),
   },
   effort: {
     id: 'effort',
-    label: 'Trap effort',
-    legendLines: ['Trap-days', 'of effort'],
+    label: t('mapMetric.effort', 'Trap effort'),
+    legendTitle: t('mapMetric.effortLegend', 'Trap-days of effort'),
     emptyLabel: null,
     siteValue: (p) => p.trap_days,
     aggregate: (list) => list.reduce((s, p) => s + p.trap_days, 0),
     // A deployed site always has effort, so never hollow
     isEmpty: () => false,
-    formatValue: (v) => `${v} trap-days`,
+    formatValue: (v) => t('mapMetric.effortValue', { count: v, defaultValue_one: '{{count}} trap-day', defaultValue_other: '{{count}} trap-days' }),
     formatShort: (v) => String(Math.round(v)),
   },
   shannon: {
     id: 'shannon',
-    label: 'Shannon diversity',
-    legendLines: ['Shannon', "diversity H'"],
-    emptyLabel: 'No wildlife',
+    label: t('mapMetric.shannon', 'Shannon diversity'),
+    legendTitle: t('mapMetric.shannonLegend', 'Shannon diversity H\''),
+    emptyLabel: t('mapMetric.noWildlife', 'No wildlife'),
     siteValue: (p) => shannonIndex(wildlifeCounts(p)),
     // H' of the pooled per-species counts, not a mean of site indices
     aggregate: (list) => shannonIndex(pooledWildlifeCounts(list)),
     isEmpty: (p) => wildlifeSpecies(p).length === 0,
-    formatValue: (v) => `H' = ${v.toFixed(2)}`,
-    formatShort: (v) => v.toFixed(1),
+    formatValue: (v) => `H' = ${formatDecimals(v, 2)}`,
+    formatShort: (v) => formatDecimals(v, 1),
   },
 };
