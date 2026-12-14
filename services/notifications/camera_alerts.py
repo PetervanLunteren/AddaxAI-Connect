@@ -59,6 +59,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL, QUEUE_NOTIFICATION_TELEGRAM
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import ENGLISH, format_date, translations
 
 import integration_channel as ic
 from db_operations import (
@@ -130,6 +131,8 @@ def next_notified_state(
 
 
 def rule_label(rule_type: str, threshold: int) -> str:
+    """What a rule looks for, in English, for the integrations. Emails and
+    Telegram messages use `headline`."""
     if rule_type == "battery_low":
         return f"with battery below {threshold}%"
     if rule_type == "sd_full":
@@ -141,16 +144,48 @@ def rule_label(rule_type: str, threshold: int) -> str:
     raise ValueError(f"Unknown rule type {rule_type}")
 
 
-def value_label(rule_type: str, state: CamState) -> str:
+def headline(language: str, rule_type: str, threshold: int, count: int) -> str:
+    """The alert in one sentence: how many cameras, and what is wrong."""
+    ngettext = translations(language).ngettext
+    values = {"count": count, "threshold": threshold}
+    if rule_type == "battery_low":
+        return ngettext(
+            "%(count)s camera with battery below %(threshold)s%%",
+            "%(count)s cameras with battery below %(threshold)s%%", count,
+        ) % values
+    if rule_type == "sd_full":
+        return ngettext(
+            "%(count)s camera with the SD card above %(threshold)s%% full",
+            "%(count)s cameras with the SD card above %(threshold)s%% full", count,
+        ) % values
+    if rule_type == "camera_silent":
+        # Two numbers that each have a plural, so the days are a text of their own
+        days = ngettext("%(count)s day", "%(count)s days", threshold) % {"count": threshold}
+        return ngettext(
+            "%(count)s camera silent for more than %(days)s",
+            "%(count)s cameras silent for more than %(days)s", count,
+        ) % {"count": count, "days": days}
+    if rule_type == "rejections":
+        return ngettext(
+            "%(count)s camera still rejecting files, %(threshold)s or more in the last day",
+            "%(count)s cameras still rejecting files, %(threshold)s or more in the last day", count,
+        ) % values
+    raise ValueError(f"Unknown rule type {rule_type}")
+
+
+def value_label(language: str, rule_type: str, state: CamState) -> str:
+    """The value that made one camera part of the alert."""
+    _ = translations(language).gettext
+    ngettext = translations(language).ngettext
     if rule_type == "battery_low":
         return f"{state.battery_percent}%"
     if rule_type == "sd_full":
-        return f"{round(state.sd_utilization_percent)}% full"
+        return _("%(percent)s%% full") % {"percent": round(state.sd_utilization_percent)}
     if rule_type == "camera_silent":
-        return f"last seen {state.last_seen.strftime('%b %d, %Y')}"
+        return _("last seen %(date)s") % {"date": format_date(state.last_seen, language)}
     if rule_type == "rejections":
         n = state.rejections_last_day
-        return f"{n} rejected file{'s' if n != 1 else ''}"
+        return ngettext("%(count)s rejected file", "%(count)s rejected files", n) % {"count": n}
     raise ValueError(f"Unknown rule type {rule_type}")
 
 
@@ -412,19 +447,45 @@ def _load_camera_states(db, project_id: int, now: datetime) -> Dict[int, CamStat
     return cameras
 
 
-def _camera_lines(
-    rule: CameraAlertRule, states: Dict[int, CamState], camera_ids: List[int]
-) -> List[Dict[str, str]]:
-    lines = []
-    for camera_id in camera_ids:
-        state = states[camera_id]
-        site = get_camera_site_label(camera_id)
-        lines.append({
-            "name": state.device_id or f"Camera {camera_id}",
-            "site": site or "No site",
-            "value_label": value_label(rule.rule_type, state),
-        })
-    return lines
+@dataclass
+class CameraAlertTexts:
+    """The words of one alert, in the language of its receiver."""
+    subject: str
+    headline: str
+    cameras: List[Dict[str, str]]  # name, site, value_label
+    telegram_message: str
+    button: str
+
+
+def camera_alert_texts(
+    language: str,
+    project_name: str,
+    rule: CameraAlertRule,
+    cameras: List[Tuple[int, Optional[str], CamState]],
+) -> CameraAlertTexts:
+    """Everything this module writes itself: the subject, the line per camera
+    and the Telegram message. `cameras` holds (id, site name, state)."""
+    _ = translations(language).gettext
+    title = headline(language, rule.rule_type, rule.threshold, len(cameras))
+    lines = [
+        {
+            "name": state.device_id or _("Camera %(id)s") % {"id": camera_id},
+            "site": site or _("No site"),
+            "value_label": value_label(language, rule.rule_type, state),
+        }
+        for camera_id, site, state in cameras
+    ]
+    telegram_lines = [f"*{md_escape(project_name)}*", title, ""] + [
+        f"- {md_escape(line['site'])} - {md_escape(line['name'])}: {line['value_label']}"
+        for line in lines
+    ]
+    return CameraAlertTexts(
+        subject=f"{project_name}: {title}",
+        headline=title,
+        cameras=lines,
+        telegram_message="\n".join(telegram_lines),
+        button=_("View cameras"),
+    )
 
 
 def _notify(
@@ -443,9 +504,11 @@ def _notify(
     cameras_url = settings.app_url(f"/projects/{project.id}/cameras")
     settings_url = settings.app_url(f"/projects/{project.id}/notifications")
 
-    label = rule_label(rule.rule_type, rule.threshold)
-    cameras = _camera_lines(rule, states, new_camera_ids)
-    count = len(cameras)
+    cameras = [
+        (camera_id, get_camera_site_label(camera_id), states[camera_id])
+        for camera_id in new_camera_ids
+    ]
+    texts = camera_alert_texts(user.language, project.name, rule, cameras)
 
     trigger_data = {
         "rule_id": rule.id,
@@ -458,10 +521,6 @@ def _notify(
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    subject = (
-        f"{project.name}: {count} camera{'s' if count != 1 else ''} {label}"
-    )
-
     queued = 0
 
     if "email" in rule.channels:
@@ -470,11 +529,11 @@ def _notify(
         else:
             html_content, text_content = render_email(
                 "camera_alert.html",
+                language=user.language,
                 project_name=project.name,
-                rule_label=label,
-                date_label=run_date.strftime("%B %d, %Y"),
-                camera_count=count,
-                cameras=cameras,
+                headline=texts.headline,
+                run_date=run_date,
+                cameras=texts.cameras,
                 cameras_url=cameras_url,
                 settings_url=settings_url,
             )
@@ -488,7 +547,7 @@ def _notify(
             email_queue.publish({
                 "notification_log_id": log_id,
                 "to_email": user.email,
-                "subject": subject,
+                "subject": texts.subject,
                 "body_text": text_content,
                 "body_html": html_content,
             })
@@ -510,31 +569,20 @@ def _notify(
                 user_id=user.id,
             )
         else:
-            message_lines = [
-                f"*{md_escape(project.name)}*",
-                f"{count} camera{'s' if count != 1 else ''} {label}",
-                "",
-            ]
-            for cam in cameras:
-                message_lines.append(
-                    f"- {md_escape(cam['site'])} - {md_escape(cam['name'])}: {cam['value_label']}"
-                )
-            message_text = "\n".join(message_lines)
-
             log_id = create_notification_log(
                 user_id=user.id,
                 notification_type="camera_alert",
                 channel="telegram",
                 trigger_data=trigger_data,
-                message_content=message_text[:1000],
+                message_content=texts.telegram_message[:1000],
             )
             telegram_queue.publish({
                 "notification_log_id": log_id,
                 "chat_id": chat_id,
-                "message_text": message_text,
+                "message_text": texts.telegram_message,
                 "annotated_minio_path": None,
                 "reply_markup": {
-                    "inline_keyboard": [[{"text": "View cameras", "url": cameras_url}]]
+                    "inline_keyboard": [[{"text": texts.button, "url": cameras_url}]]
                 },
             })
             queued += 1
@@ -543,14 +591,17 @@ def _notify(
     channel = ic.project_channel_of(rule.channels)
     if channel:
         # One payload per camera, each at its own site, so the map shows
-        # which camera needs a visit. cameras is in new_camera_ids order.
+        # which camera needs a visit. In English, the payload belongs to the
+        # project and not to a user.
+        label = rule_label(rule.rule_type, rule.threshold)
         now_utc = datetime.now(timezone.utc)
-        for camera_id, cam in zip(new_camera_ids, cameras):
+        for camera_id, _site, state in cameras:
+            name = state.device_id or f"Camera {camera_id}"
             site_name, lat, lon = ic.camera_site(db, camera_id)
             facts = dict(
-                device_id=cam['name'],
+                device_id=name,
                 alert=rule.rule_type,
-                summary=f"{cam['name']} {label}: {cam['value_label']}",
+                summary=f"{name} {label}: {value_label(ENGLISH, rule.rule_type, state)}",
                 occurred_at=now_utc,
                 lat=lat,
                 lon=lon,

@@ -9,16 +9,17 @@ The worker runs two threads:
 - Main thread: processes notification messages from queue
 - Background thread: polls Telegram API for /start commands
 """
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional, Tuple
 import threading
 import time
 
 from shared.logger import get_logger
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_TELEGRAM, HEARTBEAT_KEY_NOTIFICATIONS_TELEGRAM
 from shared.config import get_settings
+from shared.i18n import translations
 from shared.notify_guard import chat_id_allowed, is_development
 from shared.database import get_sync_session
-from shared.models import TelegramLinkingToken, ProjectNotificationPreference, Project
+from shared.models import TelegramLinkingToken, ProjectNotificationPreference, Project, User
 from datetime import datetime, timezone
 
 from telegram_client import TelegramClient, TelegramNotConfiguredError
@@ -33,7 +34,7 @@ settings = get_settings()
 last_update_id = None
 
 
-def handle_link_token(token: str, chat_id: str) -> Optional[str]:
+def handle_link_token(token: str, chat_id: str) -> Optional[Tuple[str, str]]:
     """
     Process a linking token from /start command
 
@@ -42,8 +43,9 @@ def handle_link_token(token: str, chat_id: str) -> Optional[str]:
         chat_id: The Telegram chat ID
 
     Returns:
-        The name of the project the chat is now linked to, or None if the
-        token is invalid, used or expired
+        The name of the project the chat is now linked to and the language
+        of the user who linked it, or None if the token is invalid, used or
+        expired
     """
     try:
         with get_sync_session() as session:
@@ -84,6 +86,7 @@ def handle_link_token(token: str, chat_id: str) -> Optional[str]:
             link_record.used = True
 
             project_name = session.get(Project, link_record.project_id).name
+            language = session.get(User, link_record.user_id).language
 
             session.commit()
 
@@ -94,7 +97,7 @@ def handle_link_token(token: str, chat_id: str) -> Optional[str]:
                 chat_id=chat_id[:5] + "***" if len(chat_id) > 5 else chat_id
             )
 
-            return project_name
+            return project_name, language
 
     except Exception as e:
         logger.error(
@@ -113,6 +116,9 @@ def start_reply(text: str, chat_id: str) -> str:
     projects, so the reply names the project. Otherwise three links in one
     chat read as three replacements. Plain text, because send_reply sets no
     parse_mode.
+
+    Only the reply to a linked chat is translated. Without a valid link we do
+    not know who writes, so those replies are English.
     """
     parts = text.split()
     token = parts[1] if len(parts) > 1 else None
@@ -125,19 +131,22 @@ def start_reply(text: str, chat_id: str) -> str:
             f"your project at {settings.app_url()}"
         )
 
-    project_name = handle_link_token(token, chat_id)
-    if project_name is None:
+    linked = handle_link_token(token, chat_id)
+    if linked is None:
         return (
             "❌ This link is invalid, expired or already used.\n\n"
             "Open the Notifications page of your project in AddaxAI Connect "
             "and link again."
         )
-    return (
-        f"✅ Linked to project {project_name}.\n\n"
+    project_name, language = linked
+    _ = translations(language).gettext
+    confirmation = _("Linked to project %(project)s.") % {"project": project_name}
+    explanation = _(
         "Alerts from this project now come to this chat. To get alerts from "
         "another project here too, link it from that project's "
         "Notifications page."
     )
+    return f"✅ {confirmation}\n\n{explanation}"
 
 
 def download_image_from_minio(minio_path: str) -> bytes:

@@ -44,6 +44,20 @@ SAMPLES = [
     )),
     ("server_admin_invitation.html", dict(inviter_email=EMAIL, registration_url=URL, expiry_days=7)),
     ("server_admin_promotion.html", dict(promoter_email=EMAIL, login_url=URL)),
+    # The worker writes the texts that Telegram shows too: "Wolf" stands for
+    # them here, see tests/notifications for the texts themselves
+    ("camera_alert.html", dict(
+        project_name=PROJECT, headline="Wolf", run_date=DAY, cameras_url=URL, settings_url=URL,
+        cameras=[dict(site=SITE, name=CAMERA, value_label="14%")],
+    )),
+    ("theft_watch_person.html", dict(
+        project_name=PROJECT, site_label=SITE, time_label="14:30:00", date_label="Sun", reason="Wolf",
+        images_url=URL, settings_url=URL,
+    )),
+    ("theft_watch_silence.html", dict(
+        project_name=PROJECT, headline="Wolf", images_url=URL, settings_url=URL,
+        cameras=[dict(site=SITE, name=CAMERA, value_label="Wolf", nearby_label="Wolf")],
+    )),
     # The mailer translates these two, see tests/api/test_mailer_language.py
     ("two_factor_notice.html", dict(heading="Wolf", message="Wolf", login_url=URL)),
     ("labels_removed.html", dict(
@@ -61,10 +75,9 @@ IDS = [f"{name}-{index}" for index, (name, _) in enumerate(SAMPLES)]
 
 # Templates that are still English. Empty when phase 4 of the translations is done.
 NOT_CONVERTED = {
-    "camera_alert.html", "disk_usage_alert.html", "email_report.html", "excessive_images_alert.html",
+    "disk_usage_alert.html", "email_report.html", "excessive_images_alert.html",
     "infra_alert.html", "project_inactivity_alert.html", "project_reminder.html",
-    "scheduled_species_report.html", "sim_expiry_alert.html", "theft_watch_person.html",
-    "theft_watch_silence.html",
+    "scheduled_species_report.html", "sim_expiry_alert.html",
 }
 
 

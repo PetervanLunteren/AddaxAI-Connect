@@ -177,8 +177,8 @@ def _rule(**overrides):
     return SimpleNamespace(**base)
 
 
-def _user():
-    return SimpleNamespace(id=7, email="user@example.com", is_superuser=False, language="en")
+def _user(language="en"):
+    return SimpleNamespace(id=7, email="user@example.com", is_superuser=False, language=language)
 
 
 def _project(label_language="original"):
@@ -388,7 +388,7 @@ class TestCameraBranch:
         assert observation["geometry"]["coordinates"] == [2.0, 1.0]
         assert observation["values"]["addaxAI"]["alert"] == "battery_low"
         assert observation["values"]["addaxAI"]["cameraId"] == "CAM-011"
-        assert "CAM-011" in observation["description"]
+        assert "CAM-011 with battery below 20%: 12%" in observation["description"]
         assert sent[0]["trigger_data"]["camera_id"] == 11
 
 
@@ -397,7 +397,8 @@ class TestCameraBranch:
 def _watch_state():
     return tw.WatchCamState(
         device_id="CAM-021", site_id=4, site_name="Ridge", lat=3.0, lon=4.0,
-        dep_start=None, battery_percent=50, last_contact=None,
+        dep_start=None, battery_percent=50,
+        last_contact=datetime(2026, 8, 8, 9, 0),
         gap_hours=[1.0, 1.0], silence_hours=30.0,
     )
 
@@ -444,6 +445,23 @@ class TestTheftWatchBranches:
         assert observation["timestamp"] == "2026-08-09T14:30:00+02:00"
         assert observation["geometry"]["coordinates"] == [5.2, 52.1]
         assert sent[0]["attachment_minio_path"] == "annotated/img-1.jpg"
+
+    def test_the_integration_gets_english_whatever_the_user_reads(
+        self, monkeypatch, fake_language,
+    ):
+        sent = self._stub_person(monkeypatch)
+        rule = SimpleNamespace(id=3, sensitivity="medium", channels=["earthranger"])
+        tw._notify_person(
+            None, None, None, rule, _user(fake_language), _project(),
+            _event(species="person"), CAPTURED_AT, 4, "North gate", 0.3, None, 12,
+        )
+        tw._notify_silence(
+            None, None, None, rule, _user(fake_language), _project(), {21: _watch_state()}, [21], [21],
+        )
+        person, silence = (str(call["event"]) for call in sent)
+        assert "A person was detected at North gate. People are rarely seen by this camera." in person
+        assert "silent for longer than usual: last heard Sat, Aug 8, 2026, 09:00, battery was 50%" in silence
+        assert "⟦" not in person + silence
 
     @pytest.mark.parametrize("kind", ["earthranger", "sensingclues"])
     def test_silence_event_per_camera_from_state(self, monkeypatch, kind):

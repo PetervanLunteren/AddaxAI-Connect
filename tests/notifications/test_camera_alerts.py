@@ -1,9 +1,14 @@
 """Tests for the camera condition alert rules evaluation."""
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import pytest
 
 from camera_alerts import (
     CamState,
     battery_offending,
+    camera_alert_texts,
+    headline,
     sd_offending,
     silent_offending,
     rejections_offending,
@@ -119,7 +124,7 @@ class TestSplitIncidents:
 
 class TestLabels:
     def test_rule_labels(self):
-        # Phrased to read as "N cameras <label>"
+        # English, for the integrations. Reads as "<camera> <label>"
         assert rule_label("battery_low", 20) == "with battery below 20%"
         assert rule_label("sd_full", 90) == "with the SD card above 90% full"
         assert rule_label("camera_silent", 10) == "silent for more than 10 days"
@@ -130,18 +135,72 @@ class TestLabels:
     def test_value_labels(self):
         battery = CamState(device_id="a", battery_percent=14,
                            sd_utilization_percent=None, last_seen=None)
-        assert value_label("battery_low", battery) == "14%"
+        assert value_label("en", "battery_low", battery) == "14%"
         sd = CamState(device_id="a", battery_percent=None,
                       sd_utilization_percent=95.6, last_seen=None)
-        assert value_label("sd_full", sd) == "96% full"
+        assert value_label("en", "sd_full", sd) == "96% full"
         silent = CamState(device_id="a", battery_percent=None,
                           sd_utilization_percent=None,
                           last_seen=datetime(2026, 5, 3, 8, 0))
-        assert value_label("camera_silent", silent) == "last seen May 03, 2026"
+        assert value_label("en", "camera_silent", silent) == "last seen Sun, May 3, 2026"
         rejected = CamState(device_id="a", battery_percent=None,
                             sd_utilization_percent=None, last_seen=None,
                             rejections_last_day=3)
-        assert value_label("rejections", rejected) == "3 rejected files"
+        assert value_label("en", "rejections", rejected) == "3 rejected files"
+
+    def test_headlines(self):
+        assert headline("en", "battery_low", 20, 1) == "1 camera with battery below 20%"
+        assert headline("en", "sd_full", 90, 3) == "3 cameras with the SD card above 90% full"
+        assert headline("en", "camera_silent", 1, 3) == "3 cameras silent for more than 1 day"
+        assert headline("en", "camera_silent", 10, 1) == "1 camera silent for more than 10 days"
+        assert headline("en", "rejections", 5, 2) == (
+            "2 cameras still rejecting files, 5 or more in the last day"
+        )
+
+    def test_unknown_rule_type_raises(self):
+        with pytest.raises(ValueError):
+            headline("en", "nonsense", 1, 1)
+
+
+SEEN = datetime(2026, 5, 3, 8, 0)
+
+
+class TestTexts:
+    """The subject, the camera lines and the Telegram message of one alert."""
+
+    def _texts(self, language, rule_type="battery_low", count=2):
+        state = CamState(
+            device_id="861_943", battery_percent=14, sd_utilization_percent=95.6,
+            last_seen=SEEN, rejections_last_day=3,
+        )
+        nameless = CamState(
+            device_id=None, battery_percent=9, sd_utilization_percent=91, last_seen=SEEN,
+            rejections_last_day=1,
+        )
+        cameras = [(1, "North*gate", state), (2, None, nameless)][:count]
+        rule = SimpleNamespace(rule_type=rule_type, threshold=20)
+        return camera_alert_texts(language, "Namibia", rule, cameras)
+
+    def test_english(self):
+        texts = self._texts("en")
+        assert texts.subject == "Namibia: 2 cameras with battery below 20%"
+        assert texts.telegram_message == (
+            "*Namibia*\n2 cameras with battery below 20%\n\n"
+            "- North∗gate - 861ˍ943: 14%\n"
+            "- No site - Camera 2: 9%"
+        )
+        assert texts.button == "View cameras"
+
+    @pytest.mark.parametrize("count", [1, 2])
+    @pytest.mark.parametrize("rule_type", ["battery_low", "sd_full", "camera_silent", "rejections"])
+    def test_every_text_is_translated(self, rule_type, count, fake_language, words_outside):
+        texts = self._texts(fake_language, rule_type, count)
+        names = ("Namibia", "North*gate", "North∗gate", "861_943", "861ˍ943")
+        assert words_outside(texts.subject, *names) == []
+        assert words_outside(texts.telegram_message, *names) == []
+        for camera in texts.cameras:
+            assert words_outside(" ".join(camera.values()), *names) == []
+        assert words_outside(texts.button) == []
 
 
 class TestLastSeenSemantics:

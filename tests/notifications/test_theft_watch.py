@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
+import pytest
+
 from shared.models import Project
 
 import theft_watch as tw
@@ -443,3 +445,65 @@ class TestHandlePersonEvent:
         db, calls = _wire(monkeypatch, _project(), [row])
         tw.handle_person_event(_event())
         assert calls["notified"] == []
+
+
+# ---- the words ----
+
+class TestPersonTexts:
+    def test_english(self):
+        texts = tw.person_texts("en", "Namibia", "North*gate", datetime(2026, 8, 9, 14, 30), True)
+        assert texts.subject == "Namibia: person close to the camera at North*gate"
+        assert texts.telegram_message == (
+            "*Theft watch (beta)*\n"
+            "A person was detected at North∗gate.\n"
+            "People are rarely seen by this camera.\n"
+            "*Time:* 14:30:00\n"
+            "*Date:* Sun, Aug 9, 2026\n"
+            "*Project:* Namibia"
+        )
+
+    @pytest.mark.parametrize("rarely_seen", [True, False])
+    @pytest.mark.parametrize("site, captured_at", [("Ridge", datetime(2026, 8, 9, 14, 30)), (None, None)])
+    def test_every_text_is_translated(
+        self, site, captured_at, rarely_seen, fake_language, words_outside,
+    ):
+        texts = tw.person_texts(fake_language, "Namibia", site, captured_at, rarely_seen)
+        for text in vars(texts).values():
+            assert words_outside(text, "Namibia", "Ridge", "Sun, Aug 9, 2026") == []
+
+
+class TestSilenceTexts:
+    def _texts(self, language, count, battery=40):
+        states = {
+            i: tw.WatchCamState(
+                device_id=f"86{i}" if i > 1 else None, site_id=i, site_name="Ridge" if i > 1 else None,
+                lat=3.0, lon=4.0, dep_start=None, battery_percent=battery,
+                last_contact=datetime(2026, 8, 9, 14, 30, tzinfo=timezone.utc),
+                gap_hours=[1.0], silence_hours=30.0,
+            )
+            for i in range(1, count + 1)
+        }
+        return tw.silence_texts(language, "Namibia", states, list(states), list(states))
+
+    def test_english_one_camera(self):
+        texts = self._texts("en", 1)
+        assert texts.subject == "Namibia: 1 camera silent for longer than usual"
+        assert texts.cameras[0] == {
+            "name": "Camera 1", "site": "No site",
+            "value_label": "last heard Sun, Aug 9, 2026, 14:30, battery was 40%",
+            "nearby_label": texts.cameras[0]["nearby_label"],
+        }
+
+    def test_a_long_list_is_cut_in_telegram_only(self):
+        texts = self._texts("en", tw.TELEGRAM_MAX_CAMERAS + 2)
+        assert texts.telegram_message.endswith("\n\nand 2 more")
+        assert len(texts.cameras) == tw.TELEGRAM_MAX_CAMERAS + 2
+
+    @pytest.mark.parametrize("battery", [40, None])
+    @pytest.mark.parametrize("count", [1, 2, 8])
+    def test_every_text_is_translated(self, count, battery, fake_language, words_outside):
+        texts = self._texts(fake_language, count, battery)
+        shown = [texts.subject, texts.telegram_message, texts.button]
+        shown += [value for camera in texts.cameras for value in camera.values()]
+        for text in shown:
+            assert words_outside(text, "Namibia", "Ridge") == []

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AddaxAI Connect VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
-"POT-Creation-Date: 2026-12-14 11:45+0100\n"
+"POT-Creation-Date: 2026-12-14 11:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -135,7 +135,86 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+#: services/notifications-telegram/worker.py
+#, python-format
+msgid "Linked to project %(project)s."
+msgstr ""
+
+#: services/notifications-telegram/worker.py
+msgid "Alerts from this project now come to this chat. To get alerts from another project here too, link it from that project's Notifications page."
+msgstr ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with battery below %(threshold)s%%"
+msgid_plural "%(count)s cameras with battery below %(threshold)s%%"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with the SD card above %(threshold)s%% full"
+msgid_plural "%(count)s cameras with the SD card above %(threshold)s%% full"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera silent for more than %(days)s"
+msgid_plural "%(count)s cameras silent for more than %(days)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera still rejecting files, %(threshold)s or more in the last day"
+msgid_plural "%(count)s cameras still rejecting files, %(threshold)s or more in the last day"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(percent)s%% full"
+msgstr ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "last seen %(date)s"
+msgstr ""
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s rejected file"
+msgid_plural "%(count)s rejected files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "Camera %(id)s"
+msgstr ""
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No site"
+msgstr ""
+
+#: services/notifications/camera_alerts.py
+#: shared/shared/templates/camera_alert.html
+msgid "View cameras"
+msgstr ""
+
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 msgid "Unknown"
 msgstr ""
 
@@ -146,20 +225,26 @@ msgstr ""
 
 #: services/notifications/detection_alerts.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
 msgid "Site"
 msgstr ""
 
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
 msgid "Time"
 msgstr ""
 
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
 msgid "Date"
 msgstr ""
 
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 msgid "Project"
 msgstr ""
 
@@ -169,16 +254,98 @@ msgid "%(project)s: %(species)s detected at %(site)s"
 msgstr ""
 
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 msgid "Show on map"
 msgstr ""
 
 #: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
 msgid "View images"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+msgid "People are rarely seen by this camera."
+msgstr ""
+
+#: services/notifications/theft_watch.py
+msgid "The person is unusually close for this camera."
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "A person was detected at %(site)s."
+msgstr ""
+
+#: services/notifications/theft_watch.py
+msgid "Theft watch (beta)"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(project)s: person close to the camera at %(site)s"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s, battery was %(percent)s%%"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+msgid "No other nearby cameras are silent."
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s other nearby camera is also silent."
+msgid_plural "%(count)s other nearby cameras are also silent."
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s camera silent for longer than usual"
+msgid_plural "%(count)s cameras silent for longer than usual"
+msgstr[0] ""
+msgstr[1] ""
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "and %(count)s more"
+msgstr ""
+
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/theft_watch_silence.html
+msgid "View last images"
 msgstr ""
 
 #: shared/shared/templates/base_email.html
 msgid "Camera trap image processing platform"
+msgstr ""
+
+#: shared/shared/templates/camera_alert.html
+msgid "Camera alert"
+msgstr ""
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Cameras"
+msgstr ""
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "This alert fires once per incident and re-arms when a camera recovers."
+msgstr ""
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
 msgstr ""
 
 #: shared/shared/templates/detection_alert.html
@@ -186,6 +353,7 @@ msgid "Detection alert"
 msgstr ""
 
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
 #, python-format
 msgid "detected at %(site)s"
 msgstr ""
@@ -200,10 +368,6 @@ msgstr ""
 
 #: shared/shared/templates/detection_alert.html
 msgid "This alert comes from one of your detection alert rules."
-msgstr ""
-
-#: shared/shared/templates/detection_alert.html
-msgid "Manage alert rules"
 msgstr ""
 
 #: shared/shared/templates/email_verification.html
@@ -442,10 +606,6 @@ msgid "Assigned by %(assigner)s"
 msgstr ""
 
 #: shared/shared/templates/service_tasks_assigned.html
-msgid "No site"
-msgstr ""
-
-#: shared/shared/templates/service_tasks_assigned.html
 #, python-format
 msgid "Due %(date)s"
 msgstr ""
@@ -460,6 +620,37 @@ msgstr ""
 
 #: shared/shared/templates/service_tasks_assigned.html
 msgid "You received this email because a project admin assigned you a service task."
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch"
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "beta"
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Person"
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Why this alert"
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Theft watch is in beta. It can miss real events and it can raise false alarms. Please check the image before acting."
+msgstr ""
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Manage rules"
+msgstr ""
+
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch is in beta. A silent camera can also mean an empty battery, a full SD card, or bad signal."
 msgstr ""
 
 #: shared/shared/templates/two_factor_notice.html

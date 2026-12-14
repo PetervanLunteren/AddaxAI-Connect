@@ -23,7 +23,7 @@ def test_linked_reply_names_the_project(monkeypatch):
     calls = []
     monkeypatch.setattr(
         worker, "handle_link_token",
-        lambda token, chat_id: calls.append((token, chat_id)) or "Détection Loup Verviers",
+        lambda token, chat_id: calls.append((token, chat_id)) or ("Détection Loup Verviers", "en"),
     )
     reply = worker.start_reply("/start abc123", "865750000")
     assert calls == [("abc123", "865750000")]
@@ -45,8 +45,15 @@ def test_plain_start_does_not_link(monkeypatch):
 
 
 def test_replies_carry_no_markdown(monkeypatch):
-    for project_name in ("Verviers", None):
-        monkeypatch.setattr(worker, "handle_link_token", lambda token, chat_id, r=project_name: r)
+    for linked in (("Verviers", "en"), None):
+        monkeypatch.setattr(worker, "handle_link_token", lambda token, chat_id, r=linked: r)
         for text in ("/start abc123", "/start"):
             reply = worker.start_reply(text, "865750000")
             assert "*" not in reply and "`" not in reply
+
+
+def test_linked_reply_is_in_the_language_of_the_user(monkeypatch, fake_language, words_outside):
+    monkeypatch.setattr(worker, "handle_link_token", lambda token, chat_id: ("Verviers", fake_language))
+    reply = worker.start_reply("/start abc123", "865750000")
+    assert "Linked to project Verviers." in reply
+    assert words_outside(reply) == []

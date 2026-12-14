@@ -58,6 +58,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL, QUEUE_NOTIFICATION_TELEGRAM
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import ENGLISH, format_date, translations
 
 import integration_channel as ic
 from camera_alerts import next_notified_state, split_incidents
@@ -459,6 +460,68 @@ def _person_area_history(
     return list(per_image.values())
 
 
+@dataclass
+class PersonTexts:
+    """The words of one person alert, in the language of its receiver."""
+    subject: str
+    site_label: str
+    time_label: str
+    date_label: str
+    reason: str
+    summary: str
+    telegram_message: str
+    map_button: str
+    images_button: str
+
+
+def person_texts(
+    language: str,
+    project_name: str,
+    site_label: Optional[str],
+    captured_at: Optional[datetime],
+    rarely_seen: bool,
+) -> PersonTexts:
+    """Everything this module writes itself for a person alert. site_label is
+    None when neither a site nor a camera is known."""
+    _ = translations(language).gettext
+    unknown = _("Unknown")
+    site_label = site_label or unknown
+    time_label = captured_at.strftime('%H:%M:%S') if captured_at else unknown
+    date_label = format_date(captured_at, language) if captured_at else unknown
+    # Rare-site cameras alert on any person, busy ones only on unusually
+    # close people; say which case this was so the reader can judge
+    if rarely_seen:
+        reason = _("People are rarely seen by this camera.")
+    else:
+        reason = _("The person is unusually close for this camera.")
+    detected = _("A person was detected at %(site)s.")
+
+    def line(label: str, value: str) -> str:
+        return f"*{label}:* {value}"
+
+    title = _("Theft watch (beta)")
+    return PersonTexts(
+        subject=_("%(project)s: person close to the camera at %(site)s") % {
+            "project": project_name, "site": site_label,
+        },
+        site_label=site_label,
+        time_label=time_label,
+        date_label=date_label,
+        reason=reason,
+        summary=detected % {"site": site_label} + " " + reason,
+        telegram_message="\n".join([
+            f"*{title}*",
+            detected % {"site": md_escape(site_label)},
+            reason,
+            line(_("Time"), time_label),
+            line(_("Date"), date_label),
+            line(_("Project"), md_escape(project_name)),
+        ]),
+        map_button=_("Show on map"),
+        images_button=_("View images"),
+    )
+
+
 def _notify_person(
     email_queue: RedisQueue,
     telegram_queue: RedisQueue,
@@ -477,23 +540,12 @@ def _notify_person(
 ) -> bool:
     """One message per configured channel. Returns True when at least one
     channel actually queued a message."""
-    site_label = site_name or event.get('camera_name') or "Unknown"
-    if captured_at:
-        time_str = captured_at.strftime('%H:%M:%S')
-        date_str = captured_at.strftime('%a, %d %b %Y')
-    else:
-        time_str = "Unknown"
-        date_str = "Unknown"
+    site = site_name or event.get('camera_name')
+    rarely_seen = threshold is None
+    texts = person_texts(user.language, project.name, site, captured_at, rarely_seen)
 
     images_url = images_link(project.id, 'person', site_id)
     settings_url = settings.app_url(f"/projects/{project.id}/notifications")
-
-    # Rare-site cameras alert on any person, busy ones only on unusually
-    # close people; say which case this was so the reader can judge
-    if threshold is None:
-        reason = "People are rarely seen by this camera."
-    else:
-        reason = "The person is unusually close for this camera."
 
     trigger_data = {
         "rule_id": rule.id,
@@ -501,7 +553,7 @@ def _notify_person(
         "project_id": project.id,
         "image_uuid": event.get('image_uuid'),
         "camera_id": event.get('camera_id'),
-        "site": site_label,
+        "site": site or "Unknown",  # stored, so not translated
         "sensitivity": rule.sensitivity,
         "area": round(area, 4),
         "threshold": round(threshold, 4) if threshold is not None else None,
@@ -515,14 +567,14 @@ def _notify_person(
         if not user.email:
             logger.warning("Skipping email channel; user has no email", rule_id=rule.id)
         else:
-            subject = f"{project.name}: person close to the camera at {site_label}"
             html_content, text_content = render_email(
                 "theft_watch_person.html",
+                language=user.language,
                 project_name=project.name,
-                site_label=site_label,
-                time_label=time_str,
-                date_label=date_str,
-                reason=reason,
+                site_label=texts.site_label,
+                time_label=texts.time_label,
+                date_label=texts.date_label,
+                reason=texts.reason,
                 images_url=images_url,
                 settings_url=settings_url,
             )
@@ -536,7 +588,7 @@ def _notify_person(
             email_queue.publish({
                 "notification_log_id": log_id,
                 "to_email": user.email,
-                "subject": subject,
+                "subject": texts.subject,
                 "body_text": text_content,
                 "body_html": html_content,
             })
@@ -558,34 +610,26 @@ def _notify_person(
                 user_id=user.id,
             )
         else:
-            message_content = "\n".join([
-                "*Theft watch (beta)*",
-                f"A person was detected at {md_escape(site_label)}.",
-                reason,
-                f"*Time:* {time_str}",
-                f"*Date:* {date_str}",
-                f"*Project:* {md_escape(project.name)}",
-            ])
             buttons_row = []
             location = event.get('camera_location')
             if location and location.get('lat') and location.get('lon'):
                 buttons_row.append({
-                    'text': 'Show on map',
+                    'text': texts.map_button,
                     'url': f"https://maps.google.com/?q={location['lat']},{location['lon']}",
                 })
-            buttons_row.append({'text': 'View images', 'url': images_url})
+            buttons_row.append({'text': texts.images_button, 'url': images_url})
 
             log_id = create_notification_log(
                 user_id=user.id,
                 notification_type="theft_watch_person",
                 channel="telegram",
                 trigger_data=trigger_data,
-                message_content=message_content,
+                message_content=texts.telegram_message,
             )
             telegram_queue.publish({
                 "notification_log_id": log_id,
                 "chat_id": chat_id,
-                "message_text": message_content,
+                "message_text": texts.telegram_message,
                 "annotated_minio_path": (
                     event.get('annotated_minio_path')
                     or raw_attachment(thumbnail_path, project)
@@ -605,10 +649,12 @@ def _notify_person(
             captured_at.replace(tzinfo=get_server_timezone(db))
             if captured_at else datetime.now(timezone.utc)
         )
+        # In English, the payload belongs to the project and not to a user
+        english = person_texts(ENGLISH, project.name, site, captured_at, rarely_seen)
         facts = dict(
             device_id=event.get('camera_name') or str(event.get('camera_id')),
             alert="theft_watch_person",
-            summary=f"A person was detected at {site_label}. {reason}",
+            summary=english.summary,
             occurred_at=occurred_at,
             lat=lat,
             lon=lon,
@@ -902,37 +948,94 @@ TELEGRAM_MAX_CAMERAS = 6
 
 
 def _silence_lines(
+    language: str,
     states: Dict[int, WatchCamState],
     new_camera_ids: List[int],
     offending: List[int],
 ) -> List[Dict[str, str]]:
+    """Per silent camera: its name, site, when it was last heard, and whether
+    its neighbours are silent too. A camera without any contact never gets
+    here, see _offending_cameras."""
+    _ = translations(language).gettext
+    ngettext = translations(language).ngettext
     lines = []
     for camera_id in new_camera_ids:
         state = states[camera_id]
-        last_label = (
-            state.last_contact.strftime('%b %d, %H:%M')
-            if state.last_contact else "unknown"
-        )
-        value_label = f"last heard {last_label}"
-        if state.battery_percent is not None:
-            value_label += f", battery was {state.battery_percent}%"
+        values = {
+            "date": format_date(state.last_contact, language),
+            "time": state.last_contact.strftime('%H:%M'),
+            "percent": state.battery_percent,
+        }
+        if state.battery_percent is None:
+            value_label = _("last heard %(date)s, %(time)s") % values
+        else:
+            value_label = _("last heard %(date)s, %(time)s, battery was %(percent)s%%") % values
         nearby = nearby_silent_count(camera_id, offending, states)
         if nearby is None:
             nearby_label = ""
         elif nearby == 0:
-            nearby_label = "No other nearby cameras are silent."
+            nearby_label = _("No other nearby cameras are silent.")
         else:
-            nearby_label = (
-                f"{nearby} other nearby camera{'s are' if nearby != 1 else ' is'}"
-                " also silent."
-            )
+            nearby_label = ngettext(
+                "%(count)s other nearby camera is also silent.",
+                "%(count)s other nearby cameras are also silent.", nearby,
+            ) % {"count": nearby}
         lines.append({
-            "name": state.device_id or f"Camera {camera_id}",
-            "site": state.site_name or "No site",
+            "name": state.device_id or _("Camera %(id)s") % {"id": camera_id},
+            "site": state.site_name or _("No site"),
             "value_label": value_label,
             "nearby_label": nearby_label,
         })
     return lines
+
+
+@dataclass
+class SilenceTexts:
+    """The words of one silence alert, in the language of its receiver."""
+    subject: str
+    headline: str
+    cameras: List[Dict[str, str]]
+    telegram_message: str
+    button: str
+
+
+def silence_texts(
+    language: str,
+    project_name: str,
+    states: Dict[int, WatchCamState],
+    new_camera_ids: List[int],
+    offending: List[int],
+) -> SilenceTexts:
+    """Everything this module writes itself for a silence alert."""
+    _ = translations(language).gettext
+    ngettext = translations(language).ngettext
+    cameras = _silence_lines(language, states, new_camera_ids, offending)
+    count = len(cameras)
+    headline = ngettext(
+        "%(count)s camera silent for longer than usual",
+        "%(count)s cameras silent for longer than usual", count,
+    ) % {"count": count}
+
+    title = _("Theft watch (beta)")
+    telegram_lines = [f"*{title}* · {md_escape(project_name)}", "", f"*{headline}*"]
+    for cam in cameras[:TELEGRAM_MAX_CAMERAS]:
+        telegram_lines += [
+            "",
+            f"*{md_escape(cam['site'])}* · {md_escape(cam['name'])}",
+            cam['value_label'],
+        ]
+        if cam['nearby_label']:
+            telegram_lines.append(cam['nearby_label'])
+    if count > TELEGRAM_MAX_CAMERAS:
+        telegram_lines += ["", _("and %(count)s more") % {"count": count - TELEGRAM_MAX_CAMERAS}]
+
+    return SilenceTexts(
+        subject=f"{project_name}: {headline}",
+        headline=headline,
+        cameras=cameras,
+        telegram_message="\n".join(telegram_lines),
+        button=_("View last images"),
+    )
 
 
 def _notify_silence(
@@ -958,8 +1061,7 @@ def _notify_silence(
     )
     settings_url = settings.app_url(f"/projects/{project.id}/notifications")
 
-    cameras = _silence_lines(states, new_camera_ids, offending)
-    count = len(cameras)
+    texts = silence_texts(user.language, project.name, states, new_camera_ids, offending)
 
     trigger_data = {
         "rule_id": rule.id,
@@ -979,11 +1081,6 @@ def _notify_silence(
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    subject = (
-        f"{project.name}: {count} camera{'s' if count != 1 else ''}"
-        " unusually silent"
-    )
-
     queued = 0
 
     if "email" in rule.channels:
@@ -992,9 +1089,10 @@ def _notify_silence(
         else:
             html_content, text_content = render_email(
                 "theft_watch_silence.html",
+                language=user.language,
                 project_name=project.name,
-                camera_count=count,
-                cameras=cameras,
+                headline=texts.headline,
+                cameras=texts.cameras,
                 images_url=images_url,
                 settings_url=settings_url,
             )
@@ -1008,7 +1106,7 @@ def _notify_silence(
             email_queue.publish({
                 "notification_log_id": log_id,
                 "to_email": user.email,
-                "subject": subject,
+                "subject": texts.subject,
                 "body_text": text_content,
                 "body_html": html_content,
             })
@@ -1030,40 +1128,22 @@ def _notify_silence(
                 user_id=user.id,
             )
         else:
-            message_lines = [
-                f"*Theft watch (beta)* · {md_escape(project.name)}",
-                "",
-                f"*{count} camera{'s' if count != 1 else ''} silent for"
-                " longer than usual*",
-            ]
-            for cam in cameras[:TELEGRAM_MAX_CAMERAS]:
-                message_lines += [
-                    "",
-                    f"*{md_escape(cam['site'])}* · {md_escape(cam['name'])}",
-                    cam['value_label'],
-                ]
-                if cam['nearby_label']:
-                    message_lines.append(cam['nearby_label'])
-            if count > TELEGRAM_MAX_CAMERAS:
-                message_lines += ["", f"and {count - TELEGRAM_MAX_CAMERAS} more"]
-            message_text = "\n".join(message_lines)
-
             log_id = create_notification_log(
                 user_id=user.id,
                 notification_type="theft_watch_silence",
                 channel="telegram",
                 trigger_data=trigger_data,
-                message_content=message_text[:1000],
+                message_content=texts.telegram_message[:1000],
             )
             telegram_queue.publish({
                 "notification_log_id": log_id,
                 "chat_id": chat_id,
-                "message_text": message_text,
+                "message_text": texts.telegram_message,
                 "annotated_minio_path": raw_attachment(
                     _last_image_attachment(db, new_camera_ids), project
                 ),
                 "reply_markup": {
-                    "inline_keyboard": [[{"text": "View last images", "url": images_url}]]
+                    "inline_keyboard": [[{"text": texts.button, "url": images_url}]]
                 },
             })
             queued += 1
@@ -1071,8 +1151,9 @@ def _notify_silence(
 
     channel = ic.project_channel_of(rule.channels)
     if channel:
-        # One payload per silent camera at its own coordinates. cameras is
-        # in new_camera_ids order.
+        # One payload per silent camera at its own coordinates. In English,
+        # the payload belongs to the project and not to a user.
+        cameras = _silence_lines(ENGLISH, states, new_camera_ids, offending)
         now_utc = datetime.now(timezone.utc)
         for camera_id, cam in zip(new_camera_ids, cameras):
             state = states[camera_id]
