@@ -10,6 +10,8 @@ Issues labelled [help wanted](https://github.com/PetervanLunteren/AddaxAI-Connec
 
 Your own idea is welcome too. Open an issue first, so we agree on it before you build it.
 
+A better translation needs no issue first. Change the word in `glossary.csv`, or the text in the translation files, and send a pull request. Where the files are is under "Translations" in [DEVELOPERS.md](DEVELOPERS.md).
+
 ## Take an issue
 
 1. Comment on the issue that you are working on it, so nobody else starts the same work. No need to wait for a reply.

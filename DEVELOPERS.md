@@ -2164,7 +2164,12 @@ a test of its own.
 
 ### Adding a language
 
-One line in `LANGUAGES` in `shared/shared/i18n.py`, one in
+First the words, then the texts. Add a column to `glossary.csv` with the field
+words, and in the rows in brackets the tone (form of address, buttons, writing
+rules). Let a speaker look at it before anything is translated, because every
+text is built on it. The `translation-partner` skill does both, one run each.
+
+Then one line in `LANGUAGES` in `shared/shared/i18n.py`, one in
 `services/frontend/src/languages.ts`, then
 `pybabel init -i shared/shared/locales/messages.pot -d shared/shared/locales -l <code>`
 (Babel writes `zh_Hans` for `zh-Hans`) and `scripts/update-translation-files.sh`.

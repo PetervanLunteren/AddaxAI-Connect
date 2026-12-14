@@ -30,6 +30,7 @@ An open-source platform that automatically processes camera trap images with mac
 - [Service](service.md): plan field work on your cameras and keep their service history
 - [Theft watch](theft-watch.md): get a warning when a camera may be stolen or moved
 - [Install as an app](install-as-app.md): put AddaxAI Connect on your phone or computer
+- [Languages](translations.md): use the app in your language, and help improve the translations
 
 ## Integrations
 

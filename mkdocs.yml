@@ -65,6 +65,7 @@ nav:
     - Theft watch: theft-watch.md
     - Two-factor login: two-factor.md
     - Install as an app: install-as-app.md
+    - Languages: translations.md
   - Integrations:
     - EarthRanger: integrations/earthranger.md
     - Sensing Clues: integrations/sensingclues.md
