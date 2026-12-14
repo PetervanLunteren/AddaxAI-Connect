@@ -32,7 +32,7 @@
       "title": "E-mailadres"
     },
     "language": {
-      "description": "De vertalingen zijn met AI gemaakt. <guide>Help je taalgenoten een handje</guide>. Soortnamen gelden per project, een projectbeheerder kiest ze in de projectinstellingen.",
+      "description": "De vertalingen zijn eerst door AI gemaakt, dus er kunnen fouten in zitten. Wil je je taalgenoten helpen? <guide>Zo werkt het</guide>. Soortnamen gelden per project, een projectbeheerder kiest ze in de projectinstellingen.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
       "title": "Taal"
     },

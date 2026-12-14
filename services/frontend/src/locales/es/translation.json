@@ -32,7 +32,7 @@
       "title": "Correo electrónico"
     },
     "language": {
-      "description": "Las traducciones están hechas con IA. <guide>Echa una mano a quienes hablan tu idioma</guide>. Los nombres de las especies son por proyecto, los elige un administrador del proyecto en la configuración del proyecto.",
+      "description": "Las traducciones las hace primero una IA, así que puede haber errores. ¿Quieres ayudar a quienes hablan tu idioma? <guide>Descubre cómo</guide>. Los nombres de las especies son por proyecto, los elige un administrador del proyecto en la configuración del proyecto.",
       "saveFailed": "No se pudo cambiar el idioma, {{reason}}",
       "title": "Idioma"
     },
