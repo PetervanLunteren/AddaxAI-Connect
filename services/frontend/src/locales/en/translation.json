@@ -1282,7 +1282,11 @@
     "delete": {
       "deleting": "Deleting...",
       "description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "failed": "Could not delete the document, {{reason}}",
       "title": "Delete document"
+    },
+    "download": {
+      "failed": "Could not download the document, {{reason}}"
     },
     "empty": {
       "hint": "Click \"Upload document\" to add files to this project",
@@ -2725,17 +2729,6 @@
       "active": "Bot <bot/> is active. Users link their own chat from project settings. <picture>Add a profile picture</picture>.",
       "help": "Send alerts to Telegram. One bot per server. Users link their own chat from project settings.",
       "title": "Telegram notifications"
-    },
-    "test": {
-      "chatId": "Chat ID",
-      "chatIdHelp": "The chat ID obtained from the bot's /start command response",
-      "chatIdMissing": "Please enter a chat ID",
-      "failed": "Failed to send test message, {{reason}}",
-      "message": "This is a test message from AddaxAI Connect!",
-      "note": "<b>Note:</b> The recipient must have started a conversation with the bot by sending /start",
-      "sending": "Sending...",
-      "sent": "Test message sent",
-      "title": "Send test message"
     },
     "timezone": {
       "help": "Whatever timezone the cameras were set to when installed. Independent of the server location and the browser. Pick a \"UTC±X fixed\" option if the cameras run on a fixed offset without daylight saving, or a city name for a regional zone that follows daylight saving. Used for activity charts and export timestamps.",

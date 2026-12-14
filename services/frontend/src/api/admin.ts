@@ -97,17 +97,6 @@ export const adminApi = {
     await apiClient.delete('/api/admin/telegram');
   },
 
-  /**
-   * Send test Telegram message
-   */
-  sendTestTelegramMessage: async (chatId: string, message: string): Promise<{ message: string }> => {
-    const response = await apiClient.post<{ message: string }>('/api/admin/telegram/test-message', {
-      chat_id: chatId,
-      message
-    });
-    return response.data;
-  },
-
   // Server Settings
   /**
    * Get server-wide settings (server admin only)

@@ -1282,7 +1282,11 @@
     "delete": {
       "deleting": "Verwijderen...",
       "description": "Weet je zeker dat je \"{{name}}\" wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "failed": "Kon het document niet verwijderen, {{reason}}",
       "title": "Document verwijderen"
+    },
+    "download": {
+      "failed": "Kon het document niet downloaden, {{reason}}"
     },
     "empty": {
       "hint": "Klik op \"Document uploaden\" om bestanden aan dit project toe te voegen",
@@ -2725,17 +2729,6 @@
       "active": "Bot <bot/> is actief. Gebruikers koppelen hun eigen chat in de projectinstellingen. <picture>Een profielfoto toevoegen</picture>.",
       "help": "Stuur meldingen naar Telegram. Eén bot per server. Gebruikers koppelen hun eigen chat in de projectinstellingen.",
       "title": "Telegram-notificaties"
-    },
-    "test": {
-      "chatId": "Chat-ID",
-      "chatIdHelp": "Het chat-ID uit het antwoord van de bot op het commando /start",
-      "chatIdMissing": "Vul een chat-ID in",
-      "failed": "Kon het testbericht niet versturen, {{reason}}",
-      "message": "Dit is een testbericht van AddaxAI Connect!",
-      "note": "<b>Let op:</b> de ontvanger moet eerst een gesprek met de bot zijn begonnen door /start te sturen",
-      "sending": "Versturen...",
-      "sent": "Testbericht verstuurd",
-      "title": "Testbericht versturen"
     },
     "timezone": {
       "help": "De tijdzone waarop de camera's bij het plaatsen zijn ingesteld. Dit staat los van de plek van de server en van de browser. Kies een optie \"UTC±X vast\" als de camera's op een vast tijdsverschil zonder zomertijd lopen, of een plaatsnaam voor een regionale tijdzone met zomertijd. Wordt gebruikt voor activiteitsgrafieken en voor de tijden in exports.",

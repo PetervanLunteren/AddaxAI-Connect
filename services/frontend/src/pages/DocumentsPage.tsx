@@ -33,6 +33,7 @@ import { Button } from '../components/ui/Button';
 import type { ProjectDocument } from '../api/types';
 import { formatDate } from '../utils/datetime';
 import { downloadBlob } from '../utils/download';
+import { useToast } from '../components/ui/Toaster';
 import { formatFileSize } from '../utils/file-size';
 
 export const DocumentsPage: React.FC = () => {
@@ -41,6 +42,7 @@ export const DocumentsPage: React.FC = () => {
   const projectIdNum = parseInt(projectId || '0', 10);
   const { canAdminCurrentProject } = useProject();
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -80,6 +82,9 @@ export const DocumentsPage: React.FC = () => {
       setShowDeleteDialog(false);
       setDeleteTarget(null);
     },
+    onError: (err) => {
+      toast.error(t('documents.delete.failed', 'Could not delete the document, {{reason}}', { reason: apiErrorMessage(err) }));
+    },
   });
 
   // Dropzone
@@ -106,8 +111,8 @@ export const DocumentsPage: React.FC = () => {
     try {
       const blob = await documentsApi.download(projectIdNum, doc.id);
       downloadBlob(blob, doc.original_filename);
-    } catch {
-      // Error logged by API client interceptor
+    } catch (err) {
+      toast.error(t('documents.download.failed', 'Could not download the document, {{reason}}', { reason: apiErrorMessage(err) }));
     } finally {
       setDownloadingId(null);
     }

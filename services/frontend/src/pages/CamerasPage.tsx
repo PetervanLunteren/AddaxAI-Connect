@@ -200,19 +200,7 @@ export const CamerasPage: React.FC = () => {
     });
   };
   const onFilterChange = (patch: Record<string, FilterValue>) => writeAll(patch);
-  const onClearAll = () =>
-    writeAll({
-      status: undefined,
-      tag: undefined,
-      battery: undefined,
-      signal: undefined,
-      sd_usage: undefined,
-      location: undefined,
-      site: undefined,
-      rejected: undefined,
-      unplaced: undefined,
-      search: undefined,
-    });
+  const onClearAll = () => setSearchParams(new URLSearchParams(), { replace: true });
 
   // Visible columns persist per-browser, same pattern as cameras-view-mode.
   const [visibleColumns, setVisibleColumns] = useState<ColumnId[]>(() => cameraColumnPrefs.load());
@@ -518,7 +506,7 @@ export const CamerasPage: React.FC = () => {
         const fields = [
           c.name,
           c.device_id,
-          c.status,
+          STATUS_LABELS[c.status],
           c.notes,
           ...(c.tags || []),
           ...(c.custom_fields ? Object.keys(c.custom_fields).concat(Object.values(c.custom_fields)) : []),

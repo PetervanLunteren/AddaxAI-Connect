@@ -230,25 +230,21 @@ export const ManageImagesPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
+  // The whole filter set as one value, so a new filter can never be missing
+  // from the two resets below.
+  const filterKey = JSON.stringify(filterParams);
+
   // Reset page on filter changes
   useEffect(() => {
     setPage(1);
-  }, [
-    debouncedSearch, cameraFilter, hiddenFilter, verifiedFilter, speciesFilter,
-    tagValues.join(','), dateFrom, dateTo, likedFilter, needsReviewFilter,
-    minDetConf, maxDetConf, minClsConf, maxClsConf, sort,
-  ]);
+  }, [filterKey, sort]);
 
   // Drop the all-matching mode whenever the filter set or project
   // changes, so the user doesn't unintentionally delete across a
   // different selection than the one they confirmed.
   useEffect(() => {
     setSelectAllMatching(false);
-  }, [
-    projectId, debouncedSearch, cameraFilter, hiddenFilter, verifiedFilter,
-    speciesFilter, tagValues.join(','), dateFrom, dateTo, likedFilter,
-    needsReviewFilter, minDetConf, maxDetConf, minClsConf, maxClsConf,
-  ]);
+  }, [projectId, filterKey]);
 
   // Reset selection on project change
   useEffect(() => {

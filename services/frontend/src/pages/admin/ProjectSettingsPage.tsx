@@ -239,27 +239,26 @@ export const ProjectSettingsPage: React.FC = () => {
   });
   const projectModel = models?.find((m) => m.id === availableSpeciesData?.model);
 
-  // Seed the species multiselect once per project. On a fixed-class model an empty or
-  // null stored value means "all species", which we show as every option
-  // selected rather than an empty box. A ref guards this so a background
-  // refetch of the species list never wipes the admin's in-progress edits.
-  // SpeciesNet ignores the list, so there we just mirror what is stored.
+  // What the species multiselect shows for the saved project. On a fixed-class
+  // model an empty or null stored value means "all species", which we show as
+  // every option selected rather than an empty box. SpeciesNet ignores the
+  // list, so there we just mirror what is stored.
+  const savedSpecies = (): Option[] => {
+    const stored = currentProject?.included_species ?? [];
+    const species = !isSpeciesNet && stored.length === 0 ? availableSpeciesData?.species ?? [] : stored;
+    return species.map((value) => ({ label: normalizeLabel(value), value }));
+  };
+
+  // Seed the species multiselect once per project. A ref guards this so a
+  // background refetch of the species list never wipes the admin's
+  // in-progress edits.
   const seededProjectRef = useRef<number | null>(null);
   useEffect(() => {
     if (!currentProject) return;
-    const stored = currentProject.included_species || [];
-    const allSpecies = availableSpeciesData?.species ?? [];
-    if (!isSpeciesNet && allSpecies.length === 0) return; // wait for the model's species list
+    if (!isSpeciesNet && !availableSpeciesData?.species.length) return; // wait for the model's species list
     if (seededProjectRef.current === currentProject.id) return; // already seeded this project
     seededProjectRef.current = currentProject.id;
-
-    const seed = !isSpeciesNet && stored.length === 0 ? allSpecies : stored;
-    setIncludedSpecies(
-      seed.map(species => ({
-        label: normalizeLabel(species),
-        value: species,
-      }))
-    );
+    setIncludedSpecies(savedSpecies());
   }, [currentProject, availableSpeciesData, isSpeciesNet]);
 
   // Sync fetched groups into pending state
@@ -527,10 +526,7 @@ export const ProjectSettingsPage: React.FC = () => {
     setLabelLanguage(currentProject.label_language);
     setClassificationDefault(currentProject.classification_thresholds?.default ?? 0.0);
     setClassificationOverrides(currentProject.classification_thresholds?.overrides ?? {});
-    const included = currentProject.included_species || [];
-    setIncludedSpecies(
-      included.map(species => ({ label: normalizeLabel(species), value: species }))
-    );
+    setIncludedSpecies(savedSpecies());
     setPendingGroups(siteGroups);
     setTaxonomyFile(null);
     setTaxonomyError(null);

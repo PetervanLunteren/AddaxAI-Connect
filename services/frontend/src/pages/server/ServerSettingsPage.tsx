@@ -78,8 +78,6 @@ export const ServerSettingsPage: React.FC = () => {
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [botToken, setBotToken] = useState('');
   const [botUsername, setBotUsername] = useState(generateBotUsername());
-  const [showTestModal, setShowTestModal] = useState(false);
-  const [testChatId, setTestChatId] = useState('');
 
   // --- Infrastructure alerts state ---
   const [notifyBackupFailures, setNotifyBackupFailures] = useState(true);
@@ -196,20 +194,6 @@ export const ServerSettingsPage: React.FC = () => {
     },
   });
 
-  // Send test message mutation
-  const sendTestMutation = useMutation({
-    mutationFn: ({ chatId, message }: { chatId: string; message: string }) =>
-      adminApi.sendTestTelegramMessage(chatId, message),
-    onSuccess: () => {
-      toast.success(t('serverSettings.test.sent', 'Test message sent'));
-      setShowTestModal(false);
-      setTestChatId('');
-    },
-    onError: (error) => {
-      toast.error(t('serverSettings.test.failed', 'Failed to send test message, {{reason}}', { reason: apiErrorMessage(error) }));
-    },
-  });
-
   const [showUnconfigureConfirm, setShowUnconfigureConfirm] = useState(false);
 
   const handleConfigure = (e: React.FormEvent) => {
@@ -222,16 +206,6 @@ export const ServerSettingsPage: React.FC = () => {
   };
 
   const handleUnconfigure = () => setShowUnconfigureConfirm(true);
-
-  const handleSendTest = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!testChatId) {
-      toast.error(t('serverSettings.test.chatIdMissing', 'Please enter a chat ID'));
-      return;
-    }
-    const message = t('serverSettings.test.message', 'This is a test message from AddaxAI Connect!');
-    sendTestMutation.mutate({ chatId: testChatId, message });
-  };
 
   const isTelegramConfigured = !telegramError && telegramConfig?.is_configured;
 
@@ -582,69 +556,6 @@ export const ServerSettingsPage: React.FC = () => {
                       </>
                     ) : (
                       t('serverSettings.bot.configure', 'Configure bot')
-                    )}
-                  </button>
-                </div>
-              </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Test Message Modal */}
-      <Dialog open={showTestModal} onOpenChange={setShowTestModal}>
-        <DialogContent onClose={() => setShowTestModal(false)}>
-          <DialogHeader>
-            <DialogTitle>{t('serverSettings.test.title', 'Send test message')}</DialogTitle>
-          </DialogHeader>
-
-              <form onSubmit={handleSendTest} className="space-y-4">
-                <div className="bg-muted border border-border p-4 rounded-md mb-4">
-                  <p className="text-sm text-muted-foreground">
-                    <Trans
-                      i18nKey="serverSettings.test.note"
-                      defaults="<b>Note:</b> The recipient must have started a conversation with the bot by sending /start"
-                      components={{ b: <strong /> }}
-                    />
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    {t('serverSettings.test.chatId', 'Chat ID')}
-                  </label>
-                  <input
-                    type="text"
-                    value={testChatId}
-                    onChange={(e) => setTestChatId(e.target.value)}
-                    placeholder="123456789"
-                    className="w-full px-3 py-2 border rounded-md"
-                    required
-                    autoFocus
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {t('serverSettings.test.chatIdHelp', "The chat ID obtained from the bot's /start command response")}
-                  </p>
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setShowTestModal(false)}
-                    className="px-4 py-2 border border-border rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-                  >
-                    {t('common.cancel', 'Cancel')}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={sendTestMutation.isPending}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2 transition-colors"
-                  >
-                    {sendTestMutation.isPending ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t('serverSettings.test.sending', 'Sending...')}
-                      </>
-                    ) : (
-                      t('serverSettings.test.title', 'Send test message')
                     )}
                   </button>
                 </div>
