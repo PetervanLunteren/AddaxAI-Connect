@@ -16,6 +16,8 @@ I don't speak most of these languages, so an AI did the translating. You may fin
 
 The best place to start is the [glossary](https://github.com/PetervanLunteren/AddaxAI-Connect/blob/main/glossary.csv). It's one table with about 100 words, such as deployment and trap-day, and a column per language. All texts are based on it, so one better word there improves the whole app. After that, every wrong sentence is welcome too. Send me what it says now, what it should say, and a screenshot if you can.
 
+Want to go through a whole language? [All texts of the app](https://github.com/PetervanLunteren/AddaxAI-Connect/tree/main/services/frontend/src/locales) are on GitHub, with one folder per language. The English is in the folder `en`, with the same names in front of each text. Change only the text, and leave everything between `{{ }}` and `< >` as it is.
+
 Email [peter@addaxdatascience.com](mailto:peter@addaxdatascience.com), or [open an issue](https://github.com/PetervanLunteren/AddaxAI-Connect/issues) or send a pull request on GitHub.
 
 ## Ask for a new language
