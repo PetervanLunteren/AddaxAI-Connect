@@ -1,7 +1,6 @@
 // One rule: text for people goes through the translate function.
 //
-// The rule is on for every file, except the few under `ignores`. See
-// "Translations" in DEVELOPERS.md.
+// See "Translations" in DEVELOPERS.md.
 import tsParser from '@typescript-eslint/parser';
 import i18next from 'eslint-plugin-i18next';
 
@@ -36,14 +35,6 @@ export default [
       'src/i18n.ts',
       'src/languages.ts',
       'src/geodata/**',
-      // Still to convert, see the steps in the translation plan
-      'src/components/{ApiKeys,CameraAlertRulesSheet,ClassificationThresholdsModal,ClockOffsetDialog,ConnectionRow}.tsx',
-      'src/components/{DetectionAlertRulesSheet,IntegrationPage,RemindersSheet,SensingCluesConnectModal}.tsx',
-      'src/components/{SpeciesReportsSheet,TheftWatchSheet,ThresholdCheckDialog,WildlifeNLConnectModal}.tsx',
-      'src/components/{bulk-upload,dashboard}/**',
-      'src/pages/{ApiKeysPage,DocumentsPage,ExportsPage,NotificationsPage,ProjectUsersPage}.tsx',
-      'src/pages/admin/{BulkUploadPage,ProjectSettingsPage}.tsx',
-      'src/pages/{dashboard,insights,integrations,server}/**',
     ],
     languageOptions: {
       parser: tsParser,

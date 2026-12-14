@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { DateRange } from './DateRangeFilter';
+import { attributeLabel } from '../../utils/labels';
 import { formatNumber } from '../../utils/numbers';
 
 /** Four-value palette from FRONTEND_CONVENTIONS.md, assigned by position. */
@@ -57,29 +58,6 @@ interface DemographicsCardProps {
   species?: string;
 }
 
-// What a stored sex, life stage or behaviour is shown as, the same texts as
-// in the verification panel. A value that is not listed shows as it is stored.
-const VALUE_LABELS: Record<string, string> = {
-  male: t('verification.sex.male', 'Male'),
-  female: t('verification.sex.female', 'Female'),
-  adult: t('verification.lifeStage.adult', 'Adult'),
-  subadult: t('verification.lifeStage.subadult', 'Subadult'),
-  juvenile: t('verification.lifeStage.juvenile', 'Juvenile'),
-  traveling: t('verification.behavior.traveling', 'Traveling'),
-  foraging: t('verification.behavior.foraging', 'Foraging'),
-  resting: t('verification.behavior.resting', 'Resting'),
-  vigilance: t('verification.behavior.vigilance', 'Vigilance'),
-  drinking: t('verification.behavior.drinking', 'Drinking'),
-  grooming: t('verification.behavior.grooming', 'Grooming'),
-  courtship: t('verification.behavior.courtship', 'Courtship'),
-  nursing: t('verification.behavior.nursing', 'Nursing'),
-  aggression: t('verification.behavior.aggression', 'Aggression'),
-  marking: t('verification.behavior.marking', 'Marking'),
-};
-
-const valueLabel = (value: string): string =>
-  VALUE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
-
 /**
  * Turn raw counts into at most MAX_SEGMENTS bars, biggest first, with unknown
  * always last so the eye starts on what is actually known.
@@ -93,7 +71,7 @@ function toSegments(values: { value: string; count: number }[], total: number): 
   const tailCount = tail.reduce((sum, v) => sum + v.count, 0);
 
   const segments: Segment[] = head.map((v, i) => ({
-    label: valueLabel(v.value),
+    label: attributeLabel(v.value),
     count: v.count,
     share: v.count / total,
     color: SERIES_COLORS[i % SERIES_COLORS.length],

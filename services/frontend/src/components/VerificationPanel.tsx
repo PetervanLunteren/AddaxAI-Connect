@@ -13,7 +13,6 @@
  * running mutation the callbacks of the newest render.
  */
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
-import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Minus, X, Loader2, Check, Copy, ChevronDown } from 'lucide-react';
@@ -25,7 +24,7 @@ import { apiErrorMessage } from '../api/client';
 import { imagesApi } from '../api/images';
 import { speciesApi } from '../api/species';
 import { useProject } from '../contexts/ProjectContext';
-import { normalizeLabel } from '../utils/labels';
+import { attributeLabel, normalizeLabel } from '../utils/labels';
 import type { ImageDetail, HumanObservationInput, SaveVerificationRequest } from '../api/types';
 import { Select } from './ui/Select';
 
@@ -65,29 +64,6 @@ const BEHAVIOR_OPTIONS = [
   'unknown', 'traveling', 'foraging', 'resting', 'vigilance',
   'drinking', 'grooming', 'courtship', 'nursing', 'aggression', 'marking',
 ] as const;
-
-// What a sex, life stage or behaviour is shown as. The stored value stays
-// the English word. A value that is not listed shows as it is stored.
-const ATTRIBUTE_LABELS: Record<string, string> = {
-  male: t('verification.sex.male', 'Male'),
-  female: t('verification.sex.female', 'Female'),
-  adult: t('verification.lifeStage.adult', 'Adult'),
-  subadult: t('verification.lifeStage.subadult', 'Subadult'),
-  juvenile: t('verification.lifeStage.juvenile', 'Juvenile'),
-  traveling: t('verification.behavior.traveling', 'Traveling'),
-  foraging: t('verification.behavior.foraging', 'Foraging'),
-  resting: t('verification.behavior.resting', 'Resting'),
-  vigilance: t('verification.behavior.vigilance', 'Vigilance'),
-  drinking: t('verification.behavior.drinking', 'Drinking'),
-  grooming: t('verification.behavior.grooming', 'Grooming'),
-  courtship: t('verification.behavior.courtship', 'Courtship'),
-  nursing: t('verification.behavior.nursing', 'Nursing'),
-  aggression: t('verification.behavior.aggression', 'Aggression'),
-  marking: t('verification.behavior.marking', 'Marking'),
-};
-
-const attributeLabel = (value: string): string =>
-  ATTRIBUTE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
 
 // Compact attribute dropdown (sex / life stage / behaviour). Native selects
 // hide the OS arrow with appearance-none, so render our own small chevron and

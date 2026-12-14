@@ -1,6 +1,7 @@
 /**
  * Utility functions for normalizing and formatting labels
  */
+import { t } from 'i18next';
 
 /**
  * The names the selected project shows its labels with, as stored label to
@@ -51,3 +52,26 @@ export const DETECTOR_CATEGORIES = new Set(['empty', 'person', 'vehicle']);
 /** True when the label is a real species rather than a detector category. */
 export const isWildlifeLabel = (label: string): boolean =>
   !DETECTOR_CATEGORIES.has(label.toLowerCase());
+
+// What a sex, life stage or behaviour is shown as. The stored value stays
+// the English word. A value that is not listed shows as it is stored.
+const ATTRIBUTE_LABELS: Record<string, string> = {
+  male: t('verification.sex.male', 'Male'),
+  female: t('verification.sex.female', 'Female'),
+  adult: t('verification.lifeStage.adult', 'Adult'),
+  subadult: t('verification.lifeStage.subadult', 'Subadult'),
+  juvenile: t('verification.lifeStage.juvenile', 'Juvenile'),
+  traveling: t('verification.behavior.traveling', 'Traveling'),
+  foraging: t('verification.behavior.foraging', 'Foraging'),
+  resting: t('verification.behavior.resting', 'Resting'),
+  vigilance: t('verification.behavior.vigilance', 'Vigilance'),
+  drinking: t('verification.behavior.drinking', 'Drinking'),
+  grooming: t('verification.behavior.grooming', 'Grooming'),
+  courtship: t('verification.behavior.courtship', 'Courtship'),
+  nursing: t('verification.behavior.nursing', 'Nursing'),
+  aggression: t('verification.behavior.aggression', 'Aggression'),
+  marking: t('verification.behavior.marking', 'Marking'),
+};
+
+export const attributeLabel = (value: string): string =>
+  ATTRIBUTE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);

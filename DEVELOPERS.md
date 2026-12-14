@@ -2035,9 +2035,9 @@ plain http and the link would not open (issue #83).
 ## Translations
 
 The web app, the emails and the Telegram messages follow the language of the
-user, `users.language`, chosen on the Account page. So far the Sites
-page, the shared components and the detection alert are converted, the rest
-follows.
+user, `users.language`, chosen on the Account page. The whole
+web app is converted. Of the emails and Telegram messages only the detection
+alert is, the rest follows.
 
 **The rules, the same on both sides**
 
@@ -2093,9 +2093,12 @@ t('sites.bulk.updated', { count: n,
 - **Dates and numbers** stay with `utils/datetime.ts` and `formatNumber`.
   `formatLocale()` takes the language from the user and the region from the
   device.
-- `npm run lint` reports text that is not in `t()`, for the files listed in
-  `eslint.config.js`. Add a folder to that list when you convert it. A string
-  counts as text when it has more than one word or starts with a capital.
+- `npm run lint` reports text that is not in `t()`. A string counts as text
+  when it has more than one word or starts with a capital, so one lowercase word
+  slips through. Code it reports by mistake, such as class names, gets an
+  `eslint-disable` comment on that line.
+- **Never compare on a shown text** (`label === 'Other'`) or save it. Give it an
+  id, the text changes with the language.
 
 To find forgotten texts and texts that do not fit, run
 `localStorage.setItem('fake-language', '1')` in the console of `npm run dev`

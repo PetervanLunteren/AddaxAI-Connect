@@ -62,6 +62,7 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | Choosing the camera of an upload | `CameraField` (`components/cameras/`) | another camera chooser |
 | Adding a camera | `AddCameraDialog` (`components/cameras/`) | a second add camera form |
 | A link to a filtered Images or Curation page | `imagesHref`, `curationHref` (`lib/panel-links.ts`) | building the link by hand |
+| The reason a call failed | `apiErrorMessage` (`api/client.ts`), inside a whole text | reading `response.data.detail` by hand |
 | A small link or icon button on touch screens | the `tap-target` class | |
 
 - **Deployment wording** (days, spans, distances, the name of a site or camera) comes from `components/deployments/format.ts`, never formatted per file. A camera name can be null, for an upload that named no camera: print it with `cameraLabel` ("Not known") and give it no link.
