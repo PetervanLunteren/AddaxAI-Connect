@@ -1,6 +1,6 @@
 # Languages
 
-The app is available in English, Dutch, Spanish, French, German, Japanese and simplified Chinese.
+The app is available in English, Dutch, Spanish, French, German, Japanese, simplified Chinese and Brazilian Portuguese.
 
 ## Choose your language
 
