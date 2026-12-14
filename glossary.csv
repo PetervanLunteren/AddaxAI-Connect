@@ -31,7 +31,7 @@ species model,The AI model that names the species.,soortmodel
 privacy blur,Making people and vehicles unreadable in a photo.,privacyvervaging
 verification,A person checks and corrects what the AI said about a photo.,controle
 verified,A photo a person has checked.,gecontroleerd
-curation,The page where photos are checked one after another.,controleren
+curation,The page where photos are checked one after another.,controle
 needs review,A photo that a person should look at.,te controleren
 count,How many animals of one species are in a photo.,aantal
 sex,"Male or female, set by a person during verification.",geslacht
