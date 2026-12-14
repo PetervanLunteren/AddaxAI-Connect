@@ -7,6 +7,7 @@
  * reopens at step 1 with the address pre-filled.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
@@ -23,11 +24,12 @@ interface Props {
   onSaved: () => void;
 }
 
-const inputClass = 'w-full px-3 py-2 border rounded-md text-sm';
+const inputClass = 'w-full px-3 py-2 border rounded-md text-sm'; // eslint-disable-line i18next/no-literal-string
 
 export const WildlifeNLConnectModal: React.FC<Props> = ({
   projectId, initialEmail, onDone, onSaved,
 }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
@@ -70,12 +72,11 @@ export const WildlifeNLConnectModal: React.FC<Props> = ({
     return (
       <form onSubmit={sendCode} className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Step 1 of 2. Fill in the email address the WildlifeNL team gave permission to send
-          detections. WildlifeNL emails a login code to it.
+          {t('integrations.wildlifenl.step1', 'Step 1 of 2. Fill in the email address the WildlifeNL team gave permission to send detections. WildlifeNL emails a login code to it.')}
         </p>
         {error && <Callout variant="error">{error}</Callout>}
         <div>
-          <label className="block text-sm font-medium mb-2">Email address</label>
+          <label className="block text-sm font-medium mb-2">{t('integrations.wildlifenl.email', 'Email address')}</label>
           <input
             type="email"
             value={email}
@@ -86,10 +87,10 @@ export const WildlifeNLConnectModal: React.FC<Props> = ({
           />
         </div>
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" size="sm" onClick={onDone}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" onClick={onDone}>{t('common.cancel', 'Cancel')}</Button>
           <Button type="submit" size="sm" disabled={busy || email.trim() === ''}>
             {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Send code
+            {t('integrations.wildlifenl.sendCode', 'Send code')}
           </Button>
         </div>
       </form>
@@ -99,11 +100,11 @@ export const WildlifeNLConnectModal: React.FC<Props> = ({
   return (
     <form onSubmit={connect} className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Step 2 of 2. WildlifeNL sent a login code to {email.trim()}. Fill it in to connect.
+        {t('integrations.wildlifenl.step2', 'Step 2 of 2. WildlifeNL sent a login code to {{email}}. Fill it in to connect.', { email: email.trim() })}
       </p>
       {error && <Callout variant="error">{error}</Callout>}
       <div>
-        <label className="block text-sm font-medium mb-2">Login code</label>
+        <label className="block text-sm font-medium mb-2">{t('integrations.wildlifenl.code', 'Login code')}</label>
         <input
           type="text"
           inputMode="numeric"
@@ -114,16 +115,16 @@ export const WildlifeNLConnectModal: React.FC<Props> = ({
           className={`${inputClass} font-mono`}
         />
         <p className="text-xs text-muted-foreground mt-1">
-          The login is kept on this server so it can send for you.
+          {t('integrations.wildlifenl.codeHint', 'The login is kept on this server so it can send for you.')}
         </p>
       </div>
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="outline" size="sm" onClick={() => { setStep(1); setError(null); }}>
-          Back
+          {t('integrations.account.back', 'Back')}
         </Button>
         <Button type="submit" size="sm" disabled={busy || code.trim() === ''}>
           {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          Connect
+          {t('connection.form.connect', 'Connect')}
         </Button>
       </div>
     </form>

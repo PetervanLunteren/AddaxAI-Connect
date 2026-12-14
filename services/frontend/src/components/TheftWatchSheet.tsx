@@ -9,6 +9,8 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -17,6 +19,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
 import { channelLabel, sheetCopy, type ProjectChannel } from '../utils/channels';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
 import {
   theftWatchApi,
   type TheftWatchRule,
@@ -43,14 +46,21 @@ type DialogMode =
   | { kind: 'edit'; rule: TheftWatchRule };
 
 const SENSITIVITY_LABELS: Record<TheftWatchSensitivity, string> = {
-  low: 'Low sensitivity',
-  medium: 'Medium sensitivity',
-  high: 'High sensitivity',
+  low: t('theftWatch.sensitivity.low', 'Low sensitivity'),
+  medium: t('theftWatch.sensitivity.medium', 'Medium sensitivity'),
+  high: t('theftWatch.sensitivity.high', 'High sensitivity'),
+};
+
+const DELETE_BODIES: Record<TheftWatchSensitivity, string> = {
+  low: t('theftWatch.delete.low', 'The low sensitivity rule will stop alerting.'),
+  medium: t('theftWatch.delete.medium', 'The medium sensitivity rule will stop alerting.'),
+  high: t('theftWatch.delete.high', 'The high sensitivity rule will stop alerting.'),
 };
 
 export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
   open, onClose, projectId, telegramLinked, siteOptions, channel,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -71,10 +81,10 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Theft watch rule created');
+      toast.success(t('theftWatch.toast.created', 'Theft watch rule created'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to create rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('theftWatch.toast.createFailed', 'Failed to create rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -84,10 +94,10 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Theft watch rule updated');
+      toast.success(t('theftWatch.toast.updated', 'Theft watch rule updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('theftWatch.toast.updateFailed', 'Failed to update rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -96,7 +106,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
       theftWatchApi.update(projectId, id, { is_active: isActive }),
     onSuccess: () => invalidate(),
     onError: (error: any) => {
-      toast.error(`Failed to update rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('theftWatch.toast.updateFailed', 'Failed to update rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -105,17 +115,17 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setRuleToDelete(null);
-      toast.success('Theft watch rule deleted');
+      toast.success(t('theftWatch.toast.deleted', 'Theft watch rule deleted'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to delete rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('theftWatch.toast.deleteFailed', 'Failed to delete rule, {{reason}}', { reason: apiErrorMessage(error) }));
       setRuleToDelete(null);
     },
   });
 
   const scopeLabel = (rule: TheftWatchRule): string => {
-    if (!rule.site_ids) return 'All sites';
-    return `${rule.site_ids.length} site${rule.site_ids.length !== 1 ? 's' : ''}`;
+    if (!rule.site_ids) return t('images.filter.allSites', 'All sites');
+    return t('images.filter.sitesCount', { count: rule.site_ids.length, defaultValue_one: '{{count}} site', defaultValue_other: '{{count}} sites' });
   };
 
   const channelsLabel = (rule: TheftWatchRule): string =>
@@ -136,22 +146,22 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
         <SheetContent>
           <SheetHeader>
             <SheetTitle>
-              {channel ? sheetCopy(channel, 'theft').title : 'Theft watch'}
+              {channel ? sheetCopy(channel, 'theft').title : t('theftWatch.sheet.title', 'Theft watch')}
               <span className="ml-2 align-middle inline-flex items-center px-1.5 h-5 text-[10px] font-semibold uppercase tracking-wide rounded bg-[#882000]/10 text-[#882000]">
-                beta
+                {t('theftWatch.sheet.beta', 'beta')}
               </span>
             </SheetTitle>
             <SheetDescription>
               {channel
                 ? sheetCopy(channel, 'theft').description
-                : 'Two triggers watch your cameras. A person unusually close to a camera alerts you right away. Where people pass often, only a much closer person than usual counts, and where people are rare, any person counts. A camera that stays silent longer than its own normal rhythm alerts you within hours or days. A new or moved camera first learns its normal pattern for 14 days before alerts start. This feature is in beta. It can miss real thefts and it can raise false alarms. Only you receive your alerts.'}
+                : t('theftWatch.sheet.description', 'Two triggers watch your cameras. A person unusually close to a camera alerts you right away. Where people pass often, only a much closer person than usual counts, and where people are rare, any person counts. A camera that stays silent longer than its own normal rhythm alerts you within hours or days. A new or moved camera first learns its normal pattern for 14 days before alerts start. This feature is in beta. It can miss real thefts and it can raise false alarms. Only you receive your alerts.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
             <div className="flex justify-end mb-3">
               <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
                 <Plus className="h-4 w-4 mr-1.5" />
-                Add rule
+                {t('notifications.rule.add', 'Add rule')}
               </Button>
             </div>
 
@@ -168,7 +178,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
                       className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
                         rule.is_active ? 'bg-[#0f6064]' : 'bg-gray-300'
                       }`}
-                      aria-label={rule.is_active ? 'Pause rule' : 'Resume rule'}
+                      aria-label={rule.is_active ? t('notifications.rule.pause', 'Pause rule') : t('notifications.rule.resume', 'Resume rule')}
                     >
                       <span
                         className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
@@ -188,7 +198,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
                       size="sm"
                       onClick={() => setDialog({ kind: 'edit', rule })}
                       className="text-muted-foreground"
-                      aria-label="Edit rule"
+                      aria-label={t('notifications.rule.edit', 'Edit rule')}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -198,7 +208,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
                       size="sm"
                       onClick={() => setRuleToDelete(rule)}
                       className="text-muted-foreground"
-                      aria-label="Delete rule"
+                      aria-label={t('notifications.rule.delete', 'Delete rule')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -206,7 +216,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No theft watch rules yet.</p>
+              <p className="text-sm text-muted-foreground">{t('theftWatch.sheet.empty', 'No theft watch rules yet.')}</p>
             )}
           </SheetBody>
         </SheetContent>
@@ -236,14 +246,14 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
         onConfirm={() => {
           if (ruleToDelete) deleteMutation.mutate(ruleToDelete.id);
         }}
-        title="Delete this theft watch rule?"
+        title={t('theftWatch.delete.title', 'Delete this theft watch rule?')}
         body={
           ruleToDelete
-            ? `The ${SENSITIVITY_LABELS[ruleToDelete.sensitivity].toLowerCase()} rule will stop alerting.`
+            ? DELETE_BODIES[ruleToDelete.sensitivity]
             : ''
         }
-        confirmLabel="Delete rule"
-        cancelLabel="Keep it"
+        confirmLabel={t('notifications.rule.delete', 'Delete rule')}
+        cancelLabel={t('notifications.rule.keep', 'Keep it')}
         variant="destructive"
         isPending={deleteMutation.isPending}
       />
@@ -264,6 +274,7 @@ interface TheftWatchEditDialogProps {
 const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
   mode, siteOptions, telegramLinked, isPending, onClose, onConfirm, fixedChannels,
 }) => {
+  const { t } = useTranslation();
   const isEdit = mode.kind === 'edit';
   const initial = isEdit ? mode.rule : null;
 
@@ -299,43 +310,43 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit theft watch rule' : 'Add a theft watch rule'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('theftWatch.dialog.editTitle', 'Edit theft watch rule') : t('theftWatch.dialog.addTitle', 'Add a theft watch rule')}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Changing the sensitivity or the sites re-arms the rule, so it can alert again on the next check.'
-              : 'Person alerts arrive right away, silence alerts within hours or days depending on each camera.'}
+              ? t('theftWatch.dialog.editDescription', 'Changing the sensitivity or the sites re-arms the rule, so it can alert again on the next check.')
+              : t('theftWatch.dialog.addDescription', 'Person alerts arrive right away, silence alerts within hours or days depending on each camera.')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground">Sensitivity</label>
+            <label className="text-xs text-muted-foreground">{t('theftWatch.dialog.sensitivity', 'Sensitivity')}</label>
             <Select
               value={sensitivity}
               onChange={(e) => setSensitivity(e.target.value as TheftWatchSensitivity)}
             >
-              <option value="low">Low (fewer alerts, only strong outliers)</option>
-              <option value="medium">Medium (balanced)</option>
-              <option value="high">High (more alerts, earlier warnings)</option>
+              <option value="low">{t('theftWatch.dialog.low', 'Low (fewer alerts, only strong outliers)')}</option>
+              <option value="medium">{t('theftWatch.dialog.medium', 'Medium (balanced)')}</option>
+              <option value="high">{t('theftWatch.dialog.high', 'High (more alerts, earlier warnings)')}</option>
             </Select>
             <p className="text-xs text-muted-foreground mt-1">
-              Higher sensitivity reacts sooner but raises more false alarms.
+              {t('theftWatch.dialog.sensitivityHint', 'Higher sensitivity reacts sooner but raises more false alarms.')}
             </p>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Sites</label>
+            <label className="text-xs text-muted-foreground">{t('images.filter.sites', 'Sites')}</label>
             <MultiSelect
               options={siteOptions}
               value={selectedSites}
               onChange={setSelectedSites}
-              placeholder="All sites"
+              placeholder={t('images.filter.allSites', 'All sites')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Leave empty to watch all sites of the project.
+              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project.')}
             </p>
           </div>
           {!fixedChannels && (
             <div>
-              <label className="text-xs text-muted-foreground">Notify via</label>
+              <label className="text-xs text-muted-foreground">{t('notifications.rule.notifyVia', 'Notify via')}</label>
               <div className="flex gap-4 mt-1">
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -343,7 +354,7 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
                     checked={channels.includes('email')}
                     onChange={() => toggleChannel('email')}
                   />
-                  Email
+                  {channelLabel('email')}
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -351,14 +362,14 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
                     checked={channels.includes('telegram')}
                     onChange={() => toggleChannel('telegram')}
                   />
-                  Telegram
+                  {channelLabel('telegram')}
                 </label>
               </div>
               {channels.includes('telegram') && !telegramLinked && (
                 <p className={`text-xs mt-1 ${telegramOnlyUnlinked ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {telegramOnlyUnlinked
-                    ? 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.'
-                    : 'Telegram alerts need a linked Telegram account, see the notifications page.'}
+                    ? t('notifications.rule.telegramOnly', 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.')
+                    : t('notifications.rule.telegramNeedsLink', 'Telegram alerts need a linked Telegram account, see the notifications page.')}
                 </p>
               )}
             </div>
@@ -366,7 +377,7 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() =>
@@ -382,7 +393,7 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
             disabled={isPending || !canConfirm}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {isEdit ? 'Save changes' : 'Create rule'}
+            {isEdit ? t('common.saveChanges', 'Save changes') : t('notifications.rule.create', 'Create rule')}
           </Button>
         </DialogFooter>
       </DialogContent>

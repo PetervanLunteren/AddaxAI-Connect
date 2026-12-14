@@ -9,6 +9,8 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -17,6 +19,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
 import { channelLabel, sheetCopy, type ProjectChannel } from '../utils/channels';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
 import { normalizeLabel } from '../utils/labels';
 import {
   detectionAlertRulesApi,
@@ -47,34 +50,35 @@ type DialogMode =
   | { kind: 'add' }
   | { kind: 'edit'; rule: DetectionRule };
 
-const formatHour = (hour: number): string => `${String(hour).padStart(2, '0')}h`;
+const formatHour = (hour: number): string => t('detectionAlerts.hours.hour', '{{hour}}h', { hour: String(hour).padStart(2, '0') });
 
 const ruleTitle = (rule: DetectionRule): string =>
   rule.species === null
-    ? 'All species'
+    ? t('detectionAlerts.species.all', 'All species')
     : rule.species.map(normalizeLabel).join(', ');
 
+// Independent facts, so each is a whole text of its own and the dots join them
 const ruleSummary = (rule: DetectionRule): string => {
   const parts: string[] = [];
   if (rule.site_ids === null) {
-    parts.push('All sites');
+    parts.push(t('images.filter.allSites', 'All sites'));
   } else {
-    parts.push(`${rule.site_ids.length} site${rule.site_ids.length !== 1 ? 's' : ''}`);
+    parts.push(t('images.filter.sitesCount', { count: rule.site_ids.length, defaultValue_one: '{{count}} site', defaultValue_other: '{{count}} sites' }));
   }
   parts.push(
     rule.channels.map(channelLabel).join(' + '),
   );
   if (rule.hour_from !== null && rule.hour_to !== null) {
-    parts.push(`${formatHour(rule.hour_from)} to ${formatHour(rule.hour_to)}`);
+    parts.push(t('detectionAlerts.summary.hours', '{{from}} to {{to}}', { from: formatHour(rule.hour_from), to: formatHour(rule.hour_to) }));
   }
   if (rule.min_group_size !== null) {
-    parts.push(`${rule.min_group_size} or more`);
+    parts.push(t('detectionAlerts.summary.groupSize', '{{size}} or more', { size: rule.min_group_size }));
   }
   if (rule.cooldown_minutes !== null) {
-    parts.push(`${rule.cooldown_minutes} min cooldown`);
+    parts.push(t('detectionAlerts.summary.cooldown', '{{minutes}} min cooldown', { minutes: rule.cooldown_minutes }));
   }
   if (rule.rarity_days !== null) {
-    parts.push(`absent ${rule.rarity_days}+ days`);
+    parts.push(t('detectionAlerts.summary.absent', { count: rule.rarity_days, defaultValue_one: 'absent {{count}}+ days', defaultValue_other: 'absent {{count}}+ days' }));
   }
   return parts.join(' · ');
 };
@@ -83,6 +87,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
   open, onClose, projectId, telegramLinked, speciesOptions, siteOptions, defaultCooldownMinutes, channel,
   speciesRequired = false,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -103,10 +108,10 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Detection rule created');
+      toast.success(t('detectionAlerts.toast.created', 'Detection rule created'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to create detection rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('detectionAlerts.toast.createFailed', 'Failed to create detection rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -116,10 +121,10 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Detection rule updated');
+      toast.success(t('detectionAlerts.toast.updated', 'Detection rule updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update detection rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('detectionAlerts.toast.updateFailed', 'Failed to update detection rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -128,7 +133,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
       detectionAlertRulesApi.update(projectId, id, { is_active: isActive }),
     onSuccess: () => invalidate(),
     onError: (error: any) => {
-      toast.error(`Failed to update detection rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('detectionAlerts.toast.updateFailed', 'Failed to update detection rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -137,10 +142,10 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
     onSuccess: () => {
       invalidate();
       setRuleToDelete(null);
-      toast.success('Detection rule deleted');
+      toast.success(t('detectionAlerts.toast.deleted', 'Detection rule deleted'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to delete detection rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('detectionAlerts.toast.deleteFailed', 'Failed to delete detection rule, {{reason}}', { reason: apiErrorMessage(error) }));
       setRuleToDelete(null);
     },
   });
@@ -158,19 +163,19 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
         <SheetContent>
           <SheetHeader>
             <SheetTitle>
-              {channel ? sheetCopy(channel, 'detection').title : 'Real-time detection alerts'}
+              {channel ? sheetCopy(channel, 'detection').title : t('detectionAlerts.sheet.title', 'Real-time detection alerts')}
             </SheetTitle>
             <SheetDescription>
               {channel
                 ? sheetCopy(channel, 'detection').description
-                : 'Get an instant email or Telegram message with a photo when one of your selected labels is detected. Each rule can be narrowed by site, time of day, or group size, quieted with a cooldown, or limited to species that return after a long absence. Only you receive your alerts.'}
+                : t('detectionAlerts.sheet.description', 'Get an instant email or Telegram message with a photo when one of your selected labels is detected. Each rule can be narrowed by site, time of day, or group size, quieted with a cooldown, or limited to species that return after a long absence. Only you receive your alerts.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
             <div className="flex justify-end mb-3">
               <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
                 <Plus className="h-4 w-4 mr-1.5" />
-                Add rule
+                {t('notifications.rule.add', 'Add rule')}
               </Button>
             </div>
 
@@ -187,7 +192,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
                       className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
                         rule.is_active ? 'bg-[#0f6064]' : 'bg-gray-300'
                       }`}
-                      aria-label={rule.is_active ? 'Pause rule' : 'Resume rule'}
+                      aria-label={rule.is_active ? t('notifications.rule.pause', 'Pause rule') : t('notifications.rule.resume', 'Resume rule')}
                     >
                       <span
                         className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
@@ -207,7 +212,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
                       size="sm"
                       onClick={() => setDialog({ kind: 'edit', rule })}
                       className="text-muted-foreground"
-                      aria-label="Edit rule"
+                      aria-label={t('notifications.rule.edit', 'Edit rule')}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -217,7 +222,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
                       size="sm"
                       onClick={() => setRuleToDelete(rule)}
                       className="text-muted-foreground"
-                      aria-label="Delete rule"
+                      aria-label={t('notifications.rule.delete', 'Delete rule')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -225,7 +230,7 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No detection rules yet.</p>
+              <p className="text-sm text-muted-foreground">{t('detectionAlerts.sheet.empty', 'No detection rules yet.')}</p>
             )}
           </SheetBody>
         </SheetContent>
@@ -258,15 +263,15 @@ export const DetectionAlertRulesSheet: React.FC<DetectionAlertRulesSheetProps> =
         onConfirm={() => {
           if (ruleToDelete) deleteMutation.mutate(ruleToDelete.id);
         }}
-        title="Delete this detection rule?"
+        title={t('detectionAlerts.delete.title', 'Delete this detection rule?')}
         body={
           ruleToDelete
             // Title plus scope, so two "All species" rules are told apart
-            ? `The rule for ${ruleTitle(ruleToDelete)} (${ruleSummary(ruleToDelete)}) will stop alerting.`
+            ? t('detectionAlerts.delete.body', 'The rule for {{species}} ({{summary}}) will stop alerting.', { species: ruleTitle(ruleToDelete), summary: ruleSummary(ruleToDelete) })
             : ''
         }
-        confirmLabel="Delete rule"
-        cancelLabel="Keep it"
+        confirmLabel={t('notifications.rule.delete', 'Delete rule')}
+        cancelLabel={t('notifications.rule.keep', 'Keep it')}
         variant="destructive"
         isPending={deleteMutation.isPending}
       />
@@ -293,6 +298,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
   mode, speciesOptions, speciesRequired, siteOptions, telegramLinked, defaultCooldownMinutes,
   isPending, onClose, onConfirm, fixedChannels,
 }) => {
+  const { t } = useTranslation();
   const isEdit = mode.kind === 'edit';
   const initial = isEdit ? mode.rule : null;
 
@@ -374,16 +380,16 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit detection rule' : 'Add a detection rule'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('detectionAlerts.dialog.editTitle', 'Edit detection rule') : t('detectionAlerts.dialog.addTitle', 'Add a detection rule')}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Changing what the rule matches also restarts its cooldown.'
-              : 'You get a message each time a selected label is detected.'}
+              ? t('detectionAlerts.dialog.editDescription', 'Changing what the rule matches also restarts its cooldown.')
+              : t('detectionAlerts.dialog.addDescription', 'You get a message each time a selected label is detected.')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground">Labels</label>
+            <label className="text-xs text-muted-foreground">{t('images.filter.labels', 'Labels')}</label>
             {/* No selectedText: with it the trigger would always show a
                 count and the placeholder would never appear. An empty
                 selection means all labels, so the trigger must say
@@ -392,27 +398,27 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
               options={speciesOptions}
               value={selectedSpecies}
               onChange={setSelectedSpecies}
-              placeholder={speciesRequired ? 'Pick species' : 'All species'}
+              placeholder={speciesRequired ? t('detectionAlerts.species.pick', 'Pick species') : t('detectionAlerts.species.all', 'All species')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {speciesRequired ? 'Pick at least one species.' : 'Leave empty for all species.'}
+              {speciesRequired ? t('detectionAlerts.species.required', 'Pick at least one species.') : t('detectionAlerts.species.emptyMeansAll', 'Leave empty for all species.')}
             </p>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Sites</label>
+            <label className="text-xs text-muted-foreground">{t('images.filter.sites', 'Sites')}</label>
             <MultiSelect
               options={siteOptions}
               value={selectedSites}
               onChange={setSelectedSites}
-              placeholder="All sites"
+              placeholder={t('images.filter.allSites', 'All sites')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Leave empty to watch all sites of the project.
+              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project.')}
             </p>
           </div>
           {!fixedChannels && (
             <div>
-              <label className="text-xs text-muted-foreground">Notify via</label>
+              <label className="text-xs text-muted-foreground">{t('notifications.rule.notifyVia', 'Notify via')}</label>
               <div className="flex gap-4 mt-1">
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -420,7 +426,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
                     checked={channels.includes('email')}
                     onChange={() => toggleChannel('email')}
                   />
-                  Email
+                  {channelLabel('email')}
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -428,14 +434,14 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
                     checked={channels.includes('telegram')}
                     onChange={() => toggleChannel('telegram')}
                   />
-                  Telegram
+                  {channelLabel('telegram')}
                 </label>
               </div>
               {channels.includes('telegram') && !telegramLinked && (
                 <p className={`text-xs mt-1 ${telegramOnlyUnlinked ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {telegramOnlyUnlinked
-                    ? 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.'
-                    : 'Telegram alerts need a linked Telegram account, see the notifications page.'}
+                    ? t('notifications.rule.telegramOnly', 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.')
+                    : t('notifications.rule.telegramNeedsLink', 'Telegram alerts need a linked Telegram account, see the notifications page.')}
                 </p>
               )}
             </div>
@@ -447,7 +453,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
             className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             {showConditions ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            Conditions
+            {t('detectionAlerts.conditions.title', 'Conditions')}
             {activeConditionCount > 0 && (
               <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] px-1 h-4 text-xs font-medium rounded-full bg-primary/10 text-primary">
                 {activeConditionCount}
@@ -458,93 +464,87 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
           {showConditions && (
             <div className="space-y-3 pl-5 border-l">
               <div>
-                <label className="text-xs text-muted-foreground">Time of day</label>
+                <label className="text-xs text-muted-foreground">{t('detectionAlerts.hours.title', 'Time of day')}</label>
                 <div className="flex gap-2 items-center mt-1">
                   <Select
                     wrapperClassName="flex-1"
                     value={hourFrom}
                     onChange={(e) => setHourFrom(e.target.value)}
                   >
-                    <option value="">Any time</option>
+                    <option value="">{t('detectionAlerts.hours.any', 'Any time')}</option>
                     {HOURS.map((h) => (
                       <option key={h} value={h}>{formatHour(h)}</option>
                     ))}
                   </Select>
-                  <span className="text-sm text-muted-foreground">to</span>
+                  <span className="text-sm text-muted-foreground">{t('detectionAlerts.hours.to', 'to')}</span>
                   <Select
                     wrapperClassName="flex-1"
                     value={hourTo}
                     onChange={(e) => setHourTo(e.target.value)}
                   >
-                    <option value="">Any time</option>
+                    <option value="">{t('detectionAlerts.hours.any', 'Any time')}</option>
                     {HOURS.map((h) => (
                       <option key={h} value={h}>{formatHour(h)}</option>
                     ))}
                   </Select>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Camera clock time. The window wraps past midnight, so 21h to
-                  05h covers the night.
+                  {t('detectionAlerts.hours.hint', 'Camera clock time. The window wraps past midnight, so {{from}} to {{to}} covers the night.', { from: formatHour(21), to: formatHour(5) })}
                 </p>
                 {!hoursConsistent && (
                   <p className="text-xs text-destructive mt-1">
                     {hourFrom !== '' && hourFrom === hourTo
-                      ? 'Pick two different hours, or set both to any time.'
-                      : 'Set both hours, or both to any time.'}
+                      ? t('detectionAlerts.hours.same', 'Pick two different hours, or set both to any time.')
+                      : t('detectionAlerts.hours.incomplete', 'Set both hours, or both to any time.')}
                   </p>
                 )}
               </div>
               <div>
-                <label className="text-xs text-muted-foreground">Minimum group size</label>
+                <label className="text-xs text-muted-foreground">{t('detectionAlerts.conditions.groupSize', 'Minimum group size')}</label>
                 <input
                   type="number"
                   value={minGroupSize}
                   min={2}
                   max={100}
                   step={1}
-                  placeholder="Off"
+                  placeholder={t('detectionAlerts.conditions.off', 'Off')}
                   onChange={(e) => setMinGroupSize(e.target.value)}
                   className="w-full px-3 py-2 border rounded-md text-sm mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Alert only when the image shows at least this many
-                  individuals of the label.
+                  {t('detectionAlerts.conditions.groupSizeHint', 'Alert only when the image shows at least this many individuals of the label.')}
                 </p>
               </div>
               <div>
-                <label className="text-xs text-muted-foreground">Cooldown in minutes</label>
+                <label className="text-xs text-muted-foreground">{t('detectionAlerts.conditions.cooldown', 'Cooldown in minutes')}</label>
                 <input
                   type="number"
                   value={cooldownMinutes}
                   min={1}
                   max={10080}
                   step={1}
-                  placeholder="Off"
+                  placeholder={t('detectionAlerts.conditions.off', 'Off')}
                   onChange={(e) => setCooldownMinutes(e.target.value)}
                   className="w-full px-3 py-2 border rounded-md text-sm mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  No repeat alert for the same label at the same site within
-                  this many minutes. Turns a feeding sequence into one
-                  message.
+                  {t('detectionAlerts.conditions.cooldownHint', 'No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message.')}
                 </p>
               </div>
               <div>
-                <label className="text-xs text-muted-foreground">Absent for days</label>
+                <label className="text-xs text-muted-foreground">{t('detectionAlerts.conditions.absent', 'Absent for days')}</label>
                 <input
                   type="number"
                   value={rarityDays}
                   min={1}
                   max={3650}
                   step={1}
-                  placeholder="Off"
+                  placeholder={t('detectionAlerts.conditions.off', 'Off')}
                   onChange={(e) => setRarityDays(e.target.value)}
                   className="w-full px-3 py-2 border rounded-md text-sm mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Alert only when the label was not detected anywhere in the
-                  project for at least this many days. Useful for rare
-                  visitors that return after a long absence.
+                  {t('detectionAlerts.conditions.absentHint', 'Alert only when the label was not detected anywhere in the project for at least this many days. Useful for rare visitors that return after a long absence.')}
                 </p>
               </div>
             </div>
@@ -552,7 +552,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() =>
@@ -576,7 +576,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
             disabled={isPending || !canConfirm}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {isEdit ? 'Save changes' : 'Create rule'}
+            {isEdit ? t('common.saveChanges', 'Save changes') : t('notifications.rule.create', 'Create rule')}
           </Button>
         </DialogFooter>
       </DialogContent>

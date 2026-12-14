@@ -12,6 +12,8 @@
  */
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { ExternalLink, Loader2, Lock, Trash2 } from 'lucide-react';
 import { apiKeyKeys, apiKeysApi } from '../api/apiKeys';
 import { apiErrorMessage } from '../api/client';
@@ -40,19 +42,19 @@ const API_DOCS_URL = 'https://connect.addaxai.com/api/';
 const PERMISSIONS: { scope: string; label: string; detail: string; needs?: string }[] = [
   {
     scope: 'cameras:read',
-    label: 'Read camera details',
-    detail: 'Read the cameras with their status, battery, SD card, SIM expiry, tags and custom fields.',
+    label: t('apiKeys.permission.readCameras', 'Read camera details'),
+    detail: t('apiKeys.permission.readCamerasDetail', 'Read the cameras with their status, battery, SD card, SIM expiry, tags and custom fields.'),
   },
   {
     scope: 'locations:read',
-    label: 'Read camera locations',
-    detail: 'Also read where each camera stands, with the site name and the coordinates.',
+    label: t('apiKeys.permission.readLocations', 'Read camera locations'),
+    detail: t('apiKeys.permission.readLocationsDetail', 'Also read where each camera stands, with the site name and the coordinates.'),
     needs: 'cameras:read',
   },
   {
     scope: 'cameras:add',
-    label: 'Add cameras',
-    detail: 'Register new cameras. The key cannot change or remove a camera.',
+    label: t('apiKeys.permission.addCameras', 'Add cameras'),
+    detail: t('apiKeys.permission.addCamerasDetail', 'Register new cameras. The key cannot change or remove a camera.'),
   },
 ];
 
@@ -68,10 +70,10 @@ const PermissionList: React.FC<{ scopes: string[] }> = ({ scopes }) => (
 );
 
 const EXPIRY_OPTIONS = [
-  { days: '30', label: '30 days' },
-  { days: '90', label: '90 days' },
-  { days: '365', label: '1 year' },
-  { days: '', label: 'No expiry' },
+  { days: '30', label: t('apiKeys.expiry.days', { count: 30, defaultValue_one: '{{count}} day', defaultValue_other: '{{count}} days' }) },
+  { days: '90', label: t('apiKeys.expiry.days', { count: 90, defaultValue_one: '{{count}} day', defaultValue_other: '{{count}} days' }) },
+  { days: '365', label: t('apiKeys.expiry.year', '1 year') },
+  { days: '', label: t('apiKeys.expiry.none', 'No expiry') },
 ];
 const DEFAULT_EXPIRY_DAYS = '365';
 
@@ -82,14 +84,15 @@ const attentionFirst = <T extends { status: ApiKeyStatus }>(keys: T[]): T[] =>
 
 // Plain text while all is well. A pill only for what needs somebody.
 const KeyStatus: React.FC<{ status: ApiKeyStatus }> = ({ status }) => {
-  if (status === 'expired') return <StatusPill tone="error">Expired</StatusPill>;
-  if (status === 'expiring') return <StatusPill tone="warning">Expires soon</StatusPill>;
-  return <>Active</>;
+  const { t } = useTranslation();
+  if (status === 'expired') return <StatusPill tone="error">{t('apiKeys.status.expired', 'Expired')}</StatusPill>;
+  if (status === 'expiring') return <StatusPill tone="warning">{t('apiKeys.status.expiring', 'Expires soon')}</StatusPill>;
+  return <>{t('apiKeys.status.active', 'Active')}</>;
 };
 
-const DATE_CELL = 'text-sm text-muted-foreground whitespace-nowrap';
+const DATE_CELL = 'text-sm text-muted-foreground whitespace-nowrap'; // eslint-disable-line no-restricted-syntax
 
-const SERVER_KEY_HINT = 'Managed by a server admin';
+const SERVER_KEY_HINT = t('apiKeys.table.serverKey', 'Managed by a server admin');
 
 /** The table of keys. On a project page (`projectId`) it also lists the
  *  server keys, since they work in the project too. To a project admin a
@@ -99,19 +102,20 @@ const SERVER_KEY_HINT = 'Managed by a server admin';
 const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (key: ApiKey) => void }> = ({
   keys, projectId, onRevoke,
 }) => {
+  const { t } = useTranslation();
   const locked = (key: ApiKey) => projectId !== null && key.server_wide;
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Permissions</TableHead>
-          <TableHead>Created by</TableHead>
-          <TableHead>Created</TableHead>
-          <TableHead>Last used</TableHead>
-          <TableHead>Expires</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
+          <TableHead>{t('common.name', 'Name')}</TableHead>
+          <TableHead>{t('apiKeys.table.permissions', 'Permissions')}</TableHead>
+          <TableHead>{t('apiKeys.table.createdBy', 'Created by')}</TableHead>
+          <TableHead>{t('apiKeys.table.created', 'Created')}</TableHead>
+          <TableHead>{t('apiKeys.table.lastUsed', 'Last used')}</TableHead>
+          <TableHead>{t('apiKeys.table.expires', 'Expires')}</TableHead>
+          <TableHead>{t('apiKeys.table.status', 'Status')}</TableHead>
+          <TableHead className="w-12"><span className="sr-only">{t('apiKeys.table.actions', 'Actions')}</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -124,7 +128,7 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
             </TableCell>
             <TableCell className={DATE_CELL}>{formatDate(key.created_at)}</TableCell>
             <TableCell className={DATE_CELL}>{formatRelative(key.last_used_at)}</TableCell>
-            <TableCell className={DATE_CELL}>{formatDate(key.expires_at, 'Never')}</TableCell>
+            <TableCell className={DATE_CELL}>{formatDate(key.expires_at, t('apiKeys.expiry.never', 'Never'))}</TableCell>
             <TableCell className="whitespace-nowrap"><KeyStatus status={key.status} /></TableCell>
             <TableCell className="text-right">
               {locked(key) ? (
@@ -139,7 +143,7 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
               ) : (
                 <RowActionsMenu
                   rowLabel={key.name}
-                  actions={[{ label: 'Revoke', icon: Trash2, onClick: () => onRevoke(key), destructive: true }]}
+                  actions={[{ label: t('apiKeys.revoke.button', 'Revoke'), icon: Trash2, onClick: () => onRevoke(key), destructive: true }]}
                 />
               )}
             </TableCell>
@@ -151,7 +155,7 @@ const KeyTable: React.FC<{ keys: ApiKey[]; projectId: number | null; onRevoke: (
 };
 
 const INPUT_CLASS =
-  'w-full mt-1 px-3 py-2 border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary';
+  'w-full mt-1 px-3 py-2 border border-input rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary'; // eslint-disable-line no-restricted-syntax
 
 interface CreateKeyDialogProps {
   projectId: number | null;
@@ -161,6 +165,7 @@ interface CreateKeyDialogProps {
 
 /** Mounted only while open, so every new key starts from an empty form. */
 const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, onCreated }) => {
+  const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
@@ -173,7 +178,7 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.list(projectId) });
       onCreated(key);
     },
-    onError: (error) => toast.error(`The key was not created. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('apiKeys.create.failed', 'The key was not created. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   // Unticking a permission also unticks the ones that need it.
@@ -196,22 +201,22 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
       <DialogContent onClose={close}>
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>Create API key</DialogTitle>
+            <DialogTitle>{t('apiKeys.create.title', 'Create API key')}</DialogTitle>
             <DialogDescription>
               {projectId === null
-                ? 'Another platform reaches this server with the key.'
-                : 'Another platform reaches this project with the key.'}
+                ? t('apiKeys.create.server', 'Another platform reaches this server with the key.')
+                : t('apiKeys.create.project', 'Another platform reaches this project with the key.')}
             </DialogDescription>
           </DialogHeader>
 
           {projectId === null && (
             <Callout variant="warning">
-              A server key works in every project on this server, also in projects that are added later.
+              {t('apiKeys.create.serverWarning', 'A server key works in every project on this server, also in projects that are added later.')}
             </Callout>
           )}
 
           <div>
-            <Label htmlFor="api-key-name">Name</Label>
+            <Label htmlFor="api-key-name">{t('common.name', 'Name')}</Label>
             <input
               id="api-key-name"
               type="text"
@@ -220,13 +225,13 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
               maxLength={100}
               autoFocus
               autoComplete="off"
-              placeholder="The platform that gets the key"
+              placeholder={t('apiKeys.create.namePlaceholder', 'The platform that gets the key')}
               className={INPUT_CLASS}
             />
           </div>
 
           <div>
-            <Label>Permissions</Label>
+            <Label>{t('apiKeys.table.permissions', 'Permissions')}</Label>
             <div className="mt-2 space-y-3">
               {PERMISSIONS.map((permission) => (
                 <div key={permission.scope}>
@@ -244,7 +249,7 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
           </div>
 
           <div>
-            <Label htmlFor="api-key-expiry">Expires after</Label>
+            <Label htmlFor="api-key-expiry">{t('apiKeys.create.expiresAfter', 'Expires after')}</Label>
             <Select
               id="api-key-expiry"
               value={expiryDays}
@@ -256,17 +261,17 @@ const CreateKeyDialog: React.FC<CreateKeyDialogProps> = ({ projectId, onClose, o
               ))}
             </Select>
             <p className="mt-1 text-xs text-muted-foreground">
-              A key that ends stops working. Needs attention warns two weeks before.
+              {t('apiKeys.create.expiryHint', 'A key that ends stops working. Needs attention warns two weeks before.')}
             </p>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={create.isPending}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending || !name.trim() || scopes.length === 0}>
               {create.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Create key
+              {t('apiKeys.create.button', 'Create key')}
             </Button>
           </DialogFooter>
         </form>
@@ -282,31 +287,34 @@ const NewKeyDialog: React.FC<{ created: ApiKeyCreated; onDone: () => void }> = (
     <DialogContent>
       <DialogHeader>
         <DialogTitle className="leading-snug">
-          Copy the key for{' '}
-          <code className="px-1.5 py-0.5 bg-muted rounded">{created.name}</code>
+          <Trans
+            i18nKey="apiKeys.created.title"
+            defaults="Copy the key for <name/>"
+            components={{ name: <code className="px-1.5 py-0.5 bg-muted rounded">{created.name}</code> }}
+          />
         </DialogTitle>
       </DialogHeader>
       <p className="text-sm text-gray-700">
-        Copy this key now and put it in the other platform. It is not shown again.
+        {t('apiKeys.created.copy', 'Copy this key now and put it in the other platform. It is not shown again.')}
       </p>
       <div className="flex items-center gap-1 rounded-md border bg-gray-50 px-3 py-1">
         <code className="min-w-0 flex-1 break-all font-mono text-xs">{created.key}</code>
         <CopyButton text={created.key} />
       </div>
       <div className="text-sm">
-        <p className="text-muted-foreground">The other platform sends the key with every request.</p>
+        <p className="text-muted-foreground">{t('apiKeys.created.usage', 'The other platform sends the key with every request.')}</p>
         <a
           href={API_DOCS_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-1 inline-flex items-center gap-1 text-primary hover:underline"
         >
-          How to use the API
+          {t('apiKeys.created.docs', 'How to use the API')}
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
       <DialogFooter>
-        <Button type="button" onClick={onDone}>Done</Button>
+        <Button type="button" onClick={onDone}>{t('apiKeys.created.done', 'Done')}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>
@@ -320,6 +328,7 @@ interface ApiKeysProps {
 }
 
 export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreateClose }) => {
+  const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [created, setCreated] = useState<ApiKeyCreated | null>(null);
@@ -335,9 +344,9 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
     onSuccess: (_, key) => {
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.list(projectId) });
       setRevoking(null);
-      toast.success(`${key.name} revoked`);
+      toast.success(t('apiKeys.revoke.done', '{{name}} revoked', { name: key.name }));
     },
-    onError: (error) => toast.error(`The key was not revoked. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('apiKeys.revoke.failed', 'The key was not revoked. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const keys = attentionFirst(data?.keys ?? []);
@@ -352,7 +361,7 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
             </div>
           ) : keys.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">No API keys yet.</p>
+              <p className="text-muted-foreground">{t('apiKeys.table.empty', 'No API keys yet.')}</p>
             </div>
           ) : (
             <KeyTable keys={keys} projectId={projectId} onRevoke={setRevoking} />
@@ -377,10 +386,10 @@ export const ApiKeys: React.FC<ApiKeysProps> = ({ projectId, createOpen, onCreat
         open={revoking !== null}
         onClose={() => setRevoking(null)}
         onConfirm={() => revoking && revoke.mutate(revoking)}
-        title={`Revoke ${revoking?.name ?? 'this key'}?`}
-        body="Anything that uses this key stops working at once, and the key leaves this list. This cannot be undone."
-        confirmLabel="Revoke"
-        cancelLabel="Keep it"
+        title={t('apiKeys.revoke.title', 'Revoke {{name}}?', { name: revoking?.name ?? '' })}
+        body={t('apiKeys.revoke.body', 'Anything that uses this key stops working at once, and the key leaves this list. This cannot be undone.')}
+        confirmLabel={t('apiKeys.revoke.button', 'Revoke')}
+        cancelLabel={t('apiKeys.revoke.keep', 'Keep it')}
         variant="destructive"
         isPending={revoke.isPending}
         focusCancel

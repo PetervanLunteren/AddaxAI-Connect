@@ -8,6 +8,8 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -16,6 +18,7 @@ import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
 import { channelLabel, sheetCopy, type ProjectChannel } from '../utils/channels';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
 import { camerasApi } from '../api/cameras';
 import {
   cameraAlertRulesApi,
@@ -41,31 +44,37 @@ type DialogMode =
   | { kind: 'add' }
   | { kind: 'edit'; rule: AlertRule };
 
+// The choices of the dialog. The threshold and its unit stand beside them.
 const RULE_TYPE_LABELS: Record<AlertRuleType, string> = {
-  battery_low: 'Battery below',
-  sd_full: 'SD card above',
-  camera_silent: 'Silent for more than',
-  rejections: 'Rejecting files, at least',
+  battery_low: t('cameraAlerts.condition.batteryLow', 'Battery below'),
+  sd_full: t('cameraAlerts.condition.sdFull', 'SD card above'),
+  camera_silent: t('cameraAlerts.condition.silent', 'Silent for more than'),
+  rejections: t('cameraAlerts.condition.rejections', 'Rejecting files, at least'),
 };
 
 // Threshold unit and bounds per rule family. Must match validate_rule_fields
 // in services/api/routers/camera_alert_rules.py.
-const THRESHOLD_UNIT: Record<AlertRuleType, { min: number; max: number; default: number; label: (n: number) => string }> = {
+const THRESHOLD_UNIT: Record<AlertRuleType, { min: number; max: number; default: number; label: (count: number) => string }> = {
   battery_low: { min: 1, max: 99, default: 20, label: () => '%' },
   sd_full: { min: 1, max: 99, default: 90, label: () => '%' },
-  camera_silent: { min: 1, max: 365, default: 7, label: (n) => (n === 1 ? 'day' : 'days') },
-  rejections: { min: 1, max: 999, default: 1, label: (n) => (n === 1 ? 'file in the last day' : 'files in the last day') },
+  camera_silent: { min: 1, max: 365, default: 7, label: (count) => t('cameraAlerts.unit.days', { count, defaultValue_one: 'day', defaultValue_other: 'days' }) },
+  rejections: { min: 1, max: 999, default: 1, label: (count) => t('cameraAlerts.unit.files', { count, defaultValue_one: 'file in the last day', defaultValue_other: 'files in the last day' }) },
 };
 
-const ruleSentence = (rule: AlertRule): string => {
-  const unit = THRESHOLD_UNIT[rule.rule_type].label(rule.threshold);
-  const spaced = unit === '%' ? `${rule.threshold}%` : `${rule.threshold} ${unit}`;
-  return `${RULE_TYPE_LABELS[rule.rule_type]} ${spaced}`;
+// One whole sentence per type, so every language orders the words its own way
+const RULE_SENTENCES: Record<AlertRuleType, (threshold: number) => string> = {
+  battery_low: (percent) => t('cameraAlerts.rule.batteryLow', 'Battery below {{percent}}%', { percent }),
+  sd_full: (percent) => t('cameraAlerts.rule.sdFull', 'SD card above {{percent}}%', { percent }),
+  camera_silent: (count) => t('cameraAlerts.rule.silent', { count, defaultValue_one: 'Silent for more than {{count}} day', defaultValue_other: 'Silent for more than {{count}} days' }),
+  rejections: (count) => t('cameraAlerts.rule.rejections', { count, defaultValue_one: 'Rejecting files, at least {{count}} file in the last day', defaultValue_other: 'Rejecting files, at least {{count}} files in the last day' }),
 };
+
+const ruleSentence = (rule: AlertRule): string => RULE_SENTENCES[rule.rule_type](rule.threshold);
 
 export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
   open, onClose, projectId, telegramLinked, channel,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -92,10 +101,10 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Alert rule created');
+      toast.success(t('cameraAlerts.toast.created', 'Alert rule created'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to create alert rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('cameraAlerts.toast.createFailed', 'Failed to create alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -105,10 +114,10 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Alert rule updated');
+      toast.success(t('cameraAlerts.toast.updated', 'Alert rule updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update alert rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('cameraAlerts.toast.updateFailed', 'Failed to update alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -117,7 +126,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
       cameraAlertRulesApi.update(projectId, id, { is_active: isActive }),
     onSuccess: () => invalidate(),
     onError: (error: any) => {
-      toast.error(`Failed to update alert rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('cameraAlerts.toast.updateFailed', 'Failed to update alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -126,17 +135,17 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setRuleToDelete(null);
-      toast.success('Alert rule deleted');
+      toast.success(t('cameraAlerts.toast.deleted', 'Alert rule deleted'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to delete alert rule: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('cameraAlerts.toast.deleteFailed', 'Failed to delete alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
       setRuleToDelete(null);
     },
   });
 
   const scopeLabel = (rule: AlertRule): string => {
-    if (!rule.camera_ids) return 'All cameras';
-    return `${rule.camera_ids.length} camera${rule.camera_ids.length !== 1 ? 's' : ''}`;
+    if (!rule.camera_ids) return t('images.filter.allCameras', 'All cameras');
+    return t('images.filter.camerasCount', { count: rule.camera_ids.length, defaultValue_one: '{{count}} camera', defaultValue_other: '{{count}} cameras' });
   };
 
   const channelsLabel = (rule: AlertRule): string =>
@@ -157,19 +166,19 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
         <SheetContent>
           <SheetHeader>
             <SheetTitle>
-              {channel ? sheetCopy(channel, 'camera').title : 'Camera condition alerts'}
+              {channel ? sheetCopy(channel, 'camera').title : t('cameraAlerts.sheet.title', 'Camera condition alerts')}
             </SheetTitle>
             <SheetDescription>
               {channel
                 ? sheetCopy(channel, 'camera').description
-                : 'Get a message when a camera needs attention. Rules are checked once a day, alert once per incident, and re-arm when the camera recovers. Only you receive your alerts. Battery and SD rules need cameras that send daily health reports; the silent rule counts any sign of life reaching the server, reports or live images.'}
+                : t('cameraAlerts.sheet.description', 'Get a message when a camera needs attention. Rules are checked once a day, alert once per incident, and re-arm when the camera recovers. Only you receive your alerts. Battery and SD rules need cameras that send daily health reports; the silent rule counts any sign of life reaching the server, reports or live images.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
             <div className="flex justify-end mb-3">
               <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
                 <Plus className="h-4 w-4 mr-1.5" />
-                Add rule
+                {t('notifications.rule.add', 'Add rule')}
               </Button>
             </div>
 
@@ -186,7 +195,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
                       className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
                         rule.is_active ? 'bg-[#0f6064]' : 'bg-gray-300'
                       }`}
-                      aria-label={rule.is_active ? 'Pause rule' : 'Resume rule'}
+                      aria-label={rule.is_active ? t('notifications.rule.pause', 'Pause rule') : t('notifications.rule.resume', 'Resume rule')}
                     >
                       <span
                         className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
@@ -199,7 +208,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
                       <p className="text-xs text-muted-foreground mt-0.5">
                         {scopeLabel(rule)} · {channelsLabel(rule)}
                         {rule.notified_camera_ids.length > 0 && (
-                          <span> · {rule.notified_camera_ids.length} firing</span>
+                          <span> · {t('cameraAlerts.sheet.firing', { count: rule.notified_camera_ids.length, defaultValue_one: '{{count}} firing', defaultValue_other: '{{count}} firing' })}</span>
                         )}
                       </p>
                     </div>
@@ -209,7 +218,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
                       size="sm"
                       onClick={() => setDialog({ kind: 'edit', rule })}
                       className="text-muted-foreground"
-                      aria-label="Edit rule"
+                      aria-label={t('notifications.rule.edit', 'Edit rule')}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -219,7 +228,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
                       size="sm"
                       onClick={() => setRuleToDelete(rule)}
                       className="text-muted-foreground"
-                      aria-label="Delete rule"
+                      aria-label={t('notifications.rule.delete', 'Delete rule')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -227,7 +236,7 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No alert rules yet.</p>
+              <p className="text-sm text-muted-foreground">{t('cameraAlerts.sheet.empty', 'No alert rules yet.')}</p>
             )}
           </SheetBody>
         </SheetContent>
@@ -260,14 +269,14 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
         onConfirm={() => {
           if (ruleToDelete) deleteMutation.mutate(ruleToDelete.id);
         }}
-        title="Delete this alert rule?"
+        title={t('cameraAlerts.delete.title', 'Delete this alert rule?')}
         body={
           ruleToDelete
-            ? `The rule "${ruleSentence(ruleToDelete)}" will stop alerting.`
+            ? t('cameraAlerts.delete.body', 'The rule "{{rule}}" will stop alerting.', { rule: ruleSentence(ruleToDelete) })
             : ''
         }
-        confirmLabel="Delete rule"
-        cancelLabel="Keep it"
+        confirmLabel={t('notifications.rule.delete', 'Delete rule')}
+        cancelLabel={t('notifications.rule.keep', 'Keep it')}
         variant="destructive"
         isPending={deleteMutation.isPending}
       />
@@ -288,6 +297,7 @@ interface AlertRuleEditDialogProps {
 const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
   mode, cameraOptions, telegramLinked, isPending, onClose, onConfirm, fixedChannels,
 }) => {
+  const { t } = useTranslation();
   const isEdit = mode.kind === 'edit';
   const initial = isEdit ? mode.rule : null;
 
@@ -328,19 +338,19 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit alert rule' : 'Add an alert rule'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('cameraAlerts.dialog.editTitle', 'Edit alert rule') : t('cameraAlerts.dialog.addTitle', 'Add an alert rule')}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Changing what the rule measures re-arms it, so it can alert again on the next check.'
-              : 'The rule is checked once a day and alerts you once per incident.'}
+              ? t('cameraAlerts.dialog.editDescription', 'Changing what the rule measures re-arms it, so it can alert again on the next check.')
+              : t('cameraAlerts.dialog.addDescription', 'The rule is checked once a day and alerts you once per incident.')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground">Condition</label>
+            <label className="text-xs text-muted-foreground">{t('cameraAlerts.dialog.condition', 'Condition')}</label>
             <div className="flex flex-wrap gap-2 items-center">
               <Select
-                wrapperClassName="flex-1 min-w-48"
+                wrapperClassName="flex-1 min-w-48" // eslint-disable-line i18next/no-literal-string
                 value={ruleType}
                 onChange={(e) => {
                   const next = e.target.value as AlertRuleType;
@@ -349,10 +359,10 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
                   setThreshold(String(THRESHOLD_UNIT[next].default));
                 }}
               >
-                <option value="battery_low">Battery below</option>
-                <option value="sd_full">SD card above</option>
-                <option value="camera_silent">Silent for more than</option>
-                <option value="rejections">Rejecting files, at least</option>
+                <option value="battery_low">{RULE_TYPE_LABELS.battery_low}</option>
+                <option value="sd_full">{RULE_TYPE_LABELS.sd_full}</option>
+                <option value="camera_silent">{RULE_TYPE_LABELS.camera_silent}</option>
+                <option value="rejections">{RULE_TYPE_LABELS.rejections}</option>
               </Select>
               <input
                 type="number"
@@ -369,20 +379,20 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
             </div>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Cameras</label>
+            <label className="text-xs text-muted-foreground">{t('images.filter.cameras', 'Cameras')}</label>
             <MultiSelect
               options={cameraOptions}
               value={selectedCameras}
               onChange={setSelectedCameras}
-              placeholder="All cameras"
+              placeholder={t('images.filter.allCameras', 'All cameras')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Leave empty to watch all cameras of the project.
+              {t('cameraAlerts.dialog.allCamerasHint', 'Leave empty to watch all cameras of the project.')}
             </p>
           </div>
           {!fixedChannels && (
             <div>
-              <label className="text-xs text-muted-foreground">Notify via</label>
+              <label className="text-xs text-muted-foreground">{t('notifications.rule.notifyVia', 'Notify via')}</label>
               <div className="flex gap-4 mt-1">
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -390,7 +400,7 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
                     checked={channels.includes('email')}
                     onChange={() => toggleChannel('email')}
                   />
-                  Email
+                  {channelLabel('email')}
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -398,14 +408,14 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
                     checked={channels.includes('telegram')}
                     onChange={() => toggleChannel('telegram')}
                   />
-                  Telegram
+                  {channelLabel('telegram')}
                 </label>
               </div>
               {channels.includes('telegram') && !telegramLinked && (
                 <p className={`text-xs mt-1 ${telegramOnlyUnlinked ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {telegramOnlyUnlinked
-                    ? 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.'
-                    : 'Telegram alerts need a linked Telegram account, see the notifications page.'}
+                    ? t('notifications.rule.telegramOnly', 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.')
+                    : t('notifications.rule.telegramNeedsLink', 'Telegram alerts need a linked Telegram account, see the notifications page.')}
                 </p>
               )}
             </div>
@@ -413,7 +423,7 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() =>
@@ -430,7 +440,7 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
             disabled={isPending || !canConfirm}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {isEdit ? 'Save changes' : 'Create rule'}
+            {isEdit ? t('common.saveChanges', 'Save changes') : t('notifications.rule.create', 'Create rule')}
           </Button>
         </DialogFooter>
       </DialogContent>

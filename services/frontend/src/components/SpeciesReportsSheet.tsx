@@ -8,6 +8,8 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -15,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
 import { normalizeLabel } from '../utils/labels';
 import {
   scheduledReportsApi,
@@ -37,9 +40,9 @@ type DialogMode =
   | { kind: 'edit'; rule: SpeciesReportRule };
 
 const FREQUENCY_SUMMARIES: Record<ReportFrequency, string> = {
-  weekly: 'Weekly, covering the previous week',
-  monthly: 'Monthly, covering the previous month',
-  quarterly: 'Quarterly, covering the previous quarter',
+  weekly: t('speciesReports.summary.weekly', 'Weekly, covering the previous week'),
+  monthly: t('speciesReports.summary.monthly', 'Monthly, covering the previous month'),
+  quarterly: t('speciesReports.summary.quarterly', 'Quarterly, covering the previous quarter'),
 };
 
 const ruleTitle = (rule: SpeciesReportRule): string =>
@@ -48,6 +51,7 @@ const ruleTitle = (rule: SpeciesReportRule): string =>
 export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
   open, onClose, projectId, speciesOptions,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -68,10 +72,10 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Species report created');
+      toast.success(t('speciesReports.toast.created', 'Species report created'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to create species report: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('speciesReports.toast.createFailed', 'Failed to create species report, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -81,10 +85,10 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Species report updated');
+      toast.success(t('speciesReports.toast.updated', 'Species report updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update species report: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('speciesReports.toast.updateFailed', 'Failed to update species report, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -93,7 +97,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
       scheduledReportsApi.update(projectId, id, { is_active: isActive }),
     onSuccess: () => invalidate(),
     onError: (error: any) => {
-      toast.error(`Failed to update species report: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('speciesReports.toast.updateFailed', 'Failed to update species report, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -102,10 +106,10 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
     onSuccess: () => {
       invalidate();
       setRuleToDelete(null);
-      toast.success('Species report deleted');
+      toast.success(t('speciesReports.toast.deleted', 'Species report deleted'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to delete species report: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('speciesReports.toast.deleteFailed', 'Failed to delete species report, {{reason}}', { reason: apiErrorMessage(error) }));
       setRuleToDelete(null);
     },
   });
@@ -122,20 +126,16 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
       >
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Species reports</SheetTitle>
+            <SheetTitle>{t('speciesReports.sheet.title', 'Species reports')}</SheetTitle>
             <SheetDescription>
-              Get an email with the numbers for your selected species at the
-              end of every week, month, or quarter. The report shows the
-              total with the change since the previous period and a per-site
-              table with counts, trap-days, and detections per 100
-              trap-days. Only you receive your reports.
+              {t('speciesReports.sheet.description', 'Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
             <div className="flex justify-end mb-3">
               <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
                 <Plus className="h-4 w-4 mr-1.5" />
-                Add report
+                {t('speciesReports.sheet.add', 'Add report')}
               </Button>
             </div>
 
@@ -152,7 +152,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
                       className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
                         rule.is_active ? 'bg-[#0f6064]' : 'bg-gray-300'
                       }`}
-                      aria-label={rule.is_active ? 'Pause report' : 'Resume report'}
+                      aria-label={rule.is_active ? t('speciesReports.sheet.pause', 'Pause report') : t('speciesReports.sheet.resume', 'Resume report')}
                     >
                       <span
                         className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
@@ -172,7 +172,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
                       size="sm"
                       onClick={() => setDialog({ kind: 'edit', rule })}
                       className="text-muted-foreground"
-                      aria-label="Edit report"
+                      aria-label={t('speciesReports.sheet.edit', 'Edit report')}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -182,7 +182,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
                       size="sm"
                       onClick={() => setRuleToDelete(rule)}
                       className="text-muted-foreground"
-                      aria-label="Delete report"
+                      aria-label={t('speciesReports.sheet.delete', 'Delete report')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -190,7 +190,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No species reports yet.</p>
+              <p className="text-sm text-muted-foreground">{t('speciesReports.sheet.empty', 'No species reports yet.')}</p>
             )}
           </SheetBody>
         </SheetContent>
@@ -218,14 +218,14 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
         onConfirm={() => {
           if (ruleToDelete) deleteMutation.mutate(ruleToDelete.id);
         }}
-        title="Delete this species report?"
+        title={t('speciesReports.delete.title', 'Delete this species report?')}
         body={
           ruleToDelete
-            ? `The report for ${ruleTitle(ruleToDelete)} will stop arriving.`
+            ? t('speciesReports.delete.body', 'The report for {{species}} will stop arriving.', { species: ruleTitle(ruleToDelete) })
             : ''
         }
-        confirmLabel="Delete report"
-        cancelLabel="Keep it"
+        confirmLabel={t('speciesReports.sheet.delete', 'Delete report')}
+        cancelLabel={t('speciesReports.delete.keep', 'Keep it')}
         variant="destructive"
         isPending={deleteMutation.isPending}
       />
@@ -242,14 +242,15 @@ interface SpeciesReportEditDialogProps {
 }
 
 const FREQUENCY_CHOICES: { value: ReportFrequency; label: string; hint: string }[] = [
-  { value: 'weekly', label: 'Weekly', hint: 'Sent every Monday, covering the previous week' },
-  { value: 'monthly', label: 'Monthly', hint: 'Sent on the first of the month, covering the previous month' },
-  { value: 'quarterly', label: 'Quarterly', hint: 'Sent on 1 January, April, July, and October, covering the previous quarter' },
+  { value: 'weekly', label: t('speciesReports.frequency.weekly', 'Weekly'), hint: t('speciesReports.hint.weekly', 'Sent every Monday, covering the previous week') },
+  { value: 'monthly', label: t('speciesReports.frequency.monthly', 'Monthly'), hint: t('speciesReports.hint.monthly', 'Sent on the first of the month, covering the previous month') },
+  { value: 'quarterly', label: t('speciesReports.frequency.quarterly', 'Quarterly'), hint: t('speciesReports.hint.quarterly', 'Sent on 1 January, April, July, and October, covering the previous quarter') },
 ];
 
 const SpeciesReportEditDialog: React.FC<SpeciesReportEditDialogProps> = ({
   mode, speciesOptions, isPending, onClose, onConfirm,
 }) => {
+  const { t } = useTranslation();
   const isEdit = mode.kind === 'edit';
   const initial = isEdit ? mode.rule : null;
 
@@ -271,26 +272,26 @@ const SpeciesReportEditDialog: React.FC<SpeciesReportEditDialogProps> = ({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit species report' : 'Add a species report'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('speciesReports.dialog.editTitle', 'Edit species report') : t('speciesReports.dialog.addTitle', 'Add a species report')}</DialogTitle>
           <DialogDescription>
-            One email per period with the numbers for your selected species.
+            {t('speciesReports.dialog.description', 'One email per period with the numbers for your selected species.')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground">Labels</label>
+            <label className="text-xs text-muted-foreground">{t('images.filter.labels', 'Labels')}</label>
             <MultiSelect
               options={speciesOptions}
               value={selectedSpecies}
               onChange={setSelectedSpecies}
-              placeholder="Select labels"
+              placeholder={t('speciesReports.dialog.selectLabels', 'Select labels')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              At least one label is required. Several labels share one email.
+              {t('speciesReports.dialog.labelsHint', 'At least one label is required. Several labels share one email.')}
             </p>
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Rhythm</label>
+            <label className="text-xs text-muted-foreground">{t('speciesReports.dialog.rhythm', 'Rhythm')}</label>
             <Select
               wrapperClassName="mt-1"
               value={frequency}
@@ -305,7 +306,7 @@ const SpeciesReportEditDialog: React.FC<SpeciesReportEditDialogProps> = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() =>
@@ -317,7 +318,7 @@ const SpeciesReportEditDialog: React.FC<SpeciesReportEditDialogProps> = ({
             disabled={isPending || !canConfirm}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {isEdit ? 'Save changes' : 'Create report'}
+            {isEdit ? t('common.saveChanges', 'Save changes') : t('speciesReports.dialog.create', 'Create report')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -7,6 +7,7 @@
  * pre-filled, because the password is never sent back to the browser.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
@@ -24,11 +25,12 @@ interface Props {
   onSaved: () => void;
 }
 
-const inputClass = 'w-full px-3 py-2 border rounded-md text-sm';
+const inputClass = 'w-full px-3 py-2 border rounded-md text-sm'; // eslint-disable-line i18next/no-literal-string
 
 export const SensingCluesConnectModal: React.FC<Props> = ({
   projectId, initialUsername, onDone, onSaved,
 }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2>(1);
   const [username, setUsername] = useState(initialUsername);
   const [password, setPassword] = useState('');
@@ -80,24 +82,23 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
     return (
       <form onSubmit={logIn} className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Step 1 of 2. Sign in with the Sensing Clues account that posts for this
-          project. A separate account for AddaxAI Connect is safer than your own login.
+          {t('integrations.sensingclues.step1', 'Step 1 of 2. Sign in with the Sensing Clues account that posts for this project. A separate account for AddaxAI Connect is safer than your own login.')}
         </p>
         {error && <Callout variant="error">{error}</Callout>}
         <div>
-          <label className="block text-sm font-medium mb-2">Username</label>
+          <label className="block text-sm font-medium mb-2">{t('integrations.sensingclues.username', 'Username')}</label>
           <input
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="your Sensing Clues account"
+            placeholder={t('integrations.sensingclues.usernamePlaceholder', 'your Sensing Clues account')}
             autoComplete="off"
             autoFocus={initialUsername === ''}
             className={inputClass}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-2">Password</label>
+          <label className="block text-sm font-medium mb-2">{t('integrations.sensingclues.password', 'Password')}</label>
           <input
             type="password"
             value={password}
@@ -107,14 +108,14 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
             className={`${inputClass} font-mono`}
           />
           <p className="text-xs text-muted-foreground mt-1">
-            Kept on this server so it can post for you.
+            {t('integrations.sensingclues.passwordHint', 'Kept on this server so it can post for you.')}
           </p>
         </div>
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" size="sm" onClick={onDone}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" onClick={onDone}>{t('common.cancel', 'Cancel')}</Button>
           <Button type="submit" size="sm" disabled={busy || !canLogin}>
             {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Log in
+            {t('integrations.sensingclues.logIn', 'Log in')}
           </Button>
         </div>
       </form>
@@ -124,40 +125,38 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Step 2 of 2. Signed in as {username.trim()}. Pick the group these
-        observations go to.
+        {t('integrations.sensingclues.step2', 'Step 2 of 2. Signed in as {{username}}. Pick the group these observations go to.', { username: username.trim() })}
       </p>
       {error && <Callout variant="error">{error}</Callout>}
       {groups.length === 0 ? (
         <Callout variant="info">
-          This account is not a member of any group yet. Invite it into a group in
-          Central, then log in again.
+          {t('integrations.sensingclues.noGroups', 'This account is not a member of any group yet. Invite it into a group in Central, then log in again.')}
         </Callout>
       ) : (
         <div>
-          <label className="block text-sm font-medium mb-2">Group</label>
+          <label className="block text-sm font-medium mb-2">{t('integrations.sensingclues.group', 'Group')}</label>
           <Select
             value={groupId}
             onChange={(e) => setGroupId(e.target.value)}
             autoFocus
           >
-            <option value="">Choose a group</option>
+            <option value="">{t('integrations.sensingclues.chooseGroup', 'Choose a group')}</option>
             {groups.map((g) => (
               <option key={g.id} value={String(g.id)}>{g.name}</option>
             ))}
           </Select>
           <p className="text-xs text-muted-foreground mt-1">
-            Everyone in this group sees the observations.
+            {t('integrations.sensingclues.groupHint', 'Everyone in this group sees the observations.')}
           </p>
         </div>
       )}
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="outline" size="sm" onClick={() => { setStep(1); setError(null); }}>
-          Back
+          {t('integrations.account.back', 'Back')}
         </Button>
         <Button type="button" size="sm" onClick={save} disabled={busy || !groupId}>
           {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-          Save
+          {t('connection.form.save', 'Save')}
         </Button>
       </div>
     </div>

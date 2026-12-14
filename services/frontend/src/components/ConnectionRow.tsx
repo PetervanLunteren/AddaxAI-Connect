@@ -19,6 +19,7 @@
  * list. So this component stays a form and knows nothing about any vendor.
  */
 import React, { useEffect, useState } from 'react';
+import { t } from 'i18next';
 import { Loader2 } from 'lucide-react';
 import { SettingRow } from './ui/SettingRow';
 import { StatusPill, PillTone } from './ui/StatusPill';
@@ -119,11 +120,11 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
   title, isConfigured, pill, statusDetail, emptyDescription, note,
   fields = [], renderConnectModal, onValuesChange, onModalOpenChange,
   onSave, onDisconnect, onTest,
-  testLabel = 'Send test event', testModalTitle = 'Send a test event',
-  testExplanation, testSuccessMessage = 'Test passed.',
-  connectLabel = 'Connect', replaceLabel = 'Replace key', disconnectLabel = 'Disconnect',
-  modalTitle, replaceModalTitle, saveLabel = 'Save', modalHelp,
-  docsUrl, docsLabel = 'Setup and troubleshooting guide',
+  testLabel = t('connection.test.send', 'Send test event'), testModalTitle = t('connection.test.title', 'Send a test event'),
+  testExplanation, testSuccessMessage = t('connection.test.passed', 'Test passed.'),
+  connectLabel = t('connection.form.connect', 'Connect'), replaceLabel = t('connection.form.replaceKey', 'Replace key'), disconnectLabel = t('connection.form.disconnect', 'Disconnect'),
+  modalTitle, replaceModalTitle, saveLabel = t('connection.form.save', 'Save'), modalHelp,
+  docsUrl, docsLabel = t('connection.test.guide', 'Setup and troubleshooting guide'),
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -183,7 +184,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
       await onTest();
       setTestResult({ ok: true, message: testSuccessMessage });
     } catch (e) {
-      setTestResult({ ok: false, message: e instanceof Error ? e.message : 'Test failed.' });
+      setTestResult({ ok: false, message: e instanceof Error ? e.message : t('connection.test.failed', 'Test failed.') });
     } finally {
       setTestPending(false);
     }
@@ -264,7 +265,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
                     disabled={field.disabled || field.options.length === 0}
                     autoFocus={index === 0}
                   >
-                    <option value="">{field.placeholder ?? 'Choose one'}</option>
+                    <option value="">{field.placeholder ?? t('connection.form.chooseOne', 'Choose one')}</option>
                     {field.options.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
@@ -292,7 +293,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
             ))}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" size="sm" onClick={() => changeModal(false)}>
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </Button>
               <Button type="submit" size="sm" disabled={submitting || !canSubmit}>
                 {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -325,7 +326,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
             )}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setTestModalOpen(false)}>
-                Close
+                {t('common.close', 'Close')}
               </Button>
               <Button type="button" size="sm" onClick={runTest} disabled={testPending}>
                 {testPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

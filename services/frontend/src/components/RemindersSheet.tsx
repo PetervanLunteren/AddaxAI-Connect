@@ -7,12 +7,16 @@
  */
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { parseISO } from 'date-fns';
 import { ChevronDown, ChevronRight, Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/Dialog';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
+import { formatDate } from '../utils/datetime';
 import { remindersApi, type Reminder } from '../api/reminders';
 
 interface RemindersSheetProps {
@@ -27,6 +31,7 @@ type DialogMode =
   | { kind: 'edit'; reminder: Reminder };
 
 export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, projectId }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -52,10 +57,10 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Reminder scheduled');
+      toast.success(t('reminders.toast.created', 'Reminder scheduled'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to schedule reminder: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('reminders.toast.createFailed', 'Failed to schedule reminder, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -65,10 +70,10 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
     onSuccess: () => {
       invalidate();
       setDialog({ kind: 'closed' });
-      toast.success('Reminder updated');
+      toast.success(t('reminders.toast.updated', 'Reminder updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update reminder: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('reminders.toast.updateFailed', 'Failed to update reminder, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -77,10 +82,10 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
     onSuccess: () => {
       invalidate();
       setReminderToCancel(null);
-      toast.success('Reminder cancelled');
+      toast.success(t('reminders.toast.cancelled', 'Reminder cancelled'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to cancel reminder: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('reminders.toast.cancelFailed', 'Failed to cancel reminder, {{reason}}', { reason: apiErrorMessage(error) }));
       setReminderToCancel(null);
     },
   });
@@ -90,18 +95,16 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
       <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Scheduled reminders</SheetTitle>
+            <SheetTitle>{t('reminders.sheet.title', 'Scheduled reminders')}</SheetTitle>
             <SheetDescription>
-              Schedule a one-shot email to your future self. The email arrives
-              on that date and does not repeat. Useful for project end dates,
-              seasonal cleanup deadlines, hardware swaps.
+              {t('reminders.sheet.description', 'Schedule a one-shot email to your future self. The email arrives on that date and does not repeat. Useful for project end dates, seasonal cleanup deadlines, hardware swaps.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
             <div className="flex justify-end mb-3">
               <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
                 <Plus className="h-4 w-4 mr-1.5" />
-                Add reminder
+                {t('reminders.sheet.add', 'Add reminder')}
               </Button>
             </div>
 
@@ -110,7 +113,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                 {active.map((r) => (
                   <li key={r.id} className="p-3 flex items-start gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{r.send_on}</p>
+                      <p className="text-sm font-medium">{formatDate(parseISO(r.send_on))}</p>
                       <p className="text-sm mt-1 whitespace-pre-wrap break-words">{r.message}</p>
                     </div>
                     <Button
@@ -119,7 +122,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                       size="sm"
                       onClick={() => setDialog({ kind: 'edit', reminder: r })}
                       className="text-muted-foreground"
-                      aria-label="Edit reminder"
+                      aria-label={t('reminders.sheet.edit', 'Edit reminder')}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -129,7 +132,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                       size="sm"
                       onClick={() => setReminderToCancel(r)}
                       className="text-muted-foreground"
-                      aria-label="Cancel reminder"
+                      aria-label={t('reminders.sheet.cancel', 'Cancel reminder')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -137,7 +140,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No scheduled reminders.</p>
+              <p className="text-sm text-muted-foreground">{t('reminders.sheet.empty', 'No scheduled reminders.')}</p>
             )}
 
             {history.length > 0 && (
@@ -152,17 +155,17 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                   ) : (
                     <ChevronRight className="h-4 w-4" />
                   )}
-                  History ({history.length})
+                  {t('reminders.history.title', 'History ({{total}})', { total: history.length })}
                 </button>
                 {historyOpen && (
                   <ul className="mt-2 divide-y border rounded-md text-muted-foreground">
                     {history.map((r) => {
                       const isCancelled = !!r.cancelled_at;
-                      const stampDate = (isCancelled ? r.cancelled_at : r.sent_at)?.slice(0, 10);
+                      const stampDate = isCancelled ? r.cancelled_at : r.sent_at;
                       return (
                         <li key={r.id} className="p-3">
                           <div className="flex items-center gap-2 flex-wrap text-xs">
-                            <span className="font-medium">{r.send_on}</span>
+                            <span className="font-medium">{formatDate(parseISO(r.send_on))}</span>
                             <span>·</span>
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
@@ -171,9 +174,9 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                                   : 'bg-primary/10 text-primary'
                               }`}
                             >
-                              {isCancelled ? 'Cancelled' : 'Sent'}
+                              {isCancelled ? t('reminders.history.cancelled', 'Cancelled') : t('reminders.history.sent', 'Sent')}
                             </span>
-                            {stampDate && <span>{stampDate}</span>}
+                            {stampDate && <span>{formatDate(stampDate)}</span>}
                           </div>
                           <p className="text-sm mt-1 whitespace-pre-wrap break-words">{r.message}</p>
                         </li>
@@ -210,14 +213,14 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
         onConfirm={() => {
           if (reminderToCancel) cancelMutation.mutate(reminderToCancel.id);
         }}
-        title="Cancel this reminder?"
+        title={t('reminders.cancel.title', 'Cancel this reminder?')}
         body={
           reminderToCancel
-            ? `The reminder for ${reminderToCancel.send_on} will not be sent.`
+            ? t('reminders.cancel.body', 'The reminder for {{date}} will not be sent.', { date: formatDate(parseISO(reminderToCancel.send_on)) })
             : ''
         }
-        confirmLabel="Cancel reminder"
-        cancelLabel="Keep it"
+        confirmLabel={t('reminders.sheet.cancel', 'Cancel reminder')}
+        cancelLabel={t('reminders.cancel.keep', 'Keep it')}
         variant="destructive"
         isPending={cancelMutation.isPending}
       />
@@ -235,6 +238,7 @@ interface ReminderEditDialogProps {
 const ReminderEditDialog: React.FC<ReminderEditDialogProps> = ({
   mode, isPending, onClose, onConfirm,
 }) => {
+  const { t } = useTranslation();
   const initialDate = mode.kind === 'edit' ? mode.reminder.send_on : '';
   const initialMessage = mode.kind === 'edit' ? mode.reminder.message : '';
   const [date, setDate] = useState(initialDate);
@@ -248,16 +252,16 @@ const ReminderEditDialog: React.FC<ReminderEditDialogProps> = ({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit reminder' : 'Add a scheduled reminder'}</DialogTitle>
+          <DialogTitle>{isEdit ? t('reminders.sheet.edit', 'Edit reminder') : t('reminders.dialog.addTitle', 'Add a scheduled reminder')}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Adjust the date or message. The reminder will fire on the new date.'
-              : 'Pick a future date and write the message you want to send yourself. The email arrives in your inbox on that date and does not repeat.'}
+              ? t('reminders.dialog.editDescription', 'Adjust the date or message. The reminder will fire on the new date.')
+              : t('reminders.dialog.addDescription', 'Pick a future date and write the message you want to send yourself. The email arrives in your inbox on that date and does not repeat.')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground">Date</label>
+            <label className="text-xs text-muted-foreground">{t('reminders.dialog.date', 'Date')}</label>
             <input
               type="date"
               value={date}
@@ -267,26 +271,26 @@ const ReminderEditDialog: React.FC<ReminderEditDialogProps> = ({
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground">Message</label>
+            <label className="text-xs text-muted-foreground">{t('reminders.dialog.message', 'Message')}</label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
-              placeholder="e.g., The breeding season is about to start, do not forget to remove the cameras before it is too late."
+              placeholder={t('reminders.dialog.placeholder', 'e.g., The breeding season is about to start, do not forget to remove the cameras before it is too late.')}
               className="w-full px-3 py-2 border rounded-md text-sm"
             />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() => onConfirm(date, message)}
             disabled={isPending || !canConfirm}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {isEdit ? 'Save changes' : 'Schedule reminder'}
+            {isEdit ? t('common.saveChanges', 'Save changes') : t('reminders.dialog.create', 'Schedule reminder')}
           </Button>
         </DialogFooter>
       </DialogContent>

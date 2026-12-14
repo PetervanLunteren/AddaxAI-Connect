@@ -5,6 +5,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { Loader2, Save, MessageCircle } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card';
@@ -25,6 +26,7 @@ import { scheduledReportsApi } from '../api/scheduledReports';
 import { TheftWatchSheet } from '../components/TheftWatchSheet';
 import { theftWatchApi } from '../api/theftWatch';
 import { adminApi } from '../api/admin';
+import { apiErrorMessage } from '../api/client';
 import QRCode from 'react-qr-code';
 import { useAuth } from '../hooks/useAuth';
 import { useProject } from '../contexts/ProjectContext';
@@ -41,6 +43,7 @@ const CloseWhenLinked: React.FC<{ linked: boolean; onDone: () => void }> = ({ li
 };
 
 export const NotificationsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const { projectId } = useParams<{ projectId: string }>();
@@ -124,10 +127,10 @@ export const NotificationsPage: React.FC = () => {
     mutationFn: (data: any) => notificationsApi.updatePreferences(projectIdNum, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notification-preferences', projectIdNum] });
-      toast.success('Notification preferences updated');
+      toast.success(t('notifications.toast.updated', 'Notification preferences updated'));
     },
     onError: (error: any) => {
-      toast.error(`Failed to update preferences: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('notifications.toast.updateFailed', 'Failed to update preferences, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -150,7 +153,7 @@ export const NotificationsPage: React.FC = () => {
       setDeepLink(data.deep_link);
     },
     onError: (error: any) => {
-      toast.error(`Failed to generate link: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('notifications.telegram.linkFailed', 'Failed to generate link, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -160,7 +163,7 @@ export const NotificationsPage: React.FC = () => {
       await refetchLinkStatus();
     },
     onError: (error: any) => {
-      toast.error(`Failed to unlink Telegram: ${error.response?.data?.detail || error.message}`);
+      toast.error(t('notifications.telegram.unlinkFailed', 'Failed to unlink Telegram, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -265,8 +268,8 @@ export const NotificationsPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">Notifications</h1>
-      <p className="text-sm text-gray-600 mt-1 mb-6">Configure alerts for species detections and system events. These settings apply to your account only.</p>
+      <h1 className="text-2xl font-bold mb-0">{t('notifications.page.title', 'Notifications')}</h1>
+      <p className="text-sm text-gray-600 mt-1 mb-6">{t('notifications.page.description', 'Configure alerts for species detections and system events. These settings apply to your account only.')}</p>
 
       {/* Without a Telegram bot there is nothing account-related to
           configure, so the Telegram row disappears and this note takes
@@ -284,7 +287,7 @@ export const NotificationsPage: React.FC = () => {
                 onClick={() => window.location.href = '/server/settings'}
                 className="whitespace-nowrap"
               >
-                Server settings
+                {t('notifications.telegram.serverSettings', 'Server settings')}
               </Button>
             ) : adminEmail ? (
               <Button
@@ -294,13 +297,12 @@ export const NotificationsPage: React.FC = () => {
                 onClick={() => window.location.href = `mailto:${adminEmail}`}
                 className="whitespace-nowrap"
               >
-                Contact admin
+                {t('notifications.telegram.contactAdmin', 'Contact admin')}
               </Button>
             ) : null
           }
         >
-          Telegram messages are not available yet. A Telegram bot has not
-          been set up for this server. Ask your server admin to set it up.
+          {t('notifications.telegram.notAvailable', 'Telegram messages are not available yet. A Telegram bot has not been set up for this server. Ask your server admin to set it up.')}
         </Callout>
       )}
 
@@ -320,11 +322,11 @@ export const NotificationsPage: React.FC = () => {
               {isTelegramConfigured && (
                 <>
                   <ConnectionRow
-                    title="Telegram account"
+                    title={t('notifications.telegram.title', 'Telegram account')}
                     isConfigured={isTelegramLinked}
-                    pill={{ tone: 'neutral', label: 'Linked' }}
-                    statusDetail="Alert rules can send you Telegram messages with photos. Messages stopped after a new phone? Link again."
-                    emptyDescription="Link your Telegram account so alert rules can send you instant Telegram messages with photos."
+                    pill={{ tone: 'neutral', label: t('notifications.telegram.linked', 'Linked') }}
+                    statusDetail={t('notifications.telegram.linkedDetail', 'Alert rules can send you Telegram messages with photos. Messages stopped after a new phone? Link again.')}
+                    emptyDescription={t('notifications.telegram.empty', 'Link your Telegram account so alert rules can send you instant Telegram messages with photos.')}
                     renderConnectModal={({ onDone }) => (
                       deepLink ? (
                         <div className="space-y-6">
@@ -335,7 +337,7 @@ export const NotificationsPage: React.FC = () => {
 
                           <div className="flex items-center gap-3">
                             <div className="flex-1 border-t border-border" />
-                            <span className="text-sm text-muted-foreground">or</span>
+                            <span className="text-sm text-muted-foreground">{t('notifications.telegram.or', 'or')}</span>
                             <div className="flex-1 border-t border-border" />
                           </div>
 
@@ -347,25 +349,25 @@ export const NotificationsPage: React.FC = () => {
                               className="px-6 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-center font-medium flex items-center justify-center gap-2"
                             >
                               <MessageCircle className="h-4 w-4" />
-                              Open in Telegram
+                              {t('notifications.telegram.open', 'Open in Telegram')}
                             </a>
                           </div>
 
                           <div className="bg-muted border border-border p-4 rounded-md">
                             <ol className="list-decimal list-outside ml-4 space-y-2 text-sm text-muted-foreground">
-                              <li className="pl-2">Scan the QR code above with your phone, or click the button above to open Telegram</li>
-                              <li className="pl-2">Press Start in Telegram when it asks</li>
+                              <li className="pl-2">{t('notifications.telegram.stepScan', 'Scan the QR code above with your phone, or click the button above to open Telegram')}</li>
+                              <li className="pl-2">{t('notifications.telegram.stepStart', 'Press Start in Telegram when it asks')}</li>
                             </ol>
                           </div>
 
                           <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            Waiting for Telegram. This window closes once the link is made.
+                            {t('notifications.telegram.waiting', 'Waiting for Telegram. This window closes once the link is made.')}
                           </p>
                         </div>
                       ) : unlinkMutation.isError || generateTokenMutation.isError ? (
                         <Callout variant="error">
-                          Could not prepare a new link. Close this and try again.
+                          {t('notifications.telegram.prepareFailed', 'Could not prepare a new link. Close this and try again.')}
                         </Callout>
                       ) : (
                         <div className="flex justify-center py-8">
@@ -375,10 +377,12 @@ export const NotificationsPage: React.FC = () => {
                     )}
                     onModalOpenChange={handleLinkModalOpenChange}
                     onDisconnect={() => unlinkMutation.mutate()}
-                    connectLabel="Link Telegram"
-                    replaceLabel="Link again"
-                    disconnectLabel="Unlink"
-                    modalTitle={`Link Telegram to ${selectedProject?.name ?? 'this project'}`}
+                    connectLabel={t('notifications.telegram.link', 'Link Telegram')}
+                    replaceLabel={t('notifications.telegram.linkAgain', 'Link again')}
+                    disconnectLabel={t('notifications.telegram.unlink', 'Unlink')}
+                    modalTitle={selectedProject
+                      ? t('notifications.telegram.modalTitle', 'Link Telegram to {{project}}', { project: selectedProject.name })
+                      : t('notifications.telegram.modalTitleThis', 'Link Telegram to this project')}
                   />
 
                   <SettingRowDivider />
@@ -388,8 +392,8 @@ export const NotificationsPage: React.FC = () => {
               {/* Real-time detection alerts row (any member). The slideout
                   holds the rule list plus add / edit / delete. */}
               <SettingRow
-                title="Real-time detection alerts"
-                description="Get an instant email or Telegram message with a photo each time a selected label is detected. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown. Only you receive your alerts."
+                title={t('detectionAlerts.sheet.title', 'Real-time detection alerts')}
+                description={t('notifications.detection.description', 'Get an instant email or Telegram message with a photo each time a selected label is detected. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown. Only you receive your alerts.')}
               >
                 <Button
                   type="button"
@@ -397,7 +401,7 @@ export const NotificationsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setShowDetectionRulesSheet(true)}
                 >
-                  Manage detection rules
+                  {t('notifications.detection.manage', 'Manage detection rules')}
                   {activeDetectionRuleCount > 0 && (
                     <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                       {activeDetectionRuleCount}
@@ -410,17 +414,17 @@ export const NotificationsPage: React.FC = () => {
 
               {/* Email reports row */}
               <SettingRow
-                title="Project updates"
-                description="Receive a scheduled email with a summary of your project, including the number of new images, species detected, and camera activity since the last report."
+                title={t('notifications.updates.title', 'Project updates')}
+                description={t('notifications.updates.description', 'Receive a scheduled email with a summary of your project, including the number of new images, species detected, and camera activity since the last report.')}
               >
                 <Select
                   value={reportFrequency}
                   onChange={(e) => setReportFrequency(e.target.value as 'disabled' | 'daily' | 'weekly' | 'monthly')}
                 >
-                  <option value="disabled">Disabled</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly (every Monday)</option>
-                  <option value="monthly">Monthly (on the 1st)</option>
+                  <option value="disabled">{t('notifications.option.disabled', 'Disabled')}</option>
+                  <option value="daily">{t('notifications.updates.daily', 'Daily')}</option>
+                  <option value="weekly">{t('notifications.updates.weekly', 'Weekly (every Monday)')}</option>
+                  <option value="monthly">{t('notifications.updates.monthly', 'Monthly (on the 1st)')}</option>
                 </Select>
               </SettingRow>
 
@@ -429,8 +433,8 @@ export const NotificationsPage: React.FC = () => {
               {/* Species reports row (any member). The slideout holds the
                   report list plus add / edit / delete. */}
               <SettingRow
-                title="Species reports"
-                description="Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports."
+                title={t('speciesReports.sheet.title', 'Species reports')}
+                description={t('notifications.species.description', 'Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.')}
               >
                 <Button
                   type="button"
@@ -438,7 +442,7 @@ export const NotificationsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setShowSpeciesReportsSheet(true)}
                 >
-                  Manage species reports
+                  {t('notifications.species.manage', 'Manage species reports')}
                   {activeSpeciesReportCount > 0 && (
                     <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                       {activeSpeciesReportCount}
@@ -454,13 +458,13 @@ export const NotificationsPage: React.FC = () => {
               <SettingRow
                 title={
                   <>
-                    Theft watch
+                    {t('theftWatch.sheet.title', 'Theft watch')}
                     <span className="ml-2 align-middle inline-flex items-center px-1.5 h-5 text-[10px] font-semibold uppercase tracking-wide rounded bg-[#882000]/10 text-[#882000]">
-                      beta
+                      {t('theftWatch.sheet.beta', 'beta')}
                     </span>
                   </>
                 }
-                description="An experimental attempt to notice camera theft or tampering. A person unusually close to a camera sends an instant alert, and a camera that stays silent longer than its own normal rhythm sends an alert within hours or days. It can miss real thefts and it can raise false alarms. Only you receive your alerts."
+                description={t('notifications.theft.description', 'An experimental attempt to notice camera theft or tampering. A person unusually close to a camera sends an instant alert, and a camera that stays silent longer than its own normal rhythm sends an alert within hours or days. It can miss real thefts and it can raise false alarms. Only you receive your alerts.')}
               >
                 <Button
                   type="button"
@@ -468,7 +472,7 @@ export const NotificationsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setShowTheftWatchSheet(true)}
                 >
-                  Manage theft watch
+                  {t('notifications.theft.manage', 'Manage theft watch')}
                   {activeTheftWatchCount > 0 && (
                     <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                       {activeTheftWatchCount}
@@ -482,15 +486,15 @@ export const NotificationsPage: React.FC = () => {
                 <>
                   <SettingRowDivider />
                   <SettingRow
-                    title="Project inactivity alert"
-                    description="Receive an email if this project receives zero images in 48 hours. This usually means something is wrong with the server or network."
+                    title={t('notifications.inactivity.title', 'Project inactivity alert')}
+                    description={t('notifications.inactivity.description', 'Receive an email if this project receives zero images in 48 hours. This usually means something is wrong with the server or network.')}
                   >
                     <Select
                       value={projectInactivityEnabled ? 'enabled' : 'disabled'}
                       onChange={(e) => setProjectInactivityEnabled(e.target.value === 'enabled')}
                     >
-                      <option value="disabled">Disabled</option>
-                      <option value="enabled">Enabled</option>
+                      <option value="disabled">{t('notifications.option.disabled', 'Disabled')}</option>
+                      <option value="enabled">{t('notifications.option.enabled', 'Enabled')}</option>
                     </Select>
                   </SettingRow>
                 </>
@@ -501,15 +505,15 @@ export const NotificationsPage: React.FC = () => {
                 <>
                   <SettingRowDivider />
                   <SettingRow
-                    title="SIM expiry alert"
-                    description="Receive an email on the 1st of every month listing cameras in this project whose SIM card expires within the next two months or has already expired. The email keeps coming every month until the date is updated."
+                    title={t('notifications.simExpiry.title', 'SIM expiry alert')}
+                    description={t('notifications.simExpiry.description', 'Receive an email on the 1st of every month listing cameras in this project whose SIM card expires within the next two months or has already expired. The email keeps coming every month until the date is updated.')}
                   >
                     <Select
                       value={simExpiryEnabled ? 'enabled' : 'disabled'}
                       onChange={(e) => setSimExpiryEnabled(e.target.value === 'enabled')}
                     >
-                      <option value="disabled">Disabled</option>
-                      <option value="enabled">Enabled</option>
+                      <option value="disabled">{t('notifications.option.disabled', 'Disabled')}</option>
+                      <option value="enabled">{t('notifications.option.enabled', 'Enabled')}</option>
                     </Select>
                   </SettingRow>
                 </>
@@ -523,8 +527,8 @@ export const NotificationsPage: React.FC = () => {
                 <>
                   <SettingRowDivider />
                   <SettingRow
-                    title="Scheduled reminders"
-                    description="Schedule a one-shot email to your future self. Useful for project end dates, seasonal cleanup deadlines, hardware swaps. The email lands only with you."
+                    title={t('reminders.sheet.title', 'Scheduled reminders')}
+                    description={t('notifications.reminders.description', 'Schedule a one-shot email to your future self. Useful for project end dates, seasonal cleanup deadlines, hardware swaps. The email lands only with you.')}
                   >
                     <Button
                       type="button"
@@ -532,7 +536,7 @@ export const NotificationsPage: React.FC = () => {
                       size="sm"
                       onClick={() => setShowRemindersSheet(true)}
                     >
-                      Manage reminders
+                      {t('notifications.reminders.manage', 'Manage reminders')}
                       {activeReminderCount > 0 && (
                         <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                           {activeReminderCount}
@@ -547,8 +551,8 @@ export const NotificationsPage: React.FC = () => {
                   holds the rule list plus add / edit / delete. */}
               <SettingRowDivider />
               <SettingRow
-                title="Camera condition alerts"
-                description="Get an email or Telegram message when a camera's battery drops below a threshold, its SD card fills up, or it goes silent for too long. Alerts fire once per incident and re-arm when the camera recovers. Only you receive your alerts."
+                title={t('cameraAlerts.sheet.title', 'Camera condition alerts')}
+                description={t('notifications.camera.description', 'Get an email or Telegram message when a camera\'s battery drops below a threshold, its SD card fills up, or it goes silent for too long. Alerts fire once per incident and re-arm when the camera recovers. Only you receive your alerts.')}
               >
                 <Button
                   type="button"
@@ -556,7 +560,7 @@ export const NotificationsPage: React.FC = () => {
                   size="sm"
                   onClick={() => setShowAlertRulesSheet(true)}
                 >
-                  Manage alert rules
+                  {t('notifications.camera.manage', 'Manage alert rules')}
                   {activeAlertRuleCount > 0 && (
                     <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                       {activeAlertRuleCount}
@@ -569,19 +573,19 @@ export const NotificationsPage: React.FC = () => {
 
               {/* Excessive image alerts row */}
               <SettingRow
-                title="Excessive image alerts"
-                description="Receive an email alert when a camera exceeds a daily image threshold. This usually indicates a problem like waving grass or direct sunlight triggering the sensor repeatedly."
+                title={t('notifications.excessive.title', 'Excessive image alerts')}
+                description={t('notifications.excessive.description', 'Receive an email alert when a camera exceeds a daily image threshold. This usually indicates a problem like waving grass or direct sunlight triggering the sensor repeatedly.')}
               >
                 <Select
                   value={excessiveImagesThreshold}
                   onChange={(e) => setExcessiveImagesThreshold(Number(e.target.value))}
                 >
-                  <option value={0}>Disabled</option>
-                  <option value={25}>25 images per day</option>
-                  <option value={50}>50 images per day</option>
-                  <option value={100}>100 images per day</option>
-                  <option value={200}>200 images per day</option>
-                  <option value={500}>500 images per day</option>
+                  <option value={0}>{t('notifications.option.disabled', 'Disabled')}</option>
+                  {[25, 50, 100, 200, 500].map((count) => (
+                    <option key={count} value={count}>
+                      {t('notifications.excessive.perDay', { count, defaultValue_one: '{{count}} image per day', defaultValue_other: '{{count}} images per day' })}
+                    </option>
+                  ))}
                 </Select>
               </SettingRow>
 
@@ -597,12 +601,12 @@ export const NotificationsPage: React.FC = () => {
                   {updateMutation.isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Saving...
+                      {t('common.saving', 'Saving...')}
                     </>
                   ) : (
                     <>
                       <Save className="h-4 w-4" />
-                      Save preferences
+                      {t('notifications.page.save', 'Save preferences')}
                     </>
                   )}
                 </button>

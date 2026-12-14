@@ -16,6 +16,8 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { Card, CardContent } from './ui/Card';
 import { Button, buttonVariants } from './ui/Button';
@@ -72,9 +74,9 @@ interface Props {
 }
 
 const BUTTON_LABELS: Record<SheetKind, string> = {
-  detection: 'Manage detection rules',
-  camera: 'Manage camera rules',
-  theft: 'Manage theft watch rules',
+  detection: t('notifications.detection.manage', 'Manage detection rules'),
+  camera: t('integrations.page.manageCamera', 'Manage camera rules'),
+  theft: t('integrations.page.manageTheft', 'Manage theft watch rules'),
 };
 
 const activeCount = (rules: { is_active: boolean }[] | undefined) =>
@@ -84,6 +86,7 @@ export const IntegrationPage: React.FC<Props> = ({
   channel, title, subtitle, docsUrl, logo, about, statusHint, untestedText,
   emptyDescription, notes, disconnect, connection, species,
 }) => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = projectId ? Number(projectId) : 0;
   const { selectedProject, canAdminCurrentProject } = useProject();
@@ -144,7 +147,7 @@ export const IntegrationPage: React.FC<Props> = ({
     },
     onError: (error: any) => {
       setConfirmRemove(false);
-      toast.error(`Could not disconnect. ${apiErrorMessage(error)}`);
+      toast.error(t('integrations.disconnect.failed', 'Could not disconnect. {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -182,7 +185,7 @@ export const IntegrationPage: React.FC<Props> = ({
           className={`${buttonVariants({ variant: 'outline' })} whitespace-nowrap self-start`}
         >
           <ExternalLink className="h-4 w-4 mr-2" />
-          Documentation
+          {t('integrations.page.documentation', 'Documentation')}
         </a>
       </div>
 
@@ -203,7 +206,7 @@ export const IntegrationPage: React.FC<Props> = ({
         <Card>
           <CardContent className="pt-6">
             <ConnectionRow
-              title="Connection"
+              title={t('integrations.page.connection', 'Connection')}
               isConfigured={isConfigured}
               pill={isConfigured ? pill : null}
               statusDetail={statusDetail}
@@ -283,8 +286,8 @@ export const IntegrationPage: React.FC<Props> = ({
         onConfirm={() => removeMutation.mutate()}
         title={disconnect.title}
         body={disconnect.body}
-        confirmLabel="Disconnect"
-        cancelLabel="Keep it"
+        confirmLabel={t('connection.form.disconnect', 'Disconnect')}
+        cancelLabel={t('integrations.disconnect.keep', 'Keep it')}
         variant="destructive"
         isPending={removeMutation.isPending}
       />
