@@ -10,6 +10,7 @@
  * positioning styles, so the swap never moves the frame.
  */
 import React, { useEffect, useState, forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../api/client';
 
 interface AuthenticatedImageProps {
@@ -26,6 +27,7 @@ interface AuthenticatedImageProps {
 
 export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImageProps>(
   ({ src, alt, className, fallback, onLoad, style, previewSrc }, ref) => {
+    const { t } = useTranslation();
     const [blobUrl, setBlobUrl] = useState<string | null>(null);
     const [isPreview, setIsPreview] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -92,7 +94,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
   if (loading && !blobUrl) {
     return (
       <div className={`flex items-center justify-center bg-muted ${className}`}>
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <div className="animate-pulse text-muted-foreground">{t('common.loadingDots', 'Loading...')}</div>
       </div>
     );
   }
@@ -102,7 +104,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
         <>{fallback}</>
       ) : (
         <div className={`flex items-center justify-center bg-muted ${className}`}>
-          <div className="text-muted-foreground text-sm">Failed to load image</div>
+          <div className="text-muted-foreground text-sm">{t('images.loadFailed', 'Failed to load image')}</div>
         </div>
       );
     }
@@ -120,4 +122,4 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
   }
 );
 
-AuthenticatedImage.displayName = 'AuthenticatedImage';
+AuthenticatedImage.displayName = 'AuthenticatedImage'; // eslint-disable-line i18next/no-literal-string

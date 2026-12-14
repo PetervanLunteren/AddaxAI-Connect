@@ -9,6 +9,8 @@
  * metadata beside it; the filmstrip below swaps another item into focus.
  */
 import React, { useEffect, useState } from 'react';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Shield, ShieldOff } from 'lucide-react';
 import { useProject } from '../contexts/ProjectContext';
@@ -18,6 +20,7 @@ import { Button } from '../components/ui/Button';
 import { rejectionReasonLabel as reasonLabel } from '../utils/rejectionReason';
 import { ALERT_COLOR } from '../components/map/marker-style';
 import { cameraLabel } from '../components/deployments/format';
+import { formatDateTime, formatRelative } from '../utils/datetime';
 
 // Status colours follow the repo convention: teal done, light teal in flight,
 // the shared alert red for failure or rejection.
@@ -27,13 +30,13 @@ const COLOR_BAD = ALERT_COLOR;
 
 function statusLabel(status: string | null | undefined): string {
   switch (status) {
-    case 'pending': return 'Pending';
-    case 'processing': return 'Processing';
-    case 'detected': return 'Detected';
-    case 'classifying': return 'Classifying';
-    case 'classified': return 'Done';
-    case 'failed': return 'Failed';
-    default: return status ?? 'Unknown';
+    case 'pending': return t('liveFeed.status.pending', 'Pending');
+    case 'processing': return t('liveFeed.status.processing', 'Processing');
+    case 'detected': return t('liveFeed.status.detected', 'Detected');
+    case 'classifying': return t('liveFeed.status.classifying', 'Classifying');
+    case 'classified': return t('liveFeed.status.done', 'Done');
+    case 'failed': return t('liveFeed.status.failed', 'Failed');
+    default: return status ?? t('common.unknown', 'Unknown');
   }
 }
 
@@ -44,18 +47,9 @@ function statusColor(status: string | null | undefined): string {
 }
 
 function relativeTime(iso: string): string {
-  const secs = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (secs < 60) return `${secs}s ago`;
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
-}
-
-function capturedLabel(iso: string): string {
-  // Camera clock, naive ISO like 2026-06-16T09:30:00. Show date and time only.
-  return iso.replace('T', ' ').slice(0, 16);
+  // A browser clock that runs behind the server puts a new item in the
+  // future. That reads as "now", not as a date.
+  return formatRelative(Math.min(Date.now(), new Date(iso).getTime()));
 }
 
 function itemKey(item: LiveFeedItem): string {
@@ -67,8 +61,8 @@ function itemKey(item: LiveFeedItem): string {
 // that is simply still in the queue.
 function blurReason(item: LiveFeedItem): string {
   return item.kind === 'rejection'
-    ? 'Rejected files never go through the AI, so they stay blurred.'
-    : 'Blurred until the AI has found the people and vehicles. This clears on its own.';
+    ? t('liveFeed.blur.rejected', 'Rejected files never go through the AI, so they stay blurred.')
+    : t('liveFeed.blur.pending', 'Blurred until the AI has found the people and vehicles. This clears on its own.');
 }
 
 // One tile, used both as the large hero (focus) and the smaller filmstrip
@@ -98,7 +92,7 @@ const FeedTile: React.FC<{
       ? item.full_image_url
       : item.thumbnail_url;
   const src = baseSrc && unblurred
-    ? `${baseSrc}${baseSrc.includes('?') ? '&' : '?'}unblurred=true`
+    ? `${baseSrc}${baseSrc.includes('?') ? '&' : '?'}unblurred=true` // eslint-disable-line i18next/no-literal-string
     : baseSrc;
 
   const fallback = (
@@ -113,9 +107,9 @@ const FeedTile: React.FC<{
     // lg:min-w keeps the box from collapsing around the fallback (a missing
     // or still-loading image has no width of its own), which squashed the
     // badge and caption into a sliver.
-    (hero ? 'flex h-[60vh] w-full items-center justify-center lg:w-fit lg:min-w-[24rem]' : 'h-24 w-32 shrink-0') +
-    ' relative overflow-hidden rounded-lg bg-muted' +
-    (selected ? ' ring-2 ring-primary' : '');
+    (hero ? 'flex h-[60vh] w-full items-center justify-center lg:w-fit lg:min-w-[24rem]' : 'h-24 w-32 shrink-0') + // eslint-disable-line i18next/no-literal-string
+    ' relative overflow-hidden rounded-lg bg-muted' + // eslint-disable-line i18next/no-literal-string
+    (selected ? ' ring-2 ring-primary' : ''); // eslint-disable-line i18next/no-literal-string
 
   const inner = (
     <>
@@ -180,25 +174,25 @@ const FeedTile: React.FC<{
 const FocusMeta: React.FC<{ item: LiveFeedItem }> = ({ item }) => (
   <div className="w-full rounded-lg border p-4 lg:w-80 lg:shrink-0">
     <dl className="grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
-      <dt className="text-muted-foreground">Camera</dt>
+      <dt className="text-muted-foreground">{t('liveFeed.field.camera', 'Camera')}</dt>
       <dd className="col-span-2 break-all">{cameraLabel(item.device_id)}</dd>
-      <dt className="text-muted-foreground">File</dt>
+      <dt className="text-muted-foreground">{t('liveFeed.field.file', 'File')}</dt>
       <dd className="col-span-2 break-all">{item.filename}</dd>
       {item.captured_at && (
         <>
-          <dt className="text-muted-foreground">Captured</dt>
-          <dd className="col-span-2">{capturedLabel(item.captured_at)}</dd>
+          <dt className="text-muted-foreground">{t('liveFeed.field.captured', 'Captured')}</dt>
+          <dd className="col-span-2">{formatDateTime(item.captured_at)}</dd>
         </>
       )}
-      <dt className="text-muted-foreground">Arrived</dt>
+      <dt className="text-muted-foreground">{t('liveFeed.field.arrived', 'Arrived')}</dt>
       <dd className="col-span-2">{relativeTime(item.timestamp)}</dd>
       {item.kind === 'rejection' && (
         <>
-          <dt className="text-muted-foreground">Reason</dt>
+          <dt className="text-muted-foreground">{t('liveFeed.field.reason', 'Reason')}</dt>
           <dd className="col-span-2">{reasonLabel(item.reason)}</dd>
           {item.details && (
             <>
-              <dt className="text-muted-foreground">Detail</dt>
+              <dt className="text-muted-foreground">{t('liveFeed.field.detail', 'Detail')}</dt>
               <dd className="col-span-2">{item.details}</dd>
             </>
           )}
@@ -209,6 +203,7 @@ const FocusMeta: React.FC<{ item: LiveFeedItem }> = ({ item }) => (
 );
 
 export const LiveFeedPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject, isProjectAdmin } = useProject();
   const projectId = selectedProject?.id;
 
@@ -247,19 +242,19 @@ export const LiveFeedPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-1">Live feed</h1>
+        <h1 className="text-2xl font-bold mb-1">{t('liveFeed.title', 'Live feed')}</h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          The most recent images for this project, newest first.
+          {t('liveFeed.description', 'The most recent images for this project, newest first.')}
         </p>
       </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">
-          Loading...
+          {t('common.loadingDots', 'Loading...')}
         </div>
       ) : !items || items.length === 0 || !heroItem ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">
-          Nothing has come in yet.
+          {t('liveFeed.empty', 'Nothing has come in yet.')}
         </div>
       ) : (
         <div className="space-y-4">
@@ -275,7 +270,7 @@ export const LiveFeedPage: React.FC = () => {
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowUnblurred(!showUnblurred)}
-                    title={showUnblurred ? 'Restore privacy blur' : 'Show without privacy blur'}
+                    title={showUnblurred ? t('imageDetail.toolbar.restoreBlur', 'Restore privacy blur') : t('imageDetail.toolbar.removeBlur', 'Show without privacy blur')}
                   >
                     {showUnblurred ? (
                       <ShieldOff className="h-5 w-5 text-red-500" />

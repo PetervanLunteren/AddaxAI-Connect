@@ -26,6 +26,8 @@
  * - X: Delete focused observation
  */
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { X, Download, Share2, ChevronLeft, ChevronRight, Eye, EyeOff, Heart, Flag, Loader2, MapPin, ExternalLink, Sparkles, Sun, Contrast, RotateCcw, Plus, Minus, Maximize2, Shield, ShieldOff, Clock, Undo2 } from 'lucide-react';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
@@ -56,6 +58,7 @@ const imageDetailQuery = (uuid: string) => ({
 import { Dialog } from './ui/Dialog';
 import { Button } from './ui/Button';
 import { useToast } from './ui/Toaster';
+import { apiErrorMessage } from '../api/client';
 import { imagesApi } from '../api/images';
 import { drawDetectionOverlay } from '../utils/detection-overlay';
 import { VerificationPanel, VerificationPanelRef } from './VerificationPanel';
@@ -74,17 +77,17 @@ import { cameraLabel } from './deployments/format';
 // Pipeline stage in words the reader can act on. The raw values come from
 // the workers ("classified", "detected") and mean nothing outside the code.
 const STATUS_LABELS: Record<string, string> = {
-  pending: 'Waiting to be processed',
-  processing: 'Looking for animals',
-  detected: 'Waiting for species',
-  classifying: 'Identifying species',
-  classified: 'Done',
-  failed: 'Processing failed',
+  pending: t('imageDetail.status.pending', 'Waiting to be processed'),
+  processing: t('imageDetail.status.processing', 'Looking for animals'),
+  detected: t('imageDetail.status.detected', 'Waiting for species'),
+  classifying: t('imageDetail.status.classifying', 'Identifying species'),
+  classified: t('imageDetail.status.classified', 'Done'),
+  failed: t('imageDetail.status.failed', 'Processing failed'),
 };
 
 const LIGHT_LABELS: Record<string, string> = {
-  day: 'Day',
-  night: 'Night',
+  day: t('imageDetail.light.day', 'Day'),
+  night: t('imageDetail.light.night', 'Night'),
 };
 
 /**
@@ -121,6 +124,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   hasPrevious = false,
   hasNext = false,
 }) => {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const verificationPanelRef = useRef<VerificationPanelRef>(null);
@@ -241,7 +245,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   // range 0..100 maps linearly to 0x..2x via /50, mirroring AddaxAI-WebUI.
   const imageFilter =
     brightness !== 50 || contrast !== 50
-      ? `brightness(${brightness / 50}) contrast(${contrast / 50})`
+      ? `brightness(${brightness / 50}) contrast(${contrast / 50})` // eslint-disable-line i18next/no-literal-string
       : undefined;
 
   // Reset on image change only, not on URL change, or toggling the blur
@@ -281,10 +285,10 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['image', uuid] });
       queryClient.invalidateQueries({ queryKey: ['images'] });
       onOpenImage?.(uuid);
-      toast.success('Verification undone');
+      toast.success(t('imageDetail.undo.done', 'Verification undone'));
     },
-    onError: (err: any) => {
-      toast.error(`Could not undo: ${err.response?.data?.detail || err.message}`);
+    onError: (err) => {
+      toast.error(t('imageDetail.undo.failed', 'Could not undo, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
   const runUndo = () => {
@@ -323,7 +327,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   // URL, so nothing refetches.
   const fullImageBase = imageDetail?.full_image_url ?? `/api/images/${imageUuid}/full`;
   const fullImageUrl = showUnblurred
-    ? `${fullImageBase}${fullImageBase.includes('?') ? '&' : '?'}unblurred=true`
+    ? `${fullImageBase}${fullImageBase.includes('?') ? '&' : '?'}unblurred=true` // eslint-disable-line i18next/no-literal-string
     : fullImageBase;
 
   // Blur-up: show the small thumbnail while the full image downloads, so
@@ -502,7 +506,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
       if (lower === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         if (!verificationPanelRef.current?.copyFromLast()) {
-          toast.error('Nothing to copy here. Save a verification first, or press Edit on a verified image.');
+          toast.error(t('imageDetail.copy.nothing', 'Nothing to copy here. Save a verification first, or press Edit on a verified image.'));
         }
         return;
       }
@@ -721,7 +725,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     // Chrome also has navigator.share, and its sheet offers Mail and AirDrop
     // but no way to paste the link into Slack. Without the check the same
     // laptop would behave differently in Chrome than in Firefox.
-    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) { // eslint-disable-line i18next/no-literal-string
       try {
         await navigator.share({ url: shareUrl });
       } catch {
@@ -733,9 +737,9 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success('Link copied');
+      toast.success(t('imageDetail.share.copied', 'Link copied'));
     } catch {
-      toast.error('Could not copy the link');
+      toast.error(t('imageDetail.share.failed', 'Could not copy the link'));
     }
   };
 
@@ -752,9 +756,16 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   // camera sheet, so one period reads the same wherever you meet it.
   const deployment = imageDetail?.deployment;
   const deploymentText = deployment
-    ? `${deployment.number}, ${formatDate(deployment.start_date)} to ${
-        deployment.end_date ? formatDate(deployment.end_date) : 'now'
-      }`
+    ? deployment.end_date
+      ? t('imageDetail.deployment.ended', '{{number}}, {{from}} to {{to}}', {
+          number: deployment.number,
+          from: formatDate(deployment.start_date),
+          to: formatDate(deployment.end_date),
+        })
+      : t('imageDetail.deployment.current', '{{number}}, {{from}} to now', {
+          number: deployment.number,
+          from: formatDate(deployment.start_date),
+        })
     : null;
 
   const width = imageDetail?.image_metadata?.width;
@@ -820,7 +831,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
                     >
                       <Sparkles className="h-3 w-3" />
-                      Showing AI predictions
+                      {t('imageDetail.predictionsShown', 'Showing AI predictions')}
                     </div>
                   )}
                   {/* Site chip (the primary "where"), top-left. The location
@@ -839,7 +850,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="ml-0.5 p-0.5 rounded shrink-0 hover:bg-white/20"
-                        title="Open in Google Maps"
+                        title={t('imageDetail.toolbar.openMaps', 'Open in Google Maps')}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <ExternalLink className="h-3 w-3" />
@@ -868,7 +879,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       type="button"
                       onClick={() => transformRef.current?.zoomOut()}
                       className="p-1 rounded hover:bg-white/20"
-                      title="Zoom out"
+                      title={t('imageDetail.toolbar.zoomOut', 'Zoom out')}
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -876,7 +887,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       type="button"
                       onClick={() => transformRef.current?.resetTransform()}
                       className="p-1 rounded hover:bg-white/20"
-                      title="Fit to screen"
+                      title={t('imageDetail.toolbar.fit', 'Fit to screen')}
                     >
                       <Maximize2 className="h-4 w-4" />
                     </button>
@@ -884,7 +895,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       type="button"
                       onClick={() => transformRef.current?.zoomIn()}
                       className="p-1 rounded hover:bg-white/20"
-                      title="Zoom in"
+                      title={t('imageDetail.toolbar.zoomIn', 'Zoom in')}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -934,7 +945,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => setShowBboxes(!showBboxes)}
-                  title={showBboxes ? 'Hide AI predictions' : 'Show AI predictions'}
+                  title={showBboxes ? t('imageDetail.toolbar.hidePredictions', 'Hide AI predictions') : t('imageDetail.toolbar.showPredictions', 'Show AI predictions')}
                 >
                   {showBboxes ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </Button>
@@ -943,7 +954,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   size="icon"
                   onClick={runUndo}
                   disabled={!lastVerified || undoMutation.isPending}
-                  title={lastVerified ? 'Undo the last verification (Ctrl+Z)' : 'Nothing to undo yet'}
+                  title={lastVerified ? t('imageDetail.undo.button', 'Undo the last verification (Ctrl+Z)') : t('imageDetail.undo.nothing', 'Nothing to undo yet')}
                 >
                   <Undo2 className="h-5 w-5" />
                 </Button>
@@ -961,7 +972,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       variant="ghost"
                       size="icon"
                       onClick={() => setShowUnblurred(!showUnblurred)}
-                      title={showUnblurred ? 'Restore privacy blur' : 'Show without privacy blur'}
+                      title={showUnblurred ? t('imageDetail.toolbar.restoreBlur', 'Restore privacy blur') : t('imageDetail.toolbar.removeBlur', 'Show without privacy blur')}
                     >
                       {showUnblurred ? (
                         <ShieldOff className="h-5 w-5 text-red-600" />
@@ -975,7 +986,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => setAdjustOpen(!adjustOpen)}
-                    title={`Brightness: ${brightness}%, contrast: ${contrast}%`}
+                    title={t('imageDetail.adjust.title', 'Brightness: {{brightness}}%, contrast: {{contrast}}%', { brightness, contrast })}
                   >
                     <Sun className="h-5 w-5" />
                   </Button>
@@ -985,7 +996,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-medium flex items-center gap-1">
-                            <Sun className="h-3.5 w-3.5" /> Brightness
+                            <Sun className="h-3.5 w-3.5" /> {t('imageDetail.adjust.brightness', 'Brightness')}
                           </span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs text-muted-foreground tabular-nums">
@@ -996,7 +1007,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                                 type="button"
                                 onClick={() => setBrightness(50)}
                                 className="text-muted-foreground hover:text-foreground"
-                                title="Reset"
+                                title={t('imageDetail.adjust.reset', 'Reset')}
                               >
                                 <RotateCcw className="h-3 w-3" />
                               </button>
@@ -1012,7 +1023,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           onChange={(e) => setBrightness(Number(e.target.value))}
                           className="w-full h-2 rounded-lg appearance-none cursor-pointer"
                           style={{
-                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${brightness}%, #e1eceb ${brightness}%, #e1eceb 100%)`,
+                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${brightness}%, #e1eceb ${brightness}%, #e1eceb 100%)`, // eslint-disable-line i18next/no-literal-string
                           }}
                         />
                       </div>
@@ -1021,7 +1032,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-medium flex items-center gap-1">
-                            <Contrast className="h-3.5 w-3.5" /> Contrast
+                            <Contrast className="h-3.5 w-3.5" /> {t('imageDetail.adjust.contrast', 'Contrast')}
                           </span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs text-muted-foreground tabular-nums">
@@ -1032,7 +1043,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                                 type="button"
                                 onClick={() => setContrast(50)}
                                 className="text-muted-foreground hover:text-foreground"
-                                title="Reset"
+                                title={t('imageDetail.adjust.reset', 'Reset')}
                               >
                                 <RotateCcw className="h-3 w-3" />
                               </button>
@@ -1048,7 +1059,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           onChange={(e) => setContrast(Number(e.target.value))}
                           className="w-full h-2 rounded-lg appearance-none cursor-pointer"
                           style={{
-                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${contrast}%, #e1eceb ${contrast}%, #e1eceb 100%)`,
+                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${contrast}%, #e1eceb ${contrast}%, #e1eceb 100%)`, // eslint-disable-line i18next/no-literal-string
                           }}
                         />
                       </div>
@@ -1059,7 +1070,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={handleDownload}
-                  title="Download image"
+                  title={t('imageDetail.toolbar.download', 'Download image')}
                 >
                   <Download className="h-5 w-5" />
                 </Button>
@@ -1068,7 +1079,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={handleShare}
-                    title="Share this image"
+                    title={t('imageDetail.toolbar.share', 'Share this image')}
                   >
                     <Share2 className="h-5 w-5" />
                   </Button>
@@ -1078,7 +1089,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   size="icon"
                   onClick={() => likeMutation.mutate(!imageDetail.is_liked)}
                   disabled={likeMutation.isPending}
-                  title={imageDetail.is_liked ? 'Unlike' : 'Like'}
+                  title={imageDetail.is_liked ? t('imageDetail.toolbar.unlike', 'Unlike') : t('imageDetail.toolbar.like', 'Like')}
                 >
                   <Heart
                     className="h-5 w-5"
@@ -1090,7 +1101,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   size="icon"
                   onClick={() => needsReviewMutation.mutate(!imageDetail.needs_review)}
                   disabled={needsReviewMutation.isPending}
-                  title={imageDetail.needs_review ? 'Clear review flag' : 'Flag for review'}
+                  title={imageDetail.needs_review ? t('imageDetail.toolbar.clearFlag', 'Clear review flag') : t('imageDetail.toolbar.flag', 'Flag for review')}
                 >
                   <Flag
                     className="h-5 w-5"
@@ -1102,7 +1113,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   size="icon"
                   onClick={onPrevious}
                   disabled={!hasPrevious}
-                  title="Previous image"
+                  title={t('imageDetail.toolbar.previous', 'Previous image')}
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </Button>
@@ -1111,12 +1122,12 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   size="icon"
                   onClick={onNext}
                   disabled={!hasNext}
-                  title="Next image"
+                  title={t('imageDetail.toolbar.next', 'Next image')}
                 >
                   <ChevronRight className="h-5 w-5" />
                 </Button>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} title="Close">
+              <Button variant="ghost" size="icon" onClick={onClose} title={t('common.close', 'Close')}>
                 <X className="h-5 w-5" />
               </Button>
             </div>
@@ -1141,7 +1152,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   <textarea
                     value={localNotes}
                     onChange={(e) => setLocalNotes(e.target.value)}
-                    placeholder="Add notes about this image..."
+                    placeholder={t('imageDetail.notes.placeholder', 'Add notes about this image...')}
                     className="w-full h-20 px-2 py-1.5 text-sm border-0 bg-transparent resize-none focus:outline-none"
                     autoFocus
                   />
@@ -1153,7 +1164,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       }}
                       className="text-xs text-muted-foreground hover:text-foreground"
                     >
-                      Done
+                      {t('imageDetail.notes.done', 'Done')}
                     </button>
                   </div>
                 </div>
@@ -1162,7 +1173,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   onClick={() => setNotesExpanded(true)}
                   className="w-full text-left p-2 rounded-md border border-input bg-muted/30 hover:bg-muted/50 transition-colors"
                 >
-                  <p className="text-xs text-muted-foreground mb-0.5">Notes</p>
+                  <p className="text-xs text-muted-foreground mb-0.5">{t('imageDetail.notes.label', 'Notes')}</p>
                   <p className="text-sm line-clamp-2">{localNotes}</p>
                 </button>
               ) : (
@@ -1170,7 +1181,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                   onClick={() => setNotesExpanded(true)}
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  + Add notes
+                  {t('imageDetail.notes.add', '+ Add notes')}
                 </button>
               )}
             </div>
@@ -1179,13 +1190,13 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                 Each add or remove saves immediately, like the heart and
                 flag buttons, there is no draft state for chips. */}
             <div className="pt-2">
-              <p className="text-xs text-muted-foreground mb-1">Tags</p>
+              <p className="text-xs text-muted-foreground mb-1">{t('imageDetail.tags.label', 'Tags')}</p>
               <TagInput
                 value={imageDetail.tags}
                 onChange={(tags) => tagsMutation.mutate(tags)}
                 suggestions={imageTagSuggestions ?? []}
                 disabled={tagsMutation.isPending}
-                placeholder='For example "predation event" or "injured animal"'
+                placeholder={t('imageDetail.tags.placeholder', 'For example "predation event" or "injured animal"')}
               />
             </div>
 
@@ -1201,18 +1212,18 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
         {/* Everything known about this photo. A popover, so the panel keeps
             its height and the verification form never moves. */}
         <PopoverLink
-          label="Show details"
+          label={t('imageDetail.details.show', 'Show details')}
           open={showDetails}
           onToggle={() => setShowDetails(!showDetails)}
           width="w-[300px]"
         >
-          <DetailRow label="Camera">
+          <DetailRow label={t('imageDetail.details.camera', 'Camera')}>
             {imageDetail.camera_name ? (
               <button
                 type="button"
                 onClick={openCamera}
                 className="hover:text-primary transition-colors"
-                title="Open this camera"
+                title={t('imageDetail.details.openCamera', 'Open this camera')}
               >
                 {imageDetail.camera_name}
               </button>
@@ -1220,7 +1231,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               cameraLabel(null)
             )}
           </DetailRow>
-          <DetailRow label="Site">{imageDetail.site?.name}</DetailRow>
+          <DetailRow label={t('imageDetail.details.site', 'Site')}>{imageDetail.site?.name}</DetailRow>
           {/* The site pin, not this photo's own EXIF fix. The pin is a
               running mean of every within-threshold reading, so it
               converges on the true spot, and it is the same number the
@@ -1228,7 +1239,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               the position on the deployment for the same reason. On dev
               the two agree within 10 m for 96% of photos, so a second
               per-photo row would only show GPS jitter. */}
-          <DetailRow label="Coordinates">
+          <DetailRow label={t('imageDetail.details.coordinates', 'Coordinates')}>
             {imageDetail.site && (
               <a
                 href={`https://www.google.com/maps?q=${imageDetail.site.lat},${imageDetail.site.lon}`}
@@ -1241,22 +1252,22 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               </a>
             )}
           </DetailRow>
-          <DetailRow label="Deployment">{deploymentText}</DetailRow>
+          <DetailRow label={t('imageDetail.details.deployment', 'Deployment')}>{deploymentText}</DetailRow>
           {/* Taken repeats the chip on the photo on purpose. Read on its
               own it is the chip; read against Received it is how long
               the photo took to reach us, which is why both carry
               seconds. Two clocks, so they can disagree: Taken is the
               camera's, Received is the server's. */}
-          <DetailRow label="Taken">{formatDateTimeSeconds(imageDetail.captured_at)}</DetailRow>
-          <DetailRow label="Received">{formatDateTimeSeconds(imageDetail.ingested_at)}</DetailRow>
-          <DetailRow label="Source">
-            {imageDetail.origin === 'bulk' ? 'Bulk upload' : 'Live camera'}
+          <DetailRow label={t('imageDetail.details.taken', 'Taken')}>{formatDateTimeSeconds(imageDetail.captured_at)}</DetailRow>
+          <DetailRow label={t('imageDetail.details.received', 'Received')}>{formatDateTimeSeconds(imageDetail.ingested_at)}</DetailRow>
+          <DetailRow label={t('imageDetail.details.source', 'Source')}>
+            {imageDetail.origin === 'bulk' ? t('imageDetail.details.sourceBulk', 'Bulk upload') : t('imageDetail.details.sourceLive', 'Live camera')}
           </DetailRow>
-          <DetailRow label="Light">{LIGHT_LABELS[imageDetail.day_night ?? '']}</DetailRow>
-          <DetailRow label="Camera model">{imageDetail.camera_model}</DetailRow>
-          <DetailRow label="File">{imageDetail.filename}</DetailRow>
-          <DetailRow label="Size">{pixelSize}</DetailRow>
-          <DetailRow label="Status">
+          <DetailRow label={t('imageDetail.details.light', 'Light')}>{LIGHT_LABELS[imageDetail.day_night ?? '']}</DetailRow>
+          <DetailRow label={t('imageDetail.details.cameraModel', 'Camera model')}>{imageDetail.camera_model}</DetailRow>
+          <DetailRow label={t('imageDetail.details.file', 'File')}>{imageDetail.filename}</DetailRow>
+          <DetailRow label={t('imageDetail.details.size', 'Size')}>{pixelSize}</DetailRow>
+          <DetailRow label={t('imageDetail.details.status', 'Status')}>
             {STATUS_LABELS[imageDetail.status] ?? imageDetail.status}
           </DetailRow>
           {Object.keys(imageDetail.image_metadata).length > 0 && (
@@ -1267,7 +1278,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                 onClick={() => setExifExpanded(!exifExpanded)}
                 className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                {exifExpanded ? 'Hide raw EXIF' : 'Show raw EXIF'}
+                {exifExpanded ? t('imageDetail.details.hideExif', 'Hide raw EXIF') : t('imageDetail.details.showExif', 'Show raw EXIF')}
               </button>
               {exifExpanded && (
                 <pre className="mt-1 p-2 rounded bg-muted text-[11px] max-h-48 overflow-auto">
@@ -1281,38 +1292,43 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
         {/* Keyboard shortcuts, hidden on touch screens where there is no
             keyboard to shortcut. */}
         <PopoverLink
-          label="Show shortcuts"
+          label={t('imageDetail.shortcut.show', 'Show shortcuts')}
           open={showShortcuts}
           onToggle={() => setShowShortcuts(!showShortcuts)}
           className="hidden sm:block"
         >
-          <ShortcutRow keys="Enter">Verify + next</ShortcutRow>
-          <ShortcutRow keys="0">Empty + next</ShortcutRow>
-          <ShortcutRow keys="1-9">Type the count</ShortcutRow>
-          <ShortcutRow keys="← →">Navigate</ShortcutRow>
-          <ShortcutRow keys="↑ ↓">Move between observations</ShortcutRow>
-          <ShortcutRow keys="A S J">Adult, subadult, juvenile</ShortcutRow>
-          <ShortcutRow keys="M F">Male, female</ShortcutRow>
-          <ShortcutRow keys="C">Same rows as last saved</ShortcutRow>
-          <ShortcutRow keys="X">Delete observation</ShortcutRow>
-          <ShortcutRow keys="Ctrl+Z">Undo last verification</ShortcutRow>
-          <ShortcutRow keys="+ -">Zoom in, out</ShortcutRow>
-          <ShortcutRow keys="B">Toggle AI predictions</ShortcutRow>
-          <ShortcutRow keys="Scroll">Zoom</ShortcutRow>
-          <ShortcutRow keys="Esc">Close</ShortcutRow>
+          {/* eslint-disable-next-line i18next/no-literal-string */}
+          <ShortcutRow keys="Enter">{t('imageDetail.shortcut.verify', 'Verify + next')}</ShortcutRow>
+          <ShortcutRow keys="0">{t('imageDetail.shortcut.empty', 'Empty + next')}</ShortcutRow>
+          <ShortcutRow keys="1-9">{t('imageDetail.shortcut.count', 'Type the count')}</ShortcutRow>
+          <ShortcutRow keys="← →">{t('imageDetail.shortcut.navigate', 'Navigate')}</ShortcutRow>
+          <ShortcutRow keys="↑ ↓">{t('imageDetail.shortcut.move', 'Move between observations')}</ShortcutRow>
+          {/* eslint-disable-next-line i18next/no-literal-string */}
+          <ShortcutRow keys="A S J">{t('imageDetail.shortcut.lifeStage', 'Adult, subadult, juvenile')}</ShortcutRow>
+          {/* eslint-disable-next-line i18next/no-literal-string */}
+          <ShortcutRow keys="M F">{t('imageDetail.shortcut.sex', 'Male, female')}</ShortcutRow>
+          <ShortcutRow keys="C">{t('imageDetail.shortcut.copy', 'Same rows as last saved')}</ShortcutRow>
+          <ShortcutRow keys="X">{t('imageDetail.shortcut.delete', 'Delete observation')}</ShortcutRow>
+          {/* eslint-disable-next-line i18next/no-literal-string */}
+          <ShortcutRow keys="Ctrl+Z">{t('imageDetail.shortcut.undo', 'Undo last verification')}</ShortcutRow>
+          <ShortcutRow keys="+ -">{t('imageDetail.shortcut.zoomKeys', 'Zoom in, out')}</ShortcutRow>
+          <ShortcutRow keys="B">{t('imageDetail.shortcut.predictions', 'Toggle AI predictions')}</ShortcutRow>
+          <ShortcutRow keys={t('imageDetail.shortcut.scroll', 'Scroll')}>{t('imageDetail.shortcut.zoom', 'Zoom')}</ShortcutRow>
+          {/* eslint-disable-next-line i18next/no-literal-string */}
+          <ShortcutRow keys="Esc">{t('imageDetail.shortcut.close', 'Close')}</ShortcutRow>
           {/* Species shortcut slots, per user per project */}
           <div className="border-t my-2" />
-          <div className="text-muted-foreground">Species keys, set the focused observation to</div>
+          <div className="text-muted-foreground">{t('imageDetail.shortcut.species', 'Species keys, set the focused observation to')}</div>
           {SLOT_KEYS.map((slotKey) => (
             <div key={slotKey} className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground uppercase">{slotKey}</span>
               <Select
                 size="sm"
-                wrapperClassName="max-w-[160px]"
+                wrapperClassName="max-w-[160px]" // eslint-disable-line i18next/no-literal-string
                 value={speciesSlots[slotKey]}
                 onChange={(ev) => updateSlot(slotKey, ev.target.value)}
               >
-                <option value="">Not set</option>
+                <option value="">{t('common.notSet', 'Not set')}</option>
                 {(slotSpeciesOptions ?? [])
                   .filter((o) => String(o.value) !== 'empty')
                   .map((o) => (
@@ -1332,8 +1348,8 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
           // that the reader may not see. Needs its own close button, the
           // whole toolbar above is gone in this branch.
           <div className="py-12 text-center space-y-4">
-            <p className="text-muted-foreground">Image not found</p>
-            <Button variant="outline" onClick={onClose}>Close</Button>
+            <p className="text-muted-foreground">{t('imageDetail.notFound', 'Image not found')}</p>
+            <Button variant="outline" onClick={onClose}>{t('common.close', 'Close')}</Button>
           </div>
         )}
       </div>

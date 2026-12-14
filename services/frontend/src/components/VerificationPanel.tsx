@@ -13,12 +13,15 @@
  * running mutation the callbacks of the newest render.
  */
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Minus, X, Loader2, Check, Copy, ChevronDown } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Kbd } from './ui/Kbd';
 import { Card, CardContent } from './ui/Card';
 import { CreatableSpeciesSelect, Option } from './ui/CreatableSelect';
+import { apiErrorMessage } from '../api/client';
 import { imagesApi } from '../api/images';
 import { speciesApi } from '../api/species';
 import { useProject } from '../contexts/ProjectContext';
@@ -63,6 +66,29 @@ const BEHAVIOR_OPTIONS = [
   'drinking', 'grooming', 'courtship', 'nursing', 'aggression', 'marking',
 ] as const;
 
+// What a sex, life stage or behaviour is shown as. The stored value stays
+// the English word. A value that is not listed shows as it is stored.
+const ATTRIBUTE_LABELS: Record<string, string> = {
+  male: t('verification.sex.male', 'Male'),
+  female: t('verification.sex.female', 'Female'),
+  adult: t('verification.lifeStage.adult', 'Adult'),
+  subadult: t('verification.lifeStage.subadult', 'Subadult'),
+  juvenile: t('verification.lifeStage.juvenile', 'Juvenile'),
+  traveling: t('verification.behavior.traveling', 'Traveling'),
+  foraging: t('verification.behavior.foraging', 'Foraging'),
+  resting: t('verification.behavior.resting', 'Resting'),
+  vigilance: t('verification.behavior.vigilance', 'Vigilance'),
+  drinking: t('verification.behavior.drinking', 'Drinking'),
+  grooming: t('verification.behavior.grooming', 'Grooming'),
+  courtship: t('verification.behavior.courtship', 'Courtship'),
+  nursing: t('verification.behavior.nursing', 'Nursing'),
+  aggression: t('verification.behavior.aggression', 'Aggression'),
+  marking: t('verification.behavior.marking', 'Marking'),
+};
+
+const attributeLabel = (value: string): string =>
+  ATTRIBUTE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
+
 // Compact attribute dropdown (sex / life stage / behaviour). Native selects
 // hide the OS arrow with appearance-none, so render our own small chevron and
 // keep the tight h-7 sizing these rows need. The wrapper carries the flex
@@ -79,6 +105,7 @@ function CompactSelect({
   children: React.ReactNode;
 }) {
   return (
+    // eslint-disable-next-line i18next/no-literal-string
     <Select size="sm" wrapperClassName="min-w-0 shrink" value={value} onChange={onChange} title={title}>
       {children}
     </Select>
@@ -89,6 +116,7 @@ function CompactSelect({
 // detections. It shows how close the image came to the project's thresholds,
 // so borderline empties can be told apart from truly empty ones.
 function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
 
   if (imageDetail.detections.length > 0) return null;
@@ -98,16 +126,25 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
 
   let text: string;
   if (!hidden) {
-    text = 'The detector found nothing in this image, not even a weak detection.';
+    text = t('verification.empty.nothing', 'The detector found nothing in this image, not even a weak detection.');
   } else if (hidden.hidden_by === 'detection_threshold') {
-    const what =
-      hidden.category === 'person' ? 'person'
-      : hidden.category === 'vehicle' ? 'vehicle'
-      : 'animal';
-    const threshold = selectedProject?.detection_threshold;
-    text = threshold != null
-      ? `Empty because of the detection threshold. The detector saw a possible ${what} at ${pct(hidden.confidence)}, and the threshold is ${pct(threshold)}.`
-      : `Empty because of the detection threshold. The detector saw a possible ${what} at ${pct(hidden.confidence)}.`;
+    const confidence = pct(hidden.confidence);
+    if (selectedProject?.detection_threshold != null) {
+      const threshold = pct(selectedProject.detection_threshold);
+      text =
+        hidden.category === 'person'
+          ? t('verification.empty.personThreshold', 'Empty because of the detection threshold. The detector saw a possible person at {{confidence}}, and the threshold is {{threshold}}.', { confidence, threshold })
+          : hidden.category === 'vehicle'
+            ? t('verification.empty.vehicleThreshold', 'Empty because of the detection threshold. The detector saw a possible vehicle at {{confidence}}, and the threshold is {{threshold}}.', { confidence, threshold })
+            : t('verification.empty.animalThreshold', 'Empty because of the detection threshold. The detector saw a possible animal at {{confidence}}, and the threshold is {{threshold}}.', { confidence, threshold });
+    } else {
+      text =
+        hidden.category === 'person'
+          ? t('verification.empty.person', 'Empty because of the detection threshold. The detector saw a possible person at {{confidence}}.', { confidence })
+          : hidden.category === 'vehicle'
+            ? t('verification.empty.vehicle', 'Empty because of the detection threshold. The detector saw a possible vehicle at {{confidence}}.', { confidence })
+            : t('verification.empty.animal', 'Empty because of the detection threshold. The detector saw a possible animal at {{confidence}}.', { confidence });
+    }
   } else {
     // Effective species threshold, mirroring the backend coalesce of
     // overrides[species] then default (shared/classification_threshold.py).
@@ -115,12 +152,17 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
     const speciesThreshold = hidden.species !== null
       ? thresholds?.overrides?.[hidden.species] ?? thresholds?.default ?? null
       : null;
-    const guess = hidden.species !== null && hidden.species_confidence !== null
-      ? ` (${normalizeLabel(hidden.species)} at ${pct(hidden.species_confidence)})`
-      : '';
-    text = speciesThreshold != null
-      ? `Empty because of the species threshold. An animal was detected at ${pct(hidden.confidence)}, but the species guess${guess} needed ${pct(speciesThreshold)}.`
-      : `Empty because of the species threshold. An animal was detected at ${pct(hidden.confidence)}, but the species guess${guess} stayed under it.`;
+    const confidence = pct(hidden.confidence);
+    if (hidden.species !== null && hidden.species_confidence !== null) {
+      const species = normalizeLabel(hidden.species);
+      const speciesConfidence = pct(hidden.species_confidence);
+      text = speciesThreshold != null
+        ? t('verification.empty.speciesThreshold', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) needed {{threshold}}.', { confidence, species, speciesConfidence, threshold: pct(speciesThreshold) })
+        : t('verification.empty.species', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) stayed under it.', { confidence, species, speciesConfidence });
+    } else {
+      // The server sends a species and its confidence together, or neither
+      text = t('verification.empty.noGuess', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess stayed under it.', { confidence });
+    }
   }
 
   return (
@@ -160,6 +202,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
   lastSaved,
   highlightedSpecies,
 }, ref) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { selectedProject } = useProject();
   const imageUuid = imageDetail.uuid;
@@ -327,8 +370,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
       setIsEditing(false);
       onVerificationSaved?.(uuid, payload);
     },
-    onError: (err: any) => {
-      setError(err.response?.data?.detail || err.message || 'Failed to save verification');
+    onError: (err) => {
+      setError(t('verification.saveFailed', 'Failed to save verification, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -602,7 +645,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         <div
           className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center z-10"
           style={{ backgroundColor: '#0f6064' }}
-          title="Verified"
+          title={t('verification.verified', 'Verified')}
         >
           <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
         </div>
@@ -613,7 +656,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
             <div className="space-y-2">
               {imageDetail.human_observations.length === 0 ? (
                 <div className="flex flex-col justify-center items-center py-1.5 px-2">
-                  <span className="text-sm text-muted-foreground">Empty</span>
+                  <span className="text-sm text-muted-foreground">{t('verification.empty.label', 'Empty')}</span>
                   <EmptyReasonHint imageDetail={imageDetail} />
                 </div>
               ) : (
@@ -630,9 +673,9 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                     {(obs.sex !== 'unknown' || obs.life_stage !== 'unknown' || obs.behavior !== 'unknown') && (
                       <div className="text-xs text-muted-foreground mt-0.5">
                         {[
-                          obs.sex !== 'unknown' ? obs.sex.charAt(0).toUpperCase() + obs.sex.slice(1) : null,
-                          obs.life_stage !== 'unknown' ? obs.life_stage.charAt(0).toUpperCase() + obs.life_stage.slice(1) : null,
-                          obs.behavior !== 'unknown' ? obs.behavior.charAt(0).toUpperCase() + obs.behavior.slice(1) : null,
+                          obs.sex !== 'unknown' ? attributeLabel(obs.sex) : null,
+                          obs.life_stage !== 'unknown' ? attributeLabel(obs.life_stage) : null,
+                          obs.behavior !== 'unknown' ? attributeLabel(obs.behavior) : null,
                         ].filter(Boolean).join(' · ')}
                       </div>
                     )}
@@ -643,7 +686,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
 
             {/* Verified status */}
             <p className="text-sm text-muted-foreground mt-4 text-center">
-              Verified by {imageDetail.verification.verified_by_email}
+              {t('verification.verifiedBy', 'Verified by {{email}}', { email: imageDetail.verification.verified_by_email })}
             </p>
 
             {/* Edit button */}
@@ -667,10 +710,10 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
               {resaveMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Loading...
+                  {t('common.loadingDots', 'Loading...')}
                 </>
               ) : (
-                'Edit'
+                t('verification.edit', 'Edit')
               )}
             </Button>
           </CardContent>
@@ -686,7 +729,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         <div className="space-y-2">
           {observations.length === 0 && (
             <div className="flex flex-col items-center justify-center p-2 rounded-md border border-input bg-background">
-              <span className="text-sm text-muted-foreground h-9 flex items-center">No detections</span>
+              <span className="text-sm text-muted-foreground h-9 flex items-center">{t('verification.noDetections', 'No detections')}</span>
               <EmptyReasonHint imageDetail={imageDetail} />
             </div>
           )}
@@ -706,7 +749,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                     options={allSpeciesOptions}
                     value={obs.species}
                     onChange={(selected) => updateSpecies(obs.id, selected)}
-                    placeholder="Select or type..."
+                    placeholder={t('verification.speciesPlaceholder', 'Select or type...')}
                     isLoading={speciesLoading}
                   />
                 </div>
@@ -715,7 +758,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                     type="button"
                     onClick={() => decrementCount(obs.id)}
                     className="h-full w-7 flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                    title="Decrease count"
+                    title={t('verification.decrease', 'Decrease count')}
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -730,7 +773,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                     type="button"
                     onClick={() => incrementCount(obs.id)}
                     className="h-full w-7 flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                    title="Increase count"
+                    title={t('verification.increase', 'Increase count')}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -739,7 +782,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   type="button"
                   onClick={() => splitObservation(obs.id)}
                   className="h-7 w-7 flex items-center justify-center rounded-md border border-input hover:bg-muted text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-                  title="Split into two rows"
+                  title={t('verification.split', 'Split into two rows')}
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -747,7 +790,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   type="button"
                   onClick={() => removeObservation(obs.id)}
                   className="h-7 w-7 flex items-center justify-center rounded-md border border-input hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
-                  title="Remove"
+                  title={t('verification.remove', 'Remove')}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -773,8 +816,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                 />
                 {[obs.sex, obs.life_stage, obs.behavior]
                   .filter(v => v !== 'unknown')
-                  .map(v => v.charAt(0).toUpperCase() + v.slice(1))
-                  .join(', ') || 'Details'}
+                  .map(attributeLabel)
+                  .join(', ') || t('verification.details', 'Details')}
               </button>
               <div
                 className={`${expandedDetails.has(obs.id) ? 'flex' : 'hidden'} sm:flex flex-wrap items-center gap-1`}
@@ -784,11 +827,11 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   onChange={(e) => setObservations(prev =>
                     prev.map(o => o.id === obs.id ? { ...o, sex: e.target.value, isAiSuggested: false } : o)
                   )}
-                  title="Sex"
+                  title={t('verification.sex.label', 'Sex')}
                 >
                   {SEX_OPTIONS.map(v => (
                     <option key={v} value={v}>
-                      {v === 'unknown' ? 'Sex: unknown' : v.charAt(0).toUpperCase() + v.slice(1)}
+                      {v === 'unknown' ? t('verification.sex.unknown', 'Sex: unknown') : attributeLabel(v)}
                     </option>
                   ))}
                 </CompactSelect>
@@ -797,11 +840,11 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   onChange={(e) => setObservations(prev =>
                     prev.map(o => o.id === obs.id ? { ...o, life_stage: e.target.value, isAiSuggested: false } : o)
                   )}
-                  title="Life stage"
+                  title={t('verification.lifeStage.label', 'Life stage')}
                 >
                   {LIFE_STAGE_OPTIONS.map(v => (
                     <option key={v} value={v}>
-                      {v === 'unknown' ? 'Age: unknown' : v.charAt(0).toUpperCase() + v.slice(1)}
+                      {v === 'unknown' ? t('verification.lifeStage.unknown', 'Age: unknown') : attributeLabel(v)}
                     </option>
                   ))}
                 </CompactSelect>
@@ -810,11 +853,11 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   onChange={(e) => setObservations(prev =>
                     prev.map(o => o.id === obs.id ? { ...o, behavior: e.target.value, isAiSuggested: false } : o)
                   )}
-                  title="Behaviour"
+                  title={t('verification.behavior.label', 'Behaviour')}
                 >
                   {BEHAVIOR_OPTIONS.map(v => (
                     <option key={v} value={v}>
-                      {v === 'unknown' ? 'Behaviour: unknown' : v.charAt(0).toUpperCase() + v.slice(1)}
+                      {v === 'unknown' ? t('verification.behavior.unknown', 'Behaviour: unknown') : attributeLabel(v)}
                     </option>
                   ))}
                 </CompactSelect>
@@ -830,7 +873,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
               className="flex-1"
             >
               <Plus className="h-4 w-4 mr-1" />
-              Add observation
+              {t('verification.addObservation', 'Add observation')}
             </Button>
             {/* Always shown so the option is never a surprise, disabled until
                 something was saved. C does the same from the keyboard. */}
@@ -839,11 +882,11 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
               size="sm"
               onClick={copyFromLast}
               disabled={!lastSaved}
-              title={lastSaved ? 'Same rows as the last saved image (C)' : 'Nothing saved yet in this session'}
+              title={lastSaved ? t('verification.sameAsLast.hint', 'Same rows as the last saved image (C)') : t('verification.sameAsLast.nothing', 'Nothing saved yet in this session')}
               className="flex-1"
             >
               <Copy className="h-4 w-4 mr-1" />
-              Same as last
+              {t('verification.sameAsLast.button', 'Same as last')}
               <Kbd>C</Kbd>
             </Button>
           </div>
@@ -865,12 +908,12 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
           {verifyMutation.isPending ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Verifying...
+              {t('verification.verifying', 'Verifying...')}
             </>
           ) : (
             <>
               <Check className="h-4 w-4 mr-2" />
-              Verify
+              {t('verification.verify', 'Verify')}
               <Kbd onPrimary>⏎</Kbd>
             </>
           )}
@@ -879,12 +922,12 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         {/* Status message */}
         <p className="text-sm text-muted-foreground mt-3 text-center">
           {imageDetail.verification.is_verified
-            ? `Verified by ${imageDetail.verification.verified_by_email}`
-            : 'Not verified yet'}
+            ? t('verification.verifiedBy', 'Verified by {{email}}', { email: imageDetail.verification.verified_by_email })
+            : t('verification.notVerified', 'Not verified yet')}
         </p>
       </CardContent>
     </Card>
   );
 });
 
-VerificationPanel.displayName = 'VerificationPanel';
+VerificationPanel.displayName = 'VerificationPanel'; // eslint-disable-line i18next/no-literal-string

@@ -5,6 +5,7 @@
  * bulk hide/unhide images from analysis, and permanently delete images.
  */
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -30,6 +31,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ConfirmWordField } from '../../components/ui/ConfirmWordField';
 import { ChoiceCards } from '../../components/ui/ChoiceCards';
 import { ImpactBox } from '../../components/ui/ImpactBox';
+import { apiErrorMessage } from '../../api/client';
 import { statisticsApi } from '../../api/statistics';
 import {
   Dialog,
@@ -118,15 +120,10 @@ const SortableHeader: React.FC<{
 };
 
 export const ManageImagesPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  // Every bulk action reports its failure, or the page looks like nothing
-  // happened. The delete confirm dialog stays open on purpose so a retry
-  // keeps the selection and the typed confirmation.
-  const reportActionError = (verb: string) => (error: any) => {
-    toast.error(`Could not ${verb} the images. ${error.response?.data?.detail || error.message}`);
-  };
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -332,7 +329,9 @@ export const ManageImagesPage: React.FC = () => {
     enabled: projectId !== undefined && !!bulkUploadJob,
   });
 
-  // Mutations
+  // Every bulk action reports its failure, or the page looks like nothing
+  // happened. The delete confirm dialog stays open on purpose so a retry
+  // keeps the selection and the typed confirmation.
   const hideMutation = useMutation({
     mutationFn: (target: BulkActionTarget) => imageAdminApi.bulkHide(projectId!, target),
     onSuccess: (result) => {
@@ -341,10 +340,14 @@ export const ManageImagesPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['statistics'] });
       setSelectedUuids(new Set());
       setSelectAllMatching(false);
-      setSuccessMessage(`${result.success_count} image(s) hidden from analysis`);
+      setSuccessMessage(t('curation.hide.done', {
+        count: result.success_count, written: formatNumber(result.success_count),
+        defaultValue_one: '{{written}} image hidden from analysis',
+        defaultValue_other: '{{written}} images hidden from analysis',
+      }));
       setTimeout(() => setSuccessMessage(null), 3000);
     },
-    onError: reportActionError('hide'),
+    onError: (error) => toast.error(t('curation.hide.failed', 'Could not hide the images. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const unhideMutation = useMutation({
@@ -355,10 +358,14 @@ export const ManageImagesPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['statistics'] });
       setSelectedUuids(new Set());
       setSelectAllMatching(false);
-      setSuccessMessage(`${result.success_count} image(s) restored to analysis`);
+      setSuccessMessage(t('curation.restore.done', {
+        count: result.success_count, written: formatNumber(result.success_count),
+        defaultValue_one: '{{written}} image restored to analysis',
+        defaultValue_other: '{{written}} images restored to analysis',
+      }));
       setTimeout(() => setSuccessMessage(null), 3000);
     },
-    onError: reportActionError('restore'),
+    onError: (error) => toast.error(t('curation.restore.failed', 'Could not restore the images. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   // Keep in sync with BULK_DELETE_MAX_IMAGES in the API. Each request
@@ -417,17 +424,25 @@ export const ManageImagesPage: React.FC = () => {
       setDeleteProgress(null);
       setSuccessMessage(
         keepRecords
-          ? `${total} photo(s) removed, records kept`
-          : `${total} image(s) permanently deleted`,
+          ? t('curation.delete.photosDone', {
+              count: total, written: formatNumber(total),
+              defaultValue_one: '{{written}} photo removed, record kept',
+              defaultValue_other: '{{written}} photos removed, records kept',
+            })
+          : t('curation.delete.allDone', {
+              count: total, written: formatNumber(total),
+              defaultValue_one: '{{written}} image permanently deleted',
+              defaultValue_other: '{{written}} images permanently deleted',
+            }),
       );
       setTimeout(() => setSuccessMessage(null), 3000);
       setEmptiedSites(emptied);
     },
-    onError: (error: any) => {
+    onError: (error) => {
       // Earlier batches may have deleted already, refresh what the user sees.
       queryClient.invalidateQueries({ queryKey: ['admin-images'] });
       setDeleteProgress(null);
-      reportActionError('delete')(error);
+      toast.error(t('curation.delete.failed', 'Could not delete the images. {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -449,7 +464,11 @@ export const ManageImagesPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['site-tags'] });
       setEmptiedSites(failed);
       if (deleted.length > 0) {
-        toast.success(deleted.length === 1 ? 'Empty site deleted' : `${deleted.length} empty sites deleted`);
+        toast.success(t('curation.emptied.deleted', {
+          count: deleted.length,
+          defaultValue_one: 'Empty site deleted',
+          defaultValue_other: '{{count}} empty sites deleted',
+        }));
         // A deleted site must not linger in the site filter as a bare id.
         const deletedIds = new Set(deleted.map((s) => String(s.id)));
         const remaining = siteFilter.filter((id) => !deletedIds.has(id));
@@ -459,12 +478,16 @@ export const ManageImagesPage: React.FC = () => {
       }
       if (failed.length > 0) {
         toast.error(failed.length === 1
-          ? `Could not delete "${failed[0].name}"`
-          : `Could not delete ${failed.length} sites`);
+          ? t('curation.emptied.oneFailed', 'Could not delete "{{name}}"', { name: failed[0].name })
+          : t('curation.emptied.someFailed', {
+              count: failed.length,
+              defaultValue_one: 'Could not delete {{count}} site',
+              defaultValue_other: 'Could not delete {{count}} sites',
+            }));
       }
     },
-    onError: (error: any) => {
-      toast.error(`Could not delete the site (${error.response?.data?.detail || error.message})`);
+    onError: (error) => {
+      toast.error(t('curation.emptied.failed', 'Could not delete the site, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -473,7 +496,7 @@ export const ManageImagesPage: React.FC = () => {
     // Ask first: how many photos and about how large. The download then
     // starts in the user's own click on Download, startReadyDownload.
     onSuccess: (ready) => setReadyDownload(ready),
-    onError: reportActionError('download'),
+    onError: (error) => toast.error(t('curation.download.failed', 'Could not download the images. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   // Runs inside the click on Download, so Chrome counts it as the user's own
@@ -489,7 +512,11 @@ export const ManageImagesPage: React.FC = () => {
     a.click();
     a.remove();
     const { count } = readyDownload;
-    toast.success(`Download started, ${formatNumber(count)} photo${count === 1 ? '' : 's'}`);
+    toast.success(t('curation.download.started', {
+      count, written: formatNumber(count),
+      defaultValue_one: 'Download started, {{written}} photo',
+      defaultValue_other: 'Download started, {{written}} photos',
+    }));
     setReadyDownload(null);
   };
 
@@ -581,15 +608,15 @@ export const ManageImagesPage: React.FC = () => {
     {
       kind: 'search',
       key: 'search',
-      label: 'Search',
-      placeholder: 'Search filename',
+      label: t('common.search', 'Search'),
+      placeholder: t('curation.filter.searchFilename', 'Search filename'),
     },
     {
       kind: 'select',
       key: 'species',
       // "Labels", not "Species": the list includes Empty, Person, and
       // Vehicle, same as the images page
-      label: 'Labels',
+      label: t('images.filter.labels', 'Labels'),
       options: (speciesOptions ?? []).map((s) => ({
         value: String(s.value),
         label: String(s.label),
@@ -599,109 +626,117 @@ export const ManageImagesPage: React.FC = () => {
       kind: 'date-range',
       fromKey: 'date_from',
       toKey: 'date_to',
-      label: 'Date range',
+      label: t('images.filter.dateRange', 'Date range'),
       minDate: overview?.first_image_date,
       maxDate: overview?.last_image_date,
     },
     {
       kind: 'multi-select',
       key: 'site_id',
-      label: 'Sites',
+      label: t('images.filter.sites', 'Sites'),
       options: [
         ...(sites ?? []).map((s) => ({ value: String(s.id), label: s.name })),
-        ...(offerNoSite ? [{ value: NO_SITE, label: 'No site' }] : []),
+        ...(offerNoSite ? [{ value: NO_SITE, label: t('images.filter.noSite', 'No site') }] : []),
       ],
-      placeholder: 'All sites',
-      summary: (n) => `${n} sites`,
+      placeholder: t('images.filter.allSites', 'All sites'),
+      summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
     },
     {
       kind: 'multi-select',
       key: 'tags',
-      label: 'Site tags',
-      options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-      placeholder: 'Any tags',
-      summary: (n) => `${n} tags`,
+      label: t('images.filter.siteTags', 'Site tags'),
+      options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+      placeholder: t('images.filter.anyTags', 'Any tags'),
+      summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       primary: false,
     },
     {
       kind: 'select',
       key: 'camera_id',
-      label: 'Camera',
+      label: t('curation.filter.camera', 'Camera'),
       options: cameraFilterOptions(cameras ?? [], [cameraFilter]),
       primary: false,
     },
     {
       kind: 'select',
       key: 'hidden',
-      label: 'Visibility',
+      label: t('curation.filter.visibility', 'Visibility'),
       primary: false,
       options: [
-        { value: 'false', label: 'Visible' },
-        { value: 'true', label: 'Hidden' },
+        { value: 'false', label: t('curation.filter.visible', 'Visible') },
+        { value: 'true', label: t('curation.filter.hidden', 'Hidden') },
       ],
     },
     {
       kind: 'select',
       key: 'verified',
-      label: 'Verification',
+      label: t('images.filter.verification', 'Verification'),
       primary: false,
       options: [
-        { value: 'true', label: 'Verified' },
-        { value: 'false', label: 'Unverified' },
+        { value: 'true', label: t('images.filter.verifiedYes', 'Verified') },
+        { value: 'false', label: t('images.filter.verifiedNo', 'Unverified') },
       ],
     },
     {
       kind: 'select',
       key: 'liked',
-      label: 'Liked',
+      label: t('images.filter.liked', 'Liked'),
       primary: false,
       options: [
-        { value: 'true', label: 'Liked' },
-        { value: 'false', label: 'Not liked' },
+        { value: 'true', label: t('images.filter.likedYes', 'Liked') },
+        { value: 'false', label: t('images.filter.likedNo', 'Not liked') },
       ],
     },
     {
       kind: 'select',
       key: 'needs_review',
-      label: 'Review',
+      label: t('images.filter.review', 'Review'),
       primary: false,
       options: [
-        { value: 'true', label: 'Needs review' },
-        { value: 'false', label: 'No review needed' },
+        { value: 'true', label: t('images.filter.reviewYes', 'Needs review') },
+        { value: 'false', label: t('images.filter.reviewNo', 'No review needed') },
       ],
     },
     {
       kind: 'select',
       key: 'origin',
-      label: 'Source',
+      label: t('images.filter.source', 'Source'),
       primary: false,
       options: [
-        { value: 'live', label: 'Live (camera)' },
-        { value: 'bulk', label: 'Bulk upload' },
+        { value: 'live', label: t('images.filter.sourceLive', 'Live (camera)') },
+        { value: 'bulk', label: t('images.filter.sourceBulk', 'Bulk upload') },
       ],
     },
     {
       kind: 'range',
       minKey: 'min_detection_confidence',
       maxKey: 'max_detection_confidence',
-      label: 'Detection confidence',
+      label: t('images.filter.detectionConfidence', 'Detection confidence'),
       min: ceilPct(selectedProject?.detection_threshold ?? 0),
       max: 1,
       step: 0.01,
       format: formatPct,
-      chipPrefix: 'Detection',
+      chipPrefix: t('images.filter.detectionChip', 'Detection'),
       primary: false,
     },
     {
       kind: 'range',
       minKey: 'min_classification_confidence',
       maxKey: 'max_classification_confidence',
-      label: 'Classification confidence',
+      label: t('images.filter.classificationConfidence', 'Classification confidence'),
       min: ceilPct(selectedProject?.classification_thresholds?.default ?? 0),
       max: 1,
       step: 0.01,
       format: formatPct,
-      chipPrefix: 'Classification',
+      chipPrefix: t('images.filter.classificationChip', 'Classification'),
       primary: false,
     },
     // Scoped to one bulk upload (set by the "Review in curation" link). Only
@@ -713,11 +748,11 @@ export const ManageImagesPage: React.FC = () => {
       ? [{
           kind: 'select' as const,
           key: 'bulk_upload_job',
-          label: 'Bulk upload',
+          label: t('curation.filter.bulkUpload', 'Bulk upload'),
           primary: false,
           options: [{
             value: bulkUploadJob,
-            label: bulkJob?.original_filename || 'One bulk upload',
+            label: bulkJob?.original_filename || t('curation.filter.oneBulkUpload', 'One bulk upload'),
           }],
         }]
       : []),
@@ -727,9 +762,9 @@ export const ManageImagesPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">Curation</h1>
+        <h1 className="text-2xl font-bold">{t('curation.title', 'Curation')}</h1>
         <p className="text-muted-foreground mt-1">
-          Hide, download, or delete images in this project
+          {t('curation.description', 'Hide, download, or delete images in this project')}
         </p>
       </div>
 
@@ -754,7 +789,7 @@ export const ManageImagesPage: React.FC = () => {
         && (imagesData?.total ?? 0) > currentPageUuids.length && (
         <div className="flex items-center justify-between gap-3 p-3 bg-secondary/50 border rounded-md">
           <span className="text-sm">
-            All {currentPageUuids.length} on this page are selected.
+            {t('curation.selection.page', 'All {{number}} on this page are selected.', { number: currentPageUuids.length })}
           </span>
           <Button
             variant="link"
@@ -764,7 +799,7 @@ export const ManageImagesPage: React.FC = () => {
               setSelectedUuids(new Set());
             }}
           >
-            Select all {imagesData?.total} matching the filters
+            {t('curation.selection.selectMatching', 'Select all {{number}} matching the filters', { number: formatNumber(imagesData?.total ?? 0) })}
           </Button>
         </div>
       )}
@@ -774,8 +809,16 @@ export const ManageImagesPage: React.FC = () => {
         <div className="flex items-center gap-3 p-3 bg-muted rounded-md flex-wrap">
           <span className="text-sm font-medium">
             {selectAllMatching
-              ? `All ${imagesData?.total ?? 0} matching image(s) selected`
-              : `${selectedUuids.size} image(s) selected`}
+              ? t('curation.selection.matching', {
+                  count: imagesData?.total ?? 0, written: formatNumber(imagesData?.total ?? 0),
+                  defaultValue_one: 'All {{written}} matching image selected',
+                  defaultValue_other: 'All {{written}} matching images selected',
+                })
+              : t('curation.selection.selected', {
+                  count: selectedUuids.size, written: formatNumber(selectedUuids.size),
+                  defaultValue_one: '{{written}} image selected',
+                  defaultValue_other: '{{written}} images selected',
+                })}
           </span>
           {selectAllMatching && (
             <button
@@ -783,7 +826,7 @@ export const ManageImagesPage: React.FC = () => {
               onClick={() => setSelectAllMatching(false)}
               className="text-xs text-muted-foreground hover:text-foreground"
             >
-              Clear
+              {t('common.clear', 'Clear')}
             </button>
           )}
           <Button
@@ -797,7 +840,7 @@ export const ManageImagesPage: React.FC = () => {
             ) : (
               <EyeOff className="h-4 w-4 mr-1" />
             )}
-            Hide from analysis
+            {t('curation.hide.button', 'Hide from analysis')}
           </Button>
           <Button
             variant="outline"
@@ -810,24 +853,24 @@ export const ManageImagesPage: React.FC = () => {
             ) : (
               <Eye className="h-4 w-4 mr-1" />
             )}
-            Show in analysis
+            {t('curation.restore.button', 'Show in analysis')}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => downloadMutation.mutate(buildBulkTarget())}
             disabled={isMutating}
-            title="Download a zip of the selected photos, up to 20,000 at a time, in a folder per site. They carry the same privacy blur as everywhere else in the app."
+            title={t('curation.download.hint', 'Download a zip of the selected photos, up to 20,000 at a time, in a folder per site. They carry the same privacy blur as everywhere else in the app.')}
           >
             {downloadMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                Preparing...
+                {t('curation.download.preparing', 'Preparing...')}
               </>
             ) : (
               <>
                 <Download className="h-4 w-4 mr-1" />
-                Download zip
+                {t('curation.download.button', 'Download zip')}
               </>
             )}
           </Button>
@@ -838,7 +881,7 @@ export const ManageImagesPage: React.FC = () => {
             disabled={isMutating}
           >
             <Trash2 className="h-4 w-4 mr-1" />
-            Delete permanently
+            {t('curation.delete.button', 'Delete permanently')}
           </Button>
         </div>
       )}
@@ -850,7 +893,7 @@ export const ManageImagesPage: React.FC = () => {
         </div>
       ) : !imagesData?.items.length ? (
         <div className="text-center py-12 text-muted-foreground">
-          No images found
+          {t('curation.empty', 'No images found')}
         </div>
       ) : (
         <Table>
@@ -867,19 +910,19 @@ export const ManageImagesPage: React.FC = () => {
                   className="w-4 h-4 rounded accent-primary cursor-pointer"
                 />
               </TableHead>
-              <TableHead className="w-16">Thumb</TableHead>
+              <TableHead className="w-16">{t('curation.column.thumbnail', 'Thumb')}</TableHead>
               <TableHead>
-                <SortableHeader label="Filename" column="filename" sort={sort} onSort={handleSort} />
+                <SortableHeader label={t('curation.column.filename', 'Filename')} column="filename" sort={sort} onSort={handleSort} />
               </TableHead>
-              <TableHead>Site</TableHead>
+              <TableHead>{t('curation.column.site', 'Site')}</TableHead>
               <TableHead>
-                <SortableHeader label="Camera" column="camera_name" sort={sort} onSort={handleSort} />
+                <SortableHeader label={t('curation.column.camera', 'Camera')} column="camera_name" sort={sort} onSort={handleSort} />
               </TableHead>
               <TableHead>
-                <SortableHeader label="Date" column="captured_at" sort={sort} onSort={handleSort} />
+                <SortableHeader label={t('curation.column.date', 'Date')} column="captured_at" sort={sort} onSort={handleSort} />
               </TableHead>
-              <TableHead className="w-12 text-center">Verified</TableHead>
-              <TableHead className="w-12 text-center">Hidden</TableHead>
+              <TableHead className="w-12 text-center">{t('curation.column.verified', 'Verified')}</TableHead>
+              <TableHead className="w-12 text-center">{t('curation.column.hidden', 'Hidden')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -889,7 +932,7 @@ export const ManageImagesPage: React.FC = () => {
                 className={`cursor-pointer ${image.is_hidden ? 'opacity-50 bg-muted/50' : ''}`}
                 onClick={(e) => {
                   // Don't open modal if clicking checkbox
-                  if ((e.target as HTMLElement).closest('input[type="checkbox"]')) return;
+                  if ((e.target as HTMLElement).closest('input[type="checkbox"]')) return; // eslint-disable-line i18next/no-literal-string
                   setModalImageUuid(image.uuid);
                 }}
               >
@@ -941,7 +984,14 @@ export const ManageImagesPage: React.FC = () => {
       {imagesData && imagesData.pages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Showing {(page - 1) * limit + 1}-{Math.min(page * limit, imagesData.total)} of {imagesData.total} images
+            {t('curation.page.showing', {
+              count: imagesData.total,
+              from: formatNumber((page - 1) * limit + 1),
+              to: formatNumber(Math.min(page * limit, imagesData.total)),
+              written: formatNumber(imagesData.total),
+              defaultValue_one: 'Showing {{from}}-{{to}} of {{written}} image',
+              defaultValue_other: 'Showing {{from}}-{{to}} of {{written}} images',
+            })}
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -953,7 +1003,7 @@ export const ManageImagesPage: React.FC = () => {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="text-sm">
-              Page {page} of {totalPages}
+              {t('curation.page.number', 'Page {{page}} of {{total}}', { page: formatNumber(page), total: formatNumber(totalPages) })}
             </span>
             <Button
               variant="outline"
@@ -993,10 +1043,14 @@ export const ManageImagesPage: React.FC = () => {
           <DialogHeader>
             <div className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" />
-              <DialogTitle>Delete images permanently</DialogTitle>
+              <DialogTitle>{t('curation.delete.title', 'Delete images permanently')}</DialogTitle>
             </div>
             <DialogDescription>
-              This action cannot be undone. It applies to {effectiveSelectionCount} image(s).
+              {t('curation.delete.warning', {
+                count: effectiveSelectionCount, written: formatNumber(effectiveSelectionCount),
+                defaultValue_one: 'This action cannot be undone. It applies to {{written}} image.',
+                defaultValue_other: 'This action cannot be undone. It applies to {{written}} images.',
+              })}
             </DialogDescription>
           </DialogHeader>
 
@@ -1005,20 +1059,20 @@ export const ManageImagesPage: React.FC = () => {
               that says what it showed. */}
           <ChoiceCards
             name="delete-mode"
-            ariaLabel="What to delete"
+            ariaLabel={t('curation.delete.what', 'What to delete')}
             value={deleteMode}
             onChange={setDeleteMode}
             disabled={deleteMutation.isPending}
             options={[
               {
                 value: 'photos',
-                title: 'Delete photos, keep records',
-                detail: 'Each photo becomes a placeholder that says what it showed. Detections, observations and counts stay.',
+                title: t('curation.delete.photosTitle', 'Delete photos, keep records'),
+                detail: t('curation.delete.photosDetail', 'Each photo becomes a placeholder that says what it showed. Detections, observations and counts stay.'),
               },
               {
                 value: 'all',
-                title: 'Delete photos and records',
-                detail: 'The images disappear from everywhere, including counts and statistics.',
+                title: t('curation.delete.allTitle', 'Delete photos and records'),
+                detail: t('curation.delete.allDetail', 'The images disappear from everywhere, including counts and statistics.'),
               },
             ]}
           />
@@ -1026,14 +1080,22 @@ export const ManageImagesPage: React.FC = () => {
           <ImpactBox
             sections={[
               {
-                heading: 'This will delete',
+                heading: t('curation.delete.impactHeading', 'This will delete'),
                 bullets: keepRecords
-                  ? [`the photo and thumbnail files of ${effectiveSelectionCount} image(s)`]
+                  ? [t('curation.delete.impactPhotos', {
+                      count: effectiveSelectionCount, written: formatNumber(effectiveSelectionCount),
+                      defaultValue_one: 'the photo and thumbnail files of {{written}} image',
+                      defaultValue_other: 'the photo and thumbnail files of {{written}} images',
+                    })]
                   : [
-                      `${effectiveSelectionCount} image(s) and their files`,
-                      'all associated detections and classifications',
-                      'all human observations',
-                      'all crop and thumbnail files',
+                      t('curation.delete.impactImages', {
+                        count: effectiveSelectionCount, written: formatNumber(effectiveSelectionCount),
+                        defaultValue_one: '{{written}} image and its files',
+                        defaultValue_other: '{{written}} images and their files',
+                      }),
+                      t('curation.delete.impactDetections', 'all associated detections and classifications'),
+                      t('curation.delete.impactObservations', 'all human observations'),
+                      t('curation.delete.impactFiles', 'all crop and thumbnail files'),
                     ],
               },
             ]}
@@ -1052,7 +1114,7 @@ export const ManageImagesPage: React.FC = () => {
               onClick={closeDeleteDialog}
               disabled={deleteMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -1063,15 +1125,26 @@ export const ManageImagesPage: React.FC = () => {
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   {deleteProgress !== null && effectiveSelectionCount > BULK_DELETE_BATCH
-                    ? `Deleting ${deleteProgress} of ${effectiveSelectionCount}`
-                    : 'Deleting...'}
+                    ? t('curation.delete.progress', 'Deleting {{done}} of {{total}}', {
+                        done: formatNumber(deleteProgress),
+                        total: formatNumber(effectiveSelectionCount),
+                      })
+                    : t('curation.delete.deleting', 'Deleting...')}
                 </>
               ) : (
                 <>
                   <Trash2 className="h-4 w-4 mr-2" />
                   {keepRecords
-                    ? `Delete ${effectiveSelectionCount} photo(s), keep records`
-                    : `Delete ${effectiveSelectionCount} image(s)`}
+                    ? t('curation.delete.confirmPhotos', {
+                        count: effectiveSelectionCount, written: formatNumber(effectiveSelectionCount),
+                        defaultValue_one: 'Delete {{written}} photo, keep record',
+                        defaultValue_other: 'Delete {{written}} photos, keep records',
+                      })
+                    : t('curation.delete.confirmAll', {
+                        count: effectiveSelectionCount, written: formatNumber(effectiveSelectionCount),
+                        defaultValue_one: 'Delete {{written}} image',
+                        defaultValue_other: 'Delete {{written}} images',
+                      })}
                 </>
               )}
             </Button>
@@ -1083,18 +1156,23 @@ export const ManageImagesPage: React.FC = () => {
         open={readyDownload !== null}
         onClose={() => setReadyDownload(null)}
         onConfirm={startReadyDownload}
-        title={readyDownload?.count === 1 ? 'Download 1 photo?' : `Download ${formatNumber(readyDownload?.count ?? 0)} photos?`}
+        title={t('curation.download.title', {
+          count: readyDownload?.count ?? 0, written: formatNumber(readyDownload?.count ?? 0),
+          defaultValue_one: 'Download {{written}} photo?',
+          defaultValue_other: 'Download {{written}} photos?',
+        })}
         body={readyDownload && (
           <>
             {readyDownload.estimatedBytes !== null
-              ? `The zip will be about ${formatFileSize(readyDownload.estimatedBytes)}, with a folder per site.`
-              : 'The zip has a folder per site.'}
+              ? t('curation.download.size', 'The zip will be about {{size}}, with a folder per site.', { size: formatFileSize(readyDownload.estimatedBytes) })
+              : t('curation.download.sizeUnknown', 'The zip has a folder per site.')}
             {/* Only for a zip that takes a while. Without an estimate, say it anyway. */}
-            {(readyDownload.estimatedBytes === null || readyDownload.estimatedBytes >= 1024 ** 3)
-              && ' A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.'}
+            {(readyDownload.estimatedBytes === null || readyDownload.estimatedBytes >= 1024 ** 3) && (
+              <> {t('curation.download.large', 'A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.')}</>
+            )}
           </>
         )}
-        confirmLabel="Download"
+        confirmLabel={t('curation.download.confirm', 'Download')}
       />
 
       {/* Offer to delete sites the delete just emptied */}
@@ -1104,16 +1182,25 @@ export const ManageImagesPage: React.FC = () => {
           if (!deleteEmptiedSitesMutation.isPending) setEmptiedSites([]);
         }}
         onConfirm={() => deleteEmptiedSitesMutation.mutate(emptiedSites)}
-        title={emptiedSites.length === 1 ? 'Site is now empty' : 'Sites are now empty'}
+        title={t('curation.emptied.title', {
+          count: emptiedSites.length,
+          defaultValue_one: 'Site is now empty',
+          defaultValue_other: 'Sites are now empty',
+        })}
         body={
-          <>
-            {emptiedSites.length === 1
-              ? `"${emptiedSites[0].name}" has no cameras and no images left. Delete the site too? If a camera sends from that spot again, a new site is made.`
-              : `${emptiedSites.map((s) => `"${s.name}"`).join(', ')} have no cameras and no images left. Delete them too? If a camera sends from those spots again, new sites are made.`}
-          </>
+          t('curation.emptied.body', {
+            count: emptiedSites.length,
+            names: emptiedSites.map((s) => `"${s.name}"`).join(', '),
+            defaultValue_one: '{{names}} has no cameras and no images left. Delete the site too? If a camera sends from that spot again, a new site is made.',
+            defaultValue_other: '{{names}} have no cameras and no images left. Delete them too? If a camera sends from those spots again, new sites are made.',
+          })
         }
-        confirmLabel={emptiedSites.length === 1 ? 'Delete site' : `Delete ${emptiedSites.length} sites`}
-        cancelLabel="Keep"
+        confirmLabel={t('curation.emptied.confirm', {
+          count: emptiedSites.length,
+          defaultValue_one: 'Delete site',
+          defaultValue_other: 'Delete {{count}} sites',
+        })}
+        cancelLabel={t('curation.emptied.keep', 'Keep')}
         variant="destructive"
         focusCancel
         isPending={deleteEmptiedSitesMutation.isPending}

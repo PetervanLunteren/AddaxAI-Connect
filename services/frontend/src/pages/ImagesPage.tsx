@@ -2,6 +2,7 @@
  * Images page with grid view and filters
  */
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
@@ -26,6 +27,7 @@ import { ImageDetailModal } from '../components/ImageDetailModal';
 import { ImageThumbnailWithBoxes } from '../components/ImageThumbnailWithBoxes';
 import { formatDateTime } from '../utils/datetime';
 import { normalizeLabel } from '../utils/labels';
+import { formatNumber } from '../utils/numbers';
 import { getSpeciesColor, getSpeciesTextColor, setSpeciesContext } from '../utils/species-colors';
 import { useProject } from '../contexts/ProjectContext';
 import { useModalImageNavigation } from '../hooks/useModalImageNavigation';
@@ -75,6 +77,7 @@ const asString = (v: string | string[] | undefined): string =>
   typeof v === 'string' ? v : '';
 
 export const ImagesPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
@@ -332,104 +335,128 @@ export const ImagesPage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Labels',
+        label: t('images.filter.labels', 'Labels'),
         options: speciesOptions.map((s) => ({
           label: String(s.label),
           value: String(s.value),
         })),
-        placeholder: 'All labels',
+        placeholder: t('images.filter.allLabels', 'All labels'),
         isLoading: speciesLoading,
-        summary: (n) => `${n} labels`,
+        summary: (n) => t('images.filter.labelsCount', {
+          count: n,
+          defaultValue_one: '{{count}} label',
+          defaultValue_other: '{{count}} labels',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
         minDate: overview?.first_image_date,
         maxDate: overview?.last_image_date,
       },
       {
         kind: 'multi-select',
         key: 'site_id',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: [
           ...(sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-          ...(offerNoSite ? [{ label: 'No site', value: NO_SITE }] : []),
+          ...(offerNoSite ? [{ label: t('images.filter.noSite', 'No site'), value: NO_SITE }] : []),
         ],
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'image_tags',
-        label: 'Image tags',
+        label: t('images.filter.imageTags', 'Image tags'),
         primary: false,
-        options: (imageTagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} image tags`,
+        options: (imageTagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.imageTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} image tag',
+          defaultValue_other: '{{count}} image tags',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'camera_ids',
-        label: 'Cameras',
+        label: t('images.filter.cameras', 'Cameras'),
         primary: false,
         options: cameraOptions,
-        placeholder: 'All cameras',
-        summary: (n) => `${n} cameras`,
+        placeholder: t('images.filter.allCameras', 'All cameras'),
+        summary: (n) => t('images.filter.camerasCount', {
+          count: n,
+          defaultValue_one: '{{count}} camera',
+          defaultValue_other: '{{count}} cameras',
+        }),
       },
       {
         kind: 'select',
         key: 'verified',
-        label: 'Verification',
+        label: t('images.filter.verification', 'Verification'),
         primary: false,
         options: [
-          { value: 'false', label: 'Unverified' },
-          { value: 'true', label: 'Verified' },
+          { value: 'false', label: t('images.filter.verifiedNo', 'Unverified') },
+          { value: 'true', label: t('images.filter.verifiedYes', 'Verified') },
         ],
       },
       {
         kind: 'multi-select',
         key: 'validated_by',
-        label: 'Validated by',
+        label: t('images.filter.validatedBy', 'Validated by'),
         primary: false,
         options: (validators ?? []).map((v) => ({ label: v.email, value: String(v.user_id) })),
-        placeholder: 'Anyone',
-        summary: (n) => `${n} validators`,
+        placeholder: t('images.filter.anyone', 'Anyone'),
+        summary: (n) => t('images.filter.validatorsCount', {
+          count: n,
+          defaultValue_one: '{{count}} validator',
+          defaultValue_other: '{{count}} validators',
+        }),
       },
       {
         kind: 'hour-range',
         fromKey: 'hour_from',
         toKey: 'hour_to',
-        label: 'Time of day',
+        label: t('images.filter.timeOfDay', 'Time of day'),
         primary: false,
       },
       {
         kind: 'select',
         key: 'liked',
-        label: 'Liked',
+        label: t('images.filter.liked', 'Liked'),
         primary: false,
         options: [
-          { value: 'true', label: 'Liked' },
-          { value: 'false', label: 'Not liked' },
+          { value: 'true', label: t('images.filter.likedYes', 'Liked') },
+          { value: 'false', label: t('images.filter.likedNo', 'Not liked') },
         ],
       },
       {
         kind: 'select',
         key: 'needs_review',
-        label: 'Review',
+        label: t('images.filter.review', 'Review'),
         primary: false,
         options: [
-          { value: 'true', label: 'Needs review' },
-          { value: 'false', label: 'No review needed' },
+          { value: 'true', label: t('images.filter.reviewYes', 'Needs review') },
+          { value: 'false', label: t('images.filter.reviewNo', 'No review needed') },
         ],
       },
       // Source only matters when the project has both kinds of images. Hide it
@@ -439,11 +466,11 @@ export const ImagesPage: React.FC = () => {
         ? [{
             kind: 'select' as const,
             key: 'origin',
-            label: 'Source',
+            label: t('images.filter.source', 'Source'),
             primary: false,
             options: [
-              { value: 'live', label: 'Live (camera)' },
-              { value: 'bulk', label: 'Bulk upload' },
+              { value: 'live', label: t('images.filter.sourceLive', 'Live (camera)') },
+              { value: 'bulk', label: t('images.filter.sourceBulk', 'Bulk upload') },
             ],
           }]
         : []),
@@ -451,7 +478,7 @@ export const ImagesPage: React.FC = () => {
         kind: 'range',
         minKey: 'min_detection_confidence',
         maxKey: 'max_detection_confidence',
-        label: 'Detection confidence',
+        label: t('images.filter.detectionConfidence', 'Detection confidence'),
         // Clamp the floor to the project's detection threshold; below
         // that, detections are hidden from every other view too, so the
         // slider should match.
@@ -459,14 +486,14 @@ export const ImagesPage: React.FC = () => {
         max: 1,
         step: 0.01,
         format: formatPct,
-        chipPrefix: 'Detection',
+        chipPrefix: t('images.filter.detectionChip', 'Detection'),
         primary: false,
       },
       {
         kind: 'range',
         minKey: 'min_classification_confidence',
         maxKey: 'max_classification_confidence',
-        label: 'Classification confidence',
+        label: t('images.filter.classificationConfidence', 'Classification confidence'),
         // Floor at the project-wide default classification threshold,
         // mirroring detection. Per-species overrides aren't useful here
         // because the slider has no species context.
@@ -474,22 +501,22 @@ export const ImagesPage: React.FC = () => {
         max: 1,
         step: 0.01,
         format: formatPct,
-        chipPrefix: 'Classification',
+        chipPrefix: t('images.filter.classificationChip', 'Classification'),
         primary: false,
       },
       // Set by a confusion matrix cell click, so chips only.
       {
         kind: 'chip',
         key: 'human_has',
-        chipLabel: (v) => `People recorded ${normalizeLabel(v).toLowerCase()}`,
+        chipLabel: (v) => t('images.filter.humanHas', 'People recorded {{species}}', { species: normalizeLabel(v) }),
       },
       {
         kind: 'chip',
         key: 'ai_has',
-        chipLabel: (v) => `AI predicted ${normalizeLabel(v).toLowerCase()}`,
+        chipLabel: (v) => t('images.filter.aiHas', 'AI predicted {{species}}', { species: normalizeLabel(v) }),
       },
     ],
-    [cameraOptions, sites, offerNoSite, tagOptions, imageTagOptions, speciesOptions, speciesLoading, validators, overview, selectedProject],
+    [cameraOptions, sites, offerNoSite, tagOptions, imageTagOptions, speciesOptions, speciesLoading, validators, overview, selectedProject, t],
   );
 
   // Set species context using the full species list for consistent colors app-wide
@@ -600,8 +627,8 @@ export const ImagesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-0">Images</h1>
-        <p className="text-sm text-gray-600 mt-1">Browse and filter captured wildlife images</p>
+        <h1 className="text-2xl font-bold mb-0">{t('images.title', 'Images')}</h1>
+        <p className="text-sm text-gray-600 mt-1">{t('images.description', 'Browse and filter captured wildlife images')}</p>
       </div>
       <FilterBar
         fields={filterFields}
@@ -613,7 +640,7 @@ export const ImagesPage: React.FC = () => {
       {/* Image Grid */}
       {imagesLoading ? (
         <div className="flex items-center justify-center py-12">
-          <p className="text-muted-foreground">Loading images...</p>
+          <p className="text-muted-foreground">{t('images.loading', 'Loading images...')}</p>
         </div>
       ) : imagesData && imagesData.items.length > 0 ? (
         <>
@@ -630,7 +657,7 @@ export const ImagesPage: React.FC = () => {
                     <div
                       className="relative z-30 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
                       style={{ backgroundColor: '#0f6064' }}
-                      title="Verified"
+                      title={t('images.card.verified', 'Verified')}
                     >
                       <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
                     </div>
@@ -639,7 +666,7 @@ export const ImagesPage: React.FC = () => {
                     <div
                       className="relative z-20 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
                       style={{ backgroundColor: '#882000' }}
-                      title="Liked"
+                      title={t('images.card.liked', 'Liked')}
                     >
                       <Heart className="h-3.5 w-3.5 text-white fill-current" strokeWidth={2.5} />
                     </div>
@@ -648,7 +675,7 @@ export const ImagesPage: React.FC = () => {
                     <div
                       className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
                       style={{ backgroundColor: '#71b7ba' }}
-                      title="Needs review"
+                      title={t('images.card.needsReview', 'Needs review')}
                     >
                       <Flag className="h-3.5 w-3.5 text-white fill-current" strokeWidth={2.5} />
                     </div>
@@ -727,7 +754,7 @@ export const ImagesPage: React.FC = () => {
                         ))}
                         {remainingCount > 0 && (
                           <span className="bg-gray-600 text-white px-2 py-1 rounded-md text-xs font-medium">
-                            +{remainingCount} more
+                            {t('images.card.more', '+{{number}} more', { number: remainingCount })}
                           </span>
                         )}
                       </div>
@@ -756,8 +783,14 @@ export const ImagesPage: React.FC = () => {
           {/* Pagination */}
           <div className="mt-6 flex flex-col items-center gap-3">
             <div className="text-sm text-muted-foreground">
-              Showing {(page - 1) * limit + 1} - {Math.min(page * limit, imagesData.total)} of{' '}
-              {imagesData.total} images
+              {t('images.page.showing', {
+                count: imagesData.total,
+                from: formatNumber((page - 1) * limit + 1),
+                to: formatNumber(Math.min(page * limit, imagesData.total)),
+                written: formatNumber(imagesData.total),
+                defaultValue_one: 'Showing {{from}} - {{to}} of {{written}} image',
+                defaultValue_other: 'Showing {{from}} - {{to}} of {{written}} images',
+              })}
             </div>
             {imagesData.pages > 1 && (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -768,7 +801,7 @@ export const ImagesPage: React.FC = () => {
                 disabled={page === 1}
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                {t('images.page.previous', 'Previous')}
               </Button>
 
               <div className="flex items-center gap-1">
@@ -804,7 +837,7 @@ export const ImagesPage: React.FC = () => {
                 onClick={() => setPage((p) => Math.min(imagesData.pages, p + 1))}
                 disabled={page === imagesData.pages}
               >
-                Next
+                {t('images.page.next', 'Next')}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -824,12 +857,12 @@ export const ImagesPage: React.FC = () => {
                   <>
                     <p className="text-muted-foreground">
                       {anyActive
-                        ? 'No images match the current filters.'
-                        : 'No images uploaded yet.'}
+                        ? t('images.empty.filtered', 'No images match the current filters.')
+                        : t('images.empty.none', 'No images uploaded yet.')}
                     </p>
                     {anyActive && (
                       <Button variant="link" onClick={onClearAll} className="mt-2">
-                        Clear filters
+                        {t('images.empty.clearFilters', 'Clear filters')}
                       </Button>
                     )}
                   </>
