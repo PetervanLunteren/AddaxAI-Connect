@@ -93,14 +93,20 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
   // percentage describes the project rather than just this chart.
   const total = wildlife.reduce((sum, s) => sum + valueOf(s), 0);
 
-  const axisLabel =
-    activeMode === 'events'
+  // "In one image" and not "in one event": an event counts its fullest image,
+  // so five animals that pass one by one count as one individual. Without
+  // events nothing is grouped and the same animal counts again in every image,
+  // so there the texts do not speak of individuals.
+  const axisLabel = !hasEvents
+    ? t('dashboard.species.countedAxis', 'Animals counted')
+    : activeMode === 'events'
       ? t('dashboard.species.eventsAxis', 'Independent events')
       : t('dashboard.species.individualsAxis', 'Individuals');
-  const caption =
-    activeMode === 'events'
-      ? t('dashboard.species.eventsCaption', 'Separate visits, so five animals together count as one.')
-      : t('dashboard.species.individualsCaption', 'Individuals seen, so five animals together count as five.');
+  const caption = !hasEvents
+    ? t('dashboard.species.countedCaption', 'Animals counted per image, so one animal in ten images counts ten times.')
+    : activeMode === 'events'
+      ? t('dashboard.species.eventsCaption', 'Separate visits, so five animals in one image count as one.')
+      : t('dashboard.species.individualsCaption', 'Individuals seen, so five animals in one image count as five.');
 
   const data = {
     labels: shown.map((s) => normalizeLabel(s.species)),
@@ -158,6 +164,12 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
                     defaultValue_other: '{{shown}} individuals',
                   });
               return [` ${eventsLine}`, ` ${individualsLine}`];
+            }
+            if (!hasEvents) {
+              return ` ${t('dashboard.species.countedShare', '{{shown}} counted, {{share}}% of the total', {
+                shown: formatNumber(individuals),
+                share,
+              })}`;
             }
             const lines = [
               ` ${t('dashboard.species.individualsShare', {
@@ -218,7 +230,8 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
         </div>
         <p className="text-sm text-muted-foreground">
           {wildlife.length > MAX_BARS ? `${t('dashboard.species.top', 'Top {{shown}} of {{total}}.', { shown: MAX_BARS, total: wildlife.length })} ` : ''}
-          {caption}
+          {/* Which caption fits is only known once the data is in */}
+          {wildlife.length > 0 ? caption : '\u00a0'}
         </p>
       </CardHeader>
       <CardContent>
