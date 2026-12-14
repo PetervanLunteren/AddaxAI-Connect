@@ -291,7 +291,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
                 )}
               </div>
             ))}
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
               <Button type="button" variant="outline" size="sm" onClick={() => changeModal(false)}>
                 {t('common.cancel', 'Cancel')}
               </Button>
@@ -324,7 +324,7 @@ export const ConnectionRow: React.FC<ConnectionRowProps> = ({
                 <a href={docsUrl} target="_blank" rel="noreferrer" className="underline">{docsLabel}</a>
               </p>
             )}
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setTestModalOpen(false)}>
                 {t('common.close', 'Close')}
               </Button>

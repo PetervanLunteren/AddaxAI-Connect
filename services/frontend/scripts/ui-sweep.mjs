@@ -224,9 +224,21 @@ async function main() {
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth
         );
+        // A button or link whose text is larger than its box: cut off or
+        // running over its edge. Left out: text that is clipped on purpose
+        // (an ellipsis), and a button without text of its own, such as an
+        // icon with a number badge over its corner.
+        const tightTexts = await page.evaluate(() =>
+          [...document.querySelectorAll('button, a')].filter((element) => {
+            const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
+            return hasText && element.clientWidth > 0 && getComputedStyle(element).textOverflow !== 'ellipsis'
+              && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+          }).length
+        );
         await page.screenshot({ path: path.join(dir, `${slug(route)}.png`), fullPage: true });
         const flags = [];
         if (overflow) flags.push('HORIZONTAL-OVERFLOW');
+        if (tightTexts) flags.push(`TEXT-DOES-NOT-FIT=${tightTexts}`);
         if (consoleErrors.length) flags.push(`CONSOLE-ERRORS=${consoleErrors.length}`);
         if (route.endsWith(MAP_ROUTE) && pbfRequests === 0) flags.push('NO-MAP-TILES');
         reportLines.push(`${flags.length ? 'WARN' : 'ok  '} ${name}${flags.length ? '  ' + flags.join(' ') : ''}`);

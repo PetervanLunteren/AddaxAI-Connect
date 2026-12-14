@@ -265,7 +265,7 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     the next line, the same row as in CameraDetailSheet. */}
                 <div>
                   <label className="text-xs text-muted-foreground">{t('sites.panel.actions', 'Actions')}</label>
-                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem] [&>button]:whitespace-nowrap [&_svg]:shrink-0">
+                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem]">
                     {siteId != null && (
                       <Button
                         variant="outline"
@@ -389,19 +389,19 @@ export const SiteDetailSheet: React.FC<Props> = ({
                     )}
                   </div>
                   {coreChanged && canEdit && (
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button
                         variant="outline"
                         onClick={resetForm}
                         disabled={saveMutation.isPending}
-                        className="flex-1"
+                        className="flex-auto"
                       >
                         {t('common.discard', 'Discard')}
                       </Button>
                       <Button
                         onClick={() => saveMutation.mutate()}
                         disabled={saveMutation.isPending || !editName.trim()}
-                        className="flex-1"
+                        className="flex-auto"
                       >
                         {saveMutation.isPending ? (
                           <>

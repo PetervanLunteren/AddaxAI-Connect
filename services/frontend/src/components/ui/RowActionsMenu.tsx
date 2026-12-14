@@ -16,6 +16,7 @@ import React, { useState } from 'react';
 import { MoreVertical } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { MENU_SIZE } from './menu-size';
 import { Button } from './Button';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 
@@ -44,9 +45,9 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, rowLabe
     return (
       <Button
         variant="ghost"
-        size="sm"
+        size="icon"
         className={cn(
-          'tap-target h-8 w-8 p-0 text-muted-foreground',
+          'tap-target h-8 w-8 text-muted-foreground',
           action.destructive && 'hover:text-destructive',
         )}
         title={action.label}
@@ -63,14 +64,14 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, rowLabe
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
+          size="icon"
+          className="h-8 w-8"
           aria-label={t('common.actionsFor', 'Actions for {{name}}', { name: rowLabel })}
         >
           <MoreVertical className="h-4 w-4" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-56 p-1">
+      <PopoverContent align="end" className={cn(MENU_SIZE, 'p-1')}>
         {actions.map((action) => (
           <button
             key={action.label}
@@ -84,7 +85,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, rowLabe
               action.destructive && 'text-destructive',
             )}
           >
-            <action.icon className="h-4 w-4" />
+            <action.icon className="h-4 w-4 shrink-0" />
             <span>{action.label}</span>
           </button>
         ))}

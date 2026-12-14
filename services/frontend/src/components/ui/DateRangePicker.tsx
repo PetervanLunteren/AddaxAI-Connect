@@ -96,7 +96,7 @@ interface DateRangePickerProps {
   maxDate?: string | null;
   /** Label shown when no dates are picked. Defaults to "All dates". */
   placeholder?: string;
-  /** Trigger button className override. Defaults to a full-width h-10 style,
+  /** Trigger button className override. Defaults to a full-width style,
    * the same height as every other filter bar control. */
   className?: string;
 }
@@ -138,7 +138,7 @@ export function DateRangePicker({
         <Button
           variant="outline"
           size="sm"
-          className={className ?? 'w-full h-10 justify-start text-sm font-normal'}
+          className={className ?? 'w-full min-h-10 justify-start text-sm font-normal'}
         >
           <span className="truncate">{label}</span>
         </Button>

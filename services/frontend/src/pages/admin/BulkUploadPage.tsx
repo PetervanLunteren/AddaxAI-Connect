@@ -233,7 +233,7 @@ export const BulkUploadPage: React.FC = () => {
           <h1 className="text-2xl font-bold mb-0">{t('bulkUpload.page.title', 'Bulk upload')}</h1>
           <p className="text-sm text-gray-600 mt-1">{t('bulkUpload.page.caption', 'Upload photos from SD cards and follow their analysis')}</p>
         </div>
-        <Button onClick={openModal} className="whitespace-nowrap self-start sm:self-auto">
+        <Button onClick={openModal} className="shrink-0 self-start sm:self-auto">
           <Plus className="h-4 w-4 mr-2" />
           {t('bulkUpload.page.upload', 'Bulk upload')}
         </Button>
@@ -1340,8 +1340,8 @@ const ReviewStep: React.FC<{
         />
       </Callout>
 
-      <div className="flex justify-between gap-2 pt-2">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2 pt-2">
+        <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={onBack}>
             {t('bulkUpload.review.back', 'Back')}
           </Button>

@@ -24,7 +24,7 @@ interface ServiceSummaryRowsProps {
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div className="flex justify-between gap-4">
-    <span className="text-muted-foreground">{label}</span>
+    <span className="min-w-0 break-words text-muted-foreground">{label}</span>
     <span className="text-right">{children}</span>
   </div>
 );

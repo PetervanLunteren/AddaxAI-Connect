@@ -285,7 +285,6 @@ export const NotificationsPage: React.FC = () => {
                 size="sm"
                 type="button"
                 onClick={() => window.location.href = '/server/settings'}
-                className="whitespace-nowrap"
               >
                 {t('notifications.telegram.serverSettings', 'Server settings')}
               </Button>
@@ -295,7 +294,6 @@ export const NotificationsPage: React.FC = () => {
                 size="sm"
                 type="button"
                 onClick={() => window.location.href = `mailto:${adminEmail}`}
-                className="whitespace-nowrap"
               >
                 {t('notifications.telegram.contactAdmin', 'Contact admin')}
               </Button>

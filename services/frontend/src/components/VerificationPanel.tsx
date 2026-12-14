@@ -841,12 +841,15 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
             </div>
           ))}
 
-          <div className="flex gap-2 mt-2">
+          {/* flex-auto, not flex-1: a button then keeps the width of its
+              text, and the second goes to the next line when both do not
+              fit. With flex-1 the texts wrap first. */}
+          <div className="flex flex-wrap gap-2 mt-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={addObservation}
-              className="flex-1"
+              className="flex-auto"
             >
               <Plus className="h-4 w-4 mr-1" />
               {t('verification.addObservation', 'Add observation')}
@@ -859,7 +862,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
               onClick={copyFromLast}
               disabled={!lastSaved}
               title={lastSaved ? t('verification.sameAsLast.hint', 'Same rows as the last saved image (C)') : t('verification.sameAsLast.nothing', 'Nothing saved yet in this session')}
-              className="flex-1"
+              className="flex-auto"
             >
               <Copy className="h-4 w-4 mr-1" />
               {t('verification.sameAsLast.button', 'Same as last')}

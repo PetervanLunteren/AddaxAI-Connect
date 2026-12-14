@@ -19,7 +19,7 @@ export const ServerApiKeysPage: React.FC = () => {
       title={t('apiKeys.server.title', 'Server API keys')}
       description={t('apiKeys.server.description', 'These keys work in every project on this server. A key for one project is made in that project, under Integrations.')}
       action={
-        <Button size="sm" onClick={() => setCreateOpen(true)} className="self-start whitespace-nowrap">
+        <Button size="sm" onClick={() => setCreateOpen(true)} className="self-start shrink-0">
           <Plus className="h-4 w-4 mr-2" />
           {t('apiKeys.create.button', 'Create key')}
         </Button>

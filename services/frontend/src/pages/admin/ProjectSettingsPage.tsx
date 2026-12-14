@@ -902,8 +902,8 @@ export const ProjectSettingsPage: React.FC = () => {
           </SettingRow>
 
           {/* Action buttons */}
-          <div className="mt-6 pt-4 border-t flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+          <div className="mt-6 pt-4 border-t flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 variant="ghost"
                 size="sm"

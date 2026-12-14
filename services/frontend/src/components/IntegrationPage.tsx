@@ -182,7 +182,7 @@ export const IntegrationPage: React.FC<Props> = ({
           href={docsUrl}
           target="_blank"
           rel="noreferrer"
-          className={`${buttonVariants({ variant: 'outline' })} whitespace-nowrap self-start`}
+          className={`${buttonVariants({ variant: 'outline' })} shrink-0 self-start`}
         >
           <ExternalLink className="h-4 w-4 mr-2" />
           {t('integrations.page.documentation', 'Documentation')}

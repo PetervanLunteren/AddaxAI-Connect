@@ -111,7 +111,7 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
             {t('integrations.sensingclues.passwordHint', 'Kept on this server so it can post for you.')}
           </p>
         </div>
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
           <Button type="button" variant="outline" size="sm" onClick={onDone}>{t('common.cancel', 'Cancel')}</Button>
           <Button type="submit" size="sm" disabled={busy || !canLogin}>
             {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -150,7 +150,7 @@ export const SensingCluesConnectModal: React.FC<Props> = ({
           </p>
         </div>
       )}
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="flex flex-wrap justify-end gap-3 pt-2">
         <Button type="button" variant="outline" size="sm" onClick={() => { setStep(1); setError(null); }}>
           {t('integrations.account.back', 'Back')}
         </Button>

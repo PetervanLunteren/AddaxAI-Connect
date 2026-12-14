@@ -24,7 +24,7 @@ export const ApiKeysPage: React.FC = () => {
             {t('apiKeys.page.description', 'The keys another platform can use in this project. Each key has its own permissions and end date.')}
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)} className="self-start whitespace-nowrap">
+        <Button onClick={() => setCreateOpen(true)} className="self-start shrink-0">
           <Plus className="h-4 w-4 mr-2" />
           {t('apiKeys.create.button', 'Create key')}
         </Button>

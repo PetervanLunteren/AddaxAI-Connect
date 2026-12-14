@@ -613,7 +613,7 @@ export const SitesPage: React.FC = () => {
         {canEdit && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="whitespace-nowrap self-start">
+              <Button>
                 <Plus className="h-4 w-4 mr-2" />
                 {t('sites.add.title', 'Add site')}
                 <ChevronDown className="h-3.5 w-3.5 ml-1" />

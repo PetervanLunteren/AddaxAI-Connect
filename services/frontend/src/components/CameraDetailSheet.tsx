@@ -297,7 +297,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     with a long text and wrap onto the next line. */}
                 <div>
                   <label className="text-xs text-muted-foreground">{t('camera.panel.actions', 'Actions')}</label>
-                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem] [&>button]:whitespace-nowrap [&_svg]:shrink-0">
+                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem]">
                     {projectId != null && (
                       <Button
                         variant="outline"

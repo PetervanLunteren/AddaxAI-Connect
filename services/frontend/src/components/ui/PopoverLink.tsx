@@ -13,13 +13,12 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { cn } from '../../lib/utils';
+import { MENU_SIZE } from './menu-size';
 
 interface PopoverLinkProps {
   label: string;
   open: boolean;
   onToggle: () => void;
-  /** Width of the panel, a Tailwind class. */
-  width?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -28,7 +27,6 @@ export const PopoverLink: React.FC<PopoverLinkProps> = ({
   label,
   open,
   onToggle,
-  width = 'min-w-[230px]',
   className,
   children,
 }) => {
@@ -65,7 +63,7 @@ export const PopoverLink: React.FC<PopoverLinkProps> = ({
         {label}
       </button>
       {open && (
-        <div className={cn('absolute bottom-6 right-0 bg-background border border-border rounded-md shadow-lg p-3 z-50', width)}>
+        <div className={cn('absolute bottom-6 right-0 bg-background border border-border rounded-md shadow-lg p-3 z-50', MENU_SIZE)}>
           <div className="text-xs space-y-1">{children}</div>
         </div>
       )}
@@ -76,7 +74,7 @@ export const PopoverLink: React.FC<PopoverLinkProps> = ({
 /** One line of a shortcuts panel: the keys, then what they do. */
 export const ShortcutRow: React.FC<{ keys: string; children: React.ReactNode }> = ({ keys, children }) => (
   <div className="flex justify-between gap-4">
-    <span className="text-muted-foreground">{keys}</span>
-    <span>{children}</span>
+    <span className="shrink-0 text-muted-foreground">{keys}</span>
+    <span className="text-right">{children}</span>
   </div>
 );

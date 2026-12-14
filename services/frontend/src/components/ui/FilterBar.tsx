@@ -501,7 +501,7 @@ const MorePopover: React.FC<{
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-10 gap-2">
+        <Button variant="outline" size="sm" className="min-h-10 gap-2">
           <Filter className="h-4 w-4" />
           {t('filters.more', 'More')}
           {activeCount > 0 && (
@@ -534,7 +534,7 @@ const DisplayPopover: React.FC<{
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-10 gap-2">
+        <Button variant="outline" size="sm" className="min-h-10 gap-2">
           <SlidersHorizontal className="h-4 w-4" />
           {t('filters.display', 'Display')}
         </Button>

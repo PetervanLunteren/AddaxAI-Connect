@@ -837,11 +837,11 @@ export const CamerasPage: React.FC = () => {
             {t('cameras.page.caption', 'Monitor camera health, battery levels, and connectivity status')}
           </p>
         </div>
-        <div className="flex gap-2 self-start">
+        <div className="flex shrink-0 gap-2 self-start">
           {canAdminCurrentProject && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="whitespace-nowrap">
+                <Button>
                   <Plus className="h-4 w-4 mr-2" />
                   {t('cameras.add.title', 'Add camera')}
                   <ChevronDown className="h-3.5 w-3.5 ml-1" />

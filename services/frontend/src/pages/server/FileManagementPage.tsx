@@ -445,7 +445,7 @@ export const FileManagementPage: React.FC = () => {
       {/* Card 2: Rejected files */}
       <Card className="mb-6">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <CardTitle>{t('fileManagement.rejected.title', 'Rejected files')}</CardTitle>
               <CardDescription>
@@ -464,7 +464,7 @@ export const FileManagementPage: React.FC = () => {
                 )}
               </CardDescription>
             </div>
-            <Button onClick={() => { refetchFiles(); refetchUploads(); }} variant="outline" size="sm">
+            <Button onClick={() => { refetchFiles(); refetchUploads(); }} variant="outline" size="sm" className="shrink-0 self-start sm:self-auto">
               <RefreshCw className="h-4 w-4 mr-2" />
               {t('server.refresh', 'Refresh')}
             </Button>
@@ -519,7 +519,7 @@ export const FileManagementPage: React.FC = () => {
                           defaultValue_other: '{{count}} files selected',
                         })}
                       </p>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -786,7 +786,7 @@ export const FileManagementPage: React.FC = () => {
       {/* Card 3: Upload directory tree */}
       <Card className="mb-6">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
               <CardTitle>{t('fileManagement.tree.title', 'Upload directory')}</CardTitle>
               <CardDescription>
@@ -798,6 +798,7 @@ export const FileManagementPage: React.FC = () => {
               size="sm"
               onClick={() => refetchTree()}
               disabled={isTreeLoading}
+              className="shrink-0 self-start sm:self-auto"
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${isTreeLoading ? 'animate-spin' : ''}`} />
               {t('server.refresh', 'Refresh')}

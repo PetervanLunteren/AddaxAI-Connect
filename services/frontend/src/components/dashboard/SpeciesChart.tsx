@@ -221,7 +221,7 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
             <Select
               value={mode}
               onValueChange={(v) => setMode(v as Mode)}
-              className="w-32 h-9 text-sm"
+              className="h-9 text-sm"
             >
               <SelectItem value="individuals">{t('dashboard.species.abundance', 'Abundance')}</SelectItem>
               <SelectItem value="events">{t('dashboard.species.frequency', 'Frequency')}</SelectItem>

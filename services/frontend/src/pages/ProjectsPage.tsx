@@ -67,7 +67,7 @@ export const ProjectsPage: React.FC = () => {
             onClick={() => setShowCreateModal(true)}
             disabled={setupStatus && !setupStatus.ready}
             title={setupStatus && !setupStatus.ready ? t('projects.setupIncomplete', 'Server setup incomplete. A server admin sets the timezone in server settings first.') : undefined}
-            className="self-start whitespace-nowrap"
+            className="self-start shrink-0"
           >
             <Plus className="h-4 w-4 mr-2" />
             {t('projects.add', 'Add project')}

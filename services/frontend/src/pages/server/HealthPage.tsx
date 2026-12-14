@@ -50,7 +50,7 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
         <XCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
       )}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-sm">
             {SERVICE_DISPLAY_NAMES[status.name] || status.name}
           </span>
@@ -102,7 +102,7 @@ export const HealthPage: React.FC = () => {
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center space-x-2">
                 <Activity className="h-5 w-5 text-muted-foreground" />
                 <CardTitle>{t('health.services', 'System services')}</CardTitle>
@@ -155,7 +155,7 @@ export const HealthPage: React.FC = () => {
 
             {/* Services List */}
             {allServices.length > 0 && (
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {allServices.map((service) => (
                   <ServiceStatusBadge key={service.name} status={service} />
                 ))}

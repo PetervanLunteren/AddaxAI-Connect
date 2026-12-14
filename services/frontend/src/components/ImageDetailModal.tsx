@@ -1108,24 +1108,27 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                     style={imageDetail.needs_review ? { fill: '#71b7ba', color: '#71b7ba' } : undefined}
                   />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onPrevious}
-                  disabled={!hasPrevious}
-                  title={t('imageDetail.toolbar.previous', 'Previous image')}
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onNext}
-                  disabled={!hasNext}
-                  title={t('imageDetail.toolbar.next', 'Next image')}
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </Button>
+                {/* One group, so a wrapping row never leaves one arrow alone. */}
+                <div className="flex gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onPrevious}
+                    disabled={!hasPrevious}
+                    title={t('imageDetail.toolbar.previous', 'Previous image')}
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={onNext}
+                    disabled={!hasNext}
+                    title={t('imageDetail.toolbar.next', 'Next image')}
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+                </div>
               </div>
               <Button variant="ghost" size="icon" onClick={onClose} title={t('common.close', 'Close')}>
                 <X className="h-5 w-5" />
@@ -1215,7 +1218,6 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
           label={t('imageDetail.details.show', 'Show details')}
           open={showDetails}
           onToggle={() => setShowDetails(!showDetails)}
-          width="w-[300px]"
         >
           <DetailRow label={t('imageDetail.details.camera', 'Camera')}>
             {imageDetail.camera_name ? (

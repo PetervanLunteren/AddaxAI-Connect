@@ -259,7 +259,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
         <Select
           value={selectedMetric}
           onValueChange={(v) => setSelectedMetric(v as Metric)}
-          className="w-36 h-9 text-sm"
+          className="h-9 text-sm"
         >
           <SelectItem value="battery">{t('cameras.column.battery', 'Battery')}</SelectItem>
           <SelectItem value="signal">{t('cameras.column.signal', 'Signal')}</SelectItem>
@@ -271,7 +271,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
         <Select
           value={timeRange}
           onValueChange={(v) => setTimeRange(v as TimeRange)}
-          className="w-28 h-9 text-sm"
+          className="h-9 text-sm"
         >
           {[7, 30, 90].map((days) => (
             <SelectItem key={days} value={String(days)}>

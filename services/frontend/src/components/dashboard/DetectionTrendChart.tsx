@@ -423,7 +423,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
             <Select
               value={granularity}
               onValueChange={(v) => setGranularity(v as Granularity)}
-              className="w-28 h-9 text-sm"
+              className="h-9 text-sm"
             >
               <SelectItem value="day">{t('dashboard.trend.byDay', 'By day')}</SelectItem>
               <SelectItem value="week">{t('dashboard.trend.byWeek', 'By week')}</SelectItem>

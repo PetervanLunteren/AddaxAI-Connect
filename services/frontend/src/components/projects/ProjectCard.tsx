@@ -127,8 +127,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                    size="icon"
+                    className="h-8 w-8 bg-white/90 hover:bg-white"
                   >
                     <MoreVertical className="h-4 w-4" />
                   </Button>

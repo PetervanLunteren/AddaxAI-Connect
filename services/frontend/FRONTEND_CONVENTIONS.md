@@ -105,6 +105,19 @@ Every `<MapContainer>` gets `zIndex: 0` in its inline style. Why: that traps Lea
 - A chart that becomes unreadable when squeezed gets a minimum drawn width and scrolls, like `DeploymentTimelineChart`.
 - Inputs stay at 16px on touch devices and safe-area insets are handled on `body`, both globally in `styles/index.css`. Do not add either per component.
 
+## Text decides the size
+
+A text is longer in the next language, a short one up to twice as long. So a box that holds text has a minimum and a maximum, never a fixed size.
+
+- **A button** has a minimum height (`Button`). Never give one a fixed height or `whitespace-nowrap`, and never cut its text off.
+- **A row of buttons wraps** (`flex flex-wrap`). The row goes to a second line before a text does. Buttons that share a row get `flex-auto`, not `flex-1`: with `flex-1` the texts wrap first.
+- **One button beside a long text**, such as a page title with its caption, gets `shrink-0`, and the two are stacked on a phone. Not for a group of buttons: `shrink-0` stops the group from wrapping.
+- **A menu or small panel** takes `MENU_SIZE` (`components/ui/menu-size.ts`): as wide as its longest line, up to a maximum. No `w-48`.
+- **A dropdown** is as wide as its longest option. Give it no width.
+- An icon next to a text never shrinks. `Button` does this for its own icons.
+
+A panel with form fields (the filter panels) keeps its fixed width, and tables and tabs scroll sideways. Check a change with the fake language and with `npm run sweep`, which reports `TEXT-DOES-NOT-FIT`.
+
 ## Text
 
 Every text a person reads goes through `t()`, with the key and the English

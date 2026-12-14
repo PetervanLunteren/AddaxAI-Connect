@@ -118,7 +118,7 @@ export const SheetFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex justify-end gap-2 p-6 border-t', className)}
+    className={cn('flex flex-wrap justify-end gap-2 p-6 border-t', className)}
     {...props}
   />
 ));

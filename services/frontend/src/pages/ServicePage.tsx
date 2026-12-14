@@ -346,11 +346,11 @@ export const ServicePage: React.FC = () => {
         </div>
         {canAdmin && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setLogOpen(true)} className="whitespace-nowrap">
+            <Button variant="outline" onClick={() => setLogOpen(true)}>
               <ClipboardCheck className="h-4 w-4 mr-2" />
               {t('service.visit.log', 'Log visit')}
             </Button>
-            <Button onClick={() => setPlanOpen(true)} className="whitespace-nowrap">
+            <Button onClick={() => setPlanOpen(true)}>
               <CalendarPlus className="h-4 w-4 mr-2" />
               {t('service.plan.title', 'Plan service')}
             </Button>

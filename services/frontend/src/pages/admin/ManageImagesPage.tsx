@@ -783,7 +783,7 @@ export const ManageImagesPage: React.FC = () => {
       {!selectAllMatching
         && allOnPageSelected
         && (imagesData?.total ?? 0) > currentPageUuids.length && (
-        <div className="flex items-center justify-between gap-3 p-3 bg-secondary/50 border rounded-md">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-secondary/50 border rounded-md">
           <span className="text-sm">
             {t('curation.selection.page', 'All {{number}} on this page are selected.', { number: currentPageUuids.length })}
           </span>
@@ -978,7 +978,7 @@ export const ManageImagesPage: React.FC = () => {
 
       {/* Pagination */}
       {imagesData && imagesData.pages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
             {t('curation.page.showing', {
               count: imagesData.total,

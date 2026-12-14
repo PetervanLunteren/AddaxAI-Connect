@@ -165,7 +165,7 @@ export const ServerAdminManagementPage: React.FC = () => {
         <Button
           size="sm"
           onClick={() => setShowAddModal(true)}
-          className="self-start whitespace-nowrap"
+          className="self-start shrink-0"
         >
           <UserPlus className="h-4 w-4 mr-2" />
           {t('serverAdmins.add.title', 'Add server admin')}

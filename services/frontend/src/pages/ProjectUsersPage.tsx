@@ -267,7 +267,7 @@ export const ProjectUsersPage: React.FC = () => {
         </div>
         <Button
           onClick={() => setShowAddUserModal(true)}
-          className="self-start whitespace-nowrap"
+          className="self-start shrink-0"
         >
           <UserPlus className="h-4 w-4 mr-2" />
           {t('projectUsers.add.button', 'Add user')}

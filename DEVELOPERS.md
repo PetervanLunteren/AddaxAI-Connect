@@ -2205,7 +2205,7 @@ cd services/frontend
 npm run sweep
 ```
 
-Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tablet (768px), and desktop (1440px) widths, and writes screenshots plus `report.txt` to `services/frontend/ui-sweep-output/` (gitignored). The report flags console errors and page-level horizontal overflow per route. The vite dev server must be running. Run the sweep before and after UI changes and compare the screenshots.
+Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tablet (768px), and desktop (1440px) widths, and writes screenshots plus `report.txt` to `services/frontend/ui-sweep-output/` (gitignored). The report flags console errors, page-level horizontal overflow and buttons whose text does not fit (`TEXT-DOES-NOT-FIT`) per route. The vite dev server must be running. Run the sweep before and after UI changes and compare the screenshots.
 
 The route list lives at the top of `scripts/ui-sweep.mjs`. When adding a page to `src/App.tsx`, add it there too.
 

@@ -140,7 +140,7 @@ export const DocumentsPage: React.FC = () => {
         {canAdminCurrentProject && (
           <Button
             onClick={() => { setShowUploadDialog(true); setUploadFile(null); setUploadDescription(''); setUploadError(null); }}
-            className="self-start whitespace-nowrap"
+            className="self-start shrink-0"
           >
             <Upload className="h-4 w-4 mr-2" />
             {t('documents.page.upload', 'Upload document')}

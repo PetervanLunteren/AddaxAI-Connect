@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen, KeyRound } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { MENU_SIZE } from './ui/menu-size';
 import { useAuth } from '../hooks/useAuth';
 import { useProject } from '../contexts/ProjectContext';
 
@@ -119,7 +120,7 @@ export const AccountMenu: React.FC = () => {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 bg-card border border-border rounded-md shadow-lg z-50">
+        <div className={cn('absolute right-0 mt-2 bg-card border border-border rounded-md shadow-lg z-50', MENU_SIZE)}>
           {/* Header: Email */}
           <div className="px-4 py-3 border-b border-border">
             <p className="text-sm text-muted-foreground truncate">{user.email}</p>
