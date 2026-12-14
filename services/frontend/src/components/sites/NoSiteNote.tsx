@@ -10,6 +10,7 @@
  * admin gets a link to the cameras with such photos; others only the
  * sentence, they cannot set a site.
  *
+ * - noSiteSentence has the sentence for each view.
  * - useNoSiteText gives the sentence as one part of a card's info line
  *   (CardCaption), null when there is nothing to say. Always inside the
  *   card it explains, never a line of its own.
@@ -24,33 +25,70 @@ import { useProject } from '../../contexts/ProjectContext';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { formatNumber } from '../../utils/numbers';
 
-/** What the photos miss, for one photo and for more. */
-export type Consequence = [one: string, many: string];
+/**
+ * The whole sentence per view. count picks the plural form, shown is the
+ * same number written for people.
+ */
+export const noSiteSentence = {
+  onMap: (count: number): string =>
+    t('sites.noSite.onMap', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is not on this map.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not on this map.',
+    }),
+  onTimeline: (count: number): string =>
+    t('sites.noSite.onTimeline', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is not on this timeline.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not on this timeline.',
+    }),
+  inTrapDayRate: (count: number): string =>
+    t('sites.noSite.inTrapDayRate', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is not in this rate per 100 trap-days.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not in this rate per 100 trap-days.',
+    }),
+  inRates: (count: number): string =>
+    t('sites.noSite.inRates', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is not in these rates.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not in these rates.',
+    }),
+  inOccupancy: (count: number): string =>
+    t('sites.noSite.inOccupancy', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is not in these occupancy figures.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not in these occupancy figures.',
+    }),
+  inExport: (count: number): string =>
+    t('sites.noSite.inExport', {
+      count,
+      shown: formatNumber(count),
+      defaultValue_one: '{{shown}} photo has no site yet and is left out of this export.',
+      defaultValue_other: '{{shown}} photos have no site yet and are left out of this export.',
+    }),
+};
 
-export function noSiteSentence(count: number, [one, many]: Consequence): string {
-  // count picks the plural form, shown is the same number written for people
-  return t('sites.noSite.sentence', {
-    count,
-    shown: formatNumber(count),
-    consequence: count === 1 ? one : many,
-    defaultValue_one: '{{shown}} photo has no site yet and {{consequence}}.',
-    defaultValue_other: '{{shown}} photos have no site yet and {{consequence}}.',
-  });
-}
+type Sentence = (count: number) => string;
 
 /**
  * The sentence and, for a project admin, the link to fix it. link=false
  * leaves the link out, for a card that is itself one link (the Dashboard
  * mini map): a link inside a link cannot be clicked.
  */
-export const NoSiteText: React.FC<{ projectId: number; count: number; consequence: Consequence; link?: boolean }> = ({
-  projectId, count, consequence, link = true,
+export const NoSiteText: React.FC<{ projectId: number; count: number; sentence: Sentence; link?: boolean }> = ({
+  projectId, count, sentence, link = true,
 }) => {
   const { isProjectAdmin } = useProject();
   const { t } = useTranslation();
   return (
     <span>
-      {noSiteSentence(count, consequence)}
+      {sentence(count)}
       {link && isProjectAdmin && (
         <>
           {' '}
@@ -70,11 +108,11 @@ export const NoSiteText: React.FC<{ projectId: number; count: number; consequenc
  */
 export function useNoSiteText(
   projectId: number | undefined,
-  consequence: Consequence,
+  sentence: Sentence,
   hidden = false,
   link = true,
 ): React.ReactNode | null {
   const count = useUnplacedPhotos(projectId);
   if (hidden || !count || projectId === undefined) return null;
-  return <NoSiteText projectId={projectId} count={count} consequence={consequence} link={link} />;
+  return <NoSiteText projectId={projectId} count={count} sentence={sentence} link={link} />;
 }

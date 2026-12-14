@@ -3,6 +3,9 @@
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Line } from 'react-chartjs-2';
 import {
@@ -19,11 +22,12 @@ import {
 import type { ChartData } from 'chart.js';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { CardCaption } from '../ui/CardCaption';
-import { useNoSiteText } from '../sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../sites/NoSiteNote';
 import { Select, SelectItem } from '../ui/Select';
 import { statisticsApi } from '../../api/statistics';
 import type { LabelSource } from '../../api/types';
 import { formatDateShort, formatMonth } from '../../utils/datetime';
+import { formatDecimals } from '../../utils/numbers';
 import type { DateRange } from './DateRangeFilter';
 import { HOVER_PILL } from './hover-pill';
 
@@ -71,9 +75,9 @@ function getOptimalGranularity(startDate: string | null, endDate: string | null)
 // readable as "the recent period that matters" instead of an
 // arbitrary 7-of-whatever.
 function getSmoothingWindow(granularity: Granularity): { size: number; label: string } {
-  if (granularity === 'day') return { size: 7, label: '7-day avg' };
-  if (granularity === 'week') return { size: 4, label: '4-week avg' };
-  return { size: 12, label: '12-month avg' };
+  if (granularity === 'day') return { size: 7, label: t('dashboard.trend.sevenDayAvg', '7-day avg') };
+  if (granularity === 'week') return { size: 4, label: t('dashboard.trend.fourWeekAvg', '4-week avg') };
+  return { size: 12, label: t('dashboard.trend.twelveMonthAvg', '12-month avg') };
 }
 
 // Trailing simple moving average. Returns an array the same length as
@@ -99,7 +103,7 @@ function getWeekKey(dateStr: string): string {
   temp.setDate(temp.getDate() + 3 - ((temp.getDay() + 6) % 7));
   const yearStart = new Date(temp.getFullYear(), 0, 1);
   const weekNum = Math.ceil((((temp.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
-  return `${temp.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+  return `${temp.getFullYear()}-W${String(weekNum).padStart(2, '0')}`; // eslint-disable-line i18next/no-literal-string
 }
 
 function getMonthKey(dateStr: string): string {
@@ -139,10 +143,11 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   projectLastDate,
   insightsHref,
 }) => {
+  const { t } = useTranslation();
   // Photos without a site are not in this rate: trap-days need a site.
   const noSite = useNoSiteText(
     projectId,
-    ['is not in this rate per 100 trap-days', 'are not in this rate per 100 trap-days'],
+    noSiteSentence.inTrapDayRate,
     siteIds !== undefined,
   );
   // Effective span = user filter when set, else the project's full
@@ -246,16 +251,16 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     }
 
     const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-    gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.05)`);
-    gradient.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, 0.3)`);
-    gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.6)`);
+    gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.05)`); // eslint-disable-line i18next/no-literal-string
+    gradient.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, 0.3)`); // eslint-disable-line i18next/no-literal-string
+    gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.6)`); // eslint-disable-line i18next/no-literal-string
     return gradient;
   };
 
   // Format raw bucket keys for display. Day keys become short dates, week
   // keys stay as "YYYY-WNN", month keys become localized "Mon YYYY".
   const formatLabel = (key: string) => {
-    if (granularity === 'day') return formatDateShort(key);
+    if (granularity === 'day') return formatDateShort(parseISO(key));
     if (granularity === 'month') {
       const [y, m] = key.split('-');
       return formatMonth(new Date(Number(y), Number(m) - 1));
@@ -282,13 +287,13 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     labels: data?.map((d) => formatLabel(d.key)) ?? [],
     datasets: [
       {
-        label: 'Detections per 100 trap-days',
+        label: t('dashboard.trend.rate', 'Detections per 100 trap-days'),
         data: displayValues,
         borderColor: lineColor,
         backgroundColor: (context) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
-          if (!chartArea) return 'rgba(15, 96, 100, 0.2)';
+          if (!chartArea) return 'rgba(15, 96, 100, 0.2)'; // eslint-disable-line i18next/no-literal-string
           return createGradient(ctx, chartArea, lineColor);
         },
         tension: 0.3,
@@ -299,7 +304,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
       {
         label: smoothingLabel,
         data: rollingAvg,
-        borderColor: 'rgba(75, 85, 99, 0.75)',
+        borderColor: 'rgba(75, 85, 99, 0.75)', // eslint-disable-line i18next/no-literal-string
         borderWidth: 1.5,
         borderDash: [6, 4],
         tension: 0.3,
@@ -345,9 +350,10 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
           label: (context) => {
             const val = context.raw as number | null;
             if (val === null || val === undefined) return '';
-            const dsLabel = context.dataset.label ?? '';
-            if (dsLabel.endsWith('avg')) return `${dsLabel}: ${val.toFixed(2)}`;
-            return `${val.toFixed(2)} per 100 trap-days`;
+            const value = formatDecimals(val, 2);
+            // The second dataset is the rolling average
+            if (context.datasetIndex === 1) return `${smoothingLabel}: ${value}`;
+            return t('dashboard.trend.value', '{{value}} per 100 trap-days', { value });
           },
         },
       },
@@ -372,7 +378,28 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   const periodCount = data?.length ?? 0;
   const overallRate = totalTrapNights > 0 ? (totalDetections / totalTrapNights) * 100 : 0;
 
-  const granularityLabel = granularity === 'day' ? 'days' : granularity === 'week' ? 'weeks' : 'months';
+  const averageRate = formatDecimals(overallRate, 1);
+  const averageText =
+    granularity === 'day'
+      ? t('dashboard.trend.averageDays', {
+          count: periodCount,
+          rate: averageRate,
+          defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} day',
+          defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} days',
+        })
+      : granularity === 'week'
+        ? t('dashboard.trend.averageWeeks', {
+            count: periodCount,
+            rate: averageRate,
+            defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} week',
+            defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} weeks',
+          })
+        : t('dashboard.trend.averageMonths', {
+            count: periodCount,
+            rate: averageRate,
+            defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} month',
+            defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} months',
+          });
 
   return (
     // Flex column so the plot can take whatever height the card is given.
@@ -381,17 +408,17 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     <Card className="group flex h-full flex-col">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="text-lg">Detection trend</CardTitle>
+          <CardTitle className="text-lg">{t('dashboard.trend.title', 'Detection trend')}</CardTitle>
           <div className="flex items-center gap-2">
             {/* In the header, not bottom-right like the other cards: there it
                 would sit on the info line and the last dates of the axis. */}
             {insightsHref && (
               <Link
                 to={insightsHref}
-                aria-label="Open the trend with these filters"
+                aria-label={t('dashboard.trend.openHint', 'Open the trend with these filters')}
                 className={HOVER_PILL}
               >
-                Open trend
+                {t('dashboard.trend.open', 'Open trend')}
               </Link>
             )}
             <Select
@@ -399,15 +426,15 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
               onValueChange={(v) => setGranularity(v as Granularity)}
               className="w-28 h-9 text-sm"
             >
-              <SelectItem value="day">By day</SelectItem>
-              <SelectItem value="week">By week</SelectItem>
-              <SelectItem value="month">By month</SelectItem>
+              <SelectItem value="day">{t('dashboard.trend.byDay', 'By day')}</SelectItem>
+              <SelectItem value="week">{t('dashboard.trend.byWeek', 'By week')}</SelectItem>
+              <SelectItem value="month">{t('dashboard.trend.byMonth', 'By month')}</SelectItem>
             </Select>
           </div>
         </div>
         {data && data.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            Average {overallRate.toFixed(1)} detections per 100 trap-days across {periodCount} {granularityLabel}
+            {averageText}
           </p>
         )}
       </CardHeader>
@@ -419,13 +446,13 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
         <div className="min-h-[12rem] flex-1">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
             </div>
           ) : data && data.length > 0 ? (
             <Line data={chartData} options={chartOptions} />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">No detection data available</p>
+              <p className="text-muted-foreground">{t('dashboard.trend.none', 'No detection data available')}</p>
             </div>
           )}
         </div>

@@ -19,11 +19,12 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { HOVER_PILL } from './hover-pill';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, CircleMarker } from 'react-leaflet';
 import { latLngBounds } from 'leaflet';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { CardCaption } from '../ui/CardCaption';
-import { useNoSiteText } from '../sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../sites/NoSiteNote';
 import { statisticsApi } from '../../api/statistics';
 import type { LabelSource } from '../../api/types';
 import { calculateRateDomain, getRateColor } from '../../lib/heat-color-scale';
@@ -56,10 +57,11 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
   mapHref,
   className = '',
 }) => {
+  const { t } = useTranslation();
   // Photos without a site are not on the map. No link: the whole card is
   // one link to the full map, which has it.
   const noSite = useNoSiteText(
-    projectId, ['is not on this map', 'are not on this map'], siteIds !== undefined, false,
+    projectId, noSiteSentence.onMap, siteIds !== undefined, false,
   );
   // Same query key shape as the insights map page, so navigating there after
   // an unfiltered look is served from cache.
@@ -107,11 +109,11 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
   return (
     <Card className={`group relative flex flex-col ${className}`}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Detection map</CardTitle>
+        <CardTitle className="text-lg">{t('dashboard.map.title', 'Detection map')}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {species
-            ? 'Darker sites have more detections of this species per 100 trap-days'
-            : 'Darker sites have more detections per 100 trap-days'}
+            ? t('dashboard.map.species', 'Darker sites have more detections of this species per 100 trap-days')
+            : t('dashboard.map.all', 'Darker sites have more detections per 100 trap-days')}
         </p>
       </CardHeader>
       {/* A column: the map takes what is left after the info line, so the
@@ -122,7 +124,7 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
             <div className="h-full animate-pulse bg-muted" />
           ) : !bounds ? (
             <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
-              No sites with a location in this selection
+              {t('dashboard.map.none', 'No sites with a location in this selection')}
             </p>
           ) : (
             <MapContainer
@@ -179,11 +181,11 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
           (every interaction is disabled), so this wins every click. */}
       <Link
         to={mapHref}
-        aria-label="Open the full map with these filters"
+        aria-label={t('dashboard.map.openHint', 'Open the full map with these filters')}
         className="absolute inset-0 z-10 flex items-end justify-end p-4"
       >
         <span className={`pointer-events-none ${HOVER_PILL}`}>
-          Open the full map
+          {t('dashboard.map.open', 'Open the full map')}
         </span>
       </Link>
     </Card>

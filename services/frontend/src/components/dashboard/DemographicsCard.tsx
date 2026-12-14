@@ -22,6 +22,8 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { DateRange } from './DateRangeFilter';
@@ -55,9 +57,28 @@ interface DemographicsCardProps {
   species?: string;
 }
 
-function capitalise(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
+// What a stored sex, life stage or behaviour is shown as, the same texts as
+// in the verification panel. A value that is not listed shows as it is stored.
+const VALUE_LABELS: Record<string, string> = {
+  male: t('verification.sex.male', 'Male'),
+  female: t('verification.sex.female', 'Female'),
+  adult: t('verification.lifeStage.adult', 'Adult'),
+  subadult: t('verification.lifeStage.subadult', 'Subadult'),
+  juvenile: t('verification.lifeStage.juvenile', 'Juvenile'),
+  traveling: t('verification.behavior.traveling', 'Traveling'),
+  foraging: t('verification.behavior.foraging', 'Foraging'),
+  resting: t('verification.behavior.resting', 'Resting'),
+  vigilance: t('verification.behavior.vigilance', 'Vigilance'),
+  drinking: t('verification.behavior.drinking', 'Drinking'),
+  grooming: t('verification.behavior.grooming', 'Grooming'),
+  courtship: t('verification.behavior.courtship', 'Courtship'),
+  nursing: t('verification.behavior.nursing', 'Nursing'),
+  aggression: t('verification.behavior.aggression', 'Aggression'),
+  marking: t('verification.behavior.marking', 'Marking'),
+};
+
+const valueLabel = (value: string): string =>
+  VALUE_LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
 
 /**
  * Turn raw counts into at most MAX_SEGMENTS bars, biggest first, with unknown
@@ -72,7 +93,7 @@ function toSegments(values: { value: string; count: number }[], total: number): 
   const tailCount = tail.reduce((sum, v) => sum + v.count, 0);
 
   const segments: Segment[] = head.map((v, i) => ({
-    label: capitalise(v.value),
+    label: valueLabel(v.value),
     count: v.count,
     share: v.count / total,
     color: SERIES_COLORS[i % SERIES_COLORS.length],
@@ -80,7 +101,7 @@ function toSegments(values: { value: string; count: number }[], total: number): 
 
   if (tailCount > 0) {
     segments.push({
-      label: 'Other',
+      label: t('dashboard.demographics.other', 'Other'),
       count: tailCount,
       share: tailCount / total,
       color: SERIES_COLORS[Math.min(head.length, SERIES_COLORS.length - 1)],
@@ -89,7 +110,7 @@ function toSegments(values: { value: string; count: number }[], total: number): 
 
   if (unknown && unknown.count > 0) {
     segments.push({
-      label: 'Unknown',
+      label: t('common.unknown', 'Unknown'),
       count: unknown.count,
       share: unknown.count / total,
       color: null,
@@ -145,6 +166,7 @@ export const DemographicsCard: React.FC<DemographicsCardProps> = ({
   siteIds,
   species,
 }) => {
+  const { t } = useTranslation();
   const queryFor = (field: FieldKey) => ({
     queryKey: [
       'statistics',
@@ -178,25 +200,30 @@ export const DemographicsCard: React.FC<DemographicsCardProps> = ({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Sex, age class and behaviour</CardTitle>
+        <CardTitle className="text-lg">{t('dashboard.demographics.title', 'Sex, age class and behaviour')}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {total > 0
-            ? `From ${formatNumber(total)} verified observations`
-            : 'From verified observations'}
+            ? t('dashboard.demographics.fromCount', {
+                count: total,
+                total: formatNumber(total),
+                defaultValue_one: 'From {{total}} verified observation',
+                defaultValue_other: 'From {{total}} verified observations',
+              })
+            : t('dashboard.demographics.from', 'From verified observations')}
         </p>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">Loading...</p>
+          <p className="py-4 text-center text-sm text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
         ) : total === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">
-            No verified observations yet for this selection.
+            {t('dashboard.demographics.none', 'No verified observations yet for this selection.')}
           </p>
         ) : (
           <div className="flex flex-col gap-3">
-            <FieldRow label="Sex" data={sex.data} />
-            <FieldRow label="Age class" data={lifeStage.data} />
-            <FieldRow label="Behaviour" data={behavior.data} />
+            <FieldRow label={t('verification.sex.label', 'Sex')} data={sex.data} />
+            <FieldRow label={t('dashboard.demographics.ageClass', 'Age class')} data={lifeStage.data} />
+            <FieldRow label={t('verification.behavior.label', 'Behaviour')} data={behavior.data} />
           </div>
         )}
       </CardContent>

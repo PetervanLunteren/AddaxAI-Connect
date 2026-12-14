@@ -12,6 +12,7 @@
  */
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { imagesApi } from '../../api/images';
 import { normalizeLabel } from '../../utils/labels';
@@ -77,6 +78,7 @@ export const BestPhotosCard: React.FC<BestPhotosCardProps> = ({
   startDate,
   endDate,
 }) => {
+  const { t } = useTranslation();
   const [openUuid, setOpenUuid] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -103,11 +105,11 @@ export const BestPhotosCard: React.FC<BestPhotosCardProps> = ({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Best photographs</CardTitle>
+        <CardTitle className="text-lg">{t('dashboard.bestPhotos.title', 'Best photographs')}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {isAllSpecies
-            ? 'Clearest animal photos in this selection'
-            : 'Clearest photos of this species'}
+            ? t('dashboard.bestPhotos.all', 'Clearest animal photos in this selection')
+            : t('dashboard.bestPhotos.species', 'Clearest photos of this species')}
         </p>
       </CardHeader>
       <CardContent>
@@ -119,7 +121,7 @@ export const BestPhotosCard: React.FC<BestPhotosCardProps> = ({
           </div>
         ) : items.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No photos match this selection yet
+            {t('dashboard.bestPhotos.none', 'No photos match this selection yet')}
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3">
@@ -138,7 +140,7 @@ export const BestPhotosCard: React.FC<BestPhotosCardProps> = ({
                 <DetectionCrop
                   imageUrl={image.full_image_url ?? `/api/images/${image.uuid}/full`}
                   previewUrl={image.thumbnail_url ?? `/api/images/${image.uuid}/thumbnail`}
-                  alt={image.top_species ? normalizeLabel(image.top_species) : 'Detection'}
+                  alt={image.top_species ? normalizeLabel(image.top_species) : t('dashboard.bestPhotos.detection', 'Detection')}
                   detections={
                     cannotTellWhichAnimal(image, chosenSpecies) ? [] : image.detections
                   }

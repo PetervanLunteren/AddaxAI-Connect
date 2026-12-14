@@ -66,7 +66,7 @@ import { sitesApi, type SiteListItem } from '../api/sites';
 import { camerasApi } from '../api/cameras';
 import { buildSiteHealth, type SiteColorMode } from '../utils/site-health';
 import { SitesMapView } from '../components/sites/SitesMapView';
-import { useNoSiteText } from '../components/sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../components/sites/NoSiteNote';
 import { CardCaption } from '../components/ui/CardCaption';
 import { MapSelectButton, MapSelectDialog } from '../components/map/MapSelectDialog';
 import { SiteMergePicker } from '../components/sites/SiteMergePicker';
@@ -240,10 +240,7 @@ export const SitesPage: React.FC = () => {
   const siteHealth = useMemo(() => buildSiteHealth(cameras ?? []), [cameras]);
   // Photos without a site are not on the map; the line under it says how
   // many, as on the Insights pages.
-  const noSite = useNoSiteText(pid, [
-    t('sites.noSite.notOnMapOne', 'is not on this map'),
-    t('sites.noSite.notOnMapMany', 'are not on this map'),
-  ]);
+  const noSite = useNoSiteText(pid, noSiteSentence.onMap);
 
   // Habitat options: distinct non-null habitat_type values across the project.
   const habitatOptions = useMemo(() => {

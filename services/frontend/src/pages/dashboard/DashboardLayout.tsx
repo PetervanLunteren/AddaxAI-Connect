@@ -11,17 +11,12 @@
  * does not show.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { tabClass } from '../../components/ui/TabStrip';
 
-// One line per tab, because the two tabs answer different questions. How the
-// numbers are counted is explained on the card it applies to, not here.
-const CAPTIONS = {
-  overview: 'The state of the project, across all species.',
-  explore: 'One species at a time, over a date range you choose.',
-} as const;
-
 export const DashboardLayout: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const { pathname, search } = useLocation();
   const base = `/projects/${projectId}/dashboard`;
@@ -30,9 +25,14 @@ export const DashboardLayout: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-0">Dashboard</h1>
+        <h1 className="text-2xl font-bold mb-0">{t('dashboard.page.title', 'Dashboard')}</h1>
+        {/* One line per tab, because the two tabs answer different questions.
+            How the numbers are counted is explained on the card it applies
+            to, not here. */}
         <p className="text-sm text-gray-600 mt-1">
-          {onExplore ? CAPTIONS.explore : CAPTIONS.overview}
+          {onExplore
+            ? t('dashboard.page.exploreCaption', 'One species at a time, over a date range you choose.')
+            : t('dashboard.page.overviewCaption', 'The state of the project, across all species.')}
         </p>
       </div>
 
@@ -42,10 +42,10 @@ export const DashboardLayout: React.FC = () => {
         {/* `end` is required, otherwise the Explore route would also mark
             this tab active. */}
         <NavLink end to={{ pathname: base, search }} className={({ isActive }) => tabClass(isActive)}>
-          Overview
+          {t('dashboard.page.overview', 'Overview')}
         </NavLink>
         <NavLink to={{ pathname: `${base}/explore`, search }} className={({ isActive }) => tabClass(isActive)}>
-          Explore
+          {t('dashboard.page.explore', 'Explore')}
         </NavLink>
       </div>
 

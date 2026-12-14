@@ -15,7 +15,7 @@ import { Download, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
-import { NoSiteText } from '../components/sites/NoSiteNote';
+import { NoSiteText, noSiteSentence } from '../components/sites/NoSiteNote';
 import { useUnplacedPhotos } from '../hooks/useUnplacedPhotos';
 import {
   DropdownMenu,
@@ -368,10 +368,7 @@ export const ExportsPage: React.FC = () => {
             <NoSiteText
               projectId={projectIdNum}
               count={unplaced}
-              consequence={[
-                t('exports.noSite.leftOutOne', 'is left out of this export'),
-                t('exports.noSite.leftOutMany', 'are left out of this export'),
-              ]}
+              sentence={noSiteSentence.inExport}
             />
           ) : ''
         }

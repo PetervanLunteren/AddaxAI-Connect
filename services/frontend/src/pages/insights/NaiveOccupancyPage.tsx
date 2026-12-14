@@ -8,6 +8,9 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 
 import { useProject } from '../../contexts/ProjectContext';
@@ -24,14 +27,17 @@ import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
 import { type DateRange } from '../../components/dashboard';
 import { NaiveOccupancyChart } from '../../components/dashboard/NaiveOccupancyChart';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
-import { useNoSiteText } from '../../components/sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
 import { CardCaption } from '../../components/ui/CardCaption';
+import { formatDate } from '../../utils/datetime';
 import {
   filtersFromSearchParams,
   filtersToSearchParams,
   type FilterSchema,
 } from '../../lib/filter-url';
 
+// Citations are not translated
+/* eslint-disable i18next/no-literal-string, no-restricted-syntax */
 const REFERENCES: PlotReference[] = [
   {
     citation:
@@ -41,13 +47,21 @@ const REFERENCES: PlotReference[] = [
     url: 'https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2',
   },
 ];
+/* eslint-enable i18next/no-literal-string, no-restricted-syntax */
+
+const speciesCount = (count: number): string =>
+  t('insights.filter.speciesCount', {
+    count,
+    defaultValue_one: '{{count}} species',
+    defaultValue_other: '{{count}} species',
+  });
 
 const TOP_N_VALUES: { value: string; label: string }[] = [
-  { value: '10', label: '10 species' },
-  { value: '15', label: '15 species' },
-  { value: '25', label: '25 species' },
-  { value: '50', label: '50 species' },
-  { value: 'all', label: 'All species' },
+  { value: '10', label: speciesCount(10) },
+  { value: '15', label: speciesCount(15) },
+  { value: '25', label: speciesCount(25) },
+  { value: '50', label: speciesCount(50) },
+  { value: 'all', label: t('insights.filter.allSpecies', 'All species') },
 ];
 
 import { LABELS_FIELD, LABELS_SCHEMA, labelSourceParam } from '../../lib/labels-filter';
@@ -67,6 +81,7 @@ const asStringArray = (v: string | string[] | undefined): string[] =>
   Array.isArray(v) ? v : [];
 
 export const NaiveOccupancyPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -143,24 +158,32 @@ export const NaiveOccupancyPage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
         minDate: overview?.first_image_date,
         maxDate: overview?.last_image_date,
       },
@@ -170,7 +193,7 @@ export const NaiveOccupancyPage: React.FC = () => {
   );
 
   const displayControls = useMemo<DisplayControlDef[]>(
-    () => [{ key: 'top_n', label: 'Show top', options: TOP_N_VALUES }],
+    () => [{ key: 'top_n', label: t('insights.filter.showTop', 'Show top'), options: TOP_N_VALUES }],
     [],
   );
   const displayValues: Record<string, string> = { top_n: topNValue };
@@ -190,19 +213,24 @@ export const NaiveOccupancyPage: React.FC = () => {
   }, [tagValues, siteIdValues, sites]);
   const noSite = useNoSiteText(
     projectId,
-    ['is not in these occupancy figures', 'are not in these occupancy figures'],
+    noSiteSentence.inOccupancy,
     siteIdsFromTags !== undefined,
   );
 
   const [meta, setMeta] = useState<NaiveOccupancyMetadata | null>(null);
 
   const captionWindow =
-    meta?.window_start && meta?.window_end ? `${meta.window_start} to ${meta.window_end}` : '';
+    meta?.window_start && meta?.window_end
+      ? t('naiveOccupancy.caption.window', 'Window {{from}} to {{to}}', {
+          from: formatDate(parseISO(meta.window_start)),
+          to: formatDate(parseISO(meta.window_end)),
+        })
+      : null;
 
   return (
     <InsightsPageLayout
-      title="Naive occupancy"
-      subtitle="Share of camera sites where each species was detected"
+      title={t('naiveOccupancy.title', 'Naive occupancy')}
+      subtitle={t('naiveOccupancy.subtitle', 'Share of camera sites where each species was detected')}
     >
       <FilterBar
         fields={filterFields}
@@ -224,37 +252,35 @@ export const NaiveOccupancyPage: React.FC = () => {
         />
         <CardCaption
           className="mt-3"
-          parts={[meta && `${meta.sites_total} active sites`, meta && captionWindow && `Window ${captionWindow}`, noSite]}
+          parts={[
+            meta && t('naiveOccupancy.caption.sites', {
+              count: meta.sites_total,
+              defaultValue_one: '{{count}} active site',
+              defaultValue_other: '{{count}} active sites',
+            }),
+            captionWindow,
+            noSite,
+          ]}
         />
       </div>
       <PlotExplainer
         plotKey="naive-occupancy"
         what={
           <p>
-            For each species, the share of camera sites where it was detected at least once in
-            the window. Bars are ranked from most-detected to least and labelled with the raw
-            "detected at X of Y sites" count so small samples are easy to spot. A darker diamond
-            with a horizontal whisker marks the model-corrected occupancy and its 95%
-            confidence range when the data supports a stable fit.
+            {t('naiveOccupancy.what.bars', 'For each species, the share of camera sites where it was detected at least once in the window. Bars are ranked from most-detected to least and labelled with the raw "detected at X of Y sites" count so small samples are easy to spot. A darker diamond with a horizontal whisker marks the model-corrected occupancy and its 95% confidence range when the data supports a stable fit.')}
           </p>
         }
         how={
           <>
             <p>
-              A camera counts as an active site if any of its deployment periods overlaps the
-              window, even by a single day. Person and vehicle detections are excluded. Verified
-              images override the AI label for the same image. "Naive" means the bar shows raw
-              presence and does not correct for the chance that a species was there but missed.
+              {t('naiveOccupancy.how.naive', 'A camera counts as an active site if any of its deployment periods overlaps the window, even by a single day. Person and vehicle detections are excluded. Verified images override the AI label for the same image. "Naive" means the bar shows raw presence and does not correct for the chance that a species was there but missed.')}
             </p>
             <p>
-              The diamond is a single-season MacKenzie 2002 occupancy fit per species with
-              constant detection probability and 7-day occasions. The whisker is the 95% Wald
-              confidence interval on the corrected value. Nothing is drawn when fewer than three
-              sites are active, when every or no site detected the species, or when the model
-              cannot pin down a confidence interval. For publication-grade estimates with
-              covariates, download the detection-history CSV from the Exports page and run{' '}
-              <code className="bg-muted px-1 py-0.5 rounded">unmarked</code> or{' '}
-              <code className="bg-muted px-1 py-0.5 rounded">camtrapR</code> in R.
+              <Trans
+                i18nKey="naiveOccupancy.how.corrected"
+                defaults="The diamond is a single-season MacKenzie 2002 occupancy fit per species with constant detection probability and 7-day occasions. The whisker is the 95% Wald confidence interval on the corrected value. Nothing is drawn when fewer than three sites are active, when every or no site detected the species, or when the model cannot pin down a confidence interval. For publication-grade estimates with covariates, download the detection-history CSV from the Exports page and run <code>unmarked</code> or <code>camtrapR</code> in R."
+                components={{ code: <code className="bg-muted px-1 py-0.5 rounded" /> }}
+              />
             </p>
           </>
         }

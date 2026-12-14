@@ -9,6 +9,7 @@
  */
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 
 import { useProject } from '../../contexts/ProjectContext';
@@ -21,7 +22,7 @@ import {
   HEATMAP_BINS,
 } from '../../components/plots/DeploymentTimelineChart';
 import { PlotExplainer } from '../../components/plots/PlotExplainer';
-import { useNoSiteText } from '../../components/sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
 import { CardCaption } from '../../components/ui/CardCaption';
 import {
   FilterBar,
@@ -50,6 +51,7 @@ const FILTER_SCHEMA: FilterSchema = {
 };
 
 export const DeploymentTimelinePage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -123,24 +125,32 @@ export const DeploymentTimelinePage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
       },
     ],
     [sites, tagOptions],
@@ -150,27 +160,27 @@ export const DeploymentTimelinePage: React.FC = () => {
     () => [
       {
         key: 'view_mode',
-        label: 'View mode',
+        label: t('insights.filter.viewMode', 'View mode'),
         options: [
-          { value: 'bars', label: 'Bars' },
-          { value: 'heatmap', label: 'Heatmap' },
+          { value: 'bars', label: t('timeline.display.bars', 'Bars') },
+          { value: 'heatmap', label: t('timeline.display.heatmap', 'Heatmap') },
         ],
       },
       {
         key: 'sort_by',
-        label: 'Sort rows',
+        label: t('timeline.display.sortRows', 'Sort rows'),
         options: [
-          { value: 'name', label: 'Site name' },
-          { value: 'last_image', label: 'Last image' },
-          { value: 'trap_nights', label: 'Days with images' },
+          { value: 'name', label: t('timeline.display.siteName', 'Site name') },
+          { value: 'last_image', label: t('timeline.display.lastImage', 'Last image') },
+          { value: 'trap_nights', label: t('timeline.display.daysWithImages', 'Days with images') },
         ],
       },
       {
         key: 'density',
-        label: 'Row density',
+        label: t('timeline.display.density', 'Row density'),
         options: [
-          { value: 'normal', label: 'Normal' },
-          { value: 'compact', label: 'Compact' },
+          { value: 'normal', label: t('timeline.display.normal', 'Normal') },
+          { value: 'compact', label: t('timeline.display.compact', 'Compact') },
         ],
       },
     ],
@@ -194,7 +204,7 @@ export const DeploymentTimelinePage: React.FC = () => {
     }
     return ids.size === 0 ? '0' : Array.from(ids).join(',');
   }, [tagValues, siteIdValues, sites]);
-  const noSite = useNoSiteText(projectId, ['is not on this timeline', 'are not on this timeline'], siteIdsFromTags !== undefined);
+  const noSite = useNoSiteText(projectId, noSiteSentence.onTimeline, siteIdsFromTags !== undefined);
 
   const { data, isLoading } = useQuery<TimelineResponse>({
     queryKey: ['statistics', 'timeline', projectId, startDate, endDate, siteIdsFromTags, viewMode === 'heatmap'],
@@ -238,10 +248,10 @@ export const DeploymentTimelinePage: React.FC = () => {
     return { ...data, sites: sorted };
   }, [data, sortBy]);
 
-  const subtitle = 'Per-site activity over time, with a strip showing how many sites delivered images each day';
+  const subtitle = t('timeline.page.subtitle', 'Per-site activity over time, with a strip showing how many sites delivered images each day');
 
   return (
-    <InsightsPageLayout title="Timeline" subtitle={subtitle}>
+    <InsightsPageLayout title={t('timeline.page.title', 'Timeline')} subtitle={subtitle}>
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -254,12 +264,12 @@ export const DeploymentTimelinePage: React.FC = () => {
 
       {!projectId || isLoading || !orderedData ? (
         <div className="rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground">
-          Loading...
+          {t('common.loadingDots', 'Loading...')}
         </div>
       ) : orderedData.sites.length === 0 ? (
         <div className="rounded-lg border bg-card p-4">
           <p className="p-8 text-center text-sm text-muted-foreground">
-            No site activity matches the current filters.
+            {t('timeline.page.none', 'No site activity matches the current filters.')}
           </p>
           {/* A project whose cameras all lack GPS lands here: say why. */}
           <CardCaption className="mt-3" parts={[noSite]} />
@@ -268,7 +278,7 @@ export const DeploymentTimelinePage: React.FC = () => {
         <div className="rounded-lg border bg-card p-4 relative">
           {viewMode === 'heatmap' && (
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span>Images per day</span>
+              <span>{t('timeline.page.imagesPerDay', 'Images per day')}</span>
               {HEATMAP_BINS.map((bin) => (
                 <span key={bin.min} className="inline-flex items-center gap-1">
                   <span
@@ -290,10 +300,23 @@ export const DeploymentTimelinePage: React.FC = () => {
           <CardCaption
             className="mt-3"
             parts={[
-              `${orderedData.metrics.site_count} sites`,
-              `${formatNumber(orderedData.metrics.total_trap_nights)} days with images`,
-              `busiest day ${orderedData.metrics.max_concurrent_cameras} sites`,
-              'Drag to zoom in',
+              t('timeline.caption.sites', {
+                count: orderedData.metrics.site_count,
+                defaultValue_one: '{{count}} site',
+                defaultValue_other: '{{count}} sites',
+              }),
+              t('timeline.caption.days', {
+                count: orderedData.metrics.total_trap_nights,
+                shown: formatNumber(orderedData.metrics.total_trap_nights),
+                defaultValue_one: '{{shown}} day with images',
+                defaultValue_other: '{{shown}} days with images',
+              }),
+              t('timeline.caption.busiestDay', {
+                count: orderedData.metrics.max_concurrent_cameras,
+                defaultValue_one: 'busiest day {{count}} site',
+                defaultValue_other: 'busiest day {{count}} sites',
+              }),
+              t('timeline.caption.zoom', 'Drag to zoom in'),
               noSite,
             ]}
           />
@@ -304,21 +327,12 @@ export const DeploymentTimelinePage: React.FC = () => {
         plotKey="deployment-timeline"
         what={
           <p>
-            One row per site. A day shows fill when a camera at the site gave any sign of life that day,
-            either an image or a daily health report. A day with neither shows as a gap. The
-            strip below counts how many sites gave a sign of life on each day. Heatmap mode
-            replaces the bars with one cell per day, coloured by how many images arrived that
-            day.
+            {t('timeline.what.rows', 'One row per site. A day shows fill when a camera at the site gave any sign of life that day, either an image or a daily health report. A day with neither shows as a gap. The strip below counts how many sites gave a sign of life on each day. Heatmap mode replaces the bars with one cell per day, coloured by how many images arrived that day.')}
           </p>
         }
         how={
           <p>
-            A day is filled when a camera at the site sent at least one image or one daily check-in
-            that day. A day with neither leaves a gap, so visible gaps mean the site went silent.
-            The status dot follows the Cameras-page rule (green if a camera at the site checked in
-            within the last week). Faint ticks mark the day a new deployment started.
-            In heatmap mode, day cells switch to weekly cells once the visible range goes past
-            a year.
+            {t('timeline.how.days', 'A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (green if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year.')}
           </p>
         }
       />

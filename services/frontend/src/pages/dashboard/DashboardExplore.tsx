@@ -75,11 +75,11 @@ export const DashboardExplore: React.FC = () => {
       labels: labelSource,
     },
     {
-      species: 'string[]',
+      species: 'string[]', // eslint-disable-line i18next/no-literal-string
       date_from: 'date',
       date_to: 'date',
-      site_ids: 'string[]',
-      tags: 'string[]',
+      site_ids: 'string[]', // eslint-disable-line i18next/no-literal-string
+      tags: 'string[]', // eslint-disable-line i18next/no-literal-string
       ...LABELS_SCHEMA,
     },
   );
@@ -108,8 +108,8 @@ export const DashboardExplore: React.FC = () => {
           species_a: 'string',
           date_from: 'date',
           date_to: 'date',
-          site_ids: 'string[]',
-          tags: 'string[]',
+          site_ids: 'string[]', // eslint-disable-line i18next/no-literal-string
+          tags: 'string[]', // eslint-disable-line i18next/no-literal-string
           ...LABELS_SCHEMA,
         },
       ).toString()

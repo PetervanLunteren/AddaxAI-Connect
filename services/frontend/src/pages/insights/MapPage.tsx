@@ -10,11 +10,13 @@
 import React, { useMemo } from 'react';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 import { DetectionRateMap, type ViewMode } from '../../components/map';
 import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
 import { PlotExplainer } from '../../components/plots/PlotExplainer';
-import { useNoSiteText } from '../../components/sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
 import {
   FilterBar,
   type FilterFieldDef,
@@ -58,13 +60,14 @@ const asStringArray = (v: string | string[] | undefined): string[] =>
   Array.isArray(v) ? v : [];
 
 const SUBTITLES: Record<MapMetricId, string> = {
-  abundance: 'Detection rate per site, corrected for trap-days',
-  richness: 'Species observed per site',
-  effort: 'Trap-days of effort per site',
-  shannon: 'Shannon diversity per site',
+  abundance: t('insightsMap.subtitle.abundance', 'Detection rate per site, corrected for trap-days'),
+  richness: t('insightsMap.subtitle.richness', 'Species observed per site'),
+  effort: t('insightsMap.subtitle.effort', 'Trap-days of effort per site'),
+  shannon: t('insightsMap.subtitle.shannon', 'Shannon diversity per site'),
 };
 
 export const InsightsMapPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
   const [searchParams, setSearchParams] = usePersistedFilterParams('insights-map', FILTER_SCHEMA);
@@ -148,7 +151,7 @@ export const InsightsMapPage: React.FC = () => {
     return ids.size === 0 ? '0' : Array.from(ids).join(',');
   }, [tagValues, siteIdValues, sites]);
 
-  const noSite = useNoSiteText(projectId, ['is not on this map', 'are not on this map'], siteIdsParam !== undefined);
+  const noSite = useNoSiteText(projectId, noSiteSentence.onMap, siteIdsParam !== undefined);
 
   const mapFilters: DetectionRateMapFilters = useMemo(
     () => ({
@@ -167,7 +170,7 @@ export const InsightsMapPage: React.FC = () => {
       {
         kind: 'select',
         key: 'metric',
-        label: 'Metric',
+        label: t('insightsMap.display.metric', 'Metric'),
         // The placeholder is the default metric, so the empty value means
         // abundance and clearing the chip returns to it
         placeholder: MAP_METRICS.abundance.label,
@@ -179,7 +182,7 @@ export const InsightsMapPage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Species',
+        label: t('insights.filter.species', 'Species'),
         // Person and vehicle stay, their distribution is useful on a map.
         // Empty is an image-level pseudo-label (no detections), so it can
         // never produce a count here and is dropped from the options.
@@ -189,43 +192,55 @@ export const InsightsMapPage: React.FC = () => {
             value: String(s.value),
             label: String(s.label),
           })),
-        placeholder: 'All species',
-        summary: (n) => `${n} species`,
+        placeholder: t('insights.filter.allSpecies', 'All species'),
+        summary: (n) => t('insights.filter.speciesCount', {
+          count: n,
+          defaultValue_one: '{{count}} species',
+          defaultValue_other: '{{count}} species',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
         minDate: overview?.first_image_date,
         maxDate: overview?.last_image_date,
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
+        label: t('images.filter.siteTags', 'Site tags'),
         primary: false,
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'select',
         key: 'view_mode',
-        label: 'View mode',
+        label: t('insights.filter.viewMode', 'View mode'),
         primary: false,
-        placeholder: 'Points',
+        placeholder: t('insightsMap.display.points', 'Points'),
         options: [
-          { value: 'hexbins', label: 'Hexbins' },
-          { value: 'clusters', label: 'Clusters' },
+          { value: 'hexbins', label: t('insightsMap.display.hexbins', 'Hexbins') },
+          { value: 'clusters', label: t('insightsMap.display.clusters', 'Clusters') },
         ],
       },
       LABELS_FIELD,
@@ -234,7 +249,7 @@ export const InsightsMapPage: React.FC = () => {
   );
 
   return (
-    <InsightsPageLayout title="Map" subtitle={SUBTITLES[metricId]}>
+    <InsightsPageLayout title={t('insightsMap.title', 'Map')} subtitle={SUBTITLES[metricId]}>
       <div>
         <FilterBar
           fields={filterFields}
@@ -243,7 +258,7 @@ export const InsightsMapPage: React.FC = () => {
           onClearAll={onClearAll}
           displayControls={[{
             key: 'colours',
-            label: 'Colours',
+            label: t('insightsMap.display.colours', 'Colours'),
             options: RATE_RAMPS.map((r) => ({ value: r.id, label: r.label })),
           }]}
           displayValues={{ colours: ramp }}
@@ -263,38 +278,12 @@ export const InsightsMapPage: React.FC = () => {
         plotKey="detection-rate-map"
         what={
           <p>
-            One coloured cell per site, at the site location. A site pools all of
-            its deployments, so a place with several deployments (relocations, or
-            more than one camera) is a single point, not a stack. The metric
-            selects what the colour means. Abundance is the detection rate per
-            100 trap-days. Species richness is how many wildlife species were
-            observed, and when species are selected it counts within that
-            selection only. Trap effort is the number of trap-days. Shannon
-            diversity summarises how many species there are and how evenly the
-            detections spread over them. Three view modes choose how the cells
-            are drawn: points show each site individually, hexbins aggregate
-            nearby sites onto a hex grid, and clusters group nearby sites into
-            a single circle showing the pooled value. Deployments with no site
-            are not shown, and neither are photos without a site (a camera
-            without GPS until its site is set); the line under the map says
-            how many.
+            {t('insightsMap.explainer.what', 'One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap-days. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap-days. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many.')}
           </p>
         }
         how={
           <p>
-            Abundance is the detections in the window divided by the trap-days,
-            summed across the site&apos;s deployments, so more cameras or longer
-            coverage adds effort and the rate stays comparable. Richness and
-            Shannon diversity count wildlife species only, never people or
-            vehicles, and are observed values without any correction. A site
-            that runs longer tends to record more species, so judge richness
-            with the trap-days shown next to it. Hexbins and clusters pool
-            their sites before computing the value, so richness is the number
-            of distinct species across the whole cell. Active deployments count
-            up to today. Detections below the project&apos;s confidence
-            threshold are dropped, and a human-verified image always wins over
-            the AI. Colours rescale to fit the cells currently in view, not a
-            fixed scale across projects.
+            {t('insightsMap.explainer.how', "Abundance is the detections in the window divided by the trap-days, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap-days shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.")}
           </p>
         }
       />

@@ -7,6 +7,7 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel } from '../../utils/labels';
@@ -23,6 +24,7 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
   projectId,
   siteIds,
 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ['statistics', 'verification-progress-all', projectId, dateRange.startDate, dateRange.endDate, siteIds],
     queryFn: () =>
@@ -37,14 +39,14 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Verification progress</CardTitle>
+        <CardTitle className="text-lg">{t('dashboard.verification.title', 'Verification progress')}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Sorted by most images first
+          {t('dashboard.verification.sorted', 'Sorted by most images first')}
         </p>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-muted-foreground text-center py-4">Loading...</p>
+          <p className="text-sm text-muted-foreground text-center py-4">{t('common.loadingDots', 'Loading...')}</p>
         ) : data && data.rows.length > 0 ? (
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
             {data.rows.map((row, index) => {
@@ -53,7 +55,7 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
                 <div key={row.label}>
                   <div className="flex justify-between items-baseline mb-1">
                     <span className={`text-sm ${isAll ? 'font-semibold' : ''}`}>
-                      {isAll ? 'All images' : normalizeLabel(row.label)}
+                      {isAll ? t('dashboard.verification.allImages', 'All images') : normalizeLabel(row.label)}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {row.verified}/{row.total} ({row.percentage}%)
@@ -76,7 +78,7 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
             })}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-4">No data</p>
+          <p className="text-sm text-muted-foreground text-center py-4">{t('dashboard.verification.none', 'No data')}</p>
         )}
       </CardContent>
     </Card>

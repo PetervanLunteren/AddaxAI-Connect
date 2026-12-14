@@ -11,6 +11,8 @@
  */
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -23,11 +25,13 @@ import {
 import type { ChartData, Plugin, TooltipModel } from 'chart.js';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel } from '../../utils/labels';
+import { formatDecimals } from '../../utils/numbers';
 import type { LabelSource, NaiveOccupancyMetadata, NaiveOccupancyPoint } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
 
 const TOOLTIP_CLASS = 'naive-occupancy-tooltip';
 
+/* eslint-disable i18next/no-literal-string -- HTML entities and CSS */
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -67,15 +71,23 @@ function getOrCreateTooltip(chart: ChartJS): HTMLDivElement | null {
   }
   return tooltipEl;
 }
+/* eslint-enable i18next/no-literal-string */
 
 // Builds the two-row tooltip body. Each row leads with a swatch
 // (square for the naive bar value, rotated square for the corrected
 // estimate) so the icon matches what the user sees in the chart.
 function buildTooltipHtml(p: NaiveOccupancyPoint): string {
+  const percent = (share: number) => formatDecimals(share * 100, 1);
   const title = normalizeLabel(p.species);
   const naive =
-    `Detected at ${p.sites_detected} of ${p.sites_total} active sites ` +
-    `(${(p.proportion * 100).toFixed(1)}%)`;
+    t('naiveOccupancy.tooltip.detected', {
+      count: p.sites_total,
+      detected: p.sites_detected,
+      pct: percent(p.proportion),
+      defaultValue_one: 'Detected at {{detected}} of {{count}} active site ({{pct}}%)',
+      defaultValue_other: 'Detected at {{detected}} of {{count}} active sites ({{pct}}%)',
+    });
+  /* eslint-disable i18next/no-literal-string -- markup */
   const rectSwatch =
     '<span style="display:inline-block;width:10px;height:10px;background:#a3c8ca;' +
     'border:1px solid #0f6064;flex:0 0 auto"></span>';
@@ -85,18 +97,23 @@ function buildTooltipHtml(p: NaiveOccupancyPoint): string {
   const row = (swatch: string, text: string) =>
     `<div style="display:flex;align-items:center;gap:6px;margin:2px 0">` +
     `${swatch}<span>${escapeHtml(text)}</span></div>`;
+  /* eslint-enable i18next/no-literal-string */
 
   let body = row(rectSwatch, naive);
   if (p.psi != null) {
-    const pct = (p.psi * 100).toFixed(1);
-    const ci =
+    const pct = percent(p.psi);
+    const corrected =
       p.psi_ci_low != null && p.psi_ci_high != null
-        ? ` (95% CI ${(p.psi_ci_low * 100).toFixed(1)}% to ${(p.psi_ci_high * 100).toFixed(1)}%)`
-        : '';
-    body += row(diamondSwatch, `Corrected ${pct}%${ci}`);
+        ? t('naiveOccupancy.tooltip.correctedInterval', 'Corrected {{pct}}% (95% CI {{low}}% to {{high}}%)', {
+            pct,
+            low: percent(p.psi_ci_low),
+            high: percent(p.psi_ci_high),
+          })
+        : t('naiveOccupancy.tooltip.corrected', 'Corrected {{pct}}%', { pct });
+    body += row(diamondSwatch, corrected);
   }
   return (
-    `<div style="font-weight:600;margin-bottom:4px">${escapeHtml(title)}</div>` + body
+    `<div style="font-weight:600;margin-bottom:4px">${escapeHtml(title)}</div>` + body // eslint-disable-line i18next/no-literal-string
   );
 }
 
@@ -227,6 +244,7 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
   topN,
   onMetadataChange,
 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ['statistics', 'naive-occupancy', projectId, dateRange.startDate, dateRange.endDate, siteIds, topN, source ?? 'merged'],
     queryFn: () =>
@@ -252,7 +270,7 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
       labels: points.map((p) => normalizeLabel(p.species)),
       datasets: [
         {
-          label: 'Naive occupancy',
+          label: t('naiveOccupancy.title', 'Naive occupancy'),
           data: points.map((p) => +(p.proportion * 100).toFixed(1)),
           // Light brand-teal fill so the dark diamond + CI whisker stay
           // legible whether the marker sits over the bar or past its end.
@@ -290,7 +308,7 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
         },
         title: {
           display: true,
-          text: 'Proportion of active sites where species detected',
+          text: t('naiveOccupancy.axis', 'Proportion of active sites where species detected'),
         },
       },
       y: {
@@ -312,7 +330,7 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
     <div style={{ height: Math.max(240, points.length * 28 + 80) }}>
       {isLoading ? (
         <div className="flex items-center justify-center h-full">
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
         </div>
       ) : points.length > 0 ? (
         <Bar data={chartData} options={chartOptions} />
@@ -320,8 +338,8 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
         <div className="flex items-center justify-center h-full">
           <p className="text-muted-foreground">
             {meta?.sites_total === 0
-              ? 'No active sites in this window'
-              : 'No species detected in this window'}
+              ? t('naiveOccupancy.noSites', 'No active sites in this window')
+              : t('naiveOccupancy.noSpecies', 'No species detected in this window')}
           </p>
         </div>
       )}

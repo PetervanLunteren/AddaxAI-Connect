@@ -10,6 +10,8 @@
  */
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { Loader2, Target } from 'lucide-react';
@@ -45,19 +47,30 @@ import { formatLocale } from '../../utils/locale';
 
 const OTHER_LABEL = 'other';
 
+/** The name a class is shown with. The folded rest is not a label. */
+const shownName = (cls: string): string =>
+  cls === OTHER_LABEL ? t('performance.other', 'Other') : normalizeLabel(cls);
+
 type MatrixMode = 'counts' | 'recall' | 'precision';
 
+const classCount = (count: number): string =>
+  t('performance.filter.classes', {
+    count,
+    defaultValue_one: '{{count}} class',
+    defaultValue_other: '{{count}} classes',
+  });
+
 const TOP_N_VALUES: { value: string; label: string }[] = [
-  { value: '10', label: '10 classes' },
-  { value: '20', label: '20 classes' },
-  { value: '50', label: '50 classes' },
-  { value: 'all', label: 'All classes' },
+  { value: '10', label: classCount(10) },
+  { value: '20', label: classCount(20) },
+  { value: '50', label: classCount(50) },
+  { value: 'all', label: t('performance.filter.allClasses', 'All classes') },
 ];
 
 const MODE_VALUES: { value: MatrixMode; label: string }[] = [
-  { value: 'counts', label: 'Counts' },
-  { value: 'recall', label: 'Recall (row %)' },
-  { value: 'precision', label: 'Precision (column %)' },
+  { value: 'counts', label: t('confusionMatrix.mode.counts', 'Counts') },
+  { value: 'recall', label: t('confusionMatrix.mode.recall', 'Recall (row %)') },
+  { value: 'precision', label: t('confusionMatrix.mode.precision', 'Precision (column %)') },
 ];
 
 const FILTER_SCHEMA: FilterSchema = {
@@ -171,6 +184,7 @@ const Matrix: React.FC<{
   mode: MatrixMode;
   scope: Parameters<typeof performanceImagesUrl>[1];
 }> = ({ folded, projectId, mode, scope }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const rowMaxes = folded.matrix.map((row) =>
@@ -211,8 +225,8 @@ const Matrix: React.FC<{
               }}
             >
               <div className="flex h-full flex-col items-end justify-between p-2 font-medium text-muted-foreground">
-                <span>Predicted &rarr;</span>
-                <span className="self-start">True &darr;</span>
+                <span>{t('confusionMatrix.predicted', 'Predicted')} &rarr;</span>
+                <span className="self-start">{t('confusionMatrix.true', 'True')} &darr;</span>
               </div>
             </th>
             {folded.classes.map((cls) => (
@@ -238,9 +252,9 @@ const Matrix: React.FC<{
                     color: cls === OTHER_LABEL ? 'var(--muted-foreground, #6b7280)' : undefined,
                     fontStyle: cls === OTHER_LABEL ? 'italic' : undefined,
                   }}
-                  title={normalizeLabel(cls)}
+                  title={shownName(cls)}
                 >
-                  {normalizeLabel(cls)}
+                  {shownName(cls)}
                 </div>
               </th>
             ))}
@@ -259,9 +273,9 @@ const Matrix: React.FC<{
                   color: cls === OTHER_LABEL ? 'var(--muted-foreground, #6b7280)' : undefined,
                   fontStyle: cls === OTHER_LABEL ? 'italic' : undefined,
                 }}
-                title={normalizeLabel(cls)}
+                title={shownName(cls)}
               >
-                {normalizeLabel(cls)}
+                {shownName(cls)}
               </th>
               {folded.classes.map((predCls, c) => {
                 const count = folded.matrix[r][c];
@@ -290,8 +304,14 @@ const Matrix: React.FC<{
                       : formatPct(ratio);
                 const tooltipValue =
                   mode === 'counts'
-                    ? `${count} subject${count === 1 ? '' : 's'}`
-                    : `${count} (${formatPct(ratio)} ${mode === 'recall' ? 'of row' : 'of column'})`;
+                    ? t('confusionMatrix.cell.subjects', {
+                        count,
+                        defaultValue_one: '{{count}} subject',
+                        defaultValue_other: '{{count}} subjects',
+                      })
+                    : mode === 'recall'
+                      ? t('confusionMatrix.cell.ofRow', '{{subjects}} ({{pct}} of row)', { subjects: count, pct: formatPct(ratio) })
+                      : t('confusionMatrix.cell.ofColumn', '{{subjects}} ({{pct}} of column)', { subjects: count, pct: formatPct(ratio) });
                 return (
                   <td
                     key={predCls}
@@ -309,8 +329,8 @@ const Matrix: React.FC<{
                     title={
                       isZero
                         ? undefined
-                        : `${normalizeLabel(cls)} → ${normalizeLabel(predCls)}, ${tooltipValue}${
-                            clickable ? '. Click to open the images in the Images tab.' : ''
+                        : `${shownName(cls)} → ${shownName(predCls)}, ${tooltipValue}${
+                            clickable ? `. ${t('confusionMatrix.cell.open', 'Click to open the images in the Images tab.')}` : ''
                           }`
                     }
                   >
@@ -327,6 +347,7 @@ const Matrix: React.FC<{
 };
 
 export const ConfusionMatrixPage: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = parseInt(projectId || '0', 10);
 
@@ -427,32 +448,44 @@ export const ConfusionMatrixPage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Labels',
+        label: t('images.filter.labels', 'Labels'),
         options: labelFilterOptions(data, labelValues),
-        placeholder: 'All labels',
-        summary: (n) => `${n} labels`,
+        placeholder: t('images.filter.allLabels', 'All labels'),
+        summary: (n) => t('images.filter.labelsCount', {
+          count: n,
+          defaultValue_one: '{{count}} label',
+          defaultValue_other: '{{count}} labels',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
         minDate: overview?.first_image_date,
         maxDate: overview?.last_image_date,
       },
@@ -464,12 +497,12 @@ export const ConfusionMatrixPage: React.FC = () => {
     () => [
       {
         key: 'mode',
-        label: 'Cell values',
+        label: t('confusionMatrix.mode.label', 'Cell values'),
         options: MODE_VALUES,
       },
       {
         key: 'top_n',
-        label: 'Show top',
+        label: t('insights.filter.showTop', 'Show top'),
         options: TOP_N_VALUES,
       },
     ],
@@ -492,10 +525,10 @@ export const ConfusionMatrixPage: React.FC = () => {
 
   // Project name (referenced for the empty state header copy and the
   // subtitle to keep matching the rest of the Insights pages).
-  const subtitle = 'What people recorded against what the AI predicted, subject by subject';
+  const subtitle = t('confusionMatrix.subtitle', 'What people recorded against what the AI predicted, subject by subject');
 
   return (
-    <InsightsPageLayout title="Confusion matrix" subtitle={subtitle}>
+    <InsightsPageLayout title={t('confusionMatrix.title', 'Confusion matrix')} subtitle={subtitle}>
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -514,16 +547,16 @@ export const ConfusionMatrixPage: React.FC = () => {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Target className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm">Unable to load performance data</p>
+            <p className="text-muted-foreground text-sm">{t('performance.page.failed', 'Unable to load performance data')}</p>
           </CardContent>
         </Card>
       ) : !effectiveData || effectiveData.total_verified_images === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Target className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm">No verified images match the filters</p>
+            <p className="text-muted-foreground text-sm">{t('performance.page.none', 'No verified images match the filters')}</p>
             <p className="text-muted-foreground text-xs mt-1">
-              Verify some images on the Images page or widen the filters above.
+              {t('performance.page.noneHint', 'Verify some images on the Images page or widen the filters above.')}
             </p>
           </CardContent>
         </Card>
@@ -539,11 +572,32 @@ export const ConfusionMatrixPage: React.FC = () => {
             />
             <CardCaption
               parts={[
-                `Based on ${formatNumber(effectiveData.matrix_subjects)} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${formatNumber(effectiveData.total_verified_images)} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
-                `${folded.classes.length} class${folded.classes.length === 1 ? '' : 'es'} shown`,
+                effectiveData.total_verified_images === 1
+                  ? t('performance.caption.basedOnOneImage', {
+                      count: effectiveData.matrix_subjects,
+                      subjects: formatNumber(effectiveData.matrix_subjects),
+                      defaultValue_one: 'Based on {{subjects}} subject in 1 verified image',
+                      defaultValue_other: 'Based on {{subjects}} subjects in 1 verified image',
+                    })
+                  : t('performance.caption.basedOn', {
+                      count: effectiveData.matrix_subjects,
+                      subjects: formatNumber(effectiveData.matrix_subjects),
+                      images: formatNumber(effectiveData.total_verified_images),
+                      defaultValue_one: 'Based on {{subjects}} subject in {{images}} verified images',
+                      defaultValue_other: 'Based on {{subjects}} subjects in {{images}} verified images',
+                    }),
+                t('performance.caption.shown', {
+                  count: folded.classes.length,
+                  defaultValue_one: '{{count}} class shown',
+                  defaultValue_other: '{{count}} classes shown',
+                }),
                 topN !== null && data.matrix_classes.length > topN
-                  && `${data.matrix_classes.length - topN} folded into "other"`,
-                'Click any non-zero cell to open the images behind it',
+                  && t('performance.caption.folded', {
+                      count: data.matrix_classes.length - topN,
+                      defaultValue_one: '{{count}} folded into "other"',
+                      defaultValue_other: '{{count}} folded into "other"',
+                  }),
+                t('confusionMatrix.open', 'Click any non-zero cell to open the images behind it'),
               ]}
             />
           </div>
@@ -554,23 +608,20 @@ export const ConfusionMatrixPage: React.FC = () => {
         plotKey="confusion-matrix"
         what={
           <p>
-            Every subject in a verified image contributes one cell. The row is what a person
-            recorded, the column is what the AI predicted for that same subject. An image with a
-            person next to a car holds two subjects, so it adds two cells and both can be right.
-            The diagonal is agreements. Off the diagonal the AI named the wrong class. The{' '}
-            <em>empty</em> column means the AI found nothing where a person recorded something,
-            and the <em>empty</em> row means the AI found something nobody recorded.
+            <Trans
+              i18nKey="confusionMatrix.explainer.what"
+              defaults="Every subject in a verified image contributes one cell. The row is what a person recorded, the column is what the AI predicted for that same subject. An image with a person next to a car holds two subjects, so it adds two cells and both can be right. The diagonal is agreements. Off the diagonal the AI named the wrong class. The <em>empty</em> column means the AI found nothing where a person recorded something, and the <em>empty</em> row means the AI found something nobody recorded."
+              components={{ em: <em /> }}
+            />
           </p>
         }
         how={
           <p>
-            Cell colour scales per row from pale teal (low) to dark teal (high), so the dominant
-            prediction for each true class stands out. Click any non-zero cell to open the images
-            behind it. One image can hold several subjects, so that list can be shorter than the
-            number in the cell. Cells involving <em>empty</em>, <em>person</em>, or{' '}
-            <em>vehicle</em> reflect detection errors rather than classification errors. When the
-            class list is truncated, the smaller classes fold into an <em>other</em> row and
-            column so the totals still add up.
+            <Trans
+              i18nKey="confusionMatrix.explainer.how"
+              defaults="Cell colour scales per row from pale teal (low) to dark teal (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up."
+              components={{ em: <em /> }}
+            />
           </p>
         }
       />

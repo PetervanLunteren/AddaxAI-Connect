@@ -11,6 +11,9 @@
  */
 import React, { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { Loader2 } from 'lucide-react';
 
@@ -45,7 +48,8 @@ import {
 } from '../../lib/filter-url';
 
 import { LABELS_FIELD, LABELS_SCHEMA, labelSourceParam } from '../../lib/labels-filter';
-import { formatNumber } from '../../utils/numbers';
+import { formatDate } from '../../utils/datetime';
+import { formatDecimals, formatNumber } from '../../utils/numbers';
 
 const FILTER_SCHEMA: FilterSchema = {
   species_a: 'string',
@@ -59,18 +63,20 @@ const FILTER_SCHEMA: FilterSchema = {
 };
 
 const DIEL_LABEL: Record<string, string> = {
-  diurnal: 'Diurnal',
-  nocturnal: 'Nocturnal',
-  crepuscular: 'Crepuscular',
-  cathemeral: 'Cathemeral',
+  diurnal: t('activity.diel.diurnal', 'Diurnal'),
+  nocturnal: t('activity.diel.nocturnal', 'Nocturnal'),
+  crepuscular: t('activity.diel.crepuscular', 'Crepuscular'),
+  cathemeral: t('activity.diel.cathemeral', 'Cathemeral'),
 };
 
 const SAMPLE_WARNING_LABEL: Record<SampleSizeWarning, string> = {
-  low_n_30: 'Too few detections, interpret with caution',
-  low_n_50: 'Small sample, using Δ₁',
-  low_n_75: 'Δ₄ may be unreliable below n=75',
+  low_n_30: t('activity.sample.tooFew', 'Too few detections, interpret with caution'),
+  low_n_50: t('activity.sample.small', 'Small sample, using Δ₁'),
+  low_n_75: t('activity.sample.unreliable', 'Δ₄ may be unreliable below n=75'),
 };
 
+// Citations are not translated
+/* eslint-disable i18next/no-literal-string, no-restricted-syntax */
 const REFERENCES: PlotReference[] = [
   {
     citation:
@@ -86,8 +92,10 @@ const REFERENCES: PlotReference[] = [
     url: 'https://www.pnas.org/doi/10.1073/pnas.1216063110',
   },
 ];
+/* eslint-enable i18next/no-literal-string, no-restricted-syntax */
 
 export const ActivityOverlapPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -209,32 +217,40 @@ export const ActivityOverlapPage: React.FC = () => {
       {
         kind: 'select',
         key: 'species_a',
-        label: 'Species A',
+        label: t('activity.filter.speciesA', 'Species A'),
         options: speciesOptions,
-        placeholder: 'Pick species A',
+        placeholder: t('activity.filter.pickA', 'Pick species A'),
       },
       {
         kind: 'select',
         key: 'species_b',
-        label: 'Species B',
+        label: t('activity.filter.speciesB', 'Species B'),
         options: speciesOptions.filter((o) => o.value !== speciesA),
-        placeholder: 'Optional second species',
+        placeholder: t('activity.filter.optionalB', 'Optional second species'),
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
         // Species A and B, Sites and Date range fill the four inline cells.
         primary: false,
       },
@@ -242,7 +258,7 @@ export const ActivityOverlapPage: React.FC = () => {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
       },
       LABELS_FIELD,
     ],
@@ -253,10 +269,10 @@ export const ActivityOverlapPage: React.FC = () => {
     () => [
       {
         key: 'time_axis',
-        label: 'Time axis',
+        label: t('activity.filter.timeAxis', 'Time axis'),
         options: [
-          { value: 'clock', label: 'Clock' },
-          { value: 'sun', label: 'Sun' },
+          { value: 'clock', label: t('activity.filter.clock', 'Clock') },
+          { value: 'sun', label: t('activity.filter.sun', 'Sun') },
         ],
       },
     ],
@@ -292,11 +308,11 @@ export const ActivityOverlapPage: React.FC = () => {
   });
 
   const subtitle = speciesA
-    ? `Circular KDE of detection times, von Mises smoothing. Δ ranges 0 (disjoint) to 1 (identical).`
-    : 'Pick a species to compare diel activity patterns';
+    ? t('activity.page.subtitle', 'Circular KDE of detection times, von Mises smoothing. Δ ranges 0 (disjoint) to 1 (identical).')
+    : t('activity.page.subtitleEmpty', 'Pick a species to compare diel activity patterns');
 
   return (
-    <InsightsPageLayout title="Activity overlap" subtitle={subtitle}>
+    <InsightsPageLayout title={t('activity.page.title', 'Activity overlap')} subtitle={subtitle}>
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -309,14 +325,14 @@ export const ActivityOverlapPage: React.FC = () => {
 
       {!speciesA ? (
         <div className="rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground">
-          Pick a species above to load the chart.
+          {t('activity.page.pick', 'Pick a species above to load the chart.')}
         </div>
       ) : isLoading || !data ? (
         <div className="rounded-lg border bg-card p-4">
           <div className="h-[420px] flex flex-col items-center justify-center gap-4">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground text-center max-w-md">
-              Fitting activity curves and bootstrap overlap CI
+              {t('activity.page.loading', 'Fitting activity curves and bootstrap overlap CI')}
             </p>
           </div>
         </div>
@@ -329,11 +345,17 @@ export const ActivityOverlapPage: React.FC = () => {
             <CardCaption
               className="mt-3"
               parts={[
-                `Timezone ${data.project_timezone}`,
-                `Independence interval ${data.independence_interval_minutes_recorded} min`,
-                `Axis ${data.time_axis === 'sun' ? 'sun (Vazquez 2019 anchored)' : 'clock'}`,
+                t('activity.caption.timezone', 'Timezone {{timezone}}', { timezone: data.project_timezone }),
+                t('insights.caption.interval', 'Independence interval {{minutes}} min', {
+                  minutes: data.independence_interval_minutes_recorded,
+                }),
+                data.time_axis === 'sun'
+                  ? t('activity.caption.axisSun', 'Axis sun (Vazquez 2019 anchored)')
+                  : t('activity.caption.axisClock', 'Axis clock'),
                 data.time_axis === 'clock' && data.sun_bands_reference_date
-                  && `Sun bands drawn for ${data.sun_bands_reference_date}`,
+                  && t('activity.caption.sunBands', 'Sun bands drawn for {{date}}', {
+                    date: formatDate(parseISO(data.sun_bands_reference_date)),
+                  }),
               ]}
             />
           </div>
@@ -362,12 +384,20 @@ export const ActivityOverlapPage: React.FC = () => {
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <span className="font-semibold">
-                    Overlap Δ {data.overlap.delta_estimator === 'delta1' ? '₁' : '₄'}
-                    {' '}= {data.overlap.delta.toFixed(3)}
+                    {t('activity.result.overlap', 'Overlap Δ {{estimator}} = {{value}}', {
+                      estimator: data.overlap.delta_estimator === 'delta1' ? '₁' : '₄',
+                      value: formatDecimals(data.overlap.delta, 3),
+                    })}
                   </span>
                   <span className="text-muted-foreground ml-2">
-                    95% CI [{data.overlap.ci_low.toFixed(3)}, {data.overlap.ci_high.toFixed(3)}]
-                    {' '}from {data.overlap.bootstrap_reps} bootstrap reps, min n = {data.overlap.min_n}
+                    {t('activity.result.interval', {
+                      count: data.overlap.bootstrap_reps,
+                      low: formatDecimals(data.overlap.ci_low, 3),
+                      high: formatDecimals(data.overlap.ci_high, 3),
+                      n: data.overlap.min_n,
+                      defaultValue_one: '95% CI [{{low}}, {{high}}] from {{count}} bootstrap rep, min n = {{n}}',
+                      defaultValue_other: '95% CI [{{low}}, {{high}}] from {{count}} bootstrap reps, min n = {{n}}',
+                    })}
                   </span>
                 </div>
               </div>
@@ -380,29 +410,19 @@ export const ActivityOverlapPage: React.FC = () => {
         plotKey="activity-overlap"
         what={
           <p>
-            Each curve is a smoothed picture of when a species is active across the 24-hour day,
-            built from its detection times. When two species are shown, the shaded region between
-            them is the overlap coefficient Δ, which goes from 0 (never active at the same time)
-            to 1 (identical patterns).
+            {t('activity.what.curves', 'Each curve is a smoothed picture of when a species is active across the 24-hour day, built from its detection times. When two species are shown, the shaded region between them is the overlap coefficient Δ, which goes from 0 (never active at the same time) to 1 (identical patterns).')}
           </p>
         }
         how={
           <>
             <p>
-              The curves smooth the raw detection times with a circular kernel so neighbouring
-              hours contribute to each other. Δ comes with a 95% confidence interval from a
-              small bootstrap. Δ₄ is reported when both species have at least 50 detections, Δ₁
-              below that.
+              {t('activity.how.smoothing', 'The curves smooth the raw detection times with a circular kernel so neighbouring hours contribute to each other. Δ comes with a 95% confidence interval from a small bootstrap. Δ₄ is reported when both species have at least 50 detections, Δ₁ below that.')}
             </p>
             <p>
-              Sun mode anchors each detection to its date's sunrise and sunset (Vazquez et al.
-              2019) so activity collected across seasons shares a common reference frame. It
-              falls back to clock time when no camera location is set.
+              {t('activity.how.sun', "Sun mode anchors each detection to its date's sunrise and sunset (Vazquez et al. 2019) so activity collected across seasons shares a common reference frame. It falls back to clock time when no camera location is set.")}
             </p>
             <p>
-              Each species is labelled diurnal, nocturnal, crepuscular, or cathemeral following
-              Bennie et al. 2014: dominant phase when its share of the density is at least 70%,
-              otherwise cathemeral.
+              {t('activity.how.diel', 'Each species is labelled diurnal, nocturnal, crepuscular, or cathemeral following Bennie et al. 2014: dominant phase when its share of the density is at least 70%, otherwise cathemeral.')}
             </p>
           </>
         }
@@ -426,19 +446,28 @@ const SpeciesSummaryCard: React.FC<SpeciesSummaryCardProps> = ({
   dielClass,
   warning,
   color,
-}) => (
-  <div className="rounded-lg border bg-card p-4 text-sm space-y-1">
-    <div className="flex items-center gap-2">
-      <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: color }} />
-      <span className="font-semibold">{normalizeLabel(label)}</span>
-    </div>
-    <p className="text-muted-foreground">
-      n = {formatNumber(n)} detections, {DIEL_LABEL[dielClass] ?? dielClass}
-    </p>
-    {warning && (
-      <p className="text-amber-700 dark:text-amber-400">
-        {SAMPLE_WARNING_LABEL[warning]}
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded-lg border bg-card p-4 text-sm space-y-1">
+      <div className="flex items-center gap-2">
+        <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: color }} />
+        <span className="font-semibold">{normalizeLabel(label)}</span>
+      </div>
+      <p className="text-muted-foreground">
+        {t('activity.result.species', {
+          count: n,
+          shown: formatNumber(n),
+          diel: DIEL_LABEL[dielClass] ?? dielClass,
+          defaultValue_one: 'n = {{shown}} detection, {{diel}}',
+          defaultValue_other: 'n = {{shown}} detections, {{diel}}',
+        })}
       </p>
-    )}
-  </div>
-);
+      {warning && (
+        <p className="text-amber-700 dark:text-amber-400">
+          {SAMPLE_WARNING_LABEL[warning]}
+        </p>
+      )}
+    </div>
+  );
+};

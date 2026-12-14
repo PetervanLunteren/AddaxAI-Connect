@@ -32,10 +32,11 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { statisticsApi } from '../../api/statistics';
 import type { LabelSource } from '../../api/types';
 import { StatTile } from './StatTile';
-import { formatNumber } from '../../utils/numbers';
+import { formatDecimals, formatNumber } from '../../utils/numbers';
 
 interface SpeciesSummaryTilesProps {
   projectId?: number;
@@ -62,6 +63,7 @@ export const SpeciesSummaryTiles: React.FC<SpeciesSummaryTilesProps> = ({
   className = '',
   showNotes = true,
 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ['statistics', 'group-size', projectId, siteIds, species, startDate, endDate, source ?? 'merged'],
     queryFn: () =>
@@ -113,12 +115,12 @@ export const SpeciesSummaryTiles: React.FC<SpeciesSummaryTilesProps> = ({
   return (
     <div className={`grid grid-cols-2 gap-4 ${className}`}>
       <StatTile
-        label="Total detections"
+        label={t('dashboard.tiles.detections', 'Total detections')}
         value={mapLoading ? '...' : formatNumber(totalDetections)}
-        note={showNotes ? 'Every detection in this selection' : undefined}
+        note={showNotes ? t('dashboard.tiles.detectionsNote', 'Every detection in this selection') : undefined}
       />
       <StatTile
-        label="Independent events"
+        label={t('dashboard.tiles.events', 'Independent events')}
         value={isLoading ? '...' : formatNumber(events)}
         // The rule is the gap between consecutive photos, not a fixed window.
         // "Within 60 min counts once" implied the latter, so an animal
@@ -128,22 +130,31 @@ export const SpeciesSummaryTiles: React.FC<SpeciesSummaryTilesProps> = ({
           !showNotes
             ? undefined
             : interval > 0
-              ? `Same species at one place, a gap over ${interval} min starts a new event`
-              : 'No grouping, every image is its own event'
+              ? t('dashboard.tiles.eventsNote', 'Same species at one place, a gap over {{minutes}} min starts a new event', { minutes: interval })
+              : t('dashboard.tiles.noGrouping', 'No grouping, every image is its own event')
         }
       />
       <StatTile
-        label="Mean group size"
-        value={isLoading ? '...' : meanGroup.toFixed(2)}
+        label={t('dashboard.tiles.groupSize', 'Mean group size')}
+        value={isLoading ? '...' : formatDecimals(meanGroup, 2)}
         // Individuals, not animals. The same deer photographed on forty
         // occasions counts forty times, so "animals" read as a headcount of
         // the forest. Matches the axis on the overview species chart.
-        note={showNotes ? `${formatNumber(individuals)} individuals counted` : undefined}
+        note={
+          showNotes
+            ? t('dashboard.tiles.individuals', {
+                count: individuals,
+                shown: formatNumber(individuals),
+                defaultValue_one: '{{shown}} individual counted',
+                defaultValue_other: '{{shown}} individuals counted',
+              })
+            : undefined
+        }
       />
       <StatTile
-        label="Active sites"
+        label={t('dashboard.tiles.sites', 'Active sites')}
         value={mapLoading ? '...' : formatNumber(activeSites)}
-        note={showNotes ? 'Sites with a camera deployed in this range' : undefined}
+        note={showNotes ? t('dashboard.tiles.sitesNote', 'Sites with a camera deployed in this range') : undefined}
       />
     </div>
   );

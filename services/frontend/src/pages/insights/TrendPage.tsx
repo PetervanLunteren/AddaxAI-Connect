@@ -14,6 +14,8 @@
  */
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { useProject } from '../../contexts/ProjectContext';
 import { sitesApi } from '../../api/sites';
@@ -23,7 +25,7 @@ import type { RateTrendResponse, TrendPeriodSize } from '../../api/types';
 import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
 import { RateTrendChart, seriesLabel, trendEmptyText } from '../../components/plots/RateTrendChart';
-import { useNoSiteText } from '../../components/sites/NoSiteNote';
+import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
 import { Callout } from '../../components/ui/Callout';
 import { CardCaption } from '../../components/ui/CardCaption';
 import {
@@ -54,22 +56,24 @@ const FILTER_SCHEMA: FilterSchema = {
 
 // Summed is the default: the empty value of the field, so it stays out of the
 // URL and off the chip row, and Clear all returns to it.
-const LINES_DEFAULT_LABEL = 'Summed';
+const LINES_DEFAULT_LABEL = t('trend.lines.summed', 'Summed');
 const LINES_OPTIONS = [
-  { value: 'species', label: 'Per species' },
-  { value: 'charts', label: 'One chart per species' },
+  { value: 'species', label: t('trend.lines.species', 'Per species') },
+  { value: 'charts', label: t('trend.lines.charts', 'One chart per species') },
 ];
 type Lines = 'summed' | 'species' | 'charts';
 
 const PERIOD_OPTIONS = [
-  { value: 'week', label: 'Weekly' },
-  { value: 'month', label: 'Monthly' },
+  { value: 'week', label: t('trend.period.week', 'Weekly') },
+  { value: 'month', label: t('trend.period.month', 'Monthly') },
 ];
 
 // More lines than this cannot be told apart. The server refuses them too
 // (MAX_SPECIES_LINES in utils/rate_trend.py).
 const MAX_SPECIES_LINES = 4;
 
+// Citations are not translated
+/* eslint-disable i18next/no-literal-string, no-restricted-syntax */
 const REFERENCES: PlotReference[] = [
   {
     citation:
@@ -84,10 +88,12 @@ const REFERENCES: PlotReference[] = [
     url: 'https://www.doc.govt.nz/globalassets/documents/science-and-technical/inventory-monitoring/camera-trap-catch-indices-for-deer-goats.pdf',
   },
 ];
+/* eslint-enable i18next/no-literal-string, no-restricted-syntax */
 
-const MESSAGE_BOX = 'rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground';
+const MESSAGE_BOX = 'rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground'; // eslint-disable-line no-restricted-syntax -- class names
 
 export const TrendPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -183,42 +189,54 @@ export const TrendPage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Species',
+        label: t('insights.filter.species', 'Species'),
         options: speciesOptions,
-        placeholder: 'All species',
-        summary: (n) => `${n} species`,
+        placeholder: t('insights.filter.allSpecies', 'All species'),
+        summary: (n) => t('insights.filter.speciesCount', {
+          count: n,
+          defaultValue_one: '{{count}} species',
+          defaultValue_other: '{{count}} species',
+        }),
       },
       // What a line is. Not a filter, but the main choice of the page, so it
       // sits in the bar like Metric on the Map. Site tags make room in More.
       {
         kind: 'select',
         key: 'lines',
-        label: 'Lines',
+        label: t('trend.lines.label', 'Lines'),
         placeholder: LINES_DEFAULT_LABEL,
         options: LINES_OPTIONS,
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
         primary: false,
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
       },
       LABELS_FIELD,
     ],
@@ -226,7 +244,7 @@ export const TrendPage: React.FC = () => {
   );
 
   const displayControls = useMemo<DisplayControlDef[]>(
-    () => [{ key: 'period', label: 'Period', options: PERIOD_OPTIONS }],
+    () => [{ key: 'period', label: t('trend.period.label', 'Period'), options: PERIOD_OPTIONS }],
     [],
   );
 
@@ -267,7 +285,7 @@ export const TrendPage: React.FC = () => {
   // Photos without a site are not in this rate: a rate needs a site.
   const noSite = useNoSiteText(
     projectId,
-    ['is not in these rates', 'are not in these rates'],
+    noSiteSentence.inRates,
     siteIdsFromTags !== undefined,
   );
 
@@ -275,8 +293,8 @@ export const TrendPage: React.FC = () => {
 
   return (
     <InsightsPageLayout
-      title="Trend"
-      subtitle="Detection rate over time, with its uncertainty"
+      title={t('trend.page.title', 'Trend')}
+      subtitle={t('trend.page.subtitle', 'Detection rate over time, with its uncertainty')}
     >
       <FilterBar
         fields={filterFields}
@@ -290,10 +308,10 @@ export const TrendPage: React.FC = () => {
 
       {!canDraw ? (
         <Callout variant="info">
-          Pick one to four species to draw a line for each, or set Lines to Summed.
+          {t('trend.page.pick', 'Pick one to four species to draw a line for each, or set Lines to Summed.')}
         </Callout>
       ) : isLoading || !data ? (
-        <div className={MESSAGE_BOX}>Working out the rate of every site</div>
+        <div className={MESSAGE_BOX}>{t('trend.page.loading', 'Working out the rate of every site')}</div>
       ) : emptyText ? (
         <div className={MESSAGE_BOX}>{emptyText}</div>
       ) : (
@@ -320,8 +338,10 @@ export const TrendPage: React.FC = () => {
             parts={[
               labelSourceLabel(labelSource),
               data.metadata.independence_interval_minutes > 0
-                ? `Independence interval ${data.metadata.independence_interval_minutes} min`
-                : 'No independence interval, every image counts as its own event',
+                ? t('insights.caption.interval', 'Independence interval {{minutes}} min', {
+                    minutes: data.metadata.independence_interval_minutes,
+                  })
+                : t('insights.caption.noInterval', 'No independence interval, every image counts as its own event'),
               noSite,
             ]}
           />
@@ -333,51 +353,33 @@ export const TrendPage: React.FC = () => {
         what={
           <>
             <p>
-              Each site gets its own detection rate. A line is the average of those site
-              rates per week or month, and the band around it shows how sure that average
-              is. With more sites, or sites that agree, the band is narrower. Hover a point
-              for its dates, its 95% confidence interval and the number of sites behind it.
+              {t('trend.what.rate', 'Each site gets its own detection rate. A line is the average of those site rates per week or month, and the band around it shows how sure that average is. With more sites, or sites that agree, the band is narrower. Hover a point for its dates, its 95% confidence interval and the number of sites behind it.')}
             </p>
             <p>
-              Lines chooses what a line is. <em>Summed</em> draws one line
-              for every species in the filter together. <em>Per species</em> draws a line
-              for each of up to four species. <em>One chart per species</em>{' '}
-              gives each its own chart and scale, for a rare species next to a common one.
+              <Trans
+                i18nKey="trend.what.lines"
+                defaults="Lines chooses what a line is. <em>Summed</em> draws one line for every species in the filter together. <em>Per species</em> draws a line for each of up to four species. <em>One chart per species</em> gives each its own chart and scale, for a rare species next to a common one."
+                components={{ em: <em /> }}
+              />
             </p>
             <p>
-              The rate is an index of how often animals pass the cameras, not a count of
-              them. It can track density closely (Rovero &amp; Marshall 2009), but it also
-              rises and falls with how active animals are, for example between seasons.
+              {t('trend.what.index', 'The rate is an index of how often animals pass the cameras, not a count of them. It can track density closely (Rovero & Marshall 2009), but it also rises and falls with how active animals are, for example between seasons.')}
             </p>
           </>
         }
         how={
           <>
             <p>
-              Per site, rate = detections / trap-days × 100. A detection counts
-              individuals, the largest group seen in each independent event. A trap-day
-              is one day a camera stood at the site, so two cameras at one site are two
-              trap-days a day. A site with trap-days and no detections is a rate of
-              zero. Sites in a merged group count as one site.
+              {t('trend.how.rate', 'Per site, rate = detections / trap-days × 100. A detection counts individuals, the largest group seen in each independent event. A trap-day is one day a camera stood at the site, so two cameras at one site are two trap-days a day. A site with trap-days and no detections is a rate of zero. Sites in a merged group count as one site.')}
             </p>
             <p>
-              Then the mean and standard deviation across the n sites, and the 95%
-              confidence interval = mean ± t × SD / √n, with t from Student's distribution
-              for n − 1 degrees of freedom, the method of New Zealand's camera trap catch
-              index (Sweetapple &amp; Hickling 2024). The lower bound stops at zero. With
-              few sites the interval is wide and rough, so read the number of sites next
-              to it.
+              {t('trend.how.interval', "Then the mean and standard deviation across the n sites, and the 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. With few sites the interval is wide and rough, so read the number of sites next to it.")}
             </p>
             <p>
-              A site counts in a week or month when it was active on at least 80% of its
-              days, so a camera that started or stopped partway does not distort the
-              period. A period without such a site is a gap, not a zero, and so is a week
-              or month the date range cuts short. Photos without a site are left out.
+              {t('trend.how.periods', 'A site counts in a week or month when it was active on at least 80% of its days, so a camera that started or stopped partway does not distort the period. A period without such a site is a gap, not a zero, and so is a week or month the date range cuts short. Photos without a site are left out.')}
             </p>
             <p>
-              The average of the site rates differs from the single rate on the dashboard
-              when sites ran for different lengths of time. Here every site weighs the
-              same.
+              {t('trend.how.dashboard', 'The average of the site rates differs from the single rate on the dashboard when sites ran for different lengths of time. Here every site weighs the same.')}
             </p>
           </>
         }

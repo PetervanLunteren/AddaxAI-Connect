@@ -3,6 +3,7 @@
  */
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { HOVER_PILL } from './hover-pill';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
@@ -68,6 +69,7 @@ interface ActivityClockProps {
 }
 
 function ActivityClock({ hours, sunBands }: ActivityClockProps) {
+  const { t } = useTranslation();
   // Geometry: viewBox is 200x200 with center at (100, 100)
   const cx = 100;
   const cy = 100;
@@ -112,7 +114,7 @@ function ActivityClock({ hours, sunBands }: ActivityClockProps) {
       viewBox="0 0 200 200"
       className="w-full h-full"
       role="img"
-      aria-label="Hourly activity clock"
+      aria-label={t('dashboard.activity.clock', 'Hourly activity clock')}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredHour(null)}
     >
@@ -220,7 +222,11 @@ function ActivityClock({ hours, sunBands }: ActivityClockProps) {
             fill="currentColor"
             className="text-muted-foreground"
           >
-            {`${hoveredEntry.count} detection${hoveredEntry.count === 1 ? '' : 's'}`}
+            {t('dashboard.activity.detections', {
+              count: hoveredEntry.count,
+              defaultValue_one: '{{count}} detection',
+              defaultValue_other: '{{count}} detections',
+            })}
           </text>
         </g>
       )}
@@ -229,6 +235,7 @@ function ActivityClock({ hours, sunBands }: ActivityClockProps) {
 }
 
 export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ dateRange, projectId, siteIds, species, source, insightsHref }) => {
+  const { t } = useTranslation();
   // Fetch activity pattern data
   const { data, isLoading } = useQuery({
     queryKey: ['statistics', 'activity-pattern', projectId, species ?? 'all', dateRange.startDate, dateRange.endDate, siteIds, source ?? 'merged'],
@@ -246,22 +253,29 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ date
   return (
     <Card className="group relative">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg">Activity pattern</CardTitle>
+        <CardTitle className="text-lg">{t('dashboard.activity.title', 'Activity pattern')}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          24-hour pattern{data ? `, ${formatNumber(data.total_detections)} total detections` : ''}
+          {data
+            ? t('dashboard.activity.patternTotal', {
+                count: data.total_detections,
+                total: formatNumber(data.total_detections),
+                defaultValue_one: '24-hour pattern, {{total}} total detection',
+                defaultValue_other: '24-hour pattern, {{total}} total detections',
+              })
+            : t('dashboard.activity.pattern', '24-hour pattern')}
         </p>
       </CardHeader>
       <CardContent>
         <div className="aspect-square w-full max-h-72 mx-auto">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
             </div>
           ) : data && data.hours.some((h) => h.count > 0) ? (
             <ActivityClock hours={data.hours} sunBands={data.sun_bands} />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <p className="text-muted-foreground">No activity data available</p>
+              <p className="text-muted-foreground">{t('dashboard.activity.none', 'No activity data available')}</p>
             </div>
           )}
         </div>
@@ -269,15 +283,15 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ date
         <div className="flex items-center justify-center gap-4 mt-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: NIGHT }} />
-            <span>Night</span>
+            <span>{t('dashboard.activity.night', 'Night')}</span>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: TWILIGHT }} />
-            <span>Dawn/Dusk</span>
+            <span>{t('dashboard.activity.twilight', 'Dawn/Dusk')}</span>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: DAY }} />
-            <span>Day</span>
+            <span>{t('dashboard.activity.day', 'Day')}</span>
           </div>
         </div>
       </CardContent>
@@ -289,10 +303,10 @@ export const ActivityPatternChart: React.FC<ActivityPatternChartProps> = ({ date
       {insightsHref && (
         <Link
           to={insightsHref}
-          aria-label="Open the activity overlap with these filters"
+          aria-label={t('dashboard.activity.openHint', 'Open the activity overlap with these filters')}
           className={`absolute bottom-4 right-4 z-10 ${HOVER_PILL}`}
         >
-          Compare in insights
+          {t('dashboard.activity.open', 'Compare in insights')}
         </Link>
       )}
     </Card>

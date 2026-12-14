@@ -33,7 +33,7 @@ export const Sparkline: React.FC<SparklineProps> = ({ values, className = 'h-6' 
   });
 
   const line = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-  const area = `${line} L${WIDTH} ${HEIGHT} L0 ${HEIGHT}Z`;
+  const area = `${line} L${WIDTH} ${HEIGHT} L0 ${HEIGHT}Z`; // eslint-disable-line i18next/no-literal-string
   const last = points[points.length - 1];
 
   return (

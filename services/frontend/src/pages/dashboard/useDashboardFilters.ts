@@ -14,6 +14,7 @@
 import { useEffect, useMemo } from 'react';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import {
   filtersFromSearchParams,
   filtersToSearchParams,
@@ -38,6 +39,7 @@ export const DASHBOARD_FILTER_SCHEMA: FilterSchema = {
 };
 
 export function useDashboardFilters() {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -146,23 +148,31 @@ export function useDashboardFilters() {
     const sitesField: FilterFieldDef = {
       kind: 'multi-select',
       key: 'site_ids',
-      label: 'Sites',
+      label: t('images.filter.sites', 'Sites'),
       options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-      placeholder: 'All sites',
-      summary: (n) => `${n} sites`,
+      placeholder: t('images.filter.allSites', 'All sites'),
+      summary: (n) => t('images.filter.sitesCount', {
+        count: n,
+        defaultValue_one: '{{count}} site',
+        defaultValue_other: '{{count}} sites',
+      }),
     };
     const tagsField: FilterFieldDef = {
       kind: 'multi-select',
       key: 'tags',
-      label: 'Site tags',
-      options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-      placeholder: 'Any tags',
-      summary: (n) => `${n} tags`,
+      label: t('images.filter.siteTags', 'Site tags'),
+      options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+      placeholder: t('images.filter.anyTags', 'Any tags'),
+      summary: (n) => t('images.filter.siteTagsCount', {
+        count: n,
+        defaultValue_one: '{{count}} tag',
+        defaultValue_other: '{{count}} tags',
+      }),
     };
     const speciesField: FilterFieldDef = {
       kind: 'select',
       key: 'species',
-      label: 'Species',
+      label: t('insights.filter.species', 'Species'),
       // "Empty" is not a species, it is the absence of one, and the endpoint
       // adds it for the Images page where filtering for blank frames is the
       // point. Nothing on this tab survives it: there is no animal to
@@ -179,7 +189,7 @@ export function useDashboardFilters() {
       kind: 'date-range',
       fromKey: 'date_from',
       toKey: 'date_to',
-      label: 'Date range',
+      label: t('images.filter.dateRange', 'Date range'),
       minDate: overview?.first_image_date,
       maxDate: overview?.last_image_date,
     };

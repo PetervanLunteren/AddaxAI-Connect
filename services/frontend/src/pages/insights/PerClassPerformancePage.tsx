@@ -8,6 +8,8 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { Loader2, Target } from 'lucide-react';
@@ -50,11 +52,18 @@ import { formatNumber } from '../../utils/numbers';
 
 const OTHER_LABEL = 'other';
 
+const classCount = (count: number): string =>
+  t('performance.filter.classes', {
+    count,
+    defaultValue_one: '{{count}} class',
+    defaultValue_other: '{{count}} classes',
+  });
+
 const TOP_N_VALUES: { value: string; label: string }[] = [
-  { value: '10', label: '10 classes' },
-  { value: '20', label: '20 classes' },
-  { value: '50', label: '50 classes' },
-  { value: 'all', label: 'All classes' },
+  { value: '10', label: classCount(10) },
+  { value: '20', label: classCount(20) },
+  { value: '50', label: classCount(50) },
+  { value: 'all', label: t('performance.filter.allClasses', 'All classes') },
 ];
 
 const FILTER_SCHEMA: FilterSchema = {
@@ -175,7 +184,7 @@ function buildRows(data: PerformanceData, topN: number | null): ClassRow[] {
       tpOther + fnOther > 0 ? tpOther / (tpOther + fnOther) : null;
     rows.push({
       className: OTHER_LABEL,
-      displayName: 'Other',
+      displayName: t('performance.other', 'Other'),
       support: supportOther,
       precision: precisionOther,
       recall: recallOther,
@@ -198,6 +207,7 @@ const MetricsTable: React.FC<{
   projectId: number;
   scope: ImagesScope;
 }> = ({ data, rows, projectId, scope }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // The same averages as the summary cards: every shown classifier class,
@@ -210,7 +220,7 @@ const MetricsTable: React.FC<{
   };
 
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">Not enough data yet.</p>;
+    return <p className="text-sm text-muted-foreground">{t('performance.table.none', 'Not enough data yet.')}</p>;
   }
 
   return (
@@ -218,10 +228,11 @@ const MetricsTable: React.FC<{
       <table className="text-sm w-full">
         <thead className="sticky top-0 bg-background border-b">
           <tr>
-            <th className="text-left py-2 pl-4 pr-6 font-medium">Class</th>
-            <th className="text-right py-2 px-6 font-medium">Support</th>
-            <th className="text-right py-2 px-6 font-medium">Precision</th>
-            <th className="text-right py-2 px-6 font-medium">Recall</th>
+            <th className="text-left py-2 pl-4 pr-6 font-medium">{t('performance.table.class', 'Class')}</th>
+            <th className="text-right py-2 px-6 font-medium">{t('performance.table.support', 'Support')}</th>
+            <th className="text-right py-2 px-6 font-medium">{t('performance.table.precision', 'Precision')}</th>
+            <th className="text-right py-2 px-6 font-medium">{t('performance.table.recall', 'Recall')}</th>
+            {/* eslint-disable-next-line i18next/no-literal-string -- the name of a statistic */}
             <th className="text-right py-2 pl-6 pr-4 font-medium">F1</th>
           </tr>
         </thead>
@@ -230,15 +241,15 @@ const MetricsTable: React.FC<{
             const muted = row.isDetectorCategory || row.isOther;
             const clickable = !muted;
             const rowTitle = row.isDetectorCategory
-              ? 'Detector category, not a classifier class. Excluded from macro / weighted averages.'
+              ? t('performance.table.detectorHint', 'Detector category, not a classifier class. Excluded from macro / weighted averages.')
               : row.isOther
-                ? 'Bucket of classes outside the Show-top limit. The averages count each of these classes on its own.'
+                ? t('performance.table.otherHint', 'Bucket of classes outside the Show-top limit. The averages count each of these classes on its own.')
                 : undefined;
             return (
               <tr
                 key={row.className}
                 onClick={clickable ? () => handleRowClick(row) : undefined}
-                title={rowTitle ?? `Click to open verified images of ${row.displayName}`}
+                title={rowTitle ?? t('performance.table.open', 'Click to open verified images of {{name}}', { name: row.displayName })}
                 className={`border-b border-border/50 ${
                   clickable ? 'cursor-pointer hover:bg-muted/30' : ''
                 } ${muted ? 'italic text-muted-foreground' : ''}`}
@@ -266,8 +277,8 @@ const MetricsTable: React.FC<{
           })}
         </tbody>
         <tfoot className="border-t-2">
-          <SummaryRow label="Macro avg" p={m.macroP} r={m.macroR} f1={m.macroF1} />
-          <SummaryRow label="Weighted avg" p={m.weightedP} r={m.weightedR} f1={m.weightedF1} />
+          <SummaryRow label={t('performance.table.macro', 'Macro avg')} p={m.macroP} r={m.macroR} f1={m.macroF1} />
+          <SummaryRow label={t('performance.table.weighted', 'Weighted avg')} p={m.weightedP} r={m.weightedR} f1={m.weightedF1} />
         </tfoot>
       </table>
     </div>
@@ -304,6 +315,7 @@ const SiteTable: React.FC<{
   projectId: number;
   scope: ImagesScope;
 }> = ({ rows, projectId, scope }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   // Biggest support first by default, so a 2-image site never tops the
   // accuracy ranking by accident.
@@ -359,19 +371,19 @@ const SiteTable: React.FC<{
         <thead className="sticky top-0 bg-background border-b">
           <tr>
             <th className="text-left py-2 pl-4 pr-6 font-medium">
-              <SortableHeader label="Site" column="site" sort={sort} onSort={onSort} />
+              <SortableHeader label={t('performance.table.site', 'Site')} column="site" sort={sort} onSort={onSort} />
             </th>
             <th className="text-right py-2 px-6 font-medium">
-              <SortableHeader label="Verified images" column="verified" align="right" sort={sort} onSort={onSort} />
+              <SortableHeader label={t('performance.verifiedImages', 'Verified images')} column="verified" align="right" sort={sort} onSort={onSort} />
             </th>
             <th className="text-right py-2 px-6 font-medium">
-              <SortableHeader label="Subjects" column="subjects" align="right" sort={sort} onSort={onSort} />
+              <SortableHeader label={t('performance.table.subjects', 'Subjects')} column="subjects" align="right" sort={sort} onSort={onSort} />
             </th>
             <th className="text-right py-2 px-6 font-medium">
-              <SortableHeader label="Subjects matched" column="accuracy" align="right" sort={sort} onSort={onSort} />
+              <SortableHeader label={t('performance.subjectsMatched', 'Subjects matched')} column="accuracy" align="right" sort={sort} onSort={onSort} />
             </th>
             <th className="text-right py-2 pl-6 pr-4 font-medium">
-              <SortableHeader label="Empty rate" column="empty" align="right" sort={sort} onSort={onSort} />
+              <SortableHeader label={t('performance.table.emptyRate', 'Empty rate')} column="empty" align="right" sort={sort} onSort={onSort} />
             </th>
           </tr>
         </thead>
@@ -384,8 +396,8 @@ const SiteTable: React.FC<{
                 onClick={clickable ? () => handleRowClick(row) : undefined}
                 title={
                   clickable
-                    ? `Click to open verified images of ${row.site_name}`
-                    : 'Images whose place could not be resolved'
+                    ? t('performance.table.open', 'Click to open verified images of {{name}}', { name: row.site_name })
+                    : t('performance.table.noSite', 'Images whose place could not be resolved')
                 }
                 className={`border-b border-border/50 ${
                   clickable
@@ -424,6 +436,7 @@ const SiteTable: React.FC<{
 };
 
 export const PerClassPerformancePage: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const projectIdNum = parseInt(projectId || '0', 10);
 
@@ -517,32 +530,44 @@ export const PerClassPerformancePage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Labels',
+        label: t('images.filter.labels', 'Labels'),
         options: labelFilterOptions(data, labelValues),
-        placeholder: 'All labels',
-        summary: (n) => `${n} labels`,
+        placeholder: t('images.filter.allLabels', 'All labels'),
+        summary: (n) => t('images.filter.labelsCount', {
+          count: n,
+          defaultValue_one: '{{count}} label',
+          defaultValue_other: '{{count}} labels',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
         minDate: overview?.first_image_date,
         maxDate: overview?.last_image_date,
       },
@@ -551,7 +576,7 @@ export const PerClassPerformancePage: React.FC = () => {
   );
 
   const displayControls = useMemo<DisplayControlDef[]>(
-    () => [{ key: 'top_n', label: 'Show top', options: TOP_N_VALUES }],
+    () => [{ key: 'top_n', label: t('insights.filter.showTop', 'Show top'), options: TOP_N_VALUES }],
     [],
   );
   const displayValues: Record<string, string> = { top_n: topNValue };
@@ -585,8 +610,8 @@ export const PerClassPerformancePage: React.FC = () => {
 
   return (
     <InsightsPageLayout
-      title="Performance"
-      subtitle="Per-class precision, recall, and F1 across the subjects in verified images"
+      title={t('performance.page.title', 'Performance')}
+      subtitle={t('performance.page.subtitle', 'Per-class precision, recall, and F1 across the subjects in verified images')}
     >
       <FilterBar
         fields={filterFields}
@@ -606,16 +631,16 @@ export const PerClassPerformancePage: React.FC = () => {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Target className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm">Unable to load performance data</p>
+            <p className="text-muted-foreground text-sm">{t('performance.page.failed', 'Unable to load performance data')}</p>
           </CardContent>
         </Card>
       ) : !effectiveData || effectiveData.total_verified_images === 0 || rows === null || rows.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Target className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm">No verified images match the filters</p>
+            <p className="text-muted-foreground text-sm">{t('performance.page.none', 'No verified images match the filters')}</p>
             <p className="text-muted-foreground text-xs mt-1">
-              Verify some images on the Images page or widen the filters above.
+              {t('performance.page.noneHint', 'Verify some images on the Images page or widen the filters above.')}
             </p>
           </CardContent>
         </Card>
@@ -626,10 +651,31 @@ export const PerClassPerformancePage: React.FC = () => {
             <MetricsTable data={effectiveData} rows={rows} projectId={projectIdNum} scope={imagesScope} />
             <CardCaption
               parts={[
-                `Based on ${formatNumber(effectiveData.matrix_subjects)} subject${effectiveData.matrix_subjects === 1 ? '' : 's'} in ${formatNumber(effectiveData.total_verified_images)} verified image${effectiveData.total_verified_images === 1 ? '' : 's'}`,
-                `${shownClasses} class${shownClasses === 1 ? '' : 'es'} shown`,
-                foldedCount > 0 && `${foldedCount} folded into "other"`,
-                'Click a class to open the underlying images',
+                effectiveData.total_verified_images === 1
+                  ? t('performance.caption.basedOnOneImage', {
+                      count: effectiveData.matrix_subjects,
+                      subjects: formatNumber(effectiveData.matrix_subjects),
+                      defaultValue_one: 'Based on {{subjects}} subject in 1 verified image',
+                      defaultValue_other: 'Based on {{subjects}} subjects in 1 verified image',
+                    })
+                  : t('performance.caption.basedOn', {
+                      count: effectiveData.matrix_subjects,
+                      subjects: formatNumber(effectiveData.matrix_subjects),
+                      images: formatNumber(effectiveData.total_verified_images),
+                      defaultValue_one: 'Based on {{subjects}} subject in {{images}} verified images',
+                      defaultValue_other: 'Based on {{subjects}} subjects in {{images}} verified images',
+                    }),
+                t('performance.caption.shown', {
+                  count: shownClasses,
+                  defaultValue_one: '{{count}} class shown',
+                  defaultValue_other: '{{count}} classes shown',
+                }),
+                foldedCount > 0 && t('performance.caption.folded', {
+                  count: foldedCount,
+                  defaultValue_one: '{{count}} folded into "other"',
+                  defaultValue_other: '{{count}} folded into "other"',
+                }),
+                t('performance.caption.open', 'Click a class to open the underlying images'),
               ]}
             />
           </div>
@@ -642,18 +688,16 @@ export const PerClassPerformancePage: React.FC = () => {
       {data && data.by_site.length > 0 && (
         <div className="rounded-lg border bg-card p-4 space-y-3">
           <div>
-            <h3 className="text-sm font-medium">Performance by site</h3>
+            <h3 className="text-sm font-medium">{t('performance.sites.title', 'Performance by site')}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Subjects matched is the share of subjects where the AI agreed
-              with the validator. Empty rate is the share of verified images
-              where the validator recorded nothing.
+              {t('performance.sites.help', 'Subjects matched is the share of subjects where the AI agreed with the validator. Empty rate is the share of verified images where the validator recorded nothing.')}
             </p>
           </div>
           <SiteTable rows={data.by_site} projectId={projectIdNum} scope={imagesScope} />
           <CardCaption
             parts={[
-              'Judge sites with few verified images carefully, a handful of images makes any rate jump around',
-              'Click a site to open its verified images',
+              t('performance.sites.few', 'Judge sites with few verified images carefully, a handful of images makes any rate jump around'),
+              t('performance.sites.open', 'Click a site to open its verified images'),
             ]}
           />
         </div>
@@ -663,26 +707,16 @@ export const PerClassPerformancePage: React.FC = () => {
         plotKey="per-class-performance"
         what={
           <p>
-            One row per class. Support counts the verified subjects a person recorded as this
-            class. Precision is the share of subjects predicted as this class that really were
-            this class. Recall is the share of subjects of this class that the AI caught. F1
-            combines precision and recall into a single balanced score. Counting subjects rather
-            than whole images means an image with a person next to a car is right on both, not
-            wrong on one.
+            {t('performance.what.classes', 'One row per class. Support counts the verified subjects a person recorded as this class. Precision is the share of subjects predicted as this class that really were this class. Recall is the share of subjects of this class that the AI caught. F1 combines precision and recall into a single balanced score. Counting subjects rather than whole images means an image with a person next to a car is right on both, not wrong on one.')}
           </p>
         }
         how={
           <p>
-            The F1 cell uses a diverging palette from red (low) through mid teal to dark teal
-            (high) so strong and weak classes are easy to spot. Click any row to open the
-            underlying verified images. Detector categories (<em>empty</em>, <em>person</em>,{' '}
-            <em>vehicle</em>) render in italics and are excluded from the macro / weighted
-            averages because they are not classifier predictions. The <em>other</em> bucket
-            is not averaged either, but each class inside it is. The Labels filter picks the
-            classes to show. A selected class keeps all its misses and false alarms, so its
-            scores do not change. Deselect the labels on both sides of a known mismatch, like
-            hand-typed species the AI cannot know, to keep those subjects out of the scores.
-            The by-site table always covers all labels.
+            <Trans
+              i18nKey="performance.how.scores"
+              defaults="The F1 cell uses a diverging palette from red (low) through mid teal to dark teal (high) so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
+              components={{ em: <em /> }}
+            />
           </p>
         }
       />

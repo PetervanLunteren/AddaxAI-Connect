@@ -15,6 +15,8 @@
  */
 import React, { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
 import { Info } from 'lucide-react';
 
@@ -57,10 +59,12 @@ const FILTER_SCHEMA: FilterSchema = {
 // The default is the value left out of the URL, so a clean link means one
 // chart per species. First option is the default.
 const CHARTS_OPTIONS = [
-  { value: 'separate', label: 'One per species' },
-  { value: 'combined', label: 'All in one chart' },
+  { value: 'separate', label: t('groupSize.page.separate', 'One per species') },
+  { value: 'combined', label: t('groupSize.page.combined', 'All in one chart') },
 ];
 
+// Citations are not translated
+/* eslint-disable i18next/no-literal-string, no-restricted-syntax */
 const REFERENCES: PlotReference[] = [
   {
     citation:
@@ -70,8 +74,10 @@ const REFERENCES: PlotReference[] = [
     url: 'https://doi.org/10.1017/S1367943003003172',
   },
 ];
+/* eslint-enable i18next/no-literal-string, no-restricted-syntax */
 
 export const GroupSizePage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -182,32 +188,44 @@ export const GroupSizePage: React.FC = () => {
       {
         kind: 'multi-select',
         key: 'species',
-        label: 'Species',
+        label: t('insights.filter.species', 'Species'),
         options: speciesOptions,
-        placeholder: 'Pick species',
-        summary: (n) => `${n} species`,
+        placeholder: t('groupSize.page.pickSpecies', 'Pick species'),
+        summary: (n) => t('insights.filter.speciesCount', {
+          count: n,
+          defaultValue_one: '{{count}} species',
+          defaultValue_other: '{{count}} species',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'site_ids',
-        label: 'Sites',
+        label: t('images.filter.sites', 'Sites'),
         options: (sites ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-        placeholder: 'All sites',
-        summary: (n) => `${n} sites`,
+        placeholder: t('images.filter.allSites', 'All sites'),
+        summary: (n) => t('images.filter.sitesCount', {
+          count: n,
+          defaultValue_one: '{{count}} site',
+          defaultValue_other: '{{count}} sites',
+        }),
       },
       {
         kind: 'multi-select',
         key: 'tags',
-        label: 'Site tags',
-        options: (tagOptions ?? []).map((t) => ({ label: t, value: t })),
-        placeholder: 'Any tags',
-        summary: (n) => `${n} tags`,
+        label: t('images.filter.siteTags', 'Site tags'),
+        options: (tagOptions ?? []).map((tag) => ({ label: tag, value: tag })),
+        placeholder: t('images.filter.anyTags', 'Any tags'),
+        summary: (n) => t('images.filter.siteTagsCount', {
+          count: n,
+          defaultValue_one: '{{count}} tag',
+          defaultValue_other: '{{count}} tags',
+        }),
       },
       {
         kind: 'date-range',
         fromKey: 'date_from',
         toKey: 'date_to',
-        label: 'Date range',
+        label: t('images.filter.dateRange', 'Date range'),
       },
       LABELS_FIELD,
     ],
@@ -216,7 +234,7 @@ export const GroupSizePage: React.FC = () => {
 
   const displayControls = useMemo<DisplayControlDef[]>(
     () => [
-      { key: 'charts', label: 'Charts', options: CHARTS_OPTIONS },
+      { key: 'charts', label: t('groupSize.page.charts', 'Charts'), options: CHARTS_OPTIONS },
     ],
     [],
   );
@@ -248,8 +266,8 @@ export const GroupSizePage: React.FC = () => {
 
   return (
     <InsightsPageLayout
-      title="Group size"
-      subtitle="How many individuals are seen together, per species"
+      title={t('groupSize.page.title', 'Group size')}
+      subtitle={t('groupSize.page.subtitle', 'How many individuals are seen together, per species')}
     >
       <FilterBar
         fields={filterFields}
@@ -263,16 +281,16 @@ export const GroupSizePage: React.FC = () => {
 
       {speciesValues.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground">
-          Pick one or more species above to load the charts.
+          {t('groupSize.page.pick', 'Pick one or more species above to load the charts.')}
         </div>
       ) : isLoading || !data ? (
         <div className="rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground">
-          Grouping detections into independent events
+          {t('groupSize.page.loading', 'Grouping detections into independent events')}
         </div>
       ) : data.species.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center text-sm text-muted-foreground">
-          No events for this selection.
-          {labelSource === 'verified' && ' Only verified images are counted, so try verifying some first.'}
+          {t('groupSize.page.none', 'No events for this selection.')}
+          {labelSource === 'verified' && ` ${t('groupSize.page.verifiedOnly', 'Only verified images are counted, so try verifying some first.')}`}
         </div>
       ) : (
         <>
@@ -299,11 +317,13 @@ export const GroupSizePage: React.FC = () => {
             <span aria-hidden="true">·</span>
             <span>
               {data.metadata.independence_interval_minutes > 0
-                ? `Independence interval ${data.metadata.independence_interval_minutes} min`
-                : 'No independence interval, every image counts as its own event'}
+                ? t('insights.caption.interval', 'Independence interval {{minutes}} min', {
+                    minutes: data.metadata.independence_interval_minutes,
+                  })
+                : t('insights.caption.noInterval', 'No independence interval, every image counts as its own event')}
             </span>
             <span aria-hidden="true">·</span>
-            <span>Person, vehicle and empty are excluded</span>
+            <span>{t('groupSize.page.excluded', 'Person, vehicle and empty are excluded')}</span>
           </div>
         </>
       )}
@@ -312,27 +332,20 @@ export const GroupSizePage: React.FC = () => {
         plotKey="group-size"
         what={
           <p>
-            For each species, how many individuals were seen together. The bars show how
-            often each group size occurred, and the row above each chart gives the mean,
-            the smallest and largest group, and how many independent events the numbers
-            rest on.
+            {t('groupSize.what.bars', 'For each species, how many individuals were seen together. The bars show how often each group size occurred, and the row above each chart gives the mean, the smallest and largest group, and how many independent events the numbers rest on.')}
           </p>
         }
         how={
           <>
             <p>
-              Repeat photos of the same species at the same place within the project's
-              independence interval are grouped into one event. The group size of an
-              event is its MaxN, the most individuals visible in any single image of that
-              event (O'Brien et al. 2003). This is the standard camera trap approach and
-              the same event grouping the other statistics use.
+              {t('groupSize.how.events', "Repeat photos of the same species at the same place within the project's independence interval are grouped into one event. The group size of an event is its MaxN, the most individuals visible in any single image of that event (O'Brien et al. 2003). This is the standard camera trap approach and the same event grouping the other statistics use.")}
             </p>
             <p>
-              By default every image counts. A verified image uses the number a person
-              entered, an unverified image counts one per detection box. The Labels
-              filter under More switches to <em>Verified only</em>, which drops the
-              unverified images, or <em>AI only</em>, which counts one per detection
-              box on every image, verified ones included.
+              <Trans
+                i18nKey="groupSize.how.labels"
+                defaults="By default every image counts. A verified image uses the number a person entered, an unverified image counts one per detection box. The Labels filter under More switches to <em>Verified only</em>, which drops the unverified images, or <em>AI only</em>, which counts one per detection box on every image, verified ones included."
+                components={{ em: <em /> }}
+              />
             </p>
           </>
         }

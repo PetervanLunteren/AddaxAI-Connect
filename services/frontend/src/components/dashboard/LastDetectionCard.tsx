@@ -11,6 +11,7 @@
  */
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Camera } from 'lucide-react';
 import { imagesApi } from '../../api/images';
 import { normalizeLabel } from '../../utils/labels';
@@ -41,6 +42,7 @@ export const LastDetectionCard: React.FC<LastDetectionCardProps> = ({
   siteIds,
   className = '',
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
@@ -64,18 +66,18 @@ export const LastDetectionCard: React.FC<LastDetectionCardProps> = ({
       >
         <Camera className="h-6 w-6 text-muted-foreground" />
         <p className="text-sm font-medium">
-          {isLoading ? 'Looking for the newest photo' : 'No wildlife photos yet'}
+          {isLoading ? t('dashboard.lastDetection.loading', 'Looking for the newest photo') : t('dashboard.lastDetection.none', 'No wildlife photos yet')}
         </p>
         {!isLoading && (
           <p className="text-xs text-muted-foreground">
-            Once a camera detects an animal its picture appears here
+            {t('dashboard.lastDetection.noneHint', 'Once a camera detects an animal its picture appears here')}
           </p>
         )}
       </div>
     );
   }
 
-  const species = image.top_species ? normalizeLabel(image.top_species) : 'Animal';
+  const species = image.top_species ? normalizeLabel(image.top_species) : t('dashboard.lastDetection.animal', 'Animal');
   const confidence =
     image.max_confidence !== null ? ` · ${Math.round(image.max_confidence * 100)}%` : '';
 
@@ -108,7 +110,7 @@ export const LastDetectionCard: React.FC<LastDetectionCardProps> = ({
         />
         {/* Dark wash only behind the text, so the picture stays bright. */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-4">
-          <p className="text-base font-semibold text-white drop-shadow">Last detection</p>
+          <p className="text-base font-semibold text-white drop-shadow">{t('dashboard.lastDetection.title', 'Last detection')}</p>
           <p className="text-xs text-white/90 drop-shadow">
             {species}
             {confidence} · {image.site_name ?? cameraLabel(image.camera_name)} · {formatWhen(image.captured_at)}

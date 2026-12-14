@@ -38,6 +38,8 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { statisticsApi } from '../../api/statistics';
 import { useProject } from '../../contexts/ProjectContext';
 import type { DateRange } from '../../components/dashboard';
@@ -46,6 +48,7 @@ import { SpeciesChart } from '../../components/dashboard/SpeciesChart';
 import { VerificationProgressCard } from '../../components/dashboard/VerificationProgressCard';
 import { StatTile } from '../../components/dashboard/StatTile';
 import { formatNumber } from '../../utils/numbers';
+import { formatDate } from '../../utils/datetime';
 
 /** Verification progress covers the project's whole history. */
 const ALL_TIME: DateRange = { startDate: null, endDate: null };
@@ -67,6 +70,7 @@ function weekOverWeek(counts: number[]): number | null {
 }
 
 export const DashboardOverview: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -134,14 +138,16 @@ export const DashboardOverview: React.FC = () => {
 
         <StatTile
           className="md:col-span-2"
-          label="Images this week"
+          label={t('dashboard.overview.thisWeek', 'Images this week')}
           value={formatNumber(imagesThisWeek)}
           delta={delta}
           // When nothing arrived, when it stopped is the more useful fact.
           note={
             imagesThisWeek === 0 && overview?.last_image_date
-              ? `Nothing this week, last image ${overview.last_image_date}`
-              : `${formatNumber(totalImages)} in total`
+              ? t('dashboard.overview.nothingThisWeek', 'Nothing this week, last image {{date}}', {
+                  date: formatDate(parseISO(overview.last_image_date)),
+                })
+              : t('dashboard.overview.total', '{{total}} in total', { total: formatNumber(totalImages) })
           }
           series={dailyCounts}
           loading={overviewLoading}
@@ -150,11 +156,14 @@ export const DashboardOverview: React.FC = () => {
             exists. Counting only animals left people and vehicles out, so the
             two percentages never reached a hundred and invited the question. */}
         <StatTile
-          label="Images with detections"
+          label={t('dashboard.overview.withDetections', 'Images with detections')}
           value={formatNumber(withContent)}
           note={
             totalClassified > 0
-              ? `${Math.round(detectionShare * 100)}% of all images, ${Math.round(emptyShare * 100)}% empty`
+              ? t('dashboard.overview.detectionShare', '{{share}}% of all images, {{empty}}% empty', {
+                  share: Math.round(detectionShare * 100),
+                  empty: Math.round(emptyShare * 100),
+                })
               : undefined
           }
           progress={totalClassified > 0 ? detectionShare : undefined}
@@ -164,11 +173,17 @@ export const DashboardOverview: React.FC = () => {
             person confirms as much or as little as they want. The number is
             a fact, not an unfinished task. */}
         <StatTile
-          label="Verified"
+          label={t('dashboard.overview.verified', 'Verified')}
           value={`${allVerified?.percentage ?? 0}%`}
           note={
             allVerified
-              ? `${formatNumber(allVerified.verified)} of ${formatNumber(allVerified.total)} images`
+              ? t('dashboard.overview.verifiedOf', {
+                  count: allVerified.total,
+                  verified: formatNumber(allVerified.verified),
+                  total: formatNumber(allVerified.total),
+                  defaultValue_one: '{{verified}} of {{total}} image',
+                  defaultValue_other: '{{verified}} of {{total}} images',
+                })
               : undefined
           }
         />

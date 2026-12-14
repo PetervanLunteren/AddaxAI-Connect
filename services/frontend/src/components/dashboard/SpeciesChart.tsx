@@ -29,6 +29,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -41,7 +42,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Select, SelectItem } from '../ui/Select';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel, isWildlifeLabel } from '../../utils/labels';
-import { formatNumber } from '../../utils/numbers';
+import { formatDecimals, formatNumber } from '../../utils/numbers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
@@ -63,6 +64,7 @@ interface SpeciesChartProps {
 }
 
 export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   // Abundance by default, the metric the card has always shown.
   const [mode, setMode] = useState<Mode>('individuals');
@@ -91,11 +93,14 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
   // percentage describes the project rather than just this chart.
   const total = wildlife.reduce((sum, s) => sum + valueOf(s), 0);
 
-  const axisLabel = activeMode === 'events' ? 'Independent events' : 'Individuals';
+  const axisLabel =
+    activeMode === 'events'
+      ? t('dashboard.species.eventsAxis', 'Independent events')
+      : t('dashboard.species.individualsAxis', 'Individuals');
   const caption =
     activeMode === 'events'
-      ? 'Separate visits, so five animals together count as one.'
-      : 'Individuals seen, so five animals together count as five.';
+      ? t('dashboard.species.eventsCaption', 'Separate visits, so five animals together count as one.')
+      : t('dashboard.species.individualsCaption', 'Individuals seen, so five animals together count as five.');
 
   const data = {
     labels: shown.map((s) => normalizeLabel(s.species)),
@@ -127,19 +132,51 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
             const picked = shown[ctx.dataIndex];
             const individuals = picked.count;
             const events = picked.events ?? null;
-            const mean = events ? (individuals / events).toFixed(2) : null;
+            const mean = events ? formatDecimals(individuals / events, 2) : null;
             const activeVal = activeMode === 'events' ? events ?? 0 : individuals;
-            const share = total > 0 ? ((activeVal / total) * 100).toFixed(1) : '0';
+            const share = total > 0 ? formatDecimals((activeVal / total) * 100, 1) : '0';
             if (activeMode === 'events') {
-              return [
-                ` ${formatNumber(events ?? 0)} independent events, ${share}% of all events`,
-                ` ${formatNumber(individuals)} individuals${mean ? `, ${mean} per event` : ''}`,
-              ];
+              const eventsLine = t('dashboard.species.eventsShare', {
+                count: events ?? 0,
+                shown: formatNumber(events ?? 0),
+                share,
+                defaultValue_one: '{{shown}} independent event, {{share}}% of all events',
+                defaultValue_other: '{{shown}} independent events, {{share}}% of all events',
+              });
+              const individualsLine = mean
+                ? t('dashboard.species.individualsPerEvent', {
+                    count: individuals,
+                    shown: formatNumber(individuals),
+                    mean,
+                    defaultValue_one: '{{shown}} individual, {{mean}} per event',
+                    defaultValue_other: '{{shown}} individuals, {{mean}} per event',
+                  })
+                : t('dashboard.species.individuals', {
+                    count: individuals,
+                    shown: formatNumber(individuals),
+                    defaultValue_one: '{{shown}} individual',
+                    defaultValue_other: '{{shown}} individuals',
+                  });
+              return [` ${eventsLine}`, ` ${individualsLine}`];
             }
-            const lines = [` ${formatNumber(individuals)} individuals, ${share}% of all animals counted`];
+            const lines = [
+              ` ${t('dashboard.species.individualsShare', {
+                count: individuals,
+                shown: formatNumber(individuals),
+                share,
+                defaultValue_one: '{{shown}} individual, {{share}}% of all animals counted',
+                defaultValue_other: '{{shown}} individuals, {{share}}% of all animals counted',
+              })}`,
+            ];
             if (events) {
               lines.push(
-                ` across ${formatNumber(events)} independent event${events === 1 ? '' : 's'}, ${mean} per event`,
+                ` ${t('dashboard.species.acrossEvents', {
+                  count: events,
+                  shown: formatNumber(events),
+                  mean,
+                  defaultValue_one: 'across {{shown}} independent event, {{mean}} per event',
+                  defaultValue_other: 'across {{shown}} independent events, {{mean}} per event',
+                })}`,
               );
             }
             return lines;
@@ -167,29 +204,29 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
     <Card className="h-full">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <CardTitle className="text-lg">Species detected</CardTitle>
+          <CardTitle className="text-lg">{t('dashboard.species.title', 'Species detected')}</CardTitle>
           {hasEvents && (
             <Select
               value={mode}
               onValueChange={(v) => setMode(v as Mode)}
               className="w-32 h-9 text-sm"
             >
-              <SelectItem value="individuals">Abundance</SelectItem>
-              <SelectItem value="events">Frequency</SelectItem>
+              <SelectItem value="individuals">{t('dashboard.species.abundance', 'Abundance')}</SelectItem>
+              <SelectItem value="events">{t('dashboard.species.frequency', 'Frequency')}</SelectItem>
             </Select>
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          {wildlife.length > MAX_BARS ? `Top ${MAX_BARS} of ${wildlife.length}. ` : ''}
+          {wildlife.length > MAX_BARS ? `${t('dashboard.species.top', 'Top {{shown}} of {{total}}.', { shown: MAX_BARS, total: wildlife.length })} ` : ''}
           {caption}
         </p>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Loading...</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
         ) : shown.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            No animals detected yet in this selection
+            {t('dashboard.species.none', 'No animals detected yet in this selection')}
           </p>
         ) : (
           // The share of each species is in the tooltip rather than printed

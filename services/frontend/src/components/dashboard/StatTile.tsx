@@ -12,6 +12,7 @@
  * the caller measures one thing and shows that thing three ways.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import { Sparkline } from './Sparkline';
@@ -42,6 +43,7 @@ export const StatTile: React.FC<StatTileProps> = ({
   loading = false,
   className = '',
 }) => {
+  const { t } = useTranslation();
   const hasDelta = typeof delta === 'number' && Number.isFinite(delta);
   const up = hasDelta && (delta as number) >= 0;
 
@@ -64,8 +66,9 @@ export const StatTile: React.FC<StatTileProps> = ({
             }`}
           >
             {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-            {up ? '+' : ''}
-            {Math.round(delta as number)}% vs previous week
+            {t('dashboard.tiles.vsPreviousWeek', '{{change}}% vs previous week', {
+              change: `${up ? '+' : ''}${Math.round(delta as number)}`,
+            })}
           </p>
         )}
         {note && <p className="text-xs text-muted-foreground">{note}</p>}
