@@ -35,7 +35,7 @@ from babel.support import Translations
 # The languages a user can pick, as BCP 47 tags. A new language is a line
 # here, a line in services/frontend/src/languages.ts and a folder in locales/.
 ENGLISH = "en"
-LANGUAGES = (ENGLISH, "nl", "es", "fr", "de", "ja")
+LANGUAGES = (ENGLISH, "nl", "es", "fr", "de", "ja", "zh-Hans")
 
 LOCALES_DIR = Path(__file__).parent / "locales"
 

@@ -1,0 +1,1141 @@
+# Chinese (Simplified) translations for AddaxAI Connect.
+# Copyright (C) 2026 Addax Data Science
+# This file is distributed under the same license as the AddaxAI Connect
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AddaxAI Connect VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
+"POT-Creation-Date: 2026-12-14 12:50+0100\n"
+"PO-Revision-Date: 2026-12-14 19:12+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_Hans\n"
+"Language-Team: zh_Hans <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on for your AddaxAI Connect account"
+msgstr "您的 AddaxAI Connect 账号已开启双重身份验证"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on"
+msgstr "双重身份验证已开启"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched on for your account. From now on you need a code from your authenticator app to log in."
+msgstr "您的账号已开启双重身份验证。从现在起，登录时需要身份验证器应用中的验证码。"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off for your AddaxAI Connect account"
+msgstr "您的 AddaxAI Connect 账号已关闭双重身份验证"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off"
+msgstr "双重身份验证已关闭"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched off for your account. You now log in with your password only."
+msgstr "您的账号已关闭双重身份验证。现在只需密码即可登录。"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset for your AddaxAI Connect account"
+msgstr "您的 AddaxAI Connect 账号的双重身份验证已重置"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset"
+msgstr "双重身份验证已重置"
+
+#: services/api/mailer/sender.py
+msgid "An admin reset the two-factor login of your account, for example because of a lost phone. Your authenticator app and your recovery codes no longer work for this account. You can set it up again after you log in."
+msgstr "管理员重置了您账号的双重身份验证，例如因为手机丢失。您的身份验证器应用和恢复代码不再适用于此账号。登录后可以重新设置。"
+
+#: services/api/mailer/sender.py
+msgid "project admin"
+msgstr "项目管理员"
+
+#: services/api/mailer/sender.py
+msgid "project viewer"
+msgstr "项目查看者"
+
+#: services/api/mailer/sender.py
+#: shared/shared/templates/email_verification.html
+msgid "Verify your email"
+msgstr "请验证您的邮箱"
+
+#: services/api/mailer/sender.py
+msgid "Password reset"
+msgstr "重置密码"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been invited to join %(project)s on AddaxAI Connect"
+msgstr "您已受邀加入 AddaxAI Connect 上的 %(project)s"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been added to %(project)s on AddaxAI Connect"
+msgstr "您已被添加到 AddaxAI Connect 上的 %(project)s"
+
+#: services/api/mailer/sender.py
+msgid "You've been promoted to server admin on AddaxAI Connect"
+msgstr "您已成为 AddaxAI Connect 的服务器管理员"
+
+#: services/api/mailer/sender.py
+msgid "You've been invited as server admin on AddaxAI Connect"
+msgstr "您已受邀成为 AddaxAI Connect 的服务器管理员"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Your role in %(project)s has been updated"
+msgstr "您在 %(project)s 中的角色已更新"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Service tasks for you in %(project)s"
+msgstr "您在 %(project)s 中的维护任务"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Species labels changed in %(project)s"
+msgstr "%(project)s 的物种类别已更改"
+
+#: services/api/routers/service.py
+msgid "Battery change"
+msgstr "更换电池"
+
+#: services/api/routers/service.py
+msgid "SD card swap"
+msgstr "更换 SD 卡"
+
+#: services/api/routers/service.py
+msgid "Cleaning"
+msgstr "清洁"
+
+#: services/api/routers/service.py
+msgid "Vegetation clearing"
+msgstr "清理植被"
+
+#: services/api/routers/service.py
+msgid "Inspection / check"
+msgstr "检查"
+
+#: services/api/routers/service.py
+msgid "Adjusted angle"
+msgstr "调整角度"
+
+#: services/api/routers/service.py
+msgid "Repair"
+msgstr "维修"
+
+#: services/api/routers/service.py
+msgid "Other"
+msgstr "其他"
+
+#: services/notifications-telegram/worker.py
+#, python-format
+msgid "Linked to project %(project)s."
+msgstr "已关联到项目 %(project)s。"
+
+#: services/notifications-telegram/worker.py
+msgid "Alerts from this project now come to this chat. To get alerts from another project here too, link it from that project's Notifications page."
+msgstr "本项目的预警现在会发送到此聊天。如需在此处接收其他项目的预警，请从该项目的“通知”页面进行关联。"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with battery below %(threshold)s%%"
+msgid_plural "%(count)s cameras with battery below %(threshold)s%%"
+msgstr[0] "%(count)s 台相机电量低于 %(threshold)s%%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with the SD card above %(threshold)s%% full"
+msgid_plural "%(count)s cameras with the SD card above %(threshold)s%% full"
+msgstr[0] "%(count)s 台相机的 SD 卡用量高于 %(threshold)s%%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] "%(count)s 天"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera silent for more than %(days)s"
+msgid_plural "%(count)s cameras silent for more than %(days)s"
+msgstr[0] "%(count)s 台相机未上报数据超过 %(days)s"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera still rejecting files, %(threshold)s or more in the last day"
+msgid_plural "%(count)s cameras still rejecting files, %(threshold)s or more in the last day"
+msgstr[0] "%(count)s 台相机仍有文件被拒绝，最近一天达到 %(threshold)s 个或更多"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(percent)s%% full"
+msgstr "已用 %(percent)s%%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "last seen %(date)s"
+msgstr "最近上报于 %(date)s"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s rejected file"
+msgid_plural "%(count)s rejected files"
+msgstr[0] "%(count)s 个被拒绝的文件"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "Camera %(id)s"
+msgstr "相机 %(id)s"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No site"
+msgstr "无相机位点"
+
+#: services/notifications/camera_alerts.py
+#: shared/shared/templates/camera_alert.html
+msgid "View cameras"
+msgstr "查看相机"
+
+#: services/notifications/delivery_liveness.py
+msgid "Ingestion worker"
+msgstr "接收服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "Detection worker"
+msgstr "检测服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "Classification worker"
+msgstr "物种识别服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "Email delivery worker"
+msgstr "邮件发送服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "Telegram delivery worker"
+msgstr "Telegram 发送服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "EarthRanger delivery worker"
+msgstr "EarthRanger 发送服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "Sensing Clues delivery worker"
+msgstr "Sensing Clues 发送服务"
+
+#: services/notifications/delivery_liveness.py
+msgid "WildlifeNL delivery worker"
+msgstr "WildlifeNL 发送服务"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "%(server)s: %(worker)s down"
+msgstr "%(server)s：%(worker)s已停止运行"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "Queue %(queue)s depth %(depth)s."
+msgstr "队列 %(queue)s 长度为 %(depth)s。"
+
+#: services/notifications/delivery_liveness.py
+msgid "Stale after"
+msgstr "超时时限"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue"
+msgstr "队列"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue depth"
+msgstr "队列长度"
+
+#: services/notifications/delivery_liveness.py
+msgid "Open health page"
+msgstr "打开系统状态页面"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Unknown"
+msgstr "未知"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(species)s detected!"
+msgstr "检测到 %(species)s"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Site"
+msgstr "相机位点"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Time"
+msgstr "时间"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Date"
+msgstr "日期"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Project"
+msgstr "项目"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(project)s: %(species)s detected at %(site)s"
+msgstr "%(project)s：在 %(site)s 检测到 %(species)s"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Show on map"
+msgstr "在地图上显示"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "View images"
+msgstr "查看照片"
+
+#: services/notifications/disk_usage_alert.py
+#, python-format
+msgid "%(server)s - Disk usage alert (%(level)s%% crossed)"
+msgstr "%(server)s - 磁盘用量预警（已超过 %(level)s%%）"
+
+#: services/notifications/email_report.py
+msgid "Daily report"
+msgstr "每日报告"
+
+#: services/notifications/email_report.py
+msgid "Weekly report"
+msgstr "每周报告"
+
+#: services/notifications/email_report.py
+msgid "Monthly report"
+msgstr "每月报告"
+
+#: services/notifications/excessive_images.py
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Excessive image alert"
+msgstr "照片过多预警"
+
+#: services/notifications/infra_alert.py
+#, python-format
+msgid "%(server)s - %(feature)s failed"
+msgstr "%(server)s - %(feature)s失败"
+
+#: services/notifications/infra_alert.py
+msgid "Hot disk"
+msgstr "本地磁盘"
+
+#: services/notifications/infra_alert.py
+msgid "Budget"
+msgstr "预算"
+
+#: services/notifications/infra_alert.py
+msgid "Objects hot / cold"
+msgstr "本地 / 外部存储的文件数"
+
+#: services/notifications/infra_alert.py
+msgid "Cold tier migration"
+msgstr "迁移到外部存储"
+
+#: services/notifications/infra_alert.py
+msgid "Automated backup"
+msgstr "自动备份"
+
+#: services/notifications/infra_alert.py
+msgid "Checks passed"
+msgstr "通过的检查"
+
+#: services/notifications/infra_alert.py
+msgid "Checks failed"
+msgstr "未通过的检查"
+
+#: services/notifications/infra_alert.py
+msgid "Warnings"
+msgstr "警告"
+
+#: services/notifications/infra_alert.py
+msgid "Security check"
+msgstr "安全检查"
+
+#: services/notifications/project_inactivity.py
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "No images received in 48 hours"
+msgstr "48 小时内未收到照片"
+
+#: services/notifications/reminders.py
+#, python-format
+msgid "%(project)s: reminder"
+msgstr "%(project)s：提醒"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Weekly species report"
+msgstr "每周物种报告"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Monthly species report"
+msgstr "每月物种报告"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Quarterly species report"
+msgstr "每季度物种报告"
+
+#: services/notifications/sim_expiry.py
+#, python-format
+msgid "%(count)s SIM card expiring soon"
+msgid_plural "%(count)s SIM cards expiring soon"
+msgstr[0] "%(count)s 张 SIM 卡即将到期"
+
+#: services/notifications/theft_watch.py
+msgid "People are rarely seen by this camera."
+msgstr "此相机很少拍到人员。"
+
+#: services/notifications/theft_watch.py
+msgid "The person is unusually close for this camera."
+msgstr "此人离这台相机异常近。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "A person was detected at %(site)s."
+msgstr "在 %(site)s 检测到人员。"
+
+#: services/notifications/theft_watch.py
+msgid "Theft watch (beta)"
+msgstr "防盗监控（测试版）"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(project)s: person close to the camera at %(site)s"
+msgstr "%(project)s：%(site)s 有人靠近相机"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s"
+msgstr "最近上报于 %(date)s %(time)s"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s, battery was %(percent)s%%"
+msgstr "最近上报于 %(date)s %(time)s，当时电量为 %(percent)s%%"
+
+#: services/notifications/theft_watch.py
+msgid "No other nearby cameras are silent."
+msgstr "附近没有其他未上报数据的相机。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s other nearby camera is also silent."
+msgid_plural "%(count)s other nearby cameras are also silent."
+msgstr[0] "附近还有 %(count)s 台相机也未上报数据。"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s camera silent for longer than usual"
+msgid_plural "%(count)s cameras silent for longer than usual"
+msgstr[0] "%(count)s 台相机未上报数据的时间比平时长"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "and %(count)s more"
+msgstr "还有 %(count)s 台"
+
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/theft_watch_silence.html
+msgid "View last images"
+msgstr "查看最近的照片"
+
+#: shared/shared/templates/base_email.html
+msgid "Camera trap image processing platform"
+msgstr "红外相机照片处理平台"
+
+#: shared/shared/templates/camera_alert.html
+msgid "Camera alert"
+msgstr "相机预警"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Cameras"
+msgstr "相机"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "This alert fires once per incident and re-arms when a camera recovers."
+msgstr "每次事件只预警一次，相机恢复正常后重新启用。"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
+msgstr "管理预警规则"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Detection alert"
+msgstr "检测预警"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+#, python-format
+msgid "detected at %(site)s"
+msgstr "在 %(site)s 检测到"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Count"
+msgstr "数量"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Confidence"
+msgstr "置信度"
+
+#: shared/shared/templates/detection_alert.html
+msgid "This alert comes from one of your detection alert rules."
+msgstr "此预警来自您的一条检测预警规则。"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Disk usage alert"
+msgstr "磁盘用量预警"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "Crossed %(threshold)s%% threshold"
+msgstr "已超过 %(threshold)s%% 的阈值"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "of root filesystem used"
+msgstr "根文件系统已使用"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Breakdown"
+msgstr "明细"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Total"
+msgstr "总计"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Used"
+msgstr "已用"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Free"
+msgstr "可用"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "This alert will not repeat while usage stays at or above %(threshold)s%%. If usage drops below %(threshold)s%% and later crosses it again, a fresh alert is sent."
+msgstr "只要用量保持在 %(threshold)s%% 或以上，就不会重复预警。如果用量降到 %(threshold)s%% 以下后再次超过，将重新发送预警。"
+
+#: shared/shared/templates/email_report.html
+#, python-format
+msgid "Showing results of %(period)s"
+msgstr "显示 %(period)s 的结果"
+
+#: shared/shared/templates/email_report.html
+msgid "images"
+msgstr "照片"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "detections"
+msgstr "检测"
+
+#: shared/shared/templates/email_report.html
+msgid "species"
+msgstr "物种"
+
+#: shared/shared/templates/email_report.html
+msgid "Top species"
+msgstr "主要物种"
+
+#: shared/shared/templates/email_report.html
+msgid "cameras"
+msgstr "相机"
+
+#: shared/shared/templates/email_report.html
+msgid "inactive"
+msgstr "离线"
+
+#: shared/shared/templates/email_report.html
+msgid "avg battery"
+msgstr "平均电量"
+
+#: shared/shared/templates/email_report.html
+msgid "avg SD used"
+msgstr "平均 SD 卡用量"
+
+#: shared/shared/templates/email_report.html
+msgid "Low battery"
+msgstr "电量低"
+
+#: shared/shared/templates/email_report.html
+msgid "High SD usage"
+msgstr "SD 卡用量高"
+
+#: shared/shared/templates/email_report.html
+msgid "Inactive"
+msgstr "离线"
+
+#: shared/shared/templates/email_report.html
+msgid "All cameras OK"
+msgstr "所有相机正常"
+
+#: shared/shared/templates/email_report.html
+msgid "Not sending daily reports"
+msgstr "未发送每日报告"
+
+#: shared/shared/templates/email_report.html
+msgid "Battery and SD status not available for these cameras."
+msgstr "这些相机没有电量和 SD 卡状态数据。"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Visit project"
+msgstr "查看项目"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/excessive_images_alert.html
+#: shared/shared/templates/project_inactivity_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Manage notification settings"
+msgstr "管理通知设置"
+
+#: shared/shared/templates/email_verification.html
+msgid "Welcome to AddaxAI Connect! Please verify your email address to complete your registration."
+msgstr "欢迎使用 AddaxAI Connect。请验证您的邮箱地址以完成注册。"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#, python-format
+msgid "This link will expire in %(count)s hour."
+msgid_plural "This link will expire in %(count)s hours."
+msgstr[0] "此链接将在 %(count)s 小时后失效。"
+
+#: shared/shared/templates/email_verification.html
+msgid "Verify email"
+msgstr "验证邮箱"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "Or copy this link: %(url)s"
+msgstr "或复制此链接：%(url)s"
+
+#: shared/shared/templates/email_verification.html
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "如果您没有创建账号，可以忽略此邮件。"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "camera went over your threshold of %(threshold)s images a day"
+msgid_plural "cameras went over your threshold of %(threshold)s images a day"
+msgstr[0] "台相机超过了每天 %(threshold)s 张照片的阈值"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Flagged cameras"
+msgstr "超过阈值的相机"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(number)s image"
+msgid_plural "%(number)s images"
+msgstr[0] "%(number)s 张照片"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(images)s received between %(first)s and %(last)s"
+msgstr "%(first)s 至 %(last)s 收到 %(images)s"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "View on map"
+msgstr "在地图上查看"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Inspect triggers"
+msgstr "检查触发原因"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Infrastructure alert"
+msgstr "基础设施预警"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Failure: %(feature)s"
+msgstr "故障：%(feature)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "FAILED"
+msgstr "失败"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "last run %(timestamp)s"
+msgstr "上次运行于 %(timestamp)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "last run unknown"
+msgstr "上次运行时间未知"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Details"
+msgstr "详情"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Duration"
+msgstr "用时"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Error"
+msgstr "错误"
+
+#: shared/shared/templates/infra_alert.html
+msgid "System health"
+msgstr "系统状态"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Open %(page)s for the full picture."
+msgstr "打开%(page)s查看完整情况。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "Species labels changed"
+msgstr "物种类别已更改"
+
+#: shared/shared/templates/labels_removed.html
+msgid "A project admin changed the species labels of this project."
+msgstr "项目管理员更改了本项目的物种类别。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "This label no longer exists, and your notifications used it."
+msgid_plural "These labels no longer exist, and your notifications used them."
+msgstr[0] "以下类别已不存在，而您的通知使用过这些类别。"
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s of your notifications also uses other labels and still works for those."
+msgid_plural "%(count)s of your notifications also use other labels and still work for those."
+msgstr[0] "您有 %(count)s 条通知还使用其他类别，对这些类别仍然有效。"
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s notification had no other label and was deleted."
+msgid_plural "%(count)s notifications had no other label and were deleted."
+msgstr[0] "%(count)s 条通知没有其他类别，已被删除。"
+
+#: shared/shared/templates/labels_removed.html
+msgid "Open notifications"
+msgstr "打开通知"
+
+#: shared/shared/templates/labels_removed.html
+msgid "You received this email because your own notifications in this project used a label that was removed."
+msgstr "您收到此邮件，是因为您在本项目中的通知使用了已移除的类别。"
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset your password"
+msgstr "重置密码"
+
+#: shared/shared/templates/password_reset.html
+msgid "We received a request to reset your password. Click the button below to choose a new password."
+msgstr "我们收到了重置您密码的请求。点击下面的按钮设置新密码。"
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset password"
+msgstr "重置密码"
+
+#: shared/shared/templates/password_reset.html
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "如果您没有请求重置密码，可以忽略此邮件。"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "Added to %(project)s"
+msgstr "已添加到 %(project)s"
+
+#: shared/shared/templates/project_assignment.html
+msgid "Added to project"
+msgstr "已添加到项目"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "%(inviter)s has added you to the project %(project)s as %(role)s."
+msgstr "%(inviter)s 已将您添加到项目 %(project)s，角色为%(role)s。"
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "Your access is limited to %(count)s site, %(sites)s. Data from other sites in the project stays hidden."
+msgid_plural "Your access is limited to %(count)s sites, %(sites)s. Data from other sites in the project stays hidden."
+msgstr[0] "您只能访问 %(count)s 个相机位点：%(sites)s。项目中其他相机位点的数据不会显示。"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You can now access this project from your dashboard."
+msgstr "现在可以从仪表板访问此项目。"
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_role_change.html
+msgid "View project"
+msgstr "查看项目"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You received this email because you were added to a project on AddaxAI Connect."
+msgstr "您收到此邮件，是因为您被添加到了 AddaxAI Connect 上的一个项目。"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "Project inactivity alert"
+msgstr "项目无活动预警"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "images received in the last 48 hours"
+msgstr "最近 48 小时内收到的照片"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "This may indicate a problem with the FTPS server, network connectivity, or all cameras in this project."
+msgstr "这可能说明 FTPS 服务器、网络连接或本项目的所有相机存在问题。"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "View project dashboard"
+msgstr "查看项目仪表板"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "You're invited to %(project)s"
+msgstr "邀请您加入 %(project)s"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Project invitation"
+msgstr "项目邀请"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join the project %(project)s as %(role)s."
+msgstr "%(inviter)s 邀请您加入项目 %(project)s，角色为%(role)s。"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Create an account to accept this invitation and start collaborating."
+msgstr "创建账号以接受此邀请并开始协作。"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "This invitation will expire in %(count)s day."
+msgid_plural "This invitation will expire in %(count)s days."
+msgstr[0] "此邀请将在 %(count)s 天后失效。"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Accept invitation"
+msgstr "接受邀请"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "If you don't recognize this invitation, you can safely ignore this email."
+msgstr "如果您不了解此邀请，可以忽略此邮件。"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Reminder"
+msgstr "提醒"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Scheduled reminder"
+msgstr "已安排的提醒"
+
+#: shared/shared/templates/project_reminder.html
+msgid "You set up this reminder yourself. It will not repeat."
+msgstr "此提醒由您自己设置，不会重复发送。"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Manage scheduled reminders"
+msgstr "管理已安排的提醒"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Role updated in %(project)s"
+msgstr "%(project)s 中的角色已更新"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Role updated"
+msgstr "角色已更新"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Your role in %(project)s has been changed by %(changer)s."
+msgstr "您在 %(project)s 中的角色已由 %(changer)s 更改。"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Previous role:"
+msgstr "原角色："
+
+#: shared/shared/templates/project_role_change.html
+msgid "New role:"
+msgstr "新角色："
+
+#: shared/shared/templates/project_role_change.html
+msgid "You received this email because your role was updated on AddaxAI Connect."
+msgstr "您收到此邮件，是因为您在 AddaxAI Connect 上的角色已更新。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "n/a"
+msgstr "无"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "events"
+msgstr "事件"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "vs previous period"
+msgstr "与上一周期相比"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "active sites"
+msgstr "有效相机位点"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(total)s in this period (%(change)s vs previous), detected at %(detected)s of %(active)s active sites"
+msgstr "本周期共 %(total)s（与上一周期相比 %(change)s），%(active)s 个有效相机位点中有 %(detected)s 个检测到"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in this period."
+msgstr "此周期内没有相机的调查工作量记录。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Trap-days"
+msgstr "相机日"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Per 100 trap-days"
+msgstr "每 100 个相机日"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "另有 %(count)s 个有效相机位点没有检测（%(trap_days)s 个相机日）。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "有 %(count)s 个有效相机位点没有检测（%(trap_days)s 个相机日）。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s of the counted individuals could not be assigned to a site."
+msgstr "计数的个体中有 %(count)s 只无法归入相机位点。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "About these numbers"
+msgstr "关于这些数字"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Counted as independent events with a %(minutes)s minute interval."
+msgstr "按独立事件计数，时间间隔为 %(minutes)s 分钟。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counted as raw detections without an independence interval."
+msgstr "按原始检测计数，未使用独立事件时间间隔。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counts include unverified AI identifications."
+msgstr "数量包含未经复核的 AI 识别结果。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Camera effort is counted within the report period only."
+msgstr "调查工作量仅计算报告周期内的部分。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgstr "总调查工作量为 %(total)s 个相机日，上一周期为 %(previous)s 个相机日。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s site had no camera effort in this period and is not shown."
+msgid_plural "%(count)s sites had no camera effort in this period and are not shown."
+msgstr[0] "有 %(count)s 个相机位点在此周期内没有调查工作量，未显示。"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in the previous period, so no comparison is shown."
+msgstr "上一周期没有调查工作量记录，因此不显示比较。"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Camera effort changed by %(percent)s%% compared with the previous period, so the rates of the two periods are not directly comparable."
+msgstr "调查工作量与上一周期相比变化了 %(percent)s%%，因此两个周期的拍摄率不能直接比较。"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Server admin invitation"
+msgstr "服务器管理员邀请"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Admin invitation"
+msgstr "管理员邀请"
+
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join AddaxAI Connect as a server administrator."
+msgstr "%(inviter)s 邀请您加入 AddaxAI Connect，担任服务器管理员。"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Create an account to accept this invitation and manage the platform."
+msgstr "创建账号以接受此邀请并管理平台。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Server admin access granted"
+msgstr "已授予服务器管理员权限"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Admin access granted"
+msgstr "已授予管理员权限"
+
+#: shared/shared/templates/server_admin_promotion.html
+#, python-format
+msgid "%(promoter)s has granted you server admin access on AddaxAI Connect."
+msgstr "%(promoter)s 已授予您 AddaxAI Connect 的服务器管理员权限。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "As a server admin, you can manage users, projects, and system settings."
+msgstr "作为服务器管理员，您可以管理用户、项目和系统设置。"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Go to dashboard"
+msgstr "前往仪表板"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "You received this email because you were granted admin access on AddaxAI Connect."
+msgstr "您收到此邮件，是因为您获得了 AddaxAI Connect 的管理员权限。"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Service tasks"
+msgstr "维护任务"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "%(count)s service task for you"
+msgid_plural "%(count)s service tasks for you"
+msgstr[0] "您有 %(count)s 个维护任务"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Assigned by %(assigner)s"
+msgstr "由 %(assigner)s 分配"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Due %(date)s"
+msgstr "截止日期为 %(date)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No due date"
+msgstr "无截止日期"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Open service tasks"
+msgstr "打开维护任务"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "You received this email because a project admin assigned you a service task."
+msgstr "您收到此邮件，是因为项目管理员为您分配了维护任务。"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "SIM expiry alert"
+msgstr "SIM 卡到期预警"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "SIM card expiring on or before %(date)s"
+msgid_plural "SIM cards expiring on or before %(date)s"
+msgstr[0] "张 SIM 卡将在 %(date)s 或之前到期"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expired %(count)s day ago"
+msgid_plural "Expired %(count)s days ago"
+msgstr[0] "已过期 %(count)s 天"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Expires today"
+msgstr "今天到期"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expires in %(count)s day"
+msgid_plural "Expires in %(count)s days"
+msgstr[0] "%(count)s 天后到期"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Open camera list"
+msgstr "打开相机列表"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch"
+msgstr "防盗监控"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "beta"
+msgstr "测试版"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Person"
+msgstr "人员"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Why this alert"
+msgstr "预警原因"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Theft watch is in beta. It can miss real events and it can raise false alarms. Please check the image before acting."
+msgstr "防盗监控为测试版，可能漏掉真实事件，也可能误报。采取行动前请先查看照片。"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Manage rules"
+msgstr "管理规则"
+
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch is in beta. A silent camera can also mean an empty battery, a full SD card, or bad signal."
+msgstr "防盗监控为测试版。相机未上报数据也可能是因为电池耗尽、SD 卡已满或信号差。"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Did you not expect this? Change your password and contact your project admin."
+msgstr "不是您本人的操作？请更改密码并联系项目管理员。"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Go to login"
+msgstr "前往登录"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "You received this email because the login settings of your AddaxAI Connect account changed."
+msgstr "您收到此邮件，是因为您的 AddaxAI Connect 账号的登录设置已更改。"
+

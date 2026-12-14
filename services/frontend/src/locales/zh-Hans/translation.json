@@ -1,0 +1,3302 @@
+{
+  "about": {
+    "collaboration": {
+      "text": "软件由 <addax>Addax Data Science</addax> 开发，相机硬件由 <smartparks>Smart Parks</smartparks> 提供。双方合作，以托管服务的形式提供 AddaxAI Connect。",
+      "title": "合作"
+    },
+    "description": {
+      "text": "AddaxAI Connect 是一个开源平台，帮助野生动物保护工作者监测和保护生物多样性。平台用 AI 自动分析红外相机照片，让保护团队能够跟踪野生动物种群，并对保护地内的威胁迅速作出反应。",
+      "title": "项目介绍"
+    },
+    "links": {
+      "connectRepo": "AddaxAI Connect 的 GitHub 仓库",
+      "desktopRepo": "AddaxAI 的 GitHub 仓库",
+      "docs": "AddaxAI Connect 文档",
+      "title": "链接"
+    },
+    "models": {
+      "developer": "开发者",
+      "licence": "许可证",
+      "model": "模型",
+      "owner": "所有者",
+      "text": "AddaxAI Connect 使用 <detector>MegaDetector v1000.0.0</detector> 来定位动物、人员和车辆，这是一个用红外相机照片训练的通用目标检测模型。检测到的动物随后交给物种识别模型，该模型在创建项目时选定。以下是项目可选的模型，以及各模型的所有者和开发者。",
+      "title": "AI 模型"
+    },
+    "subtitle": "系统信息和版本",
+    "title": "关于",
+    "version": "版本"
+  },
+  "account": {
+    "email": {
+      "description": "您使用此邮箱登录。",
+      "title": "邮箱地址"
+    },
+    "language": {
+      "description": "应用界面以及您收到的邮件和 Telegram 消息所用的语言。翻译由 AI 完成，个别用词可能有误。<guide>如何反馈翻译错误</guide>。",
+      "saveFailed": "无法更改语言，{{reason}}",
+      "title": "语言"
+    },
+    "password": {
+      "description": "更改密码后，其他设备上的登录都会退出。",
+      "title": "密码"
+    },
+    "subtitle": "您自己的登录信息，在所有项目中相同",
+    "title": "账号",
+    "twoFactor": {
+      "description": "输入密码后，还需输入手机身份验证器应用中的验证码。",
+      "manage": "管理",
+      "off": "已关闭",
+      "on": "已开启",
+      "setUp": "设置"
+    }
+  },
+  "accountMenu": {
+    "about": "关于",
+    "account": "账号",
+    "documentation": "文档",
+    "fileManagement": "文件管理",
+    "label": "账号菜单",
+    "logOut": "退出登录",
+    "projects": "项目",
+    "serverAdmins": "服务器管理员",
+    "serverApiKeys": "服务器 API 密钥",
+    "serverSettings": "服务器设置",
+    "systemHealth": "系统状态"
+  },
+  "activity": {
+    "caption": {
+      "axisClock": "时间轴为时钟时间",
+      "axisSun": "时间轴为太阳时间（按 Vazquez 2019 锚定）",
+      "sunBands": "日照时段按 {{date}} 绘制",
+      "timezone": "时区 {{timezone}}"
+    },
+    "densityAxis": "活动密度",
+    "diel": {
+      "cathemeral": "全天活动性",
+      "crepuscular": "晨昏性",
+      "diurnal": "昼行性",
+      "nocturnal": "夜行性"
+    },
+    "filter": {
+      "clock": "时钟时间",
+      "optionalB": "第二个物种（可选）",
+      "pickA": "选择物种 A",
+      "speciesA": "物种 A",
+      "speciesB": "物种 B",
+      "sun": "太阳时间",
+      "timeAxis": "时间轴"
+    },
+    "hourAxis": "一天中的时刻（服务器当地时间）",
+    "how": {
+      "diel": "每个物种按 Bennie et al. 2014 的方法标为昼行性、夜行性、晨昏性或全天活动性：某一时段的密度占比达到 70% 时，以该时段为准，否则为全天活动性。",
+      "smoothing": "曲线用环形核函数对原始检测时间进行平滑，相邻的小时会相互影响。Δ 附有 95% 置信区间，由小规模自助法（bootstrap）得出。两个物种都至少有 50 次检测时报告 Δ₄，低于此数时报告 Δ₁。",
+      "sun": "太阳时间模式把每次检测锚定到当天的日出和日落（Vazquez et al. 2019），使不同季节的活动数据有共同的参照。未设置相机位置时，改用时钟时间。"
+    },
+    "overlap": "重叠",
+    "page": {
+      "loading": "正在拟合活动曲线并计算重叠的置信区间",
+      "pick": "在上方选择一个物种以加载图表。",
+      "subtitle": "检测时间的环形核密度估计，von Mises 平滑。Δ 的范围为 0（完全不重叠）到 1（完全相同）。",
+      "subtitleEmpty": "选择一个物种以比较昼夜活动节律",
+      "title": "活动节律重叠"
+    },
+    "result": {
+      "interval_other": "95% CI [{{low}}, {{high}}]，来自 {{count}} 次自助抽样，最小 n = {{n}}",
+      "overlap": "重叠 Δ {{estimator}} = {{value}}",
+      "species_other": "n = {{shown}} 次检测，{{diel}}"
+    },
+    "sample": {
+      "small": "样本较小，使用 Δ₁",
+      "tooFew": "检测次数过少，请谨慎解读",
+      "unreliable": "n 低于 75 时 Δ₄ 可能不可靠"
+    },
+    "what": {
+      "curves": "每条曲线根据检测时间绘制，平滑地显示一个物种在一天 24 小时中的活动情况。显示两个物种时，两条曲线之间的阴影区域即重叠系数 Δ，范围从 0（从不同时活动）到 1（节律完全相同）。"
+    }
+  },
+  "apiKeys": {
+    "create": {
+      "button": "创建密钥",
+      "expiresAfter": "有效期",
+      "expiryHint": "密钥到期后即失效。“待处理”会提前两周提醒。",
+      "failed": "未能创建密钥。{{reason}}",
+      "namePlaceholder": "使用此密钥的平台",
+      "project": "其他平台用此密钥访问本项目。",
+      "server": "其他平台用此密钥访问本服务器。",
+      "serverWarning": "服务器密钥适用于本服务器上的所有项目，包括以后添加的项目。",
+      "title": "创建 API 密钥"
+    },
+    "created": {
+      "copy": "请立即复制此密钥并填入对方平台。密钥不会再次显示。",
+      "docs": "如何使用 API",
+      "done": "完成",
+      "title": "复制 <name/> 的密钥",
+      "usage": "对方平台在每次请求中都会发送此密钥。"
+    },
+    "expiry": {
+      "days_other": "{{count}} 天",
+      "never": "永不",
+      "none": "无期限",
+      "year": "1 年"
+    },
+    "page": {
+      "description": "其他平台可在本项目中使用的密钥。每个密钥都有自己的权限和到期日期。",
+      "title": "API 密钥"
+    },
+    "permission": {
+      "addCameras": "添加相机",
+      "addCamerasDetail": "登记新相机。此密钥不能更改或移除相机。",
+      "readCameras": "读取相机详情",
+      "readCamerasDetail": "读取相机及其状态、电量、SD 卡、SIM 卡到期日期、标签和自定义字段。",
+      "readLocations": "读取相机位置",
+      "readLocationsDetail": "同时读取每台相机所在的位置，包括相机位点名称和坐标。"
+    },
+    "revoke": {
+      "body": "所有使用此密钥的程序会立即停止工作，密钥也会从此列表中消失。此操作无法撤销。",
+      "button": "撤销",
+      "done": "已撤销 {{name}}",
+      "failed": "未能撤销密钥。{{reason}}",
+      "keep": "保留",
+      "title": "要撤销 {{name}} 吗？"
+    },
+    "server": {
+      "description": "这些密钥适用于本服务器上的所有项目。仅用于一个项目的密钥，请在该项目的“集成”中创建。",
+      "title": "服务器 API 密钥"
+    },
+    "status": {
+      "active": "有效",
+      "expired": "已过期",
+      "expiring": "即将到期"
+    },
+    "table": {
+      "actions": "操作",
+      "created": "创建时间",
+      "createdBy": "创建者",
+      "empty": "还没有 API 密钥。",
+      "expires": "到期时间",
+      "lastUsed": "上次使用",
+      "permissions": "权限",
+      "serverKey": "由服务器管理员管理",
+      "status": "状态"
+    }
+  },
+  "bulk": {
+    "addTags": "添加标签",
+    "clearDate": "清除日期",
+    "clearHabitat": "清除生境",
+    "clearNotes": "清除备注",
+    "clearSimExpiry": "改为清除 SIM 卡到期日期",
+    "habitatPlaceholder": "例如 落叶林",
+    "removeTagPlaceholder": "要移除的标签...",
+    "removeTags": "移除标签",
+    "replaceNotes": "替换备注",
+    "setDate": "设置日期",
+    "setHabitat": "设置生境"
+  },
+  "bulkUpload": {
+    "blocked": {
+      "continue": "继续",
+      "text": "{{folder}} 无法开始。{{reason}} 后面的上传会等待，直到您点击“继续”。"
+    },
+    "column": {
+      "firstPhoto": "第一张照片",
+      "id": "ID",
+      "lastPhoto": "最后一张照片",
+      "photos": "照片",
+      "site": "相机位点",
+      "status": "状态",
+      "uploaded": "上传时间"
+    },
+    "deletePhotos": {
+      "body": "此操作会永久删除本次上传添加的照片，以及相关的检测和存储的文件。上传记录仍保留在列表中。",
+      "done_other": "已删除 {{shown}} 张照片",
+      "failed": "删除失败，{{reason}}",
+      "title": "要删除已导入的照片吗？"
+    },
+    "filesFailed_other": "{{written}} 个文件未能上传。请检查网络连接，然后继续上传。",
+    "filter": {
+      "photoDates": "照片日期",
+      "site": "相机位点",
+      "status": "状态"
+    },
+    "finished": {
+      "done": "上传 {{number}} 已完成",
+      "failed": "上传 {{number}} 失败",
+      "title": "批量上传已结束"
+    },
+    "modal": {
+      "captionPick": "每次上传限一台相机和一个相机位点。每次最多 {{max}} 张照片。",
+      "captionReview": "检查详情，然后开始上传。",
+      "captionScan": "正在读取每张照片的日期和相机信息。",
+      "queued": "已加入上传队列",
+      "started": "{{folder}}，已开始处理",
+      "titlePick": "新建批量上传",
+      "titleReview": "检查上传内容",
+      "titleScan": "正在扫描文件夹",
+      "wrongFolder": "此文件夹与要继续的上传不一致。请选择原来的文件夹，或取消后新建上传。"
+    },
+    "page": {
+      "caption": "上传 SD 卡中的照片并跟踪分析进度",
+      "title": "批量上传",
+      "upload": "批量上传"
+    },
+    "panel": {
+      "actions": "操作",
+      "by": "上传者",
+      "camera": "相机",
+      "chosenSite": "上传时选择",
+      "clockCorrection": "时间校正",
+      "curation": "去复核",
+      "deletePhotos": "删除照片",
+      "folder": "文件夹",
+      "log": "日志",
+      "logFailed": "日志下载失败，{{reason}}",
+      "pausedHint": "继续上传以发送文件夹中其余的照片。",
+      "progress": "进度",
+      "remove": "移除",
+      "result": "结果",
+      "resume": "继续上传",
+      "stop": "停止",
+      "title": "上传 {{number}}"
+    },
+    "pick": {
+      "cancelResume": "取消继续上传",
+      "drop": "将 SD 卡文件夹拖到此处，或点击选择。",
+      "dropOriginal": "将原来的 SD 卡文件夹拖到此处，或点击选择。",
+      "noPhotos": "文件夹中未找到 JPEG 照片",
+      "reading": "正在读取文件夹",
+      "resuming": "正在继续上传 {{number}}。请再次选择文件夹 <folder/> 以继续。",
+      "tooLarge": "{{name}} 超过了单个文件 {{max}} MB 的上限",
+      "tooMany": "文件夹中有 {{shown}} 张照片，上限为 {{max}} 张。请分成几批上传。",
+      "unfinished_other": "未完成的上传",
+      "unfinishedCamera_other": "<folder/><muted>，{{shown}} 张照片，相机 <camera/></muted>",
+      "unfinishedFolder_other": "<folder/><muted>，{{shown}} 张照片</muted>"
+    },
+    "result": {
+      "alreadyInProject": "项目中已存在",
+      "analysed": "已分析",
+      "analysedInProject": "项目中已分析的照片",
+      "newPhotos": "新照片",
+      "noDate": "无日期，已跳过",
+      "noLocation": "无位置，已跳过",
+      "notJpeg": "不是 JPEG 照片，已跳过",
+      "otherReason": "其他原因，已跳过",
+      "skipped": "已跳过",
+      "tooLarge": "文件过大，已跳过",
+      "unknownCamera": "相机未知，已跳过",
+      "unreadable": "无法读取，已跳过"
+    },
+    "review": {
+      "alreadyInProject_other": "<bold>{{shown}}</bold> 张已在项目中",
+      "back": "返回",
+      "cameraAdded": "此相机将添加到本项目。",
+      "cameraCaption": "可选。仅列出没有实时信号的相机。",
+      "cameraCheckFailed": "无法检查这些照片来自哪台相机。",
+      "changeCorrection": "更改校正",
+      "checkingCamera": "正在检查这些照片来自哪台相机",
+      "dateRange": "日期范围，{{range}}。",
+      "dateRangeCorrected": "日期范围，{{range}}，已校正 {{offset}}。",
+      "detectedCamera": "检测到的相机 ID 为 <camera/>。",
+      "duplicateCheckFailed": "无法检查哪些照片已在项目中。",
+      "followsCamera": "这些照片归属于这台相机，而不是您刚才所在的相机位点。",
+      "inFolder_other": "文件夹中有 <bold>{{shown}}</bold> 张照片",
+      "inFolders_other": "{{folders}} 个文件夹中有 <bold>{{shown}}</bold> 张照片",
+      "keepOpen": "<bold>上传期间请保持此标签页打开。</bold>分析开始后即可关闭。",
+      "multipleCameras": "<bold>此文件夹包含多台相机的照片。</bold>批量上传要求每个文件夹只有一台相机。请按相机分开照片，分别上传。",
+      "noDates": "<bold>这些照片都没有日期，因此没有可上传的内容。</bold>日期由相机写入每张照片。请直接从 SD 卡复制文件夹，因为通过聊天软件、云服务或图片编辑器传送照片可能会丢失日期。如果仍未解决，请<issues>在 GitHub 上提交问题</issues>，并附上几张照片。",
+      "noLocation_other": "{{shown}} 张照片没有位置，将归入相机在那些日期所在的相机位点。如果没有，请之后在相机上设置相机位点。",
+      "nothingToUpload": "此文件夹中没有可上传的照片",
+      "pickSite": "上传前请选择相机位点",
+      "ready_other": "<bold>{{shown}}</bold> 张可以处理",
+      "siteCaption": "拍摄照片的地点。一次上传的所有照片必须来自同一个相机位点和同一台相机。",
+      "thumbnails": "快速确认所选文件夹是否正确。",
+      "undated_other": "{{shown}} 张照片没有日期，不会上传。",
+      "unreadable_other": "<bold>{{shown}} 张照片无法打开，不会上传。</bold>请将文件夹复制到本机，再选择该副本。浏览器无法读取仅在线保存在 OneDrive、iCloud 或 Google Drive 中的文件，也无法读取网络驱动器上的文件。",
+      "upload_other": "上传 {{shown}} 张照片",
+      "wrongDates": "日期有误？校正相机时间"
+    },
+    "scan": {
+      "progress": "正在读取 EXIF，已完成 {{done}}/{{total}}。",
+      "starting": "正在开始..."
+    },
+    "site": {
+      "deleted": "已删除的相机位点"
+    },
+    "startFailed": "无法开始处理，{{reason}}",
+    "status": {
+      "active": "进行中",
+      "ahead_other": "前面还有 {{count}} 个上传",
+      "analysing": "正在分析 {{percent}}%",
+      "done": "已完成",
+      "failed": "失败",
+      "filesFailed_other": "{{shown}} 个失败",
+      "notStarted": "无法开始",
+      "paused": "已暂停",
+      "stopped": "已停止",
+      "uploading": "正在上传 {{percent}}%",
+      "waitingAnalysis": "等待分析",
+      "waitingUpload": "等待上传"
+    },
+    "stop": {
+      "alsoDelete_other": "同时删除已导入的 {{shown}} 张照片",
+      "body": "已分析的照片会保留在项目中。其余照片将跳过。",
+      "done": "已停止上传",
+      "failed": "停止失败，{{reason}}",
+      "title": "要停止此上传吗？"
+    },
+    "table": {
+      "empty": "还没有上传记录。",
+      "loading": "正在加载上传记录...",
+      "noMatch": "没有符合筛选条件的上传。",
+      "shownOfTotal": "{{shown}}/{{total}} 个上传"
+    },
+    "timeLeft": {
+      "fewHours": "还需几小时",
+      "fewMinutes": "还需几分钟",
+      "halfHour": "还需约半小时",
+      "hour": "还需约一小时",
+      "severalHours": "还需好几个小时",
+      "tenMinutes": "还需约 10 分钟",
+      "twentyMinutes": "还需约 20 分钟",
+      "underMinute": "还需不到一分钟"
+    }
+  },
+  "calendar": {
+    "next": "转到下个月",
+    "previous": "转到上个月",
+    "selected": "{{date}}，已选择",
+    "today": "今天，{{date}}"
+  },
+  "camera": {
+    "deployments": {
+      "empty": "相机 {{name}} 还没有布设。",
+      "loading": "正在加载布设",
+      "openInCuration": "在“复核”中打开",
+      "setSite": "设置相机位点",
+      "showInImages": "在“照片”中显示",
+      "unplaced_other": "{{count}} 张照片还没有相机位点，拍摄于 {{from}} 至 {{to}}。"
+    },
+    "field": {
+      "add": "添加字段",
+      "label": "相机",
+      "new": "新相机",
+      "remarks": "备注",
+      "simExpiryDate": "SIM 卡到期日期"
+    },
+    "history": {
+      "custom": "自定义",
+      "days_other": "{{count}} 天",
+      "empty": "此时段没有状态数据",
+      "failed": "无法加载状态历史",
+      "imagesSent": "已发送照片",
+      "noData": "无数据",
+      "summary": "{{days}}内共 {{reports}}，从 {{from}} 至 {{to}}",
+      "summaryDays_other": "{{count}} 天",
+      "summaryReports_other": "{{count}} 份报告",
+      "tooltip": "{{metric}}：{{value}}{{unit}}"
+    },
+    "panel": {
+      "actions": "操作",
+      "customFields": "自定义字段",
+      "deployments": "布设",
+      "details": "详情",
+      "edit": "编辑",
+      "fieldNamePlaceholder": "例如 电池类型",
+      "fieldValuePlaceholder": "例如 锂电池",
+      "history": "历史",
+      "images": "照片",
+      "noDetails": "没有其他详情",
+      "noSite": "还没有相机位点",
+      "noTags": "没有标签",
+      "overview": "概览",
+      "rejected": "被拒绝",
+      "remarksPlaceholder": "例如 有只蜘蛛搬了进来，把相机当成了家",
+      "sentToday": "今日已发送照片",
+      "simExpiry": "{{date}}（{{status}}）",
+      "tagsPlaceholder": "例如“触发不稳定”或“迷彩外壳”",
+      "totalImages": "照片总数",
+      "updateFailed": "无法更新相机，{{reason}}"
+    },
+    "reference": {
+      "alt": "相机参考照片",
+      "altFull": "相机参考照片，原尺寸",
+      "deleteFailed": "删除失败，{{reason}}",
+      "dropHere": "将照片拖到此处",
+      "dropOrSelect": "拖放照片，或点击选择",
+      "label": "参考照片",
+      "limits": "JPEG 或 PNG，最大 5 MB",
+      "none": "没有参考照片",
+      "tooLarge": "照片必须小于 5 MB",
+      "uploadFailed": "上传失败，{{reason}}",
+      "uploading": "正在上传...",
+      "wrongType": "照片必须是 JPEG 或 PNG"
+    },
+    "rejected": {
+      "all": "全部（{{number}}）",
+      "empty": "没有被拒绝的文件。",
+      "help": "此相机发送但服务器无法使用的文件，不会出现在地图或统计中。超过 30 天的文件会被移除。",
+      "loading": "正在加载被拒绝的文件",
+      "manage": "管理被拒绝的文件",
+      "noRecent": "最近没有被拒绝的文件。",
+      "older": "较早的被拒绝文件（{{number}}）",
+      "reasonCount": "{{reason}}（{{number}}）",
+      "taken": "拍摄于 {{when}}"
+    }
+  },
+  "cameraAlerts": {
+    "condition": {
+      "batteryLow": "电量低于",
+      "rejections": "有文件被拒绝，至少",
+      "sdFull": "SD 卡用量高于",
+      "silent": "未上报数据超过"
+    },
+    "delete": {
+      "body": "规则“{{rule}}”将不再发出预警。",
+      "title": "要删除此预警规则吗？"
+    },
+    "dialog": {
+      "addDescription": "规则每天检查一次，每次事件只预警一次。",
+      "addTitle": "添加预警规则",
+      "allCamerasHint": "留空则监控项目中的所有相机。",
+      "condition": "条件",
+      "editDescription": "更改规则的监测内容会重新启用规则，下次检查时可再次预警。",
+      "editTitle": "编辑预警规则"
+    },
+    "rule": {
+      "batteryLow": "电量低于 {{percent}}%",
+      "rejections_other": "有文件被拒绝，最近一天至少 {{count}} 个",
+      "sdFull": "SD 卡用量高于 {{percent}}%",
+      "silent_other": "未上报数据超过 {{count}} 天"
+    },
+    "sheet": {
+      "description": "相机需要处理时收到消息。规则每天检查一次，每次事件只预警一次，相机恢复正常后重新启用。您的预警只发送给您本人。电量和 SD 卡规则要求相机发送每日报告；未上报数据规则则看服务器是否收到相机的任何数据，报告或实时照片都算。",
+      "empty": "还没有预警规则。",
+      "firing_other": "{{count}} 台正在预警",
+      "title": "相机状态预警"
+    },
+    "toast": {
+      "created": "已创建预警规则",
+      "createFailed": "无法创建预警规则，{{reason}}",
+      "deleted": "已删除预警规则",
+      "deleteFailed": "无法删除预警规则，{{reason}}",
+      "updated": "已更新预警规则",
+      "updateFailed": "无法更新预警规则，{{reason}}"
+    },
+    "unit": {
+      "days_other": "天",
+      "files_other": "个文件（最近一天）"
+    }
+  },
+  "cameras": {
+    "add": {
+      "created": "已创建相机",
+      "creating": "正在创建...",
+      "description": "在 {{project}} 中新建相机",
+      "extraFields": "其他字段",
+      "failed": "无法创建相机，{{reason}}",
+      "fieldKey": "名称",
+      "fieldValue": "值",
+      "fromCsv": "从 CSV 导入",
+      "idHelp": "必须与相机发送的 ID 完全一致，通常是 IMEI 或序列号。如果相机从不发送数据，请使用自定的编号，例如序列号。",
+      "idPlaceholder": "例如 860946063660255",
+      "remarksPlaceholder": "例如 安装在橡树上，朝北",
+      "simExpiryHelp": "可选。如果本项目启用了每月的 SIM 卡到期预警，则会用到此日期。",
+      "single": "添加单台相机",
+      "submit": "创建相机",
+      "title": "添加相机"
+    },
+    "bulk": {
+      "addTags": "添加标签",
+      "addTagsHelp": "标签会添加到每台所选相机。已有标签会保留，重复的会合并。",
+      "addTagsTitle_other": "为 {{count}} 台相机添加标签",
+      "failed": "批量更新失败，{{reason}}",
+      "planService": "计划维护",
+      "removeTags": "移除标签",
+      "removeTagsHelp": "此处列出的每个标签都会从所有所选相机上移除。相机上没有的标签会跳过。",
+      "removeTagsTitle_other": "从 {{count}} 台相机移除标签",
+      "selected": "已选择 {{selected}}/{{total}} 台相机",
+      "setNotes": "设置备注",
+      "setNotesHelp": "下面的文字会替换每台所选相机的备注。留空则清除备注。",
+      "setNotesTitle_other": "为 {{count}} 台相机设置备注",
+      "setSimExpiry": "设置 SIM 卡到期日期",
+      "setSimExpiryHelp": "此操作会覆盖每台所选相机已有的 SIM 卡到期日期。",
+      "setSimExpiryTitle_other": "为 {{count}} 台相机设置 SIM 卡到期日期",
+      "updated_other": "已更新 {{count}} 台相机"
+    },
+    "column": {
+      "battery": "电量",
+      "deviceId": "相机 ID",
+      "lastImage": "最近照片",
+      "lastReport": "最近报告",
+      "lastService": "最近维护",
+      "location": "最近 GPS 读数",
+      "notes": "备注",
+      "rejected": "被拒绝的文件",
+      "sdUsed": "SD 卡用量",
+      "signal": "信号强度",
+      "simExpiry": "SIM 卡到期",
+      "site": "相机位点",
+      "status": "状态",
+      "tags": "标签",
+      "temperature": "温度",
+      "unplaced": "无相机位点"
+    },
+    "delete": {
+      "cameras": "相机",
+      "choose_other": "选择如何处理所选相机。",
+      "classifications": "物种识别",
+      "deleting": "正在删除...",
+      "detections": "检测",
+      "doneBody_other": "相机及所有相关数据已永久移除。",
+      "doneTitle_other": "已删除相机",
+      "failed": "无法删除相机，{{reason}}",
+      "images": "照片",
+      "open": "停用或删除",
+      "option_other": "删除相机及其所有数据",
+      "optionHelp_other": "相机记录的所有内容都会消失，包括存储的照片文件。此操作无法撤销。",
+      "submit_other": "删除相机",
+      "whatToDo": "处理方式"
+    },
+    "filter": {
+      "batteryHigh": "高（>70%）",
+      "batteryLow": "低（<30%）",
+      "batteryMedium": "中（30-70%）",
+      "notRejecting": "无被拒绝的文件",
+      "rejecting": "有文件被拒绝",
+      "sdHigh": "高（>80%）",
+      "sdLow": "低（<50%）",
+      "sdMedium": "中（50-80%）",
+      "sdUsage": "SD 卡用量",
+      "searchPlaceholder": "名称、设备 ID、标签、备注...",
+      "signalExcellent": "极好（20+）",
+      "signalFair": "一般（10-14）",
+      "signalGood": "良好（15-19）",
+      "signalNone": "无信号（0-1）",
+      "signalPoor": "差（2-9）",
+      "signalQuality": "信号质量",
+      "sim": "SIM 卡",
+      "simExpiring": "SIM 卡即将到期",
+      "tag": "标签",
+      "unplaced": "无相机位点的照片",
+      "unplacedNo": "所有照片都有相机位点",
+      "unplacedYes": "有照片无相机位点"
+    },
+    "import": {
+      "cameraId": "相机 ID：{{id}}",
+      "description": "上传 CSV 文件，一次登记多台相机。",
+      "dropHere": "将 CSV 文件拖到此处...",
+      "dropOrBrowse": "将 CSV 文件拖放到此处，或点击浏览",
+      "extraHelp": "额外的列会存储为自定义字段。系统不使用，但可以搜索。",
+      "extraTitle": "可添加任意额外的列",
+      "failed": "无法导入 CSV，{{reason}}",
+      "failedCount": "失败：{{number}}",
+      "fileSize": "（{{size}} KB）",
+      "idsHelp": "相机 ID 必须与相机发送的标识符完全一致，通常是 IMEI 或序列号。",
+      "idsTitle": "只需要一份相机 ID 列表",
+      "importing": "正在导入...",
+      "message": "消息",
+      "noFile": "请选择 CSV 文件",
+      "noProject": "请先选择项目",
+      "optionalHelp": "添加 <code>Notes</code> 或 <code>SimExpiryDate</code> 列。SIM 卡到期日期使用 <code>YYYY-MM-DD</code> 格式。",
+      "optionalTitle": "可选择添加备注或 SIM 卡到期日期",
+      "row": "行",
+      "rowFailed": "失败",
+      "rowSuccess": "成功",
+      "submit": "导入",
+      "successCount": "成功：{{number}}",
+      "title": "从 CSV 导入相机"
+    },
+    "location": {
+      "known": "已知"
+    },
+    "page": {
+      "caption": "监控相机的运行状况、电量和网络连接",
+      "empty": "还没有登记相机。",
+      "loading": "正在加载相机...",
+      "title": "相机"
+    },
+    "retire": {
+      "camerasRetired": "已停用的相机",
+      "doneBody_other": "相机以“已停用”状态保留在项目中，所记录的内容也全部保留。其相机 ID 可以重新登记。",
+      "doneTitle_other": "已停用相机",
+      "failed": "无法停用相机，{{reason}}",
+      "imagesKept": "保留的照片",
+      "option_other": "停用相机，保留数据",
+      "optionHelp_other": "适用于被盗、丢失、损坏或转到其他项目的相机。相机以“已停用”状态保留在项目中，不再计为离线。照片、类别、布设、状态和维护历史都会保留。相机 ID 可以重新登记。",
+      "retiring": "正在停用...",
+      "submit_other": "停用相机",
+      "tasksRemoved": "已移除的未完成维护任务"
+    },
+    "table": {
+      "noMatch": "没有符合筛选条件的相机。",
+      "noReports": "此相机不发送每日报告",
+      "selectAll": "选择所有可见的相机",
+      "selectOne": "选择相机 {{name}}",
+      "shownOfTotal": "{{shown}}/{{total}} 台相机",
+      "stale": "相机不在线，显示的是最近一次上报的值",
+      "visibleColumns": "显示的列"
+    }
+  },
+  "cameraStatus": {
+    "active": "在线",
+    "inactive": "离线",
+    "noSignal": "无实时信号",
+    "retired": "已停用"
+  },
+  "clockOffset": {
+    "days_other": "{{count}} 天",
+    "dialog": {
+      "apply": "应用",
+      "cameraDate": "相机记录的日期",
+      "clear": "清除校正",
+      "commonFixes": "常用校正",
+      "description": "相机时间有误时，每张照片的偏差都相同。在照片上滚动可放大，以查看照片上印的日期。如果与相机记录的日期不同，请为一张照片设置正确的日期，再浏览几张确认，然后应用。已在项目中的照片保留原来的日期，如果也需要校正，请先删除。",
+      "next": "下一张照片",
+      "noDates": "这些照片都没有可校正的日期。",
+      "position": "{{current}}/{{total}}",
+      "previous": "上一张照片",
+      "shiftedBy": "所有日期将调整",
+      "title": "校正相机时间",
+      "tooFar": "超过 30 年。请检查输入的年份。",
+      "trueDate": "实际日期"
+    },
+    "hours_other": "{{count}} 小时",
+    "minutes_other": "{{count}} 分钟",
+    "none": "无校正",
+    "seconds_other": "{{count}} 秒"
+  },
+  "columns": {
+    "always": "始终",
+    "alwaysShown": "始终显示",
+    "reset": "恢复默认设置"
+  },
+  "common": {
+    "actionsFor": "{{name}} 的操作",
+    "add": "添加",
+    "cancel": "取消",
+    "clear": "清除",
+    "clearAll": "全部清除",
+    "clearSelection": "清除选择",
+    "close": "关闭",
+    "confirm": "确认",
+    "copy": "复制到剪贴板",
+    "create": "创建",
+    "dateRange": "{{from}} 至 {{to}}",
+    "delete": "删除",
+    "discard": "放弃",
+    "dismissNotification": "关闭通知",
+    "email": "邮箱",
+    "latitude": "纬度",
+    "loading": "正在加载",
+    "loadingDots": "正在加载...",
+    "longitude": "经度",
+    "name": "名称",
+    "never": "从未",
+    "noResults": "无结果",
+    "notAvailable": "无",
+    "notSet": "未设置",
+    "saveChanges": "保存更改",
+    "saving": "正在保存...",
+    "search": "搜索",
+    "searchDots": "搜索...",
+    "selectAll": "全选",
+    "somethingWrong": "出了点问题。请重试。",
+    "tryAgain": "重试",
+    "typeToConfirm": "输入 <word/><copy/> 以确认",
+    "unknown": "未知",
+    "unknownError": "未知错误"
+  },
+  "confusionMatrix": {
+    "cell": {
+      "ofColumn": "{{subjects}}（占该列的 {{pct}}）",
+      "ofRow": "{{subjects}}（占该行的 {{pct}}）",
+      "open": "点击以在“照片”标签页中打开照片。",
+      "subjects_other": "{{count}} 个对象"
+    },
+    "explainer": {
+      "how": "单元格颜色按行从浅青色（低）到深青色（高）变化，因此每个真实类别最主要的预测结果一目了然。点击任意非零单元格可打开对应的照片。一张照片可以包含多个对象，所以打开的列表可能比单元格中的数字少。涉及<em>空拍</em>、<em>人员</em>或<em>车辆</em>的单元格反映的是检测错误，而不是物种识别错误。类别列表被截短时，较小的类别会合并到<em>其他</em>行和列，因此总数仍然相符。",
+      "what": "已复核照片中的每个对象计入一个单元格。行是人工记录的结果，列是 AI 对同一对象的预测。一张照片中如果有人站在车旁，就包含两个对象，因此计入两个单元格，而且两个都可能正确。对角线表示一致。对角线以外表示 AI 给出了错误的类别。<em>空拍</em>列表示人工有记录而 AI 没有发现，<em>空拍</em>行表示 AI 有发现而人工没有记录。"
+    },
+    "mode": {
+      "counts": "数量",
+      "label": "单元格的值",
+      "precision": "精确率（列 %）",
+      "recall": "召回率（行 %）"
+    },
+    "open": "点击任意非零单元格可打开对应的照片",
+    "predicted": "预测",
+    "subtitle": "人工记录与 AI 预测的对比，逐个对象进行",
+    "title": "混淆矩阵",
+    "true": "真实"
+  },
+  "connection": {
+    "confirmed": "上次确认于 {{when}}。",
+    "connected": "已连接",
+    "error": "错误",
+    "failed": "上次尝试失败。",
+    "failedOn": "上次尝试于 {{when}} 失败。",
+    "form": {
+      "chooseOne": "请选择",
+      "connect": "连接",
+      "disconnect": "断开连接",
+      "replaceKey": "更换密钥",
+      "save": "保存"
+    },
+    "never": "从未",
+    "sent": "上次发送：{{when}}，共 {{total}} 次。",
+    "test": {
+      "failed": "测试失败。",
+      "guide": "设置和故障排除指南",
+      "passed": "测试通过。",
+      "send": "发送测试事件",
+      "title": "发送测试事件"
+    },
+    "untested": "未测试"
+  },
+  "curation": {
+    "column": {
+      "camera": "相机",
+      "date": "日期",
+      "filename": "文件名",
+      "hidden": "已隐藏",
+      "site": "相机位点",
+      "thumbnail": "缩略图",
+      "verified": "已复核"
+    },
+    "delete": {
+      "allDetail": "照片会从所有地方消失，包括计数和统计。",
+      "allDone_other": "已永久删除 {{written}} 张照片",
+      "allTitle": "删除照片和记录",
+      "button": "永久删除",
+      "confirmAll_other": "删除 {{written}} 张照片",
+      "confirmPhotos_other": "删除 {{written}} 张照片，保留记录",
+      "deleting": "正在删除...",
+      "failed": "无法删除照片。{{reason}}",
+      "impactDetections": "所有相关的检测和物种识别",
+      "impactFiles": "所有裁剪图和缩略图文件",
+      "impactHeading": "将删除以下内容",
+      "impactImages_other": "{{written}} 张照片及其文件",
+      "impactObservations": "所有人工观察记录",
+      "impactPhotos_other": "{{written}} 张照片的原图和缩略图文件",
+      "photosDetail": "每张照片会变成占位图，说明原来拍到了什么。检测、观察记录和数量都会保留。",
+      "photosDone_other": "已移除 {{written}} 张照片，记录已保留",
+      "photosTitle": "删除照片，保留记录",
+      "progress": "正在删除 {{done}}/{{total}}",
+      "title": "永久删除照片",
+      "warning_other": "此操作无法撤销。将影响 {{written}} 张照片。",
+      "what": "删除内容"
+    },
+    "description": "隐藏、下载或删除本项目中的照片",
+    "download": {
+      "button": "下载 ZIP",
+      "confirm": "下载",
+      "failed": "无法下载照片。{{reason}}",
+      "hint": "将所选照片下载为 ZIP 文件，一次最多 20,000 张，每个相机位点一个文件夹。照片的模糊处理与应用中其他地方相同。",
+      "large": "较大的 ZIP 文件可能需要很长时间。完成前请保持浏览器打开；如果连接中断，下载会从头开始。",
+      "preparing": "正在准备...",
+      "size": "ZIP 文件约为 {{size}}，每个相机位点一个文件夹。",
+      "sizeUnknown": "ZIP 文件中每个相机位点一个文件夹。",
+      "started_other": "已开始下载，共 {{written}} 张照片",
+      "title_other": "要下载 {{written}} 张照片吗？"
+    },
+    "emptied": {
+      "body_other": "{{names}} 已没有相机和照片。也要删除吗？如果以后又有相机从这些地点发送照片，会创建新的相机位点。",
+      "confirm_other": "删除 {{count}} 个相机位点",
+      "deleted_other": "已删除 {{count}} 个空的相机位点",
+      "failed": "无法删除相机位点，{{reason}}",
+      "keep": "保留",
+      "oneFailed": "无法删除“{{name}}”",
+      "someFailed_other": "无法删除 {{count}} 个相机位点",
+      "title_other": "有相机位点已无内容"
+    },
+    "empty": "未找到照片",
+    "filter": {
+      "bulkUpload": "批量上传",
+      "camera": "相机",
+      "hidden": "已隐藏",
+      "oneBulkUpload": "单次批量上传",
+      "searchFilename": "搜索文件名",
+      "visibility": "可见性",
+      "visible": "可见"
+    },
+    "hide": {
+      "button": "从分析中隐藏",
+      "done_other": "已从分析中隐藏 {{written}} 张照片",
+      "failed": "无法隐藏照片。{{reason}}"
+    },
+    "page": {
+      "number": "第 {{page}}/{{total}} 页",
+      "showing_other": "显示第 {{from}}-{{to}} 张，共 {{written}} 张照片"
+    },
+    "restore": {
+      "button": "在分析中显示",
+      "done_other": "已将 {{written}} 张照片恢复到分析中",
+      "failed": "无法恢复照片。{{reason}}"
+    },
+    "selection": {
+      "matching_other": "已选择全部 {{written}} 张符合条件的照片",
+      "page": "已选择本页全部 {{number}} 张。",
+      "selected_other": "已选择 {{written}} 张照片",
+      "selectMatching": "选择符合筛选条件的全部 {{number}} 张"
+    },
+    "title": "复核"
+  },
+  "dashboard": {
+    "activity": {
+      "clock": "24 小时活动时钟",
+      "day": "白天",
+      "detections_other": "{{count}} 次检测",
+      "night": "夜晚",
+      "none": "没有活动数据",
+      "open": "在数据分析中比较",
+      "openHint": "用这些筛选条件打开活动节律重叠",
+      "pattern": "24 小时节律",
+      "patternTotal_other": "24 小时节律，共 {{total}} 次检测",
+      "title": "活动节律",
+      "twilight": "晨昏"
+    },
+    "bestPhotos": {
+      "all": "所选范围内最清晰的动物照片",
+      "detection": "检测",
+      "none": "还没有符合此选择的照片",
+      "species": "该物种最清晰的照片",
+      "title": "最佳照片"
+    },
+    "demographics": {
+      "ageClass": "年龄组",
+      "from": "来自已复核的观察记录",
+      "fromCount_other": "来自 {{total}} 条已复核的观察记录",
+      "none": "此选择还没有已复核的观察记录。",
+      "other": "其他",
+      "title": "性别、年龄组和行为"
+    },
+    "lastDetection": {
+      "animal": "动物",
+      "loading": "正在查找最新照片",
+      "none": "还没有野生动物照片",
+      "noneHint": "相机检测到动物后，照片会显示在这里",
+      "title": "最近检测"
+    },
+    "map": {
+      "all": "颜色越深，该相机位点每 100 个相机日的检测次数越多",
+      "none": "此选择中没有带位置的相机位点",
+      "open": "打开完整地图",
+      "openHint": "用这些筛选条件打开完整地图",
+      "species": "颜色越深，该相机位点每 100 个相机日检测到该物种的次数越多",
+      "title": "检测地图"
+    },
+    "overview": {
+      "detectionShare": "占所有照片的 {{share}}%，空拍 {{empty}}%",
+      "nothingThisWeek": "本周没有，最近照片为 {{date}}",
+      "thisWeek": "本周照片",
+      "total": "共 {{total}} 张",
+      "verified": "已复核",
+      "verifiedOf_other": "{{verified}}/{{total}} 张照片",
+      "withDetections": "有检测的照片"
+    },
+    "page": {
+      "explore": "探索",
+      "exploreCaption": "每次一个物种，日期范围自选。",
+      "overview": "概览",
+      "overviewCaption": "项目的整体情况，涵盖所有物种。",
+      "title": "仪表板"
+    },
+    "species": {
+      "abundance": "数量",
+      "acrossEvents_other": "来自 {{shown}} 个独立事件，平均每个事件 {{mean}} 只",
+      "countedAxis": "计数的动物",
+      "countedCaption": "按每张照片计数，因此同一只动物出现在十张照片中会计为十次。",
+      "countedShare": "共计 {{shown}} 只，占总数的 {{share}}%",
+      "eventsAxis": "独立事件",
+      "eventsCaption": "各次独立的到访，因此一张照片中的五只动物计为一次。",
+      "eventsShare_other": "{{shown}} 个独立事件，占所有事件的 {{share}}%",
+      "frequency": "频次",
+      "individuals_other": "{{shown}} 只个体",
+      "individualsAxis": "个体数",
+      "individualsCaption": "观察到的个体，因此一张照片中的五只动物计为五只。",
+      "individualsPerEvent_other": "{{shown}} 只个体，平均每个事件 {{mean}} 只",
+      "individualsShare_other": "{{shown}} 只个体，占计数动物总数的 {{share}}%",
+      "none": "此选择中还没有检测到动物",
+      "title": "检测到的物种",
+      "top": "前 {{shown}} 个，共 {{total}} 个。"
+    },
+    "tiles": {
+      "detections": "检测总数",
+      "detectionsNote": "此选择中的所有检测",
+      "events": "独立事件",
+      "eventsNote": "同一物种在同一地点，间隔超过 {{minutes}} 分钟即为新事件",
+      "groupSize": "平均集群大小",
+      "individuals_other": "共计 {{shown}} 只个体",
+      "noGrouping": "不分组，每张照片都是单独的事件",
+      "sites": "有布设的相机位点",
+      "sitesNote": "此时段内布设了相机的相机位点",
+      "vsPreviousWeek": "比上周 {{change}}%"
+    },
+    "trend": {
+      "averageDays_other": "{{count}} 天内平均每 100 个相机日 {{rate}} 次检测",
+      "averageMonths_other": "{{count}} 个月内平均每 100 个相机日 {{rate}} 次检测",
+      "averageWeeks_other": "{{count}} 周内平均每 100 个相机日 {{rate}} 次检测",
+      "byDay": "按天",
+      "byMonth": "按月",
+      "byWeek": "按周",
+      "fourWeekAvg": "4 周平均",
+      "none": "没有检测数据",
+      "open": "打开变化趋势",
+      "openHint": "用这些筛选条件打开变化趋势",
+      "rate": "每 100 个相机日的检测次数",
+      "sevenDayAvg": "7 天平均",
+      "title": "检测变化趋势",
+      "twelveMonthAvg": "12 个月平均",
+      "value": "每 100 个相机日 {{value}} 次"
+    },
+    "verification": {
+      "allImages": "所有照片",
+      "none": "无数据",
+      "sorted": "按照片数量从多到少排序",
+      "title": "复核进度"
+    }
+  },
+  "dateRange": {
+    "all": "所有日期",
+    "autumn": "{{year}} 年秋季",
+    "from": "从 {{date}} 起",
+    "last3Months": "最近 3 个月",
+    "lastMonth": "上个月",
+    "lastYear": "去年",
+    "spring": "{{year}} 年春季",
+    "summer": "{{year}} 年夏季",
+    "thisMonth": "本月",
+    "thisYear": "今年",
+    "to": "至 {{date}}",
+    "winter": "{{years}} 年冬季"
+  },
+  "deleteImpact": {
+    "cameras_other": "{{count}} 台相机",
+    "checking": "正在检查这些相机包含的数据",
+    "delete": "将删除",
+    "deleteBlocked": "无法检查这些相机包含的数据，因此不能删除。{{reason}}",
+    "files": "存储的照片文件",
+    "history": "布设、状态记录和维护历史",
+    "images_other": "{{count}} 张照片",
+    "imagesVerified_other": "{{count}} 张照片，其中 {{verified}} 张经人工复核",
+    "keep": "将保留",
+    "observations": "所有检测、物种识别和人工观察记录",
+    "remove": "将移除",
+    "retireBlocked": "无法检查这些相机包含的数据，因此不能停用。{{reason}}",
+    "retired": "相机的使用状态，当前的每次布设都以最后一张照片的日期结束",
+    "rowVerified": "，{{verified}} 张已复核",
+    "tasks_other": "{{count}} 个未完成的维护任务"
+  },
+  "deployments": {
+    "camera": {
+      "unknown": "未知"
+    },
+    "card": {
+      "details": "详情",
+      "edit": "编辑",
+      "photos_other": "{{shown}} 张照片"
+    },
+    "check": {
+      "failed": "无法保存。{{reason}}",
+      "markedBy": "{{name}} 于 {{date}} 标记为正确",
+      "markedBySomeone": "已于 {{date}} 标记为正确",
+      "question": "相机确实移到了 {{site}} 吗？",
+      "questionNoSite": "相机确实不在任何相机位点吗？",
+      "right": "正确，确实移动了",
+      "stayed": "相机仍在 {{site}}。照片已归回该处。",
+      "wrong": "错误，仍在 {{site}}"
+    },
+    "column": {
+      "camera": "相机",
+      "firstDay": "首日",
+      "lastDay": "末日",
+      "photos": "照片",
+      "site": "相机位点",
+      "status": "状态",
+      "trapDays": "相机日"
+    },
+    "correction": {
+      "days": "{{site}}，{{from}} 至 {{to}}",
+      "daysOpen": "{{site}}，从 {{from}} 起"
+    },
+    "filter": {
+      "camera": "相机",
+      "date": "日期",
+      "moved": "已移动",
+      "movedNo": "未移动",
+      "movedYes": "来自其他相机位点",
+      "site": "相机位点",
+      "status": "状态"
+    },
+    "form": {
+      "addTitle": "添加布设",
+      "afterSaving": "保存后",
+      "daysOutside": "日期必须在 2000 年 1 月 1 日至今天之间。",
+      "daysSwapped": "末日不能早于首日。",
+      "editTitle": "编辑布设",
+      "failed": "无法保存布设。{{reason}}",
+      "firstDay": "首日",
+      "firstDayHelp": "相机放置到此处的日期。",
+      "firstPhotoHere": "此处的第一张照片拍摄于 {{date}}。",
+      "firstPhotoNoSite": "第一张无相机位点的照片拍摄于 {{date}}。",
+      "gone": "{{site}} 的布设（{{days}}）将消失。",
+      "goneNoSite": "无相机位点的布设（{{days}}）将消失。",
+      "helpAdd": "相机 {{name}} 所在的地点，从首日到末日。",
+      "helpEdit": "相机 {{name}} 在一个相机位点，从首日到末日。",
+      "helpNoCamera": "一台相机在一个相机位点，从首日到末日。",
+      "lastDay": "末日",
+      "lastDayHelp": "如果相机仍在那里，请留空。",
+      "lastPhotoHere": "此处的最后一张照片拍摄于 {{date}}。",
+      "lastPhotoNoSite": "最后一张无相机位点的照片拍摄于 {{date}}。",
+      "lostPhotos_other": "之后 {{count}} 张照片将没有相机位点。",
+      "noEffect": "没有任何变化。",
+      "now": "现在",
+      "previewFailed": "无法计算结果。{{reason}}",
+      "previewHelp": "此处显示保存后的结果。",
+      "previewing": "正在计算结果",
+      "save": "保存",
+      "saved": "已保存布设",
+      "siteHelp": "相机所在的地点。从列表中选择，或点击地图上的图钉。",
+      "unchanged": "尚未更改。"
+    },
+    "map": {
+      "empty": "没有可显示的带位置的相机位点。",
+      "move": "{{from}} 至 {{to}}"
+    },
+    "page": {
+      "adminsOnly": "仅项目管理员可查看布设。",
+      "caption": "每台相机在某个相机位点的一段时间",
+      "empty": "还没有布设。",
+      "loading": "正在加载布设...",
+      "shown": "{{shown}}/{{total}} 次布设",
+      "title": "布设"
+    },
+    "panel": {
+      "changed": "此布设已更改。表格中显示的是当前情况。",
+      "movedFrom": "移动前",
+      "movedTo": "移动后",
+      "openCuration": "在“复核”中打开",
+      "title": "布设"
+    },
+    "photo": {
+      "first": "{{site}} 的第一张照片",
+      "firstNoSite": "无相机位点的第一张照片",
+      "last": "{{site}} 的最后一张照片",
+      "lastNoSite": "无相机位点的最后一张照片",
+      "next": "下一张照片"
+    },
+    "setBy": {
+      "all": "由 {{name}} 于 {{date}} 设置",
+      "bothDays": "首日和末日由 {{name}} 于 {{date}} 设置",
+      "firstDay": "首日由 {{name}} 于 {{date}} 设置",
+      "lastDay": "末日由 {{name}} 于 {{date}} 设置",
+      "site": "相机位点由 {{name}} 于 {{date}} 设置",
+      "siteFirstDay": "相机位点和首日由 {{name}} 于 {{date}} 设置",
+      "siteLastDay": "相机位点和末日由 {{name}} 于 {{date}} 设置"
+    },
+    "setOn": {
+      "all": "设置于 {{date}}",
+      "bothDays": "首日和末日设置于 {{date}}",
+      "firstDay": "首日设置于 {{date}}",
+      "lastDay": "末日设置于 {{date}}",
+      "site": "相机位点设置于 {{date}}",
+      "siteFirstDay": "相机位点和首日设置于 {{date}}",
+      "siteLastDay": "相机位点和末日设置于 {{date}}"
+    },
+    "site": {
+      "none": "无相机位点"
+    },
+    "span": {
+      "toNow": "{{from}} 至今"
+    },
+    "status": {
+      "corrected": "已更正",
+      "suspicious": "可疑",
+      "suspiciousReason": "一周内又回到同一相机位点，通常是 GPS 误差"
+    },
+    "table": {
+      "noMatch": "没有符合筛选条件的布设。",
+      "now": "现在"
+    },
+    "undo": {
+      "body": "{{days}}。应用会根据 GPS 或之前的更正，重新判断这些日期的相机位点。这些日期中没有 GPS 的照片将没有相机位点，直到重新设置。",
+      "button": "撤销",
+      "done": "已撤销",
+      "failed": "无法撤销。{{reason}}",
+      "title": "要撤销吗？"
+    }
+  },
+  "detectionAlerts": {
+    "conditions": {
+      "absent": "未出现天数",
+      "absentHint": "仅当该类别在整个项目中至少这么多天未被检测到时才预警。适用于长时间未出现后又回来的罕见物种。",
+      "cooldown": "冷却时间（分钟）",
+      "cooldownHint": "在这么多分钟内，同一相机位点的同一类别不会重复预警。这样一连串的觅食照片只会产生一条消息。",
+      "groupSize": "最小集群大小",
+      "groupSizeHint": "仅当照片中该类别至少有这么多只个体时才预警。",
+      "off": "关闭",
+      "title": "条件"
+    },
+    "delete": {
+      "body": "{{species}} 的规则（{{summary}}）将不再发出预警。",
+      "title": "要删除此检测规则吗？"
+    },
+    "dialog": {
+      "addDescription": "每次检测到所选类别时，您都会收到消息。",
+      "addTitle": "添加检测规则",
+      "editDescription": "更改规则的匹配内容也会重新开始计算冷却时间。",
+      "editTitle": "编辑检测规则"
+    },
+    "hours": {
+      "any": "任意时间",
+      "hint": "按相机时间。时段可以跨越午夜，因此 {{from}} 至 {{to}} 涵盖整个夜晚。",
+      "hour": "{{hour}} 时",
+      "incomplete": "请设置两个时间，或都设为任意时间。",
+      "same": "请选择两个不同的时间，或都设为任意时间。",
+      "title": "时段",
+      "to": "至"
+    },
+    "sheet": {
+      "description": "检测到所选类别时，立即收到附有照片的邮件或 Telegram 消息。每条规则都可以按相机位点、时段或集群大小缩小范围，用冷却时间减少消息，或仅限长时间未出现后又回来的物种。您的预警只发送给您本人。",
+      "empty": "还没有检测规则。",
+      "title": "实时检测预警"
+    },
+    "species": {
+      "all": "所有物种",
+      "emptyMeansAll": "留空表示所有物种。",
+      "pick": "选择物种",
+      "required": "请至少选择一个物种。"
+    },
+    "summary": {
+      "absent_other": "{{count}} 天以上未出现",
+      "cooldown": "冷却 {{minutes}} 分钟",
+      "groupSize": "{{size}} 只或更多",
+      "hours": "{{from}} 至 {{to}}"
+    },
+    "toast": {
+      "created": "已创建检测规则",
+      "createFailed": "无法创建检测规则，{{reason}}",
+      "deleted": "已删除检测规则",
+      "deleteFailed": "无法删除检测规则，{{reason}}",
+      "updated": "已更新检测规则",
+      "updateFailed": "无法更新检测规则，{{reason}}"
+    }
+  },
+  "documents": {
+    "column": {
+      "actions": "操作",
+      "date": "日期",
+      "description": "说明",
+      "filename": "文件名",
+      "size": "大小",
+      "uploadedBy": "上传者"
+    },
+    "delete": {
+      "deleting": "正在删除...",
+      "description": "确定要删除“{{name}}”吗？此操作无法撤销。",
+      "failed": "无法删除文档，{{reason}}",
+      "title": "删除文档"
+    },
+    "download": {
+      "failed": "无法下载文档，{{reason}}"
+    },
+    "empty": {
+      "hint": "点击“上传文档”将文件添加到本项目",
+      "title": "还没有上传文档"
+    },
+    "page": {
+      "caption": "项目文件，例如许可证、野外记录和配置文件",
+      "title": "文档",
+      "upload": "上传文档"
+    },
+    "table": {
+      "download": "下载"
+    },
+    "upload": {
+      "description": "将文件上传到本项目。最大 10 MB。",
+      "descriptionExample": "例如 2026 年科研许可证",
+      "descriptionLabel": "说明（可选）",
+      "drop": "将文件拖放到此处，或点击浏览",
+      "failed": "上传失败，{{reason}}",
+      "submit": "上传",
+      "title": "上传文档",
+      "tooLarge": "文件过大。最大 10 MB。",
+      "uploading": "正在上传..."
+    }
+  },
+  "errorBoundary": {
+    "goHome": "返回首页",
+    "text": "发生了意外错误。错误已记录，我们会进行调查。",
+    "title": "出了点问题"
+  },
+  "explainer": {
+    "caveats": "注意事项",
+    "how": "计算方法",
+    "references": "参考文献",
+    "settings": "项目设置",
+    "title": "关于此视图",
+    "what": "显示内容"
+  },
+  "exports": {
+    "cameras": {
+      "description": "相机列表，包含标识、最近的状态记录和所有自定义字段（每台相机一行）。",
+      "title": "相机"
+    },
+    "camtrapDp": {
+      "description": "用于与 GBIF 和生物多样性平台共享的红外相机数据包（Camera Trap Data Package）。",
+      "metadata": "仅元数据",
+      "thumbnails": "元数据和缩略图"
+    },
+    "detectionHistory": {
+      "description": "相机位点 × 重复调查的有/无矩阵，用于在 R 中以 <code>unmarked</code> 或 <code>camtrapR</code> 进行占域分析。",
+      "noImages": "没有照片可用于生成检测历史",
+      "title": "检测历史（R）"
+    },
+    "download": {
+      "button": "下载",
+      "preparing": "正在准备导出..."
+    },
+    "failed": {
+      "title": "导出失败",
+      "tryAgain": "导出失败。请重试。"
+    },
+    "noSite": {
+      "confirm": "仍然下载",
+      "title": "部分照片未包含在内"
+    },
+    "observations": {
+      "description": "物种观察记录电子表格（每张照片每个物种一行）。",
+      "title": "观察记录"
+    },
+    "page": {
+      "caption": "以标准格式导出项目数据",
+      "title": "导出"
+    },
+    "service": {
+      "description": "现场维护日志，包含日期、操作、相机维护人员和备注（每次维护一行）。",
+      "title": "现场维护"
+    },
+    "spatial": {
+      "description": "用于 GIS 工具（QGIS、ArcGIS）的地理点数据。",
+      "title": "空间数据"
+    }
+  },
+  "fileManagement": {
+    "ago": {
+      "days": "{{number}} 天前",
+      "hours": "{{number}} 小时前",
+      "minutes": "{{number}} 分钟前",
+      "seconds": "{{number}} 秒前"
+    },
+    "delete": {
+      "busy": "正在删除...",
+      "confirm_other": "确定要永久删除 {{count}} 个文件吗？此操作无法撤销。",
+      "done_other": "已删除 {{count}} 个文件",
+      "doneWithErrors_other": "已删除 {{count}} 个文件，有错误：{{errors}}",
+      "failed": "无法删除文件，{{reason}}",
+      "title": "删除被拒绝的文件"
+    },
+    "deleteFile": {
+      "confirm": "确定要删除 <file/> 吗？此操作无法撤销。",
+      "failed": "无法删除文件，{{reason}}",
+      "title": "删除文件"
+    },
+    "description": "上传并监控待处理的文件",
+    "details": {
+      "error": "错误详情",
+      "exif": "包含 EXIF 元数据",
+      "help": "此文件被拒绝的原因",
+      "path": "文件路径",
+      "reason": "拒绝原因",
+      "size": "文件大小",
+      "title": "被拒绝文件的详情"
+    },
+    "field": {
+      "filename": "文件名",
+      "reason": "原因",
+      "rejectedAt": "拒绝时间",
+      "size": "大小"
+    },
+    "rejected": {
+      "empty": "没有被拒绝的文件",
+      "failed": "无法加载被拒绝的文件",
+      "help": "接收服务拒绝的文件。超过 30 天的被拒绝文件在每天 UTC 午夜自动删除。",
+      "reasons": "拒绝原因",
+      "selected": "已选择",
+      "selectedCount_other": "已选择 {{count}} 个文件",
+      "title": "被拒绝的文件",
+      "total": "被拒绝总数",
+      "waiting_other": "上传文件夹中有 {{count}} 个文件在等待。"
+    },
+    "reprocess": {
+      "action": "重新处理",
+      "busy": "正在重新处理...",
+      "confirm_other": "要将 {{count}} 个文件移回上传目录重新处理吗？接收服务会自动处理这些文件。",
+      "done_other": "已重新处理 {{count}} 个文件",
+      "doneWithErrors_other": "已重新处理 {{count}} 个文件，有错误：{{errors}}",
+      "failed": "无法重新处理文件，{{reason}}",
+      "title": "重新处理被拒绝的文件"
+    },
+    "title": "文件管理",
+    "tree": {
+      "empty": "上传目录为空",
+      "files_other": "{{count}} 个文件",
+      "folders_other": "{{count}} 个文件夹",
+      "help": "当前在上传目录中的文件和文件夹。不包括被拒绝的文件。",
+      "title": "上传目录",
+      "total": "{{files}}，共 {{size}}",
+      "totalWithFolders": "{{files}}，{{folders}}，共 {{size}}"
+    },
+    "upload": {
+      "drop": "将文件拖到此处，或点击选择",
+      "dropActive": "将文件拖到此处...",
+      "failed": "失败",
+      "file": "文件",
+      "help": "将照片文件（.jpg）和每日报告文本文件（.txt）直接上传到 FTPS 接收文件夹。",
+      "message": "消息",
+      "pending": "等待中...",
+      "status": "状态",
+      "success": "成功",
+      "title": "上传文件",
+      "uploading": "正在上传..."
+    }
+  },
+  "filters": {
+    "all": "全部",
+    "any": "不限",
+    "anyHour": "不限",
+    "display": "显示",
+    "fromHour": "从 {{time}} 起",
+    "hourTo": "至",
+    "more": "更多",
+    "remove": "移除筛选条件 {{name}}",
+    "untilHour": "至 {{time}}"
+  },
+  "groupSize": {
+    "allSpecies": "所有已选物种",
+    "compareHelp": "柱形显示每种集群大小占该物种自身事件的比例，因此总数差异很大的物种也可以比较。",
+    "events": "事件",
+    "eventsAxis": "事件数",
+    "eventShare_other": "{{count}} 个事件（{{pct}}%）",
+    "how": {
+      "events": "在项目的独立事件时间间隔内，同一物种在同一地点的重复照片归为一个事件。事件的集群大小是其 MaxN，即该事件任一张照片中可见的最多个体数（O'Brien et al. 2003）。这是红外相机研究的标准方法，其他统计也使用相同的事件分组。",
+      "labels": "默认情况下每张照片都计入。已复核的照片使用人工输入的数量，未复核的照片按每个检测框计一只。“更多”中的“类别”筛选可切换到<em>仅已复核</em>，即排除未复核的照片；或切换到<em>仅 AI</em>，即所有照片都按每个检测框计一只，包括已复核的照片。"
+    },
+    "individuals": "每个事件的个体数",
+    "lowSample_other": "仅 {{count}} 个事件，请谨慎解读",
+    "max": "最大",
+    "mean": "平均",
+    "min": "最小",
+    "page": {
+      "charts": "图表",
+      "combined": "合并为一张图表",
+      "excluded": "不包括人员、车辆和空拍",
+      "loading": "正在将检测归为独立事件",
+      "none": "此选择没有事件。",
+      "pick": "在上方选择一个或多个物种以加载图表。",
+      "pickSpecies": "选择物种",
+      "separate": "每个物种一张",
+      "subtitle": "每个物种同时出现的个体数",
+      "title": "集群大小",
+      "verifiedOnly": "仅计入已复核的照片，请先复核一些照片。"
+    },
+    "shareAxis": "占该物种事件的比例（%）",
+    "size": "集群大小 {{size}}",
+    "speciesShare": "{{name}}：{{pct}}%（{{events}}/{{total}} 个事件）",
+    "what": {
+      "bars": "显示每个物种同时出现的个体数。柱形表示每种集群大小出现的频率，每张图表上方的一行给出平均值、最小和最大集群，以及这些数字所依据的独立事件数。"
+    }
+  },
+  "health": {
+    "check": {
+      "busy": "正在检查服务状态...",
+      "failed": "无法检查服务状态",
+      "unknownError": "发生未知错误"
+    },
+    "description": "监控所有系统服务的状态",
+    "service": {
+      "classification": "物种识别服务",
+      "detection": "检测服务",
+      "earthranger": "EarthRanger 通知服务",
+      "email": "邮件通知服务",
+      "frontend": "前端",
+      "ingestion": "接收服务",
+      "notifications": "通知服务",
+      "sensingclues": "Sensing Clues 通知服务",
+      "telegram": "Telegram 通知服务",
+      "wildlifenl": "WildlifeNL 通知服务"
+    },
+    "services": "系统服务",
+    "status": {
+      "healthy": "正常",
+      "unhealthy": "异常"
+    },
+    "summary": {
+      "all": "所有服务均正常（{{healthy}}/{{total}}）",
+      "some": "{{healthy}}/{{total}} 个服务正常"
+    },
+    "title": "系统状态"
+  },
+  "healthLegend": {
+    "batteryGood": "良好（>70%）",
+    "batteryLow": "低（<30%）",
+    "batteryMedium": "中（30-70%）",
+    "noCamera": "无相机",
+    "signalGood": "良好（≥15）",
+    "signalMedium": "中（10-15）",
+    "signalPoor": "差（<10）"
+  },
+  "imageDetail": {
+    "adjust": {
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "reset": "重置",
+      "title": "亮度：{{brightness}}%，对比度：{{contrast}}%"
+    },
+    "copy": {
+      "nothing": "没有可复制的内容。请先保存一次复核，或在已复核的照片上点击“编辑”。"
+    },
+    "deployment": {
+      "current": "{{number}}，{{from}} 至今",
+      "ended": "{{number}}，{{from}} 至 {{to}}"
+    },
+    "details": {
+      "camera": "相机",
+      "cameraModel": "相机型号",
+      "coordinates": "坐标",
+      "deployment": "布设",
+      "file": "文件",
+      "hideExif": "隐藏原始 EXIF",
+      "light": "光照",
+      "openCamera": "打开此相机",
+      "received": "接收时间",
+      "show": "显示详情",
+      "showExif": "显示原始 EXIF",
+      "site": "相机位点",
+      "size": "大小",
+      "source": "来源",
+      "sourceBulk": "批量上传",
+      "sourceLive": "实时相机",
+      "status": "状态",
+      "taken": "拍摄时间"
+    },
+    "light": {
+      "day": "白天",
+      "night": "夜间"
+    },
+    "notes": {
+      "add": "+ 添加备注",
+      "done": "完成",
+      "label": "备注",
+      "placeholder": "为此照片添加备注..."
+    },
+    "notFound": "未找到照片",
+    "predictionsShown": "正在显示 AI 预测",
+    "share": {
+      "copied": "已复制链接",
+      "failed": "无法复制链接"
+    },
+    "shortcut": {
+      "close": "关闭",
+      "copy": "与上次保存的行相同",
+      "count": "输入数量",
+      "delete": "删除观察记录",
+      "empty": "空拍 + 下一张",
+      "lifeStage": "成体、亚成体、幼体",
+      "move": "在观察记录之间移动",
+      "navigate": "导航",
+      "predictions": "显示或隐藏 AI 预测",
+      "scroll": "滚动",
+      "sex": "雄性、雌性",
+      "show": "显示快捷键",
+      "species": "物种快捷键，将当前观察记录设为",
+      "undo": "撤销上次复核",
+      "verify": "复核 + 下一张",
+      "zoom": "缩放",
+      "zoomKeys": "放大、缩小"
+    },
+    "status": {
+      "classified": "已完成",
+      "classifying": "正在识别物种",
+      "detected": "等待物种识别",
+      "failed": "处理失败",
+      "pending": "等待处理",
+      "processing": "正在查找动物"
+    },
+    "tags": {
+      "label": "标签",
+      "placeholder": "例如“捕食事件”或“受伤动物”"
+    },
+    "toolbar": {
+      "clearFlag": "清除待复核标记",
+      "download": "下载照片",
+      "fit": "适合屏幕",
+      "flag": "标记为待复核",
+      "hidePredictions": "隐藏 AI 预测",
+      "like": "点赞",
+      "next": "下一张照片",
+      "openMaps": "在 Google 地图中打开",
+      "previous": "上一张照片",
+      "removeBlur": "显示未模糊的照片",
+      "restoreBlur": "恢复模糊处理",
+      "share": "分享此照片",
+      "showPredictions": "显示 AI 预测",
+      "unlike": "取消点赞",
+      "zoomIn": "放大",
+      "zoomOut": "缩小"
+    },
+    "undo": {
+      "button": "撤销上次复核（Ctrl+Z）",
+      "done": "已撤销复核",
+      "failed": "无法撤销，{{reason}}",
+      "nothing": "还没有可撤销的内容"
+    }
+  },
+  "images": {
+    "card": {
+      "liked": "已点赞",
+      "more": "+{{number}} 个",
+      "needsReview": "待复核",
+      "verified": "已复核"
+    },
+    "description": "浏览和筛选拍摄到的野生动物照片",
+    "empty": {
+      "clearFilters": "清除筛选条件",
+      "filtered": "没有符合当前筛选条件的照片。",
+      "none": "还没有上传照片。"
+    },
+    "filter": {
+      "aiHas": "AI 预测为 {{species}}",
+      "allCameras": "所有相机",
+      "allLabels": "所有类别",
+      "allSites": "所有相机位点",
+      "anyone": "任何人",
+      "anyTags": "不限标签",
+      "cameras": "相机",
+      "camerasCount_other": "{{count}} 台相机",
+      "classificationChip": "物种识别",
+      "classificationConfidence": "物种识别置信度",
+      "dateRange": "日期范围",
+      "detectionChip": "检测",
+      "detectionConfidence": "检测置信度",
+      "humanHas": "人工记录为 {{species}}",
+      "imageTags": "照片标签",
+      "imageTagsCount_other": "{{count}} 个照片标签",
+      "labels": "类别",
+      "labelsCount_other": "{{count}} 个类别",
+      "liked": "点赞",
+      "likedNo": "未点赞",
+      "likedYes": "已点赞",
+      "noSite": "无相机位点",
+      "review": "待复核",
+      "reviewNo": "无需复核",
+      "reviewYes": "待复核",
+      "sites": "相机位点",
+      "sitesCount_other": "{{count}} 个相机位点",
+      "siteTags": "相机位点标签",
+      "siteTagsCount_other": "{{count}} 个标签",
+      "source": "来源",
+      "sourceBulk": "批量上传",
+      "sourceLive": "实时（相机）",
+      "timeOfDay": "时段",
+      "validatedBy": "复核者",
+      "validatorsCount_other": "{{count}} 位复核者",
+      "verification": "复核",
+      "verifiedNo": "未复核",
+      "verifiedYes": "已复核"
+    },
+    "loadFailed": "无法加载照片",
+    "loading": "正在加载照片...",
+    "page": {
+      "next": "下一页",
+      "previous": "上一页",
+      "showing_other": "显示第 {{from}} - {{to}} 张，共 {{written}} 张照片"
+    },
+    "title": "照片"
+  },
+  "insights": {
+    "caption": {
+      "interval": "独立事件时间间隔 {{minutes}} 分钟",
+      "noInterval": "无独立事件时间间隔，每张照片都计为单独的事件"
+    },
+    "filter": {
+      "allSpecies": "所有物种",
+      "showTop": "显示前几种",
+      "species": "物种",
+      "speciesCount_other": "{{count}} 种",
+      "viewMode": "显示方式"
+    }
+  },
+  "insightsMap": {
+    "display": {
+      "clusters": "聚类",
+      "colours": "颜色",
+      "hexbins": "六边形网格",
+      "metric": "指标",
+      "points": "点"
+    },
+    "explainer": {
+      "how": "相对多度是时段内的检测次数除以相机日，按相机位点的所有布设合计，因此相机更多或时间更长会增加调查工作量，而拍摄率仍然可比。物种丰富度和 Shannon 多样性只计野生动物物种，不计人员和车辆，并且是未经任何校正的观测值。运行时间较长的相机位点往往记录到更多物种，因此请结合旁边显示的相机日来判断丰富度。六边形网格和聚类会先合并其中的相机位点再计算数值，因此丰富度是整个单元内不同物种的数量。仍在进行的布设计算到今天。低于项目置信度阈值的检测会被排除，人工复核过的照片始终优先于 AI。颜色会根据当前视图中的单元重新调整，不是各项目通用的固定刻度。",
+      "what": "每个相机位点在其位置上显示为一个彩色单元。一个相机位点合并其所有布设，因此有多次布设的地点（移动过位置，或有多台相机）显示为一个点，而不是重叠的多个点。指标决定颜色的含义。相对多度是每 100 个相机日的拍摄率。物种丰富度是观察到的野生动物物种数，选择了物种时只在所选物种中计数。调查工作量是相机日的数量。Shannon 多样性综合反映物种的数量，以及检测在各物种之间分布的均匀程度。单元有三种显示方式：点分别显示每个相机位点，六边形网格把邻近的相机位点合并到网格中，聚类把邻近的相机位点归为一个圆圈并显示合并后的数值。没有相机位点的布设不显示，没有相机位点的照片也不显示（没有 GPS 的相机，在设置相机位点之前）；地图下方的一行说明了数量。"
+    },
+    "subtitle": {
+      "abundance": "每个相机位点的拍摄率，已按相机日校正",
+      "effort": "每个相机位点的调查工作量（相机日）",
+      "richness": "每个相机位点观察到的物种",
+      "shannon": "每个相机位点的 Shannon 多样性"
+    },
+    "title": "地图"
+  },
+  "install": {
+    "button": "安装应用",
+    "hint": {
+      "dismiss": "关闭安装提示",
+      "install": "安装",
+      "showSteps": "显示步骤",
+      "text": "AddaxAI Connect 可作为应用安装在此设备上。"
+    },
+    "ios": {
+      "add": "轻点“添加”。",
+      "addToHome": "向下滚动，轻点“添加到主屏幕”<plus/>。",
+      "onlySafari": "在 iPhone 和 iPad 上，只有 Safari 可以安装此应用。请先在 Safari 中打开此页面，再按照这些步骤操作。",
+      "share": "在 Safari 中轻点共享按钮 <share/>。在 iPhone 上，它位于屏幕底部，有时在右下角的 <more/> 按钮中。在 iPad 上，它位于右上角。"
+    },
+    "mac": {
+      "add": "点击“添加”。",
+      "addToDock": "选择“添加到程序坞”。",
+      "openMenu": "打开 Safari 中的“文件”菜单。"
+    },
+    "title": "作为应用安装"
+  },
+  "integrations": {
+    "account": {
+      "back": "返回",
+      "change": "更改连接",
+      "changeTitle": "更改连接",
+      "notConnected": "未连接账号，因此不会发送任何内容。下面的规则保持不变，连接账号后会重新生效。"
+    },
+    "disconnect": {
+      "failed": "无法断开连接。{{reason}}",
+      "keep": "保留"
+    },
+    "earthranger": {
+      "about": "EarthRanger 是面向保护地的免费运营平台，全球有数百个公园和保护区在使用。它为巡护队提供一张实时地图，显示被追踪的动物、巡护路线、车辆和上报的事件，让巡护队了解现场情况并决定在哪里采取行动。",
+      "aboutProject": "此集成使本项目成为其中一个信息来源。本页的规则触发后，预警会在照片到达后数秒内作为事件出现在巡护地图上，附有带标注的照片，位置为相机所在地。巡护员在那里像处理其他事件一样处理它，完整的照片记录则保留在 AddaxAI Connect 中。",
+      "connectTitle": "连接 EarthRanger",
+      "disconnectBody": "API 密钥将被清除，不再发送事件。规则会保留，保存新密钥后重新生效。",
+      "disconnected": "已断开 EarthRanger",
+      "disconnectTitle": "要断开 EarthRanger 吗？",
+      "empty": "请在 <portal>Gundi 门户</portal>中完成设置，然后将该连接的 API 密钥粘贴到此处。<guide>设置指南</guide>会逐步说明，包括您的 EarthRanger 站点所需的事件类型。",
+      "keyHint": "密钥末尾为 {{hint}}。",
+      "keyLabel": "Gundi API 密钥",
+      "logo": "EarthRanger，Ai2 的产品",
+      "modalHelp": "在 <portal>Gundi 门户</portal>中打开您的连接，找到 API 密钥部分，然后粘贴到此处。",
+      "noActiveRules": "密钥已保存，但没有启用的规则，因此还不会发送任何内容。请在下面添加检测、相机或防盗监控规则，开始发送事件。",
+      "notConnected": "未保存 API 密钥，因此不会发送任何内容。下面的规则保持不变，保存密钥后会重新生效。",
+      "replaceTitle": "更换 Gundi API 密钥",
+      "saved": "已保存 API 密钥。请发送测试事件以检查连接。",
+      "saveFailed": "无法保存密钥，{{reason}}",
+      "saveKey": "保存密钥",
+      "subtitle": "将检测和相机预警作为事件发送到 EarthRanger 站点的巡护地图。",
+      "testExplanation": "此操作会在您的 EarthRanger 地图上发布一个真实事件，标题为“{{title}}”，用于检查密钥和路由是否正常。之后请在巡护地图上将其标记为已解决。",
+      "testPassed": "测试通过。事件应在一分钟内出现在您的 EarthRanger 地图上。",
+      "untested": "尚未测试。请发送测试事件以检查密钥和路由。"
+    },
+    "page": {
+      "connection": "连接",
+      "documentation": "文档",
+      "manageCamera": "管理相机规则",
+      "manageTheft": "管理防盗监控规则"
+    },
+    "sensingclues": {
+      "about": "Sensing Clues 是一个由非营利基金会提供的自然保护技术平台。巡护员和研究人员可以用其野外应用 Cluey 将观察记录到共享群组，让团队在一张地图上看到所有人的记录。群组及其成员在网页应用 Central 中管理。",
+      "aboutProject": "此集成使本项目成为其中一个群组成员。本页的规则触发后，预警会在照片到达后数秒内作为观察记录出现在您的群组中，附有带标注的照片，位置为相机所在地。团队在 Cluey 中像处理其他观察记录一样处理它，完整的照片记录则保留在 AddaxAI Connect 中。",
+      "accountHint": "{{group}}，账号为 {{username}}。",
+      "chooseGroup": "选择群组",
+      "connected": "已连接。发送一条测试观察记录，看看它是否到达您的群组。",
+      "connectTitle": "连接 Sensing Clues",
+      "disconnectBody": "账号和群组将被清除，不再发送观察记录。规则会保留，连接账号后重新生效。",
+      "disconnected": "已断开 Sensing Clues",
+      "disconnectTitle": "要断开 Sensing Clues 吗？",
+      "empty": "请在 Cluey 或 <central>Central</central> 中创建群组，然后连接属于该群组的 Sensing Clues 账号。<guide>设置指南</guide>会逐步说明。",
+      "group": "群组",
+      "groupHint": "此群组的所有人都能看到这些观察记录。",
+      "groupNumber": "群组 {{id}}",
+      "logIn": "登录",
+      "noActiveRules": "账号已连接，但没有启用的规则，因此还不会发送任何内容。请在下面添加检测、相机或防盗监控规则，开始发送观察记录。",
+      "noGroups": "此账号还不属于任何群组。请在 Central 中邀请它加入群组，然后重新登录。",
+      "password": "密码",
+      "passwordHint": "保存在本服务器上，以便代您发送。",
+      "step1": "第 1 步，共 2 步。用为本项目发送观察记录的 Sensing Clues 账号登录。为 AddaxAI Connect 单独建一个账号，比使用您自己的登录信息更安全。",
+      "step2": "第 2 步，共 2 步。已登录为 {{username}}。请选择接收这些观察记录的群组。",
+      "subtitle": "将检测和相机预警作为观察记录发送到 Cluey 应用中的 Sensing Clues 群组。",
+      "testExplanation": "此操作会在您的 Sensing Clues 群组中发布一条真实的观察记录，标题为“{{title}}”，让您看到真实预警到达时的样子。它会像其他观察记录一样保留在群组中。",
+      "testPassed": "测试通过。观察记录应在一分钟内出现在您的 Cluey 群组中。",
+      "testSend": "发送测试观察记录",
+      "testTitle": "发送测试观察记录",
+      "untested": "尚未检查。发送一条测试观察记录，看看它是否到达您的群组。",
+      "username": "用户名",
+      "usernamePlaceholder": "您的 Sensing Clues 账号"
+    },
+    "wildlifenl": {
+      "about": "WildlifeNL 是荷兰的一个研究项目，研究人与野生动物如何共享同一片环境。其平台收集多种来源的目击记录，相关应用在地图上显示这些记录，并可在用户关注的区域出现动物时发出提醒。",
+      "aboutProject": "此集成使本项目成为其中一个信息来源。本页的规则触发后，WildlifeNL 会收到一条检测，包含物种、时间、相机位置和置信度，并标明是本项目模型的 AI 预测。照片不会发送，仍保留在 AddaxAI Connect 中。WildlifeNL 会将收到的内容作为开放数据共享，因此请只发送本项目可以共享的内容。",
+      "accountHint": "账号 {{username}}。",
+      "code": "登录验证码",
+      "codeHint": "登录信息保存在本服务器上，以便代您发送。",
+      "connected": "已连接。请在下面添加检测规则，开始发送检测。",
+      "connectTitle": "连接 WildlifeNL",
+      "disconnectBody": "登录信息将被清除，不再发送检测。规则会保留，连接账号后重新生效。",
+      "disconnected": "已断开 WildlifeNL",
+      "disconnectTitle": "要断开 WildlifeNL 吗？",
+      "email": "邮箱地址",
+      "empty": "请联系 WildlifeNL 团队，为您的邮箱地址开通发送检测的权限，然后在此用该地址连接。<guide>设置指南</guide>会逐步说明。",
+      "noActiveRules": "账号已连接，但没有启用的规则，因此还不会发送任何内容。请在下面添加检测规则，开始发送检测。",
+      "sendCode": "发送验证码",
+      "step1": "第 1 步，共 2 步。输入已由 WildlifeNL 团队开通检测发送权限的邮箱地址。WildlifeNL 会向该地址发送登录验证码。",
+      "step2": "第 2 步，共 2 步。WildlifeNL 已将登录验证码发送到 {{email}}。输入验证码以连接。",
+      "subtitle": "将动物检测发送到 WildlifeNL，不含照片。",
+      "testExplanation": "此操作会询问 WildlifeNL 是否仍接受该登录，以及该账号能否发送检测。不会发送任何内容。",
+      "testPassed": "连接正常。WildlifeNL 接受该登录，该账号可以发送检测。",
+      "testSend": "检查连接",
+      "testTitle": "检查连接",
+      "untested": "尚未检查。请检查连接，确认 WildlifeNL 接受该登录，且该账号可以发送检测。"
+    }
+  },
+  "labelsFilter": {
+    "ai": "仅 AI",
+    "default": "已复核优先，否则用 AI",
+    "title": "类别",
+    "verified": "仅已复核"
+  },
+  "lastUpdate": {
+    "none": "还没有更新",
+    "when": "上次更新：{{when}}"
+  },
+  "layout": {
+    "missingProject": "此项目不存在，或您没有访问权限。",
+    "pageFailed": "无法加载此页面。",
+    "projectsFailed": "无法加载您的项目。"
+  },
+  "liveFeed": {
+    "blur": {
+      "pending": "在 AI 找到人员和车辆之前照片会保持模糊，之后会自动恢复。",
+      "rejected": "被拒绝的文件不经过 AI 处理，因此一直保持模糊。"
+    },
+    "description": "本项目最新的照片，按从新到旧排列。",
+    "empty": "还没有收到任何内容。",
+    "field": {
+      "arrived": "到达时间",
+      "camera": "相机",
+      "captured": "拍摄时间",
+      "detail": "详情",
+      "file": "文件",
+      "reason": "原因"
+    },
+    "status": {
+      "classifying": "正在识别物种",
+      "detected": "已检测",
+      "done": "已完成",
+      "failed": "失败",
+      "pending": "等待中",
+      "processing": "正在处理"
+    },
+    "title": "实时照片"
+  },
+  "login": {
+    "back": "返回登录",
+    "badCredentials": "邮箱或密码错误",
+    "code": {
+      "help": "手机不在身边？请输入一个恢复代码。",
+      "label": "身份验证器应用中的验证码",
+      "remember": "30 天内记住此浏览器",
+      "submit": "登录"
+    },
+    "demo": {
+      "button": "以演示访客身份登录",
+      "failed": "演示登录失败。请重试。",
+      "or": "或用您的账号登录",
+      "subtitle": "用演示账号体验平台"
+    },
+    "email": "邮箱地址",
+    "failed": "登录失败。请重试。",
+    "forgot": "忘记密码？",
+    "go": "前往登录",
+    "notVerified": "登录前请先验证邮箱。请查看收件箱。",
+    "password": "密码",
+    "pleaseWait": "请稍候...",
+    "recovery": {
+      "last": "这是最后一个恢复代码。如需新的恢复代码，请在“账号”页面关闭双重身份验证后重新开启，或请管理员重置。",
+      "left_other": "已使用恢复代码。还剩 {{count}} 个。"
+    },
+    "return": "返回登录",
+    "setup": {
+      "subtitle": "设置双重身份验证"
+    },
+    "signIn": "登录",
+    "signingIn": "正在登录...",
+    "subtitle": "登录您的账号",
+    "tooManyRequests": "当前请求过多。请等一分钟再试。"
+  },
+  "map": {
+    "clustersHelp": "邻近的相机位点归为聚类。每个聚类的颜色和数字表示其中相机位点的图例数值。",
+    "covered": "覆盖时段",
+    "deploymentsPooled": "合并的布设",
+    "detectionCount_other": "{{count}} 次检测",
+    "detections": "检测",
+    "failed": "无法加载地图，{{reason}}",
+    "fullscreen": "切换全屏",
+    "hexbinsHelp_other": "相机位点归入 {{count}} 个六边形单元。每个六边形的颜色表示其中相机位点的图例数值。",
+    "loading": "正在加载地图数据...",
+    "period": "{{from}} 至 {{to}}",
+    "periodOpen": "{{from}} 至今",
+    "pointsHelp": "每个点是一个相机位点。颜色表示图例数值。",
+    "sites": "相机位点",
+    "sitesShown_other": "显示 {{count}} 个相机位点",
+    "thisArea": "此区域",
+    "trapDays": "相机日",
+    "zoomIn": "放大",
+    "zoomOut": "缩小"
+  },
+  "mapLayer": {
+    "light": "浅色",
+    "satellite": "卫星",
+    "street": "街道"
+  },
+  "mapMetric": {
+    "abundance": "相对多度",
+    "abundanceLegend": "每 100 个相机日的检测次数",
+    "abundanceValue": "每 100 个相机日 {{value}} 次",
+    "effort": "调查工作量",
+    "effortLegend": "调查工作量（相机日）",
+    "effortValue_other": "{{count}} 个相机日",
+    "noDetections": "无检测",
+    "noWildlife": "无野生动物",
+    "richness": "物种丰富度",
+    "richnessLegend": "观察到的物种",
+    "richnessValue_other": "{{count}} 种",
+    "shannon": "Shannon 多样性",
+    "shannonLegend": "Shannon 多样性 H'"
+  },
+  "mapSelect": {
+    "cameras": {
+      "help": "按住 Shift 并拖动，框选所需的相机。点击圆点可添加或移除。普通拖动会移动地图。",
+      "missing_other": "{{count}} 台没有位置的相机不在地图上，其在表格中的选择状态保持不变。",
+      "noLocation": "这些相机都还没有位置。",
+      "noMatch": "没有符合表格筛选条件的相机。",
+      "selected_other": "已选择 {{count}} 台相机",
+      "title": "在地图上选择相机"
+    },
+    "confirm": "使用所选",
+    "open": "在地图上选择",
+    "sites": {
+      "help": "按住 Shift 并拖动，框选所需的相机位点。点击圆点可添加或移除。普通拖动会移动地图。",
+      "missing_other": "{{count}} 个没有位置的相机位点不在地图上，其在表格中的选择状态保持不变。",
+      "noLocation": "这些相机位点都还没有位置。",
+      "noMatch": "没有符合表格筛选条件的相机位点。",
+      "selected_other": "已选择 {{count}} 个相机位点",
+      "title": "在地图上选择相机位点"
+    }
+  },
+  "naiveOccupancy": {
+    "axis": "检测到该物种的相机位点占有效相机位点的比例",
+    "caption": {
+      "sites_other": "{{count}} 个有效相机位点",
+      "window": "时段 {{from}} 至 {{to}}"
+    },
+    "how": {
+      "corrected": "菱形是每个物种的单季节 MacKenzie 2002 占域模型拟合结果，假定检测概率恒定，每次重复调查为 7 天。横线是校正值的 95% Wald 置信区间。有效相机位点少于三个、所有相机位点都检测到或都未检测到该物种，或模型无法确定置信区间时，不绘制。如需可用于发表的含协变量的估计，请从“导出”页面下载检测历史 CSV，并在 R 中运行 <code>unmarked</code> 或 <code>camtrapR</code>。",
+      "naive": "相机只要有任一布设时段与所选时段重叠，哪怕只有一天，就计为有效相机位点。不包括人员和车辆的检测。已复核的照片优先于同一照片的 AI 类别。这里的占有率未经校正，柱形只表示原始的出现情况，没有校正物种在场但被漏检的可能。"
+    },
+    "noSites": "此时段内没有有效相机位点",
+    "noSpecies": "此时段内未检测到物种",
+    "subtitle": "检测到各物种的相机位点比例",
+    "title": "位点占有率",
+    "tooltip": {
+      "corrected": "校正后 {{pct}}%",
+      "correctedInterval": "校正后 {{pct}}%（95% CI {{low}}% 至 {{high}}%）",
+      "detected_other": "{{count}} 个有效相机位点中有 {{detected}} 个检测到（{{pct}}%）"
+    },
+    "what": {
+      "bars": "每个物种在所选时段内至少检测到一次的相机位点比例。柱形按检测到的比例从高到低排列，并标出检测到的相机位点数和总数，便于发现小样本。数据足以支持稳定拟合时，带横线的深色菱形表示模型校正后的占有率及其 95% 置信范围。"
+    }
+  },
+  "nav": {
+    "activityOverlap": "活动节律重叠",
+    "adminTools": "管理工具",
+    "apiKeys": "API 密钥",
+    "backToProjects": "返回项目列表",
+    "bulkUpload": "批量上传",
+    "cameras": "相机",
+    "confusionMatrix": "混淆矩阵",
+    "curation": "复核",
+    "dashboard": "仪表板",
+    "deployments": "布设",
+    "documents": "文档",
+    "exports": "导出",
+    "groupSize": "集群大小",
+    "images": "照片",
+    "insights": "数据分析",
+    "integrations": "集成",
+    "liveFeed": "实时照片",
+    "map": "地图",
+    "naiveOccupancy": "位点占有率",
+    "notifications": "通知",
+    "openMenu": "打开菜单",
+    "performance": "模型性能",
+    "projects": "项目",
+    "service": "维护",
+    "settings": "设置",
+    "sites": "相机位点",
+    "timeline": "时间线",
+    "trend": "变化趋势",
+    "users": "用户"
+  },
+  "notifications": {
+    "camera": {
+      "description": "相机电量低于阈值、SD 卡将满或长时间未上报数据时，通过邮件或 Telegram 收到消息。每次事件只预警一次，相机恢复正常后重新启用。您的预警只发送给您本人。",
+      "manage": "管理预警规则"
+    },
+    "detection": {
+      "description": "每次检测到所选类别时，立即收到附有照片的邮件或 Telegram 消息。规则可按相机位点、时段或集群大小缩小范围，并用冷却时间减少消息。您的预警只发送给您本人。",
+      "manage": "管理检测规则"
+    },
+    "excessive": {
+      "description": "相机一天内的照片数量超过阈值时，收到邮件预警。这通常说明存在问题，例如草叶晃动或阳光直射反复触发传感器。",
+      "perDay_other": "每天 {{count}} 张照片",
+      "title": "照片过多预警"
+    },
+    "inactivity": {
+      "description": "如果本项目 48 小时内没有收到任何照片，您会收到邮件。这通常说明服务器或网络有问题。",
+      "title": "项目无活动预警"
+    },
+    "option": {
+      "disabled": "已停用",
+      "enabled": "已启用"
+    },
+    "page": {
+      "description": "配置物种检测和系统事件的预警。这些设置仅适用于您的账号。",
+      "save": "保存偏好设置",
+      "title": "通知"
+    },
+    "reminders": {
+      "description": "给未来的自己安排一封一次性邮件。适用于项目结束日期、季节性清理期限和设备更换。邮件只发送给您本人。",
+      "manage": "管理提醒"
+    },
+    "rule": {
+      "add": "添加规则",
+      "allSitesHint": "留空则监控项目中的所有相机位点。",
+      "create": "创建规则",
+      "delete": "删除规则",
+      "edit": "编辑规则",
+      "keep": "保留",
+      "notifyVia": "通知方式",
+      "pause": "暂停规则",
+      "resume": "恢复规则",
+      "telegramNeedsLink": "Telegram 预警需要已关联的 Telegram 账号，请查看通知页面。",
+      "telegramOnly": "未关联 Telegram 账号，因此您永远收不到此规则的消息。请在通知页面关联 Telegram，或添加邮件方式。"
+    },
+    "simExpiry": {
+      "description": "每月 1 日收到一封邮件，列出本项目中 SIM 卡将在两个月内到期或已经到期的相机。在更新到期日期之前，每个月都会收到邮件。",
+      "title": "SIM 卡到期预警"
+    },
+    "species": {
+      "description": "每周、每月或每季度收到一封邮件，包含所选物种的数据。每份报告都有按相机位点列出的表格，包括数量、相机日和每 100 个相机日的检测次数。您的报告只发送给您本人。",
+      "manage": "管理物种报告"
+    },
+    "telegram": {
+      "contactAdmin": "联系管理员",
+      "empty": "关联 Telegram 账号，让预警规则可以立即向您发送附有照片的 Telegram 消息。",
+      "link": "关联 Telegram",
+      "linkAgain": "重新关联",
+      "linked": "已关联",
+      "linkedDetail": "预警规则可以向您发送附有照片的 Telegram 消息。换了新手机后收不到消息？请重新关联。",
+      "linkFailed": "无法生成链接，{{reason}}",
+      "modalTitle": "将 Telegram 关联到 {{project}}",
+      "modalTitleThis": "将 Telegram 关联到本项目",
+      "notAvailable": "Telegram 消息暂不可用。本服务器尚未设置 Telegram 机器人。请联系服务器管理员进行设置。",
+      "open": "在 Telegram 中打开",
+      "or": "或",
+      "prepareFailed": "无法准备新链接。请关闭此窗口后重试。",
+      "serverSettings": "服务器设置",
+      "stepScan": "用手机扫描上面的二维码，或点击上面的按钮打开 Telegram",
+      "stepStart": "在 Telegram 提示时按“开始”（Start）",
+      "title": "Telegram 账号",
+      "unlink": "取消关联",
+      "unlinkFailed": "无法取消关联 Telegram，{{reason}}",
+      "waiting": "正在等待 Telegram。关联完成后此窗口会自动关闭。"
+    },
+    "theft": {
+      "description": "用于发现相机被盗或被破坏的实验性功能。有人离相机异常近时会立即发送预警；相机未上报数据的时间超过其平时的规律时，会在数小时或数天内发送预警。它可能漏掉真正的盗窃，也可能误报。您的预警只发送给您本人。",
+      "manage": "管理防盗监控"
+    },
+    "toast": {
+      "updated": "已更新通知偏好设置",
+      "updateFailed": "无法更新偏好设置，{{reason}}"
+    },
+    "updates": {
+      "daily": "每天",
+      "description": "定期收到一封项目摘要邮件，包括自上次报告以来的新照片数量、检测到的物种和相机活动。",
+      "monthly": "每月（1 日）",
+      "title": "项目动态",
+      "weekly": "每周（周一）"
+    }
+  },
+  "password": {
+    "change": {
+      "description": "更新您的账号密码。",
+      "done": "已成功更改密码。",
+      "failed": "无法更改密码",
+      "submitting": "正在更改...",
+      "title": "更改密码",
+      "wrongCurrent": "当前密码不正确"
+    },
+    "confirmNew": "确认新密码",
+    "current": "当前密码",
+    "forgot": {
+      "failed": "无法发送重置邮件。请重试。",
+      "sending": "正在发送...",
+      "sent": "如果 <email/> 有对应的账号，密码重置说明已发送至该邮箱。",
+      "sentSubtitle": "重置链接将在 1 小时后失效",
+      "sentTitle": "请查看邮箱",
+      "submit": "发送重置链接",
+      "subtitle": "输入邮箱以接收重置链接",
+      "title": "重置密码"
+    },
+    "hint": "至少需要 {{min}} 个字符",
+    "mismatch": "两次输入的密码不一致",
+    "new": "新密码",
+    "reset": {
+      "badToken": "重置链接无效或已过期。请重新申请。",
+      "done": "已成功重置密码。",
+      "doneTitle": "密码已重置",
+      "failed": "无法重置密码。请重试。",
+      "noToken": "重置链接无效",
+      "noTokenHelp": "链接缺失或格式不正确",
+      "redirecting": "正在转到登录页面...",
+      "requestNew": "申请新的重置链接",
+      "submit": "重置密码",
+      "submitting": "正在重置...",
+      "subtitle": "请在下面输入新密码",
+      "title": "设置新密码"
+    },
+    "tooShort": "密码至少需要 {{min}} 个字符"
+  },
+  "performance": {
+    "caption": {
+      "basedOn_other": "基于 {{images}} 张已复核照片中的 {{subjects}} 个对象",
+      "basedOnOneImage_other": "基于 1 张已复核照片中的 {{subjects}} 个对象",
+      "folded_other": "{{count}} 个已并入“其他”",
+      "open": "点击类别以打开对应的照片",
+      "shown_other": "显示 {{count}} 个类别"
+    },
+    "filter": {
+      "allClasses": "所有类别",
+      "classes_other": "{{count}} 个类别"
+    },
+    "how": {
+      "scores": "F1 单元格的颜色从红色（低）经中等青色到深青色（高），便于看出表现好和表现差的类别。点击任意一行可打开对应的已复核照片。检测器类别（<em>空拍</em>、<em>人员</em>、<em>车辆</em>）以斜体显示，且不计入宏平均和加权平均，因为这些类别不是物种识别模型的预测。<em>其他</em>这一组本身也不计入平均，但其中的每个类别都计入。“类别”筛选决定显示哪些类别。所选类别的漏检和误报都会保留，因此其得分不变。对于已知不匹配的情况，例如人工输入而 AI 不可能认识的物种，可取消选择两边的类别，使这些对象不计入得分。按相机位点的表格始终涵盖所有类别。"
+    },
+    "macroF1": "宏平均 F1",
+    "other": "其他",
+    "page": {
+      "failed": "无法加载性能数据",
+      "none": "没有符合筛选条件的已复核照片",
+      "noneHint": "请在“照片”页面复核一些照片，或放宽上面的筛选条件。",
+      "subtitle": "已复核照片中所有对象按类别的精确率、召回率和 F1",
+      "title": "模型性能"
+    },
+    "sites": {
+      "few": "已复核照片较少的相机位点请谨慎判断，照片太少时任何比率都会大幅波动",
+      "help": "“匹配的对象”是 AI 与复核者一致的对象比例。“空拍率”是复核者没有任何记录的已复核照片比例。",
+      "open": "点击相机位点以打开其已复核照片",
+      "title": "各相机位点的性能"
+    },
+    "subjectsMatched": "匹配的对象",
+    "table": {
+      "class": "类别",
+      "detectorHint": "检测器类别，不是物种识别模型的类别。不计入宏平均和加权平均。",
+      "emptyRate": "空拍率",
+      "macro": "宏平均",
+      "none": "数据还不够。",
+      "noSite": "无法确定地点的照片",
+      "open": "点击以打开 {{name}} 的已复核照片",
+      "otherHint": "超出显示数量限制的类别归为此组。计算平均值时，其中每个类别单独计入。",
+      "precision": "精确率",
+      "recall": "召回率",
+      "site": "相机位点",
+      "subjects": "对象",
+      "support": "样本数",
+      "weighted": "加权平均"
+    },
+    "verifiedImages": "已复核的照片",
+    "weightedF1": "加权平均 F1",
+    "what": {
+      "classes": "每个类别一行。“样本数”是人工记录为该类别的已复核对象数。“精确率”是预测为该类别的对象中确实属于该类别的比例。“召回率”是该类别的对象中被 AI 找到的比例。F1 将精确率和召回率合并为一个均衡的得分。按对象而不是按整张照片计数，意味着有人站在车旁的照片在两个类别上都算正确，而不会有一个算错误。"
+    }
+  },
+  "projects": {
+    "add": "添加项目",
+    "card": {
+      "edit": "编辑"
+    },
+    "create": {
+      "busy": "正在创建...",
+      "description": "同一区域的相机，以及用于识别其中动物的物种识别模型。",
+      "title": "创建项目"
+    },
+    "delete": {
+      "busy": "正在删除...",
+      "description": "此操作无法撤销。项目及所有相关数据将被永久删除。",
+      "title": "删除项目"
+    },
+    "deleted": {
+      "cameras": "相机",
+      "classifications": "物种识别",
+      "description": "项目及所有相关数据已永久移除。",
+      "detections": "检测",
+      "images": "照片",
+      "title": "已成功删除项目"
+    },
+    "edit": {
+      "currentImage": "当前项目图片",
+      "description": "更新项目名称、说明和图片。",
+      "newImage": "新图片（将替换当前图片）",
+      "newImagePreview": "新图片预览",
+      "replaceImage": "点击以替换",
+      "title": "编辑项目"
+    },
+    "empty": "尚未分配项目。请联系管理员。",
+    "emptyAdmin": "还没有项目。点击上方的“添加项目”创建第一个项目。",
+    "form": {
+      "description": "说明<optional>（可选）</optional>",
+      "descriptionPlaceholder": "项目的简短说明",
+      "dropImage": "将图片拖到此处",
+      "image": "项目图片<optional>（可选）</optional>",
+      "imageRules": "JPEG 或 PNG，最大 5 MB",
+      "imageTooBig": "图片必须小于 5 MB",
+      "imageType": "图片必须是 JPEG 或 PNG",
+      "name": "项目名称",
+      "namePlaceholder": "例如 野生动物监测",
+      "nameRequired": "项目名称为必填项",
+      "pickImage": "拖放图片，或点击选择",
+      "preview": "预览"
+    },
+    "labelChange": {
+      "confirm": "保存并移除",
+      "deleted_other": "{{count}} 条通知没有其他类别，将被删除",
+      "description": "本项目中有用户为一些类别设置了检测预警和物种报告，而这些类别不在您的新列表中。",
+      "emailed_other": "{{count}} 位用户会收到说明更改内容的邮件。",
+      "heading": "将移除以下内容",
+      "list": "{{labels}} 和 {{last}}",
+      "removed_other": "从 {{count}} 条通知中移除 {{labels}}",
+      "title": "新列表会影响一些通知"
+    },
+    "labels": {
+      "createHelp": "包含 latin 和 common 两列的 CSV。制作方法请参阅 <guide>SpeciesNet 设置指南</guide>。",
+      "dialogTitle": "物种类别（{{rows}}）",
+      "dropCsv": "将 CSV 拖到此处",
+      "label": "类别",
+      "latin": "拉丁学名",
+      "pickCsv": "将 CSV 拖到此处，或点击选择",
+      "removeFile": "移除文件",
+      "required": "物种类别为必填项",
+      "rows_other": "{{count}} 行",
+      "settingsHelp": "SpeciesNet 在本项目中使用的类别。<guide>SpeciesNet 设置指南</guide>中的 AI 分类助手可以和您一起制作或修改 CSV。",
+      "title": "物种类别",
+      "viewOrDownload": "<view>查看当前类别（{{rows}}）</view>或<download>下载 CSV</download>。"
+    },
+    "model": {
+      "by": "所有者为 {{owner}}。",
+      "byAndDeveloper": "所有者为 {{owner}}，开发者为 {{developer}}。",
+      "details": "模型详情",
+      "fixed": "以后无法更改。",
+      "loadedNow": "当前已加载 {{models}}。",
+      "loading": "正在加载模型...",
+      "pick": "选择模型",
+      "pickHelp": "请选择适用于您所在地区的模型。",
+      "required": "必须选择物种识别模型",
+      "title": "物种识别模型",
+      "zoo": "模型库"
+    },
+    "region": {
+      "africa": "非洲",
+      "americas": "美洲",
+      "asia": "亚洲",
+      "europe": "欧洲",
+      "global": "全球",
+      "oceania": "大洋洲"
+    },
+    "role": {
+      "projectAdmin": "项目管理员",
+      "projectViewer": "项目查看者",
+      "serverAdmin": "服务器管理员"
+    },
+    "selectPlaceholder": "选择项目",
+    "setupIncomplete": "服务器设置未完成。服务器管理员需先在服务器设置中设置时区。",
+    "subtitle": "分配给您的项目",
+    "subtitleAdmin": "管理野生动物监测项目",
+    "title": "项目"
+  },
+  "projectSettings": {
+    "classification": {
+      "help": "隐藏低于此置信度的物种预测。使用<overrides>按物种单独设置</overrides>来过滤容易误判的物种。",
+      "helpWithOverrides": "隐藏低于此置信度的物种预测。使用<overrides>按物种单独设置（已设置 {{number}} 个）</overrides>来过滤容易误判的物种。",
+      "title": "物种识别置信度阈值"
+    },
+    "deletePhotos": {
+      "confirm": "从现在起删除",
+      "text": "每张拍到此类内容的新照片都会在到达后一分钟内替换为占位图。记录和数量会保留。此操作无法撤销。",
+      "titleBoth": "从现在起删除有人员和车辆的照片",
+      "titlePeople": "从现在起删除有人员的照片",
+      "titleVehicles": "从现在起删除有车辆的照片"
+    },
+    "description": "配置整个项目的设置和偏好",
+    "detection": {
+      "help": "隐藏低于此置信度的检测。仅影响未复核的照片。",
+      "title": "检测置信度阈值"
+    },
+    "effect": {
+      "detections": "检测",
+      "detectionsHelp": "高于置信度阈值的所有检测",
+      "events": "独立事件",
+      "eventsHelp": "按独立事件时间间隔分组后的事件",
+      "hideBreakdown_other": "隐藏明细（{{count}} 个物种有变化）",
+      "observations": "独立观察数",
+      "observationsHelp": "每个事件的最大个体数，按所有事件求和",
+      "showBreakdown_other": "显示明细（{{count}} 个物种有变化）",
+      "title": "对统计的影响",
+      "unchanged_other": "其他 {{count}} 个物种没有变化"
+    },
+    "form": {
+      "reset": "重置更改",
+      "restoreDefaults": "恢复默认设置"
+    },
+    "interval": {
+      "disabled": "已停用",
+      "help": "同一物种在同一相机上、在此时间内的连续检测会合并为一个独立事件。每个事件的数量取自 MaxN，即该事件任一张照片中可见的最多个体数。这样可避免在多张照片中重复计数。会追溯影响所有统计。",
+      "minutes_other": "{{count}} 分钟",
+      "title": "独立事件时间间隔"
+    },
+    "mergedSites": {
+      "help": "计算独立事件时间间隔时，合并的相机位点视为一个地点。同一相机位点的多台相机本来就算一个地点，因此仅在需要合并不同的相机位点时使用，例如野生动物通道的两端。",
+      "manage": "管理合并的相机位点",
+      "title": "合并的相机位点"
+    },
+    "model": {
+      "details": "模型详情",
+      "help": "用于识别本项目中动物的 AI 模型。该模型在创建项目时选定，无法更改。如需其他模型，请新建项目。",
+      "title": "物种识别模型"
+    },
+    "privacy": {
+      "blur": "模糊",
+      "delete": "删除",
+      "help": "“模糊”会在所有显示照片的地方遮住人员和车辆。“删除”会在照片到达时移除照片，仅保留记录，无法撤销。较早的照片会保留，可在“复核”中移除。",
+      "keep": "保留",
+      "people": "人员",
+      "title": "隐私",
+      "vehicles": "车辆"
+    },
+    "saved": {
+      "seeEffect": "查看影响",
+      "text": "已保存设置"
+    },
+    "speciesFilter": {
+      "help": "默认选择所有物种。移除您所在地区没有的物种，可让物种识别更准确。此设置仅适用于新照片，已识别的照片不受影响。",
+      "placeholder": "选择物种...",
+      "title": "物种筛选"
+    },
+    "speciesNames": {
+      "help": "本项目所有人看到的物种名称的语言，适用于所有页面、预警、报告和导出。“原始名称”显示模型训练时使用的名称。可随时更改。",
+      "original": "原始名称",
+      "title": "物种名称"
+    },
+    "title": "设置",
+    "twoFactor": {
+      "help": "所有能打开本项目的人，除密码外还必须用身份验证器应用中的验证码登录，包括服务器管理员。尚未设置的人将在下次登录时设置。",
+      "title": "要求双重身份验证"
+    }
+  },
+  "projectUsers": {
+    "add": {
+      "button": "添加用户",
+      "failed": "无法添加用户，{{reason}}",
+      "help": "输入用户的邮箱并分配角色。",
+      "title": "将用户添加到项目"
+    },
+    "column": {
+      "actions": "操作",
+      "added": "添加时间",
+      "email": "邮箱",
+      "registered": "已注册",
+      "role": "角色",
+      "twoFactor": "双重身份验证"
+    },
+    "description": "管理用户访问和权限",
+    "empty": "本项目还没有用户。",
+    "invitation": {
+      "cancel": "取消邀请",
+      "cancelFailed": "无法取消邀请，{{reason}}",
+      "confirm": "确定要取消对 {{email}} 的邀请吗？"
+    },
+    "registered": {
+      "invited": "已邀请",
+      "yes": "是"
+    },
+    "remove": {
+      "action": "从项目中移除",
+      "confirm": "确定要将 {{email}} 从本项目中移除吗？该用户将无法再访问任何项目数据。",
+      "failed": "无法移除用户，{{reason}}",
+      "submit": "移除用户",
+      "title": "从项目中移除用户"
+    },
+    "role": {
+      "change": "更改角色",
+      "failed": "无法更新角色，{{reason}}",
+      "help": "更改 {{email}} 在本项目中的角色",
+      "restricted": "项目查看者（受限）",
+      "submit": "更新角色",
+      "title": "更新用户角色"
+    },
+    "sites": {
+      "help": "留空则可访问所有相机位点。选择后，查看者只能看到这些相机位点的数据。",
+      "label": "限制到相机位点",
+      "only": "只能看到 {{sites}}",
+      "unknown": "相机位点 {{id}}"
+    },
+    "title": "用户"
+  },
+  "ramp": {
+    "heat": "热度",
+    "rainbow": "彩虹",
+    "teal": "青色",
+    "thermal": "热成像",
+    "viridis": "Viridis"
+  },
+  "register": {
+    "confirmPassword": "确认密码",
+    "done": {
+      "subtitle": "现在可以用您的邮箱和密码登录",
+      "title": "已创建账号"
+    },
+    "emailFixed": "此邮箱来自您的邀请，无法更改",
+    "emailTaken": "此邮箱已有账号",
+    "expired": "此邀请已过期或已使用。",
+    "failed": "注册失败。请重试。",
+    "invalidTitle": "邀请无效",
+    "invalidToken": "邀请令牌无效。请查看您的邀请邮件。",
+    "invited": {
+      "project": "您已受邀成为 <project/> 的<role/>",
+      "server": "您已受邀成为<role/>",
+      "siteCount_other": "{{count}} 个相机位点",
+      "sites": "您已受邀成为 <project/> 的<role/>，可访问 {{sites}}"
+    },
+    "join": "加入 {{project}}",
+    "noToken": "未提供邀请令牌。注册需要邀请。",
+    "submit": "创建账号",
+    "submitting": "正在创建账号...",
+    "title": "创建您的账号",
+    "validateFailed": "无法验证邀请。请重试或联系支持人员。",
+    "validating": {
+      "text": "正在验证您的邀请...",
+      "title": "正在验证邀请"
+    },
+    "verify": {
+      "already": "此邮箱已验证",
+      "badToken": "验证链接无效或已过期",
+      "busy": "正在验证您的邮箱...",
+      "done": "您的邮箱已验证成功。",
+      "doneSubtitle": "现在可以登录您的账号",
+      "doneTitle": "邮箱已验证",
+      "failed": "验证失败。请重试。",
+      "failedTitle": "验证失败",
+      "noToken": "验证链接无效",
+      "title": "正在验证邮箱"
+    }
+  },
+  "rejection": {
+    "exifExtractionFailed": "无元数据",
+    "invalidGps": "GPS 无效",
+    "lateDuplicate": "迟到的重复照片",
+    "missingDatetime": "缺少日期",
+    "missingDeviceId": "缺少相机 ID",
+    "missingGps": "缺少 GPS",
+    "noCameraExif": "无相机信息",
+    "parseFailed": "报告有误",
+    "rejected": "被拒绝",
+    "unknownCamera": "未知相机",
+    "unsupportedCamera": "不支持的相机",
+    "unsupportedFileType": "不支持的文件",
+    "validationFailed": "无效文件"
+  },
+  "reminders": {
+    "cancel": {
+      "body": "{{date}} 的提醒将不会发送。",
+      "keep": "保留",
+      "title": "要取消此提醒吗？"
+    },
+    "dialog": {
+      "addDescription": "选择将来的日期，并写下要发给自己的消息。邮件会在当天发送到您的收件箱，不会重复发送。",
+      "addTitle": "添加提醒",
+      "create": "安排提醒",
+      "date": "日期",
+      "editDescription": "调整日期或消息。提醒将在新日期发送。",
+      "message": "消息",
+      "placeholder": "例如 繁殖季节即将开始，别忘了及时撤回相机。"
+    },
+    "history": {
+      "cancelled": "已取消",
+      "sent": "已发送",
+      "title": "历史（{{total}}）"
+    },
+    "sheet": {
+      "add": "添加提醒",
+      "cancel": "取消提醒",
+      "description": "给未来的自己安排一封一次性邮件。邮件会在当天送达，不会重复发送。适用于项目结束日期、季节性清理期限和设备更换。",
+      "edit": "编辑提醒",
+      "empty": "没有已安排的提醒。",
+      "title": "已安排的提醒"
+    },
+    "toast": {
+      "cancelFailed": "无法取消提醒，{{reason}}",
+      "cancelled": "已取消提醒",
+      "created": "已安排提醒",
+      "createFailed": "无法安排提醒，{{reason}}",
+      "updated": "已更新提醒",
+      "updateFailed": "无法更新提醒，{{reason}}"
+    }
+  },
+  "rules": {
+    "earthranger": {
+      "cameraDescription": "每台需要处理的相机会在巡护地图上其相机位点处发布一个事件，每次事件只发布一次。规则每天检查一次，相机恢复正常后重新启用。这些规则属于本项目，任何管理员都可以更改。",
+      "cameraRowDescription": "相机电量下降、SD 卡将满、未上报数据或发送被拒绝的文件时，在其相机位点发布事件。每次事件只发布一次。",
+      "cameraRowLabel": "相机状态事件",
+      "cameraTitle": "发送到 EarthRanger 的相机状态事件",
+      "detectionDescription": "每次匹配都会在巡护地图上发布一个附有照片的事件。这些规则属于本项目，任何管理员都可以更改。",
+      "detectionRowDescription": "检测到所选类别时发布事件。",
+      "detectionRowLabel": "检测事件",
+      "detectionTitle": "发送到 EarthRanger 的检测事件",
+      "theftDescription": "有人离相机异常近，或相机未上报数据的时间超过其平时的规律时，会在巡护地图的相机位点处发布一个事件。新相机或移动过的相机先用 14 天学习其正常规律。此功能为测试版，可能会误报。这些规则属于本项目，任何管理员都可以更改。",
+      "theftRowDescription": "有人离相机异常近，或相机未上报数据的时间超过其平时的规律时，发布事件。测试版，可能会误报。",
+      "theftRowLabel": "防盗监控事件",
+      "theftTitle": "发送到 EarthRanger 的防盗监控事件"
+    },
+    "sensingclues": {
+      "cameraDescription": "每台需要处理的相机会在您的 Cluey 群组中发布一条位于其相机位点的观察记录，每次事件只发布一次。规则每天检查一次，相机恢复正常后重新启用。这些规则属于本项目，任何管理员都可以更改。",
+      "cameraRowDescription": "相机电量下降、SD 卡将满、未上报数据或发送被拒绝的文件时，在其相机位点发布观察记录。每次事件只发布一次。",
+      "cameraRowLabel": "相机状态观察记录",
+      "cameraTitle": "发送到 Sensing Clues 的相机状态观察记录",
+      "detectionDescription": "每次匹配都会在您的 Cluey 群组中发布一条附有照片的观察记录。这些规则属于本项目，任何管理员都可以更改。",
+      "detectionRowDescription": "检测到所选类别时发布观察记录。",
+      "detectionRowLabel": "检测观察记录",
+      "detectionTitle": "发送到 Sensing Clues 的检测观察记录",
+      "theftDescription": "有人离相机异常近，或相机未上报数据的时间超过其平时的规律时，会在您的 Cluey 群组中发布一条位于该相机位点的观察记录。新相机或移动过的相机先用 14 天学习其正常规律。此功能为测试版，可能会误报。这些规则属于本项目，任何管理员都可以更改。",
+      "theftRowDescription": "有人离相机异常近，或相机未上报数据的时间超过其平时的规律时，发布观察记录。测试版，可能会误报。",
+      "theftRowLabel": "防盗监控观察记录",
+      "theftTitle": "发送到 Sensing Clues 的防盗监控观察记录"
+    },
+    "wildlifenl": {
+      "detectionDescription": "每次匹配都会向 WildlifeNL 发送一条检测，包含物种、时间、相机位置和置信度，不含照片。规则从 WildlifeNL 认识的物种中指定要发送的物种，因此人员、车辆和其他动物绝不会发送到 WildlifeNL。这些规则属于本项目，任何管理员都可以更改。",
+      "detectionRowDescription": "检测到所选物种时发送检测。只能选择 WildlifeNL 认识的物种。",
+      "detectionRowLabel": "检测",
+      "detectionTitle": "发送到 WildlifeNL 的检测"
+    }
+  },
+  "select": {
+    "clearAll": "全部清除",
+    "create": "添加“{{value}}”",
+    "noOptions": "没有选项",
+    "placeholder": "选择...",
+    "selected": "已选择 {{selected}} 个",
+    "selectedOf": "已选择 {{selected}}/{{total}} 个",
+    "typePlaceholder": "选择或输入..."
+  },
+  "server": {
+    "refresh": "刷新"
+  },
+  "serverAdmins": {
+    "add": {
+      "failed": "无法添加服务器管理员，{{reason}}",
+      "help": "输入邮箱地址以添加服务器管理员。如果用户已存在，将提升为服务器管理员。如果是新用户，将发送邀请。",
+      "title": "添加服务器管理员"
+    },
+    "description": "服务器管理员可以访问所有项目并管理用户。",
+    "empty": "未找到服务器管理员。",
+    "invitation": {
+      "text": "确定要取消对 <email/> 的邀请吗？对方将无法再用此邀请注册为服务器管理员。",
+      "title": "要取消邀请吗？"
+    },
+    "remove": {
+      "action": "移除服务器管理员",
+      "failed": "无法移除服务器管理员，{{reason}}",
+      "submit": "移除",
+      "text": "确定要移除 <email/> 的服务器管理员身份吗？该用户将降为普通用户，但仍保留现有的项目成员身份。",
+      "title": "要移除服务器管理员吗？"
+    },
+    "title": "服务器管理员"
+  },
+  "serverSettings": {
+    "alerts": {
+      "saved": "已保存预警设置"
+    },
+    "backup": {
+      "help": "每日自动备份失败或未运行时，向服务器管理员发送邮件。在未启用自动备份的服务器上不起作用。",
+      "title": "备份失败预警"
+    },
+    "bot": {
+      "configure": "配置机器人",
+      "configured": "已配置 Telegram 机器人",
+      "configureFailed": "无法配置 Telegram，{{reason}}",
+      "configuring": "正在配置...",
+      "remove": "移除机器人",
+      "removed": "已移除 Telegram 机器人",
+      "removeFailed": "无法移除 Telegram，{{reason}}",
+      "removing": "正在移除...",
+      "title": "配置 Telegram 机器人",
+      "token": "机器人令牌",
+      "tokenHelp": "由 @BotFather 提供的令牌。请使用上面显示的机器人名称和用户名。",
+      "tokenMissing": "请输入机器人令牌"
+    },
+    "coldTier": {
+      "help": "外部存储的监控程序无法连接远程存储、崩溃或停止运行时，向服务器管理员发送邮件。在未启用外部存储的服务器上不起作用。",
+      "title": "外部存储故障预警"
+    },
+    "description": "配置整个服务器的时区和通知设置",
+    "picture": {
+      "clickOpen": "点击消息输入框旁边的 <box>Open</box>",
+      "download": "下载徽标",
+      "logo": "下载<box>徽标<download/></box>",
+      "openBot": "在 Telegram 中打开 <bot/>",
+      "select": "选择您的机器人，然后依次选择 Edit info 和 Set New Photo",
+      "title": "添加头像"
+    },
+    "removeBot": {
+      "submit": "移除",
+      "text": "此操作会停用本服务器上所有项目的全部 Telegram 通知。",
+      "title": "移除 Telegram 配置"
+    },
+    "security": {
+      "help": "每日安全检查发现问题时，向服务器管理员发送邮件，例如防火墙已关闭、暴力破解防护未运行或 SSH 启用了密码登录。检查本身停止运行时也会发送邮件。",
+      "title": "安全检查预警"
+    },
+    "steps": {
+      "account": "确保您有 Telegram 账号，并已在手机上安装该应用",
+      "command": "发送命令 <command/>",
+      "copyToken": "复制机器人令牌（类似于：<example/>）",
+      "goTo": "前往：<site/>",
+      "link": "按照步骤将 Telegram 关联到手机",
+      "name": "将机器人命名为 <name/>",
+      "search": "搜索 <bot/>",
+      "title": "按照以下步骤创建 Telegram 机器人：",
+      "username": "将用户名设为 <username/>"
+    },
+    "telegram": {
+      "active": "机器人 <bot/> 已启用。用户可在项目设置中关联自己的聊天。<picture>添加头像</picture>。",
+      "help": "将预警发送到 Telegram。每台服务器一个机器人。用户可在项目设置中关联自己的聊天。",
+      "title": "Telegram 通知"
+    },
+    "timezone": {
+      "help": "安装相机时所设置的时区，与服务器位置和浏览器无关。如果相机使用固定时差且不实行夏令时，请选择“UTC±X（固定）”选项；如果使用实行夏令时的地区时区，请选择城市名称。用于活动图表和导出的时间戳。",
+      "saved": "已保存时区",
+      "title": "相机时间的时区"
+    },
+    "title": "服务器设置"
+  },
+  "service": {
+    "action": {
+      "angleAdjustment": "调整角度",
+      "batteryChange": "更换电池",
+      "cleaning": "清洁",
+      "inspection": "检查",
+      "other": "其他",
+      "repair": "维修",
+      "sdCardSwap": "更换 SD 卡",
+      "vegetationClearing": "清理植被"
+    },
+    "assign": {
+      "button": "分配",
+      "done_other": "已分配 {{count}} 个任务",
+      "failed": "无法分配任务。{{reason}}",
+      "help": "所选任务都会分配给同一个人。选择“无人”可取消分配。",
+      "nobody": "无人",
+      "title_other": "分配 {{count}} 个任务"
+    },
+    "bulk": {
+      "tasksSelected": "已选择 {{selected}}/{{total}} 个任务",
+      "visitsSelected": "已选择 {{selected}}/{{total}} 次现场维护"
+    },
+    "cancel": {
+      "body": "工作未完成，因此不会记录任何内容。",
+      "button": "取消任务",
+      "confirm_other": "取消任务",
+      "failed": "无法取消任务。{{reason}}",
+      "keep_other": "保留任务",
+      "title_other": "要取消 {{count}} 个任务吗？"
+    },
+    "column": {
+      "actions": "操作",
+      "assignedTo": "分配给",
+      "camera": "相机 ID",
+      "date": "日期",
+      "due": "截止日期",
+      "note": "备注",
+      "performedBy": "执行者",
+      "site": "相机位点"
+    },
+    "delete": {
+      "body": "这些现场维护将从维护历史中移除。此操作无法撤销。",
+      "failed": "无法删除现场维护。{{reason}}",
+      "title_other": "要删除 {{count}} 次现场维护吗？"
+    },
+    "field": {
+      "actions": "操作",
+      "assignedTo": "分配给",
+      "cameras": "相机",
+      "date": "日期",
+      "dueDate": "截止日期",
+      "note": "备注",
+      "performedBy": "执行者",
+      "sendEmail": "向负责人发送邮件"
+    },
+    "filter": {
+      "action": "操作",
+      "camera": "相机 {{name}}",
+      "date": "日期",
+      "due": "截止日期",
+      "overdue": "已逾期",
+      "person": "人员",
+      "site": "相机位点"
+    },
+    "page": {
+      "caption": "相机的计划工作和已完成的现场维护",
+      "loadingTasks": "正在加载任务...",
+      "loadingVisits": "正在加载现场维护...",
+      "noTasks": "没有计划的任务。",
+      "noTasksAdmin": "没有计划的任务。使用“计划维护”为下次野外工作添加任务。",
+      "noVisits": "还没有记录现场维护。",
+      "tasksShown": "{{shown}}/{{total}} 个任务",
+      "title": "维护",
+      "visitsShown": "{{shown}}/{{total}} 次现场维护"
+    },
+    "plan": {
+      "camerasSelected_other": "已选择 {{count}} 台相机",
+      "editHelp": "更改工作内容、时间或负责人。",
+      "editTitle": "编辑 {{name}} 的任务",
+      "failed": "无法保存任务。{{reason}}",
+      "help": "每台所选相机会创建一个任务。工作完成后，请逐个标记为已完成。",
+      "notePlaceholder": "可选，例如 镜头前长了灌木",
+      "planned": "已计划维护",
+      "save": "保存任务",
+      "saved": "已保存任务",
+      "submit": "计划任务",
+      "submitMany_other": "计划 {{count}} 个任务",
+      "title": "计划维护"
+    },
+    "summary": {
+      "history": "维护历史",
+      "last": "最近维护",
+      "none": "无",
+      "open": "未完成的维护任务",
+      "openNextDue": "{{open}}，下次截止日期为 {{date}}",
+      "openOverdue_other": "{{open}}，{{count}} 个已逾期",
+      "show": "显示"
+    },
+    "tab": {
+      "done": "已完成",
+      "open": "未完成"
+    },
+    "table": {
+      "noTasksMatch": "没有符合筛选条件的未完成任务。",
+      "noVisitsMatch": "没有符合筛选条件的现场维护。",
+      "selectAllTasks": "选择所有可见的任务",
+      "selectAllVisits": "选择所有可见的现场维护",
+      "selectTask": "选择 {{name}} 的任务",
+      "selectVisit": "选择 {{name}} 的现场维护"
+    },
+    "task": {
+      "done_other": "已完成 {{count}} 个任务",
+      "markDone": "标记为已完成",
+      "overdue": "已逾期",
+      "unassigned": "尚未分配"
+    },
+    "visit": {
+      "dateInFuture": "日期不能晚于今天。",
+      "doneHelp": "任务会移到“已完成”，并记录实际完成的工作。",
+      "doneHelpMany": "每个任务会移到“已完成”，并保留各自计划的操作和备注。",
+      "doneTitle": "将 {{name}} 的任务标记为已完成",
+      "doneTitleMany_other": "将 {{count}} 个任务标记为已完成",
+      "failed": "无法记录现场维护。{{reason}}",
+      "log": "记录现场维护",
+      "logged": "已记录现场维护",
+      "logHelp": "每台所选相机都会记录一次日期和操作相同的现场维护。",
+      "noPerformer": "未指定",
+      "notePlaceholder": "可选，例如 镜头起雾，已更换干燥剂"
+    }
+  },
+  "signal": {
+    "excellent": "极好",
+    "fair": "一般",
+    "good": "良好",
+    "none": "无信号",
+    "poor": "差"
+  },
+  "sim": {
+    "expired_other": "已过期 {{count}} 天",
+    "expires_other": "{{count}} 天后到期",
+    "expiresToday": "今天到期"
+  },
+  "sites": {
+    "add": {
+      "created": "已创建相机位点",
+      "description": "点击地图放置相机位点，或输入坐标。GPS 读数在此点附近的相机会归到这里。",
+      "duplicateName": "已存在同名的相机位点",
+      "failed": "无法创建相机位点，{{reason}}",
+      "fromCsv": "从 CSV 导入",
+      "namePlaceholder": "例如 北山脊",
+      "single": "添加单个相机位点",
+      "title": "添加相机位点"
+    },
+    "bulk": {
+      "addTags": "添加标签",
+      "addTagsHelp": "标签会添加到每个所选相机位点。已有标签会保留，重复的会合并。",
+      "addTagsTitle_other": "为 {{count}} 个相机位点添加标签",
+      "failed": "批量更新失败，{{reason}}",
+      "notesPlaceholder": "例如 河边的空地",
+      "planService": "计划维护",
+      "removeTags": "移除标签",
+      "removeTagsHelp": "此处列出的每个标签都会从所有所选相机位点上移除。相机位点上没有的标签会跳过。",
+      "removeTagsTitle_other": "从 {{count}} 个相机位点移除标签",
+      "selected": "已选择 {{selected}}/{{total}} 个相机位点",
+      "setHabitat": "设置生境",
+      "setHabitatHelp": "此操作会替换每个所选相机位点的生境类型。留空则清除。",
+      "setHabitatTitle_other": "为 {{count}} 个相机位点设置生境",
+      "setNotes": "设置备注",
+      "setNotesHelp": "下面的文字会替换每个所选相机位点的备注。留空则清除备注。",
+      "setNotesTitle_other": "为 {{count}} 个相机位点设置备注",
+      "updated_other": "已更新 {{count}} 个相机位点"
+    },
+    "colour": {
+      "battery": "电量",
+      "label": "颜色",
+      "none": "无",
+      "signal": "信号强度",
+      "status": "状态"
+    },
+    "column": {
+      "cameras": "相机",
+      "coordinates": "坐标",
+      "deployments": "布设",
+      "habitat": "生境",
+      "images": "照片",
+      "lastActivity": "最近活动",
+      "notes": "备注",
+      "tags": "标签"
+    },
+    "delete": {
+      "body": "要删除“{{name}}”吗？只能删除从未放置过相机的相机位点。如需清理正在使用的相机位点，请将其合并到其他相机位点。",
+      "done": "已删除相机位点",
+      "failed": "无法删除相机位点，{{reason}}",
+      "title": "删除相机位点"
+    },
+    "empty": {
+      "title": "还没有相机位点"
+    },
+    "field": {
+      "label": "相机位点",
+      "new": "新相机位点",
+      "placeholder": "选择相机位点"
+    },
+    "filter": {
+      "habitat": "生境",
+      "searchPlaceholder": "名称、生境、标签、备注...",
+      "site": "相机位点",
+      "tag": "标签",
+      "thisSite": "此相机位点"
+    },
+    "groups": {
+      "description": "计算独立事件时间间隔时，合并在一起的相机位点视为一个地点。",
+      "namePlaceholder": "合并的相机位点名称",
+      "new": "新建合并的相机位点",
+      "noSites": "未分配相机位点",
+      "notMerged": "未合并的相机位点（{{number}}）",
+      "selectSites": "选择相机位点...",
+      "siteById": "相机位点 {{id}}",
+      "title": "合并的相机位点"
+    },
+    "import": {
+      "added": "已添加",
+      "addedCount": "已添加 {{number}} 个",
+      "description": "在相机发送照片之前，一次添加项目的所有相机位点。",
+      "dropHere": "将 CSV 文件拖到此处",
+      "dropOrBrowse": "将 CSV 文件拖放到此处，或点击浏览",
+      "failed": "无法导入文件，{{reason}}",
+      "formatHelp": "纬度和经度使用十进制度，以点作为小数点。<code>Notes</code> 列为可选。",
+      "formatTitle": "每个相机位点需要名称和位置",
+      "notAddedCount": "未添加 {{number}} 个",
+      "result": "结果",
+      "row": "行",
+      "submit": "导入",
+      "title": "从 CSV 导入相机位点"
+    },
+    "map": {
+      "empty": "没有带位置数据的相机位点可显示。"
+    },
+    "merge": {
+      "deployments_other": "{{shown}} 次布设",
+      "description": "选择要保留的相机位点。“{{name}}”将合并到其中，然后被移除。此操作无法撤销。",
+      "destination": "目标相机位点",
+      "done": "已合并相机位点",
+      "failed": "无法合并相机位点，{{reason}}",
+      "images_other": "{{shown}} 张照片",
+      "noOther": "没有可合并到的其他相机位点。",
+      "otherSites": "其他相机位点",
+      "pick": "在地图上选择要将 <source/> 合并到哪个相机位点。",
+      "removed": "将移除",
+      "submit": "合并",
+      "summary": "<source/> 将合并到 <target/>。其 {{deployments}}和 {{images}}会移到 <target/>，然后 <source/> 会被移除。此操作无法撤销。",
+      "title": "合并相机位点"
+    },
+    "noSite": {
+      "inExport_other": "{{shown}} 张照片还没有相机位点，未包含在此导出中。",
+      "inOccupancy_other": "{{shown}} 张照片还没有相机位点，未计入这些占有率数据。",
+      "inRates_other": "{{shown}} 张照片还没有相机位点，未计入这些拍摄率。",
+      "inTrapDayRate_other": "{{shown}} 张照片还没有相机位点，未计入每 100 个相机日的拍摄率。",
+      "link": "设置相机位点",
+      "onMap_other": "{{shown}} 张照片还没有相机位点，未显示在此地图上。",
+      "onTimeline_other": "{{shown}} 张照片还没有相机位点，未显示在此时间线上。"
+    },
+    "page": {
+      "caption": "布设相机的实际地点",
+      "empty": "还没有相机位点。相机上报位置时会自动创建相机位点，也可以用“添加相机位点”自行添加。",
+      "loading": "正在加载相机位点",
+      "title": "相机位点"
+    },
+    "panel": {
+      "actions": "操作",
+      "earlierHere": "曾在此处（{{number}}）",
+      "habitatPlaceholder": "例如 混交林",
+      "nameThisSite": "为此相机位点命名",
+      "noCameraNow": "目前此处没有相机。",
+      "noTags": "没有标签",
+      "notesPlaceholder": "例如 雨后泥泞，请带高筒靴",
+      "openInCameras": "在“相机”中打开",
+      "overview": "概览",
+      "tagsPlaceholder": "例如“湿地”或“水獭领地”",
+      "updated": "已更新相机位点",
+      "updateFailed": "无法更新相机位点，{{reason}}",
+      "upload": "上传"
+    },
+    "plan": {
+      "skipped_other": "{{names}} 目前没有相机，将跳过。"
+    },
+    "table": {
+      "noMatch": "没有符合筛选条件的相机位点。",
+      "selectAll": "选择所有可见的相机位点",
+      "selectOne": "选择相机位点 {{name}}",
+      "shownOfTotal": "{{shown}}/{{total}} 个相机位点",
+      "visibleColumns": "显示的列"
+    },
+    "tag": {
+      "alreadyOn": "此相机位点已有此标签",
+      "count_other": "用于 {{count}} 个相机位点",
+      "deleteBody_other": "将从 {{count}} 个相机位点移除“{{tag}}”。这些相机位点的其他标签会保留。",
+      "deleteConfirm": "从所有相机位点删除",
+      "deleteFailed": "删除失败，{{reason}}",
+      "deleteTitle": "从所有相机位点删除标签",
+      "removed_other": "已从 {{count}} 个相机位点移除标签",
+      "renamed_other": "已重命名 {{count}} 个相机位点上的标签",
+      "renameFailed": "重命名失败，{{reason}}"
+    },
+    "unnamed": {
+      "chip": "未命名",
+      "hint": "此相机位点仍使用自动生成的名称。请为它起一个正式的名称。"
+    },
+    "view": {
+      "map": "地图",
+      "table": "表格"
+    }
+  },
+  "speciesReports": {
+    "delete": {
+      "body": "{{species}} 的报告将不再发送。",
+      "keep": "保留",
+      "title": "要删除此物种报告吗？"
+    },
+    "dialog": {
+      "addTitle": "添加物种报告",
+      "create": "创建报告",
+      "description": "每个周期发送一封邮件，包含所选物种的数据。",
+      "editTitle": "编辑物种报告",
+      "labelsHint": "至少需要一个类别。多个类别合并在一封邮件中。",
+      "rhythm": "频率",
+      "selectLabels": "选择类别"
+    },
+    "frequency": {
+      "monthly": "每月",
+      "quarterly": "每季度",
+      "weekly": "每周"
+    },
+    "hint": {
+      "monthly": "每月 1 日发送，涵盖上个月",
+      "quarterly": "1 月、4 月、7 月和 10 月的 1 日发送，涵盖上个季度",
+      "weekly": "每周一发送，涵盖上周"
+    },
+    "sheet": {
+      "add": "添加报告",
+      "delete": "删除报告",
+      "description": "每周、每月或每季度结束时收到一封邮件，包含所选物种的数据。报告显示总数及与上一周期相比的变化，并有按相机位点列出的表格，包括数量、相机日和每 100 个相机日的检测次数。您的报告只发送给您本人。",
+      "edit": "编辑报告",
+      "empty": "还没有物种报告。",
+      "pause": "暂停报告",
+      "resume": "恢复报告",
+      "title": "物种报告"
+    },
+    "summary": {
+      "monthly": "每月，涵盖上个月",
+      "quarterly": "每季度，涵盖上个季度",
+      "weekly": "每周，涵盖上周"
+    },
+    "toast": {
+      "created": "已创建物种报告",
+      "createFailed": "无法创建物种报告，{{reason}}",
+      "deleted": "已删除物种报告",
+      "deleteFailed": "无法删除物种报告，{{reason}}",
+      "updated": "已更新物种报告",
+      "updateFailed": "无法更新物种报告，{{reason}}"
+    }
+  },
+  "sun": {
+    "dawn": "黎明",
+    "day": "白天",
+    "dusk": "黄昏",
+    "midnight": "午夜",
+    "night": "夜晚",
+    "noon": "正午",
+    "sunrise": "日出",
+    "sunset": "日落"
+  },
+  "tagInput": {
+    "deleteTag": "从所有位置删除“{{tag}}”",
+    "placeholder": "添加标签...",
+    "renameEverywhere": "全部重命名",
+    "renameTag": "在所有位置重命名“{{tag}}”"
+  },
+  "theftWatch": {
+    "delete": {
+      "high": "高灵敏度规则将不再发出预警。",
+      "low": "低灵敏度规则将不再发出预警。",
+      "medium": "中灵敏度规则将不再发出预警。",
+      "title": "要删除此防盗监控规则吗？"
+    },
+    "dialog": {
+      "addDescription": "人员预警会立即送达，未上报数据的预警则在数小时或数天内送达，因相机而异。",
+      "addTitle": "添加防盗监控规则",
+      "editDescription": "更改灵敏度或相机位点会重新启用规则，下次检查时可再次预警。",
+      "editTitle": "编辑防盗监控规则",
+      "high": "高（预警更多，提醒更早）",
+      "low": "低（预警更少，仅限明显异常）",
+      "medium": "中（平衡）",
+      "sensitivity": "灵敏度",
+      "sensitivityHint": "灵敏度越高，反应越快，但误报也越多。"
+    },
+    "sensitivity": {
+      "high": "高灵敏度",
+      "low": "低灵敏度",
+      "medium": "中灵敏度"
+    },
+    "sheet": {
+      "beta": "测试版",
+      "description": "有两种情况会触发预警。有人离相机异常近时，您会立即收到预警。在经常有人经过的地方，只有比平时近得多的人才算；在很少有人的地方，任何人都算。相机未上报数据的时间超过其平时的规律时，您会在数小时或数天内收到预警。新相机或移动过的相机先用 14 天学习其正常规律，然后才开始预警。此功能为测试版，可能漏掉真正的盗窃，也可能误报。您的预警只发送给您本人。",
+      "empty": "还没有防盗监控规则。",
+      "title": "防盗监控"
+    },
+    "toast": {
+      "created": "已创建防盗监控规则",
+      "createFailed": "无法创建规则，{{reason}}",
+      "deleted": "已删除防盗监控规则",
+      "deleteFailed": "无法删除规则，{{reason}}",
+      "updated": "已更新防盗监控规则",
+      "updateFailed": "无法更新规则，{{reason}}"
+    }
+  },
+  "thresholds": {
+    "chart": {
+      "at": "阈值 {{value}}",
+      "axis": "阈值",
+      "best": "最佳",
+      "f1": "F1",
+      "none": "无",
+      "now": "当前",
+      "precision": "精确率",
+      "recall": "召回率"
+    },
+    "check": {
+      "button": "用已复核的照片检查",
+      "examples_other": "{{count}} 个已复核的样本",
+      "explanation": "精确率是 AI 判断为“是”时正确的比例。召回率是 AI 找到了多少真实存在的对象。F1 兼顾两者。此结果基于 {{images}}中的 {{examples}}，因此其可靠程度取决于选择复核了哪些照片。",
+      "failed": "无法完成检查。请稍后重试。",
+      "images_other": "{{count}} 张已复核的照片",
+      "use": "使用 {{value}}",
+      "useSuggestion": "使用建议值"
+    },
+    "default": {
+      "none": "还没有使用默认值的已复核物种，因此没有建议。",
+      "text": "在已复核的照片上，AI 对使用默认值的物种在各个阈值下的识别效果。常见物种的影响最大，因此稀有物种请在其所在行单独检查。",
+      "title": "检查默认的物种识别阈值"
+    },
+    "detection": {
+      "none": "已复核的照片中还没有动物、人员或车辆。",
+      "text": "在已复核的照片上，AI 在各个阈值下发现动物、人员或车辆的效果，不论物种。",
+      "title": "检查检测阈值"
+    },
+    "oneSpecies": {
+      "none": "还没有已复核的 {{species}}，因此没有建议。",
+      "text": "在已复核的照片上，AI 在各个阈值下识别 {{species}} 的效果。",
+      "title": "检查 {{species}} 的阈值"
+    },
+    "species": {
+      "done": "完成",
+      "empty": "还没有可用的物种。请添加观察记录，或设置项目的物种筛选。",
+      "help": "为单个物种设置不同于默认值（{{threshold}}）的阈值。未勾选的物种使用默认值。",
+      "title": "按物种设置的物种识别阈值"
+    },
+    "verdict": {
+      "alreadyBest": "当前设置 {{current}} 已是最佳平衡。",
+      "noImages": "还没有已复核的照片。请先复核一些照片，然后再检查。",
+      "noneRight": "无论阈值是多少，AI 都没有识别正确，因此调整设置没有帮助。",
+      "suggestion": "最佳平衡为 {{suggested}}。当前设为 {{current}}。",
+      "tooFew_other": "只有 {{count}} 个已复核的样本，至少需要 {{minimum}} 个才能给出建议。"
+    }
+  },
+  "timeline": {
+    "caption": {
+      "busiestDay_other": "最活跃的一天有 {{count}} 个相机位点",
+      "days_other": "{{shown}} 天有照片",
+      "sites_other": "{{count}} 个相机位点",
+      "zoom": "拖动以放大"
+    },
+    "daysWithSignal_other": "{{count}} 天有数据",
+    "display": {
+      "bars": "条形",
+      "compact": "紧凑",
+      "daysWithImages": "有照片的天数",
+      "density": "行高",
+      "heatmap": "热力图",
+      "lastImage": "最近照片",
+      "normal": "标准",
+      "siteName": "相机位点名称",
+      "sortRows": "行排序"
+    },
+    "how": {
+      "days": "相机位点的相机当天至少发送了一张照片或一份每日报告时，该天会填充颜色。两者都没有时留空，因此可见的空白表示该相机位点未上报数据。状态圆点与“相机”页面的规则相同（相机位点的相机在最近一周内有上报则为绿色）。浅色刻度表示新布设开始的日期。在热力图模式下，可见范围超过一年时，每日单元格会变为每周单元格。"
+    },
+    "images_other": "{{written}} 张照片",
+    "newDeployment": "新布设开始于 {{date}}",
+    "ofTotal": "{{active}}/{{total}}",
+    "page": {
+      "imagesPerDay": "每天的照片数",
+      "none": "没有符合当前筛选条件的相机位点活动。",
+      "subtitle": "各相机位点随时间的活动，并显示每天有多少个相机位点发送了照片",
+      "title": "时间线"
+    },
+    "sitesActive": "有数据的相机位点",
+    "title": "时间线",
+    "what": {
+      "rows": "每个相机位点一行。相机位点的相机当天有任何数据，无论是照片还是每日报告，该天就会填充颜色。两者都没有的日子显示为空白。下方的条带统计每天有多少个相机位点有数据。热力图模式用每天一个单元格代替条形，颜色表示当天到达的照片数量。"
+    }
+  },
+  "timezone": {
+    "fixed": "{{offset}}（固定，无夏令时）",
+    "fixedGroup": "固定时差",
+    "locationsGroup": "地点",
+    "search": "搜索时区..."
+  },
+  "todo": {
+    "dismiss": "忽略",
+    "dismissAll": "全部忽略",
+    "dismissHint": "在出现新内容之前不再提醒您",
+    "empty": "没有待处理的内容",
+    "forYou": "分配给您",
+    "line": {
+      "apiKeys_other": "{{count}} 个 API 密钥即将到期或已过期",
+      "chooseSpecies": "选择本项目的物种",
+      "inactive_other": "{{count}} 台相机离线",
+      "integrationFailing": "{{name}} 出现故障",
+      "lowBattery_other": "{{count}} 台相机电量低",
+      "myTasks_other": "您有 {{count}} 个维护任务",
+      "overdueTasks_other": "{{count}} 个维护任务已逾期",
+      "rejecting_other": "{{count}} 台相机有文件被拒绝",
+      "sdFull_other": "{{count}} 张 SD 卡将满",
+      "servicesDown_other": "{{count}} 个服务未运行",
+      "simExpiring_other": "{{count}} 张 SIM 卡即将到期",
+      "suspiciousMoves_other": "{{count}} 次可疑移动",
+      "telegram": "尚未设置 Telegram",
+      "unknownFiles_other": "本周有 {{count}} 个文件来自未知相机",
+      "unknownIntegrationFailing": "有一个集成出现故障",
+      "unplacedPhotos_other": "{{count}} 台相机有无相机位点的照片",
+      "update": "版本 {{version}} 可用"
+    },
+    "new": "{{new}} 个新增",
+    "overdue": "{{overdue}} 个逾期",
+    "server": "服务器",
+    "title": "待处理",
+    "titleNew": "待处理，{{new}} 个新增"
+  },
+  "trend": {
+    "axis": "每 100 个相机日的检测次数",
+    "how": {
+      "dashboard": "各相机位点的运行时间长短不同时，相机位点拍摄率的平均值会与仪表板上的单一拍摄率不同。此处每个相机位点的权重相同。",
+      "interval": "然后计算 n 个相机位点的平均值和标准差，以及 95% 置信区间 = 平均值 ± t × SD / √n，其中 t 取自自由度为 n − 1 的 Student t 分布，这是新西兰红外相机捕获指数所用的方法（Sweetapple & Hickling 2024）。下限不低于零。相机位点较少时，区间宽而粗略，因此请结合旁边的相机位点数来解读。",
+      "periods": "相机位点在一周或一个月中至少有 80% 的天数在运行时，才计入该周期，因此中途开始或停止的相机不会影响结果。没有这样的相机位点的周期留空，而不是零；被日期范围截断的周或月也是如此。没有相机位点的照片不计入。",
+      "rate": "每个相机位点的拍摄率 = 检测 / 相机日 × 100。检测按个体计数，取每个独立事件中观察到的最大集群。一个相机日是一台相机在相机位点放置一天，因此一个相机位点有两台相机时，每天为两个相机日。有相机日而没有检测的相机位点，拍摄率为零。合并的相机位点计为一个。"
+    },
+    "interval": "95% 区间 {{low}} 至 {{high}}",
+    "lines": {
+      "charts": "每个物种一张图表",
+      "label": "线条",
+      "species": "按物种",
+      "summed": "合计"
+    },
+    "meanRate": "平均拍摄率",
+    "noEffort": "此选择中没有相机位点有调查工作量。",
+    "noFullMonth": "此选择中没有相机位点在任何一个月内有 80% 的天数在运行。",
+    "noFullWeek": "此选择中没有相机位点在任何一周内有 80% 的天数在运行。",
+    "oneMonth": "此日期范围只有一个月，太短，无法绘制变化趋势。",
+    "oneWeek": "此日期范围只有一周，太短，无法绘制变化趋势。",
+    "page": {
+      "loading": "正在计算每个相机位点的拍摄率",
+      "pick": "选择一到四个物种，为每个物种绘制一条线，或将“线条”设为“合计”。",
+      "subtitle": "拍摄率随时间的变化及其不确定性",
+      "title": "变化趋势"
+    },
+    "period": {
+      "label": "周期",
+      "month": "每月",
+      "week": "每周"
+    },
+    "rate": "{{name}} 每 100 个相机日 {{rate}} 次",
+    "sites_other": "{{count}} 个相机位点",
+    "what": {
+      "index": "拍摄率反映动物经过相机的频繁程度，而不是动物的数量。它可以与密度密切相关（Rovero & Marshall 2009），但也会随动物的活跃程度变化，例如在不同季节之间。",
+      "lines": "“线条”决定每条线代表什么。<em>合计</em>为筛选中的所有物种绘制一条线。<em>按物种</em>为最多四个物种各绘制一条线。<em>每个物种一张图表</em>为每个物种提供单独的图表和刻度，适合同时查看稀有物种和常见物种。",
+      "rate": "每个相机位点有各自的拍摄率。线条是每周或每月这些拍摄率的平均值，周围的色带表示该平均值的可靠程度。相机位点越多，或各相机位点越一致，色带越窄。将鼠标悬停在某个点上，可查看日期、95% 置信区间和对应的相机位点数。"
+    }
+  },
+  "twoFactor": {
+    "alreadyOn": "此账号已开启双重身份验证。",
+    "badCode": "验证码不正确。请重试。",
+    "cannotSwitchOff": "您的某个项目要求双重身份验证，因此无法关闭。",
+    "checking": "正在检查...",
+    "codes": {
+      "continue": "继续",
+      "download": "下载为文本文件",
+      "on": "双重身份验证已开启。",
+      "save": "请将这些恢复代码保存在安全的地方，例如密码管理器。手机不在身边时，每个代码可登录一次。代码不会再次显示。",
+      "title": "恢复代码"
+    },
+    "dialog": {
+      "off": "用第二步验证保护您的账号。",
+      "on": "双重身份验证已开启。登录时需要密码和身份验证器应用中的验证码。"
+    },
+    "disable": {
+      "busy": "正在关闭...",
+      "label": "如需关闭，请输入应用中的验证码或一个恢复代码",
+      "submit": "关闭"
+    },
+    "file": {
+      "account": "账号：{{email}}",
+      "explanation": "手机不在身边时，每个代码可登录一次。",
+      "server": "服务器：{{server}}",
+      "title": "AddaxAI Connect 恢复代码"
+    },
+    "noSetup": "请重新开始设置。",
+    "notForDemo": "演示账号无法使用双重身份验证。",
+    "notOn": "此账号未开启双重身份验证。",
+    "reset": {
+      "ownChoice": "用户可以在自己的“账号”页面重新开启。",
+      "requiredByProject": "本项目要求所有用户使用双重身份验证，因此该用户将在下次登录时重新设置。",
+      "requiredByServer": "本服务器上有项目要求双重身份验证，而服务器管理员可以打开所有项目，因此该用户将在下次登录时重新设置。",
+      "text": "此操作会关闭 <email/> 的双重身份验证。该用户会收到邮件通知。",
+      "title": "重置双重身份验证"
+    },
+    "setup": {
+      "install": "在手机上安装身份验证器应用",
+      "installHelp": "例如 Google Authenticator 或 Microsoft Authenticator。两者均可在 App Store 和 Google Play 免费获取。",
+      "openApp": "在身份验证器应用中打开",
+      "scan": "用该应用扫描此二维码",
+      "sixDigits": "请输入应用显示的六位数字。",
+      "submit": "开启双重身份验证",
+      "typeCode": "输入应用显示的六位验证码",
+      "typeKey": "无法扫描？请在应用中输入此密钥。"
+    },
+    "setUpToContinue": "您的某个项目要求双重身份验证。请完成设置以继续。",
+    "switchedOff": "双重身份验证已关闭",
+    "switchedOn": "双重身份验证已开启",
+    "title": "双重身份验证",
+    "tooLong": "用时过长。请重新登录。",
+    "tooManyCodes": "错误的验证码过多。请等 15 分钟再试。",
+    "unavailable": "双重身份验证暂时不可用。请稍后重试。"
+  },
+  "verification": {
+    "addObservation": "添加观察记录",
+    "behavior": {
+      "aggression": "攻击",
+      "courtship": "求偶",
+      "drinking": "饮水",
+      "foraging": "觅食",
+      "grooming": "理毛",
+      "label": "行为",
+      "marking": "标记",
+      "nursing": "哺乳",
+      "resting": "休息",
+      "traveling": "移动",
+      "unknown": "行为：未知",
+      "vigilance": "警戒"
+    },
+    "decrease": "减少数量",
+    "details": "详情",
+    "edit": "编辑",
+    "empty": {
+      "animal": "因检测阈值而标为空拍。检测器发现了可能的动物，置信度为 {{confidence}}。",
+      "animalThreshold": "因检测阈值而标为空拍。检测器发现了可能的动物，置信度为 {{confidence}}，而阈值为 {{threshold}}。",
+      "label": "空拍",
+      "noGuess": "因物种阈值而标为空拍。检测到动物，置信度为 {{confidence}}，但物种猜测低于阈值。",
+      "nothing": "检测器在此照片中没有发现任何内容，连低置信度的检测也没有。",
+      "person": "因检测阈值而标为空拍。检测器发现了可能的人员，置信度为 {{confidence}}。",
+      "personThreshold": "因检测阈值而标为空拍。检测器发现了可能的人员，置信度为 {{confidence}}，而阈值为 {{threshold}}。",
+      "species": "因物种阈值而标为空拍。检测到动物，置信度为 {{confidence}}，但物种猜测（{{species}}，{{speciesConfidence}}）低于阈值。",
+      "speciesThreshold": "因物种阈值而标为空拍。检测到动物，置信度为 {{confidence}}，但物种猜测（{{species}}，{{speciesConfidence}}）未达到 {{threshold}}。",
+      "vehicle": "因检测阈值而标为空拍。检测器发现了可能的车辆，置信度为 {{confidence}}。",
+      "vehicleThreshold": "因检测阈值而标为空拍。检测器发现了可能的车辆，置信度为 {{confidence}}，而阈值为 {{threshold}}。"
+    },
+    "increase": "增加数量",
+    "lifeStage": {
+      "adult": "成体",
+      "juvenile": "幼体",
+      "label": "年龄组",
+      "subadult": "亚成体",
+      "unknown": "年龄：未知"
+    },
+    "noDetections": "无检测",
+    "notVerified": "尚未复核",
+    "remove": "移除",
+    "sameAsLast": {
+      "button": "与上次相同",
+      "hint": "与上次保存的照片相同的行（C）",
+      "nothing": "本次会话中还没有保存过"
+    },
+    "saveFailed": "无法保存复核，{{reason}}",
+    "sex": {
+      "female": "雌性",
+      "label": "性别",
+      "male": "雄性",
+      "unknown": "性别：未知"
+    },
+    "speciesPlaceholder": "选择或输入...",
+    "split": "拆分为两行",
+    "verified": "已复核",
+    "verifiedBy": "由 {{email}} 复核",
+    "verify": "复核",
+    "verifying": "正在保存复核..."
+  }
+}

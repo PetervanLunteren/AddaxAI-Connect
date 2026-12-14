@@ -14,4 +14,5 @@ export const LANGUAGES: Record<string, string> = {
   fr: 'Français',
   de: 'Deutsch',
   ja: '日本語',
+  'zh-Hans': '简体中文',
 };
