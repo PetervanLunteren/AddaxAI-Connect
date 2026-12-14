@@ -32,7 +32,7 @@
       "title": "Email address"
     },
     "language": {
-      "description": "The translations are made by AI. <guide>Help out your fellow speakers</guide>.",
+      "description": "The translations are made by AI. <guide>Help out your fellow speakers</guide>. Species names are set per project, by a project admin in the project settings.",
       "saveFailed": "Could not change the language, {{reason}}",
       "title": "Language"
     },

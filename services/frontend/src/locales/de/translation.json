@@ -32,7 +32,7 @@
       "title": "E-Mail-Adresse"
     },
     "language": {
-      "description": "Die Übersetzungen stammen von einer KI. <guide>Hilf allen, die deine Sprache sprechen</guide>.",
+      "description": "Die Übersetzungen stammen von einer KI. <guide>Hilf allen, die deine Sprache sprechen</guide>. Artnamen gelten pro Projekt, ein Projekt-Admin legt sie in den Projekteinstellungen fest.",
       "saveFailed": "Sprache konnte nicht geändert werden, {{reason}}",
       "title": "Sprache"
     },

@@ -32,7 +32,7 @@
       "title": "Adresse e-mail"
     },
     "language": {
-      "description": "Les traductions sont faites par IA. <guide>Donnez un coup de main aux personnes qui parlent votre langue</guide>.",
+      "description": "Les traductions sont faites par IA. <guide>Donnez un coup de main aux personnes qui parlent votre langue</guide>. Les noms d’espèces sont définis par projet, par un administrateur du projet dans les paramètres du projet.",
       "saveFailed": "Impossible de changer la langue, {{reason}}",
       "title": "Langue"
     },
