@@ -6,6 +6,8 @@
  * Clicking the card navigates to the dashboard with the project selected.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { useNavigate } from 'react-router-dom';
 import { MoreVertical, Edit, Trash2, FolderOpen, Shield, Eye, Users } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
@@ -26,36 +28,48 @@ interface ProjectCardProps {
   canManage: boolean;
 }
 
+/** The name of a role. The registration page shows it too. */
+export const roleName = (role: string): string => {
+  switch (role) {
+    case 'server-admin':
+      return t('projects.role.serverAdmin', 'server admin');
+    case 'project-admin':
+      return t('projects.role.projectAdmin', 'project admin');
+    case 'project-viewer':
+      return t('projects.role.projectViewer', 'project viewer');
+    default:
+      return role;
+  }
+};
+
 // Role badge component
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
+  /* eslint-disable i18next/no-literal-string -- class names */
   const getRoleConfig = (role: string) => {
     switch (role) {
       case 'server-admin':
         return {
-          label: 'server admin',
           icon: Shield,
           className: 'bg-purple-100 text-purple-700 border-purple-200',
         };
       case 'project-admin':
         return {
-          label: 'project admin',
           icon: Users,
           className: 'bg-blue-100 text-blue-700 border-blue-200',
         };
       case 'project-viewer':
         return {
-          label: 'project viewer',
           icon: Eye,
           className: 'bg-gray-100 text-gray-700 border-gray-200',
         };
       default:
         return {
-          label: role,
           icon: Shield,
           className: 'bg-gray-100 text-gray-700 border-gray-200',
         };
     }
   };
+  /* eslint-enable i18next/no-literal-string */
 
   const config = getRoleConfig(role);
   const Icon = config.icon;
@@ -63,12 +77,13 @@ const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
   return (
     <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border ${config.className}`}>
       <Icon className="h-3 w-3" />
-      <span>{config.label}</span>
+      <span>{roleName(role)}</span>
     </div>
   );
 };
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) => {
+  const { t } = useTranslation();
   // Deleting wipes every camera, site and image of the project, so the API
   // keeps it for server admins, also on projects a project admin created.
   const canDelete = project.role === 'server-admin';
@@ -121,7 +136,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => setShowEditModal(true)}>
                     <Edit className="h-4 w-4 mr-2" />
-                    Edit
+                    {t('projects.card.edit', 'Edit')}
                   </DropdownMenuItem>
                   {canDelete && (
                     <DropdownMenuItem
@@ -129,7 +144,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
                       className="text-destructive focus:text-destructive"
                     >
                       <Trash2 className="h-4 w-4 mr-2" />
-                      Delete
+                      {t('common.delete', 'Delete')}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>

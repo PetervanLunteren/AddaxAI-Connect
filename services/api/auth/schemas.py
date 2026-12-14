@@ -5,6 +5,9 @@ Defines request/response models for user authentication.
 """
 from typing import Optional
 from fastapi_users import schemas
+from pydantic import field_validator
+
+from shared.i18n import LANGUAGES
 
 
 class UserRead(schemas.BaseUser[int]):
@@ -29,3 +32,10 @@ class UserCreate(schemas.BaseUserCreate):
     """
     token: str  # Required invitation token (from email link)
     is_superuser: bool = False  # Default to False, will be overridden by invitation
+    language: Optional[str] = None  # The language of the device, None for the default
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _only_offered_languages(cls, value):
+        """An unknown language becomes None, it must not block a registration."""
+        return value if value in LANGUAGES else None

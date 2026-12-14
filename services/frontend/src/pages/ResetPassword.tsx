@@ -2,6 +2,7 @@
  * Reset password page
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { rateLimitMessage, resetPassword } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
@@ -9,6 +10,7 @@ import { Callout } from '../components/ui/Callout';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
 
 export const ResetPassword: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get('token');
@@ -23,10 +25,10 @@ export const ResetPassword: React.FC = () => {
 
   if (!token) {
     return (
-      <AuthLayout title="Invalid reset link" subtitle="The link is missing or malformed">
+      <AuthLayout title={t('password.reset.noToken', 'Invalid reset link')} subtitle={t('password.reset.noTokenHelp', 'The link is missing or malformed')}>
         <div className="text-center">
           <Link to="/forgot-password" className="text-blue-600 hover:text-blue-500 font-medium">
-            Request a new reset link
+            {t('password.reset.requestNew', 'Request a new reset link')}
           </Link>
         </div>
       </AuthLayout>
@@ -39,7 +41,7 @@ export const ResetPassword: React.FC = () => {
 
     // Validate passwords match
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('password.mismatch', 'Passwords do not match'));
       return;
     }
 
@@ -61,9 +63,9 @@ export const ResetPassword: React.FC = () => {
       }, 2000);
     } catch (err: any) {
       if (err.response?.data?.detail === 'RESET_PASSWORD_BAD_TOKEN') {
-        setError('Invalid or expired reset link. Please request a new one.');
+        setError(t('password.reset.badToken', 'Invalid or expired reset link. Please request a new one.'));
       } else {
-        setError(rateLimitMessage(err) ?? 'Failed to reset password. Please try again.');
+        setError(rateLimitMessage(err) ?? t('password.reset.failed', 'Failed to reset password. Please try again.'));
       }
     } finally {
       setLoading(false);
@@ -72,7 +74,7 @@ export const ResetPassword: React.FC = () => {
 
   if (success) {
     return (
-      <AuthLayout title="Password reset" subtitle="Redirecting to login...">
+      <AuthLayout title={t('password.reset.doneTitle', 'Password reset')} subtitle={t('password.reset.redirecting', 'Redirecting to login...')}>
         <div className="text-center">
           <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
             <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +82,7 @@ export const ResetPassword: React.FC = () => {
             </svg>
           </div>
           <p className="text-gray-600">
-            Your password has been successfully reset.
+            {t('password.reset.done', 'Your password has been successfully reset.')}
           </p>
         </div>
       </AuthLayout>
@@ -88,7 +90,7 @@ export const ResetPassword: React.FC = () => {
   }
 
   return (
-    <AuthLayout title="Set new password" subtitle="Enter your new password below">
+    <AuthLayout title={t('password.reset.title', 'Set new password')} subtitle={t('password.reset.subtitle', 'Enter your new password below')}>
       <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <Callout variant="error">{error}</Callout>
@@ -96,7 +98,7 @@ export const ResetPassword: React.FC = () => {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                New password
+                {t('password.new', 'New password')}
               </label>
               <div className="mt-1 relative">
                 <input
@@ -133,7 +135,7 @@ export const ResetPassword: React.FC = () => {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                Confirm new password
+                {t('password.confirmNew', 'Confirm new password')}
               </label>
               <div className="mt-1 relative">
                 <input
@@ -171,14 +173,14 @@ export const ResetPassword: React.FC = () => {
                 disabled={loading}
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Resetting...' : 'Reset password'}
+                {loading ? t('password.reset.submitting', 'Resetting...') : t('password.reset.submit', 'Reset password')}
               </button>
             </div>
           </form>
 
           <div className="mt-6 text-center">
             <Link to="/login" className="text-sm text-blue-600 hover:text-blue-500 font-medium">
-              Back to login
+              {t('login.back', 'Back to login')}
             </Link>
           </div>
     </AuthLayout>

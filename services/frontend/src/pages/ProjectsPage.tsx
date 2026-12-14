@@ -6,6 +6,7 @@
  * Server admins and project admins can manage their projects.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Plus } from 'lucide-react';
 import { adminApi } from '../api/admin';
@@ -17,6 +18,7 @@ import { CreateProjectModal } from '../components/projects/CreateProjectModal';
 import { ServerPageLayout } from '../components/layout/ServerPageLayout';
 
 export const ProjectsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { projects, loading, isServerAdmin } = useProject();
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -56,19 +58,19 @@ export const ProjectsPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title="Projects"
-      description={isServerAdmin ? 'Manage wildlife monitoring projects' : 'Your assigned projects'}
+      title={t('projects.title', 'Projects')}
+      description={isServerAdmin ? t('projects.subtitleAdmin', 'Manage wildlife monitoring projects') : t('projects.subtitle', 'Your assigned projects')}
       action={
         canCreateProject && (
           <Button
             size="sm"
             onClick={() => setShowCreateModal(true)}
             disabled={setupStatus && !setupStatus.ready}
-            title={setupStatus && !setupStatus.ready ? 'Server setup incomplete. A server admin sets the timezone in server settings first.' : undefined}
+            title={setupStatus && !setupStatus.ready ? t('projects.setupIncomplete', 'Server setup incomplete. A server admin sets the timezone in server settings first.') : undefined}
             className="self-start whitespace-nowrap"
           >
             <Plus className="h-4 w-4 mr-2" />
-            Add project
+            {t('projects.add', 'Add project')}
           </Button>
         )
       }
@@ -83,8 +85,8 @@ export const ProjectsPage: React.FC = () => {
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground">
               {isServerAdmin
-                ? 'No projects yet. Click "Add project" above to create your first project.'
-                : 'No projects assigned. Contact an administrator.'
+                ? t('projects.emptyAdmin', 'No projects yet. Click "Add project" above to create your first project.')
+                : t('projects.empty', 'No projects assigned. Contact an administrator.')
               }
             </p>
           </CardContent>

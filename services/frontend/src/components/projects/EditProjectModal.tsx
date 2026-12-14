@@ -5,6 +5,7 @@
  * Pre-populated with current project data.
  */
 import React, { useState, useCallback, useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDropzone } from 'react-dropzone';
 import { Loader2, Upload, X, Trash2 } from 'lucide-react';
@@ -18,6 +19,7 @@ import {
 } from '../ui/Dialog';
 import { Button } from '../ui/Button';
 import { AuthenticatedImage } from '../AuthenticatedImage';
+import { apiErrorMessage } from '../../api/client';
 import { projectsApi } from '../../api/projects';
 import type { Project } from '../../api/types';
 
@@ -28,6 +30,7 @@ interface EditProjectModalProps {
 }
 
 export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, open, onClose }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description || '');
@@ -68,7 +71,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
       handleClose();
     },
     onError: (error: any) => {
-      setError(error.response?.data?.detail || error.message || 'Failed to update project');
+      setError(apiErrorMessage(error));
     },
   });
 
@@ -77,13 +80,13 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
     if (file) {
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        setError('Image must be less than 5MB');
+        setError(t('projects.form.imageTooBig', 'Image must be less than 5MB'));
         return;
       }
 
       // Validate file type
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
-        setError('Image must be JPEG or PNG');
+        setError(t('projects.form.imageType', 'Image must be JPEG or PNG'));
         return;
       }
 
@@ -134,7 +137,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Project name is required');
+      setError(t('projects.form.nameRequired', 'Project name is required'));
       return;
     }
     updateMutation.mutate();
@@ -149,9 +152,9 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent onClose={handleClose} className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Edit project</DialogTitle>
+          <DialogTitle>{t('projects.edit.title', 'Edit project')}</DialogTitle>
           <DialogDescription>
-            Update project name, description, and image.
+            {t('projects.edit.description', 'Update project name, description, and image.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -160,14 +163,14 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
             {/* Project Name */}
             <div>
               <label htmlFor="name" className="text-sm font-medium block mb-1">
-                Project name
+                {t('projects.form.name', 'Project name')}
               </label>
               <input
                 id="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Wildlife monitoring"
+                placeholder={t('projects.form.namePlaceholder', 'e.g., Wildlife monitoring')}
                 className="w-full px-3 py-2 border rounded-md"
                 maxLength={255}
                 required
@@ -177,13 +180,17 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
             {/* Description */}
             <div>
               <label htmlFor="description" className="text-sm font-medium block mb-1">
-                Description <span className="font-normal text-muted-foreground">(optional)</span>
+                <Trans
+                  i18nKey="projects.form.description"
+                  defaults="Description <optional>(optional)</optional>"
+                  components={{ optional: <span className="font-normal text-muted-foreground" /> }}
+                />
               </label>
               <textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Brief description of the project"
+                placeholder={t('projects.form.descriptionPlaceholder', 'Brief description of the project')}
                 rows={3}
                 className="w-full px-3 py-2 border rounded-md resize-none"
               />
@@ -192,7 +199,11 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
             {/* Image Upload/Replace */}
             <div>
               <label className="text-sm font-medium block mb-1">
-                Project image <span className="font-normal text-muted-foreground">(optional)</span>
+                <Trans
+                  i18nKey="projects.form.image"
+                  defaults="Project image <optional>(optional)</optional>"
+                  components={{ optional: <span className="font-normal text-muted-foreground" /> }}
+                />
               </label>
 
               {showNewImage ? (
@@ -200,7 +211,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="New image preview"
+                    alt={t('projects.edit.newImagePreview', 'New image preview')}
                     className="w-full h-48 object-cover rounded-md border"
                   />
                   <Button
@@ -213,7 +224,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
                     <X className="h-4 w-4" />
                   </Button>
                   <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
-                    New image (will replace current)
+                    {t('projects.edit.newImage', 'New image (will replace current)')}
                   </div>
                 </div>
               ) : showCurrentImage ? (
@@ -221,7 +232,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
                 <div className="relative">
                   <AuthenticatedImage
                     src={currentImageUrl}
-                    alt="Current project image"
+                    alt={t('projects.edit.currentImage', 'Current project image')}
                     className="w-full h-48 object-cover rounded-md border"
                   />
                   {/* z-10 keeps this above the click-to-replace overlay below,
@@ -241,7 +252,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
                   >
                     <input {...getInputProps()} />
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-sm font-medium">
-                      Click to replace
+                      {t('projects.edit.replaceImage', 'Click to replace')}
                     </div>
                   </div>
                 </div>
@@ -256,10 +267,10 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
                   <input {...getInputProps()} />
                   <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
-                    {isDragActive ? 'Drop image here' : 'Drag and drop an image, or click to select'}
+                    {isDragActive ? t('projects.form.dropImage', 'Drop image here') : t('projects.form.pickImage', 'Drag and drop an image, or click to select')}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    JPEG or PNG, max 5MB
+                    {t('projects.form.imageRules', 'JPEG or PNG, max 5MB')}
                   </p>
                 </div>
               )}
@@ -275,16 +286,16 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button type="submit" disabled={updateMutation.isPending || !name.trim()}>
               {updateMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Saving...
+                  {t('common.saving', 'Saving...')}
                 </>
               ) : (
-                'Save changes'
+                t('common.saveChanges', 'Save changes')
               )}
             </Button>
           </DialogFooter>

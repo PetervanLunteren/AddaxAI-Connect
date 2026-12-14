@@ -43,36 +43,36 @@ export const AccountPage: React.FC = () => {
   if (!user) return null;
 
   return (
-    <ServerPageLayout title="Account" description="Your own login, the same in every project">
+    <ServerPageLayout title={t('account.title', 'Account')} description={t('account.subtitle', 'Your own login, the same in every project')}>
       <Card>
         <CardContent className="pt-6">
-          <SettingRow title="Email address" description="You log in with this address.">
+          <SettingRow title={t('account.email.title', 'Email address')} description={t('account.email.description', 'You log in with this address.')}>
             <span className="text-sm break-all">{user.email}</span>
           </SettingRow>
 
           <SettingRowDivider />
 
           <SettingRow
-            title="Password"
-            description="Changing your password logs you out everywhere else."
+            title={t('account.password.title', 'Password')}
+            description={t('account.password.description', 'Changing your password logs you out everywhere else.')}
           >
             <Button variant="outline" size="sm" onClick={() => setShowChangePassword(true)}>
-              Change password
+              {t('password.change.title', 'Change password')}
             </Button>
           </SettingRow>
 
           <SettingRowDivider />
 
           <SettingRow
-            title="Two-factor login"
-            description="After your password you type a code from an authenticator app on your phone."
+            title={t('twoFactor.title', 'Two-factor login')}
+            description={t('account.twoFactor.description', 'After your password you type a code from an authenticator app on your phone.')}
           >
             <div className="flex items-center gap-3">
               <StatusPill tone={user.two_factor_enabled ? 'neutral' : 'muted'}>
-                {user.two_factor_enabled ? 'On' : 'Off'}
+                {user.two_factor_enabled ? t('account.twoFactor.on', 'On') : t('account.twoFactor.off', 'Off')}
               </StatusPill>
               <Button variant="outline" size="sm" onClick={() => setShowTwoFactor(true)}>
-                {user.two_factor_enabled ? 'Manage' : 'Set up'}
+                {user.two_factor_enabled ? t('account.twoFactor.manage', 'Manage') : t('account.twoFactor.setUp', 'Set up')}
               </Button>
             </div>
           </SettingRow>

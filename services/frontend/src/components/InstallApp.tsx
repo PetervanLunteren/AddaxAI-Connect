@@ -12,6 +12,7 @@
  * browser cannot install, driven by useInstallPrompt.
  */
 import React, { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { MonitorSmartphone, MoreHorizontal, Share, SquarePlus, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/Dialog';
 import { useInstallPrompt, promptInstall, type InstallMode } from '../hooks/useInstallPrompt';
@@ -44,35 +45,44 @@ const Step: React.FC<{ n: number; children: React.ReactNode }> = ({ n, children 
   </li>
 );
 
-const IosSafariSteps: React.FC = () => (
-  <ol className="space-y-3">
-    <Step n={1}>
-      Tap the share button
-      <Share className="mx-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
-      in Safari. On iPhone it sits at the bottom of the screen, sometimes
-      behind the
-      <MoreHorizontal className="mx-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
-      button at the bottom right. On iPad it sits at the top right.
-    </Step>
-    <Step n={2}>
-      Scroll down and tap Add to Home Screen
-      <SquarePlus className="mx-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />.
-    </Step>
-    <Step n={3}>
-      Tap Add.
-    </Step>
-  </ol>
-);
+const IosSafariSteps: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <ol className="space-y-3">
+      <Step n={1}>
+        <Trans
+          i18nKey="install.ios.share"
+          defaults="Tap the share button <share/> in Safari. On iPhone it sits at the bottom of the screen, sometimes behind the <more/> button at the bottom right. On iPad it sits at the top right."
+          components={{
+            share: <Share className="inline h-4 w-4 align-text-bottom" aria-hidden="true" />,
+            more: <MoreHorizontal className="inline h-4 w-4 align-text-bottom" aria-hidden="true" />,
+          }}
+        />
+      </Step>
+      <Step n={2}>
+        <Trans
+          i18nKey="install.ios.addToHome"
+          defaults="Scroll down and tap Add to Home Screen <plus/>."
+          components={{ plus: <SquarePlus className="inline h-4 w-4 align-text-bottom" aria-hidden="true" /> }}
+        />
+      </Step>
+      <Step n={3}>
+        {t('install.ios.add', 'Tap Add.')}
+      </Step>
+    </ol>
+  );
+};
 
 const DialogSteps: React.FC<{ mode: InstallMode }> = ({ mode }) => {
+  const { t } = useTranslation();
   if (mode === 'ios-safari') return <IosSafariSteps />;
 
   if (mode === 'ios-browser') {
     return (
       <div className="space-y-4">
         <p className="text-sm">
-          On iPhone and iPad only Safari can install the app. Open this page in
-          Safari first, then follow these steps there.
+          {t('install.ios.onlySafari', 'On iPhone and iPad only Safari can install the app. Open this page in Safari first, then follow these steps there.')}
         </p>
         <IosSafariSteps />
       </div>
@@ -83,13 +93,13 @@ const DialogSteps: React.FC<{ mode: InstallMode }> = ({ mode }) => {
     return (
       <ol className="space-y-3">
         <Step n={1}>
-          Open the File menu in Safari.
+          {t('install.mac.openMenu', 'Open the File menu in Safari.')}
         </Step>
         <Step n={2}>
-          Choose Add to Dock.
+          {t('install.mac.addToDock', 'Choose Add to Dock.')}
         </Step>
         <Step n={3}>
-          Click Add.
+          {t('install.mac.add', 'Click Add.')}
         </Step>
       </ol>
     );
@@ -104,16 +114,20 @@ const InstallAppDialog: React.FC<{
   mode: InstallMode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}> = ({ mode, open, onOpenChange }) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent onClose={() => onOpenChange(false)}>
-      <DialogHeader>
-        <DialogTitle>Install as an app</DialogTitle>
-      </DialogHeader>
-      <DialogSteps mode={mode} />
-    </DialogContent>
-  </Dialog>
-);
+}> = ({ mode, open, onOpenChange }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent onClose={() => onOpenChange(false)}>
+        <DialogHeader>
+          <DialogTitle>{t('install.title', 'Install as an app')}</DialogTitle>
+        </DialogHeader>
+        <DialogSteps mode={mode} />
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 /**
  * Sidebar entry. Sits above the LastUpdate line, styled to match. In native
@@ -121,6 +135,7 @@ const InstallAppDialog: React.FC<{
  * instruction dialog.
  */
 export const InstallAppButton: React.FC = () => {
+  const { t } = useTranslation();
   const mode = useInstallPrompt();
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -134,7 +149,7 @@ export const InstallAppButton: React.FC = () => {
         className="flex w-full items-center space-x-3 px-4 py-3 border-t border-border text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
       >
         <MonitorSmartphone className="h-5 w-5" />
-        <span>Install app</span>
+        <span>{t('install.button', 'Install app')}</span>
       </button>
       <InstallAppDialog mode={mode} open={dialogOpen} onOpenChange={setDialogOpen} />
     </>
@@ -148,6 +163,7 @@ export const InstallAppButton: React.FC = () => {
  * on this device, the sidebar entry remains as the permanent way in.
  */
 export const InstallHint: React.FC = () => {
+  const { t } = useTranslation();
   const mode = useInstallPrompt();
   const [visits] = useState<number>(countSessionVisit);
   const [dismissed, setDismissed] = useState<boolean>(
@@ -176,19 +192,19 @@ export const InstallHint: React.FC = () => {
       <div className="fixed bottom-4 right-4 z-[90] flex max-w-xs items-start gap-3 rounded-md border border-primary/40 bg-background p-3 pr-2 shadow-lg">
         <MonitorSmartphone className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <div className="flex-1">
-          <p className="text-sm">AddaxAI Connect can be installed as an app on this device.</p>
+          <p className="text-sm">{t('install.hint.text', 'AddaxAI Connect can be installed as an app on this device.')}</p>
           <button
             type="button"
             onClick={onAction}
             className="mt-1.5 text-sm font-medium text-primary hover:underline"
           >
-            {mode === 'native' ? 'Install' : 'Show steps'}
+            {mode === 'native' ? t('install.hint.install', 'Install') : t('install.hint.showSteps', 'Show steps')}
           </button>
         </div>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss install hint"
+          aria-label={t('install.hint.dismiss', 'Dismiss install hint')}
           className="p-0.5 -m-0.5 text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />

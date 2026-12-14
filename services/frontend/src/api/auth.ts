@@ -48,6 +48,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   token: string; // Required invitation token
+  language: string; // The language of this device, the account starts with it
 }
 
 export interface InviteTokenValidationResponse {
@@ -131,11 +132,12 @@ export const validateInviteToken = async (token: string): Promise<InviteTokenVal
 /**
  * Register new user with invitation token
  */
-export const register = async (email: string, password: string, token: string): Promise<User> => {
+export const register = async (email: string, password: string, token: string, language: string): Promise<User> => {
   const response = await apiClient.post<User>('/auth/register', {
     email,
     password,
     token,
+    language,
   });
 
   return response.data;

@@ -4,6 +4,7 @@
  * Allows authenticated users to change their password via a dialog.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import {
   Dialog,
@@ -14,6 +15,7 @@ import {
   DialogFooter,
 } from './ui/Dialog';
 import { Button } from './ui/Button';
+import { apiErrorMessage } from '../api/client';
 import { changePassword, rateLimitMessage } from '../api/auth';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
 
@@ -23,6 +25,7 @@ interface ChangePasswordModalProps {
 }
 
 export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose }) => {
+  const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -60,7 +63,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('password.mismatch', 'Passwords do not match'));
       return;
     }
 
@@ -72,11 +75,11 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
     } catch (err: any) {
       const detail = err.response?.data?.detail;
       if (detail === 'Incorrect current password') {
-        setError('Incorrect current password');
-      } else if (typeof detail === 'string') {
-        setError(detail);
+        setError(t('password.change.wrongCurrent', 'Incorrect current password'));
+      } else if (detail) {
+        setError(apiErrorMessage(err));
       } else {
-        setError(rateLimitMessage(err) ?? 'Failed to change password');
+        setError(rateLimitMessage(err) ?? t('password.change.failed', 'Failed to change password'));
       }
     } finally {
       setLoading(false);
@@ -100,9 +103,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent onClose={handleClose}>
         <DialogHeader>
-          <DialogTitle>Change password</DialogTitle>
+          <DialogTitle>{t('password.change.title', 'Change password')}</DialogTitle>
           <DialogDescription>
-            Update your account password.
+            {t('password.change.description', 'Update your account password.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -114,9 +117,9 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
               </svg>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Your password has been successfully changed.
+              {t('password.change.done', 'Your password has been successfully changed.')}
             </p>
-            <Button onClick={handleClose}>Close</Button>
+            <Button onClick={handleClose}>{t('common.close', 'Close')}</Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
@@ -129,7 +132,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
 
               <div>
                 <label htmlFor="currentPassword" className="text-sm font-medium block mb-1">
-                  Current password
+                  {t('password.current', 'Current password')}
                 </label>
                 <div className="relative">
                   <input
@@ -153,7 +156,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
 
               <div>
                 <label htmlFor="newPassword" className="text-sm font-medium block mb-1">
-                  New password
+                  {t('password.new', 'New password')}
                 </label>
                 <div className="relative">
                   <input
@@ -180,7 +183,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
 
               <div>
                 <label htmlFor="confirmPassword" className="text-sm font-medium block mb-1">
-                  Confirm new password
+                  {t('password.confirmNew', 'Confirm new password')}
                 </label>
                 <div className="relative">
                   <input
@@ -205,16 +208,16 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, 
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleClose}>
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </Button>
               <Button type="submit" disabled={loading}>
                 {loading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Changing...
+                    {t('password.change.submitting', 'Changing...')}
                   </>
                 ) : (
-                  'Change password'
+                  t('password.change.title', 'Change password')
                 )}
               </Button>
             </DialogFooter>

@@ -12,6 +12,8 @@
  * picked, but a warning says why and the Create button stays off.
  */
 import React, { useState, useCallback, useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDropzone } from 'react-dropzone';
 import { ExternalLink, Loader2, Upload, X } from 'lucide-react';
@@ -28,6 +30,7 @@ import { Callout } from '../ui/Callout';
 import { Select } from '../ui/Select';
 import { TaxonomyDropzone } from './TaxonomyDropzone';
 import { captionLinkClass } from './SpeciesLabelsRow';
+import { apiErrorMessage } from '../../api/client';
 import { projectsApi } from '../../api/projects';
 import { classificationModelsApi, ClassificationModelInfo } from '../../api/classificationModels';
 
@@ -37,21 +40,24 @@ interface CreateProjectModalProps {
 }
 
 const REGION_LABELS: Record<string, string> = {
-  global: 'Global',
-  europe: 'Europe',
-  africa: 'Africa',
-  americas: 'Americas',
-  asia: 'Asia',
-  oceania: 'Oceania',
+  global: t('projects.region.global', 'Global'),
+  europe: t('projects.region.europe', 'Europe'),
+  africa: t('projects.region.africa', 'Africa'),
+  americas: t('projects.region.americas', 'Americas'),
+  asia: t('projects.region.asia', 'Asia'),
+  oceania: t('projects.region.oceania', 'Oceania'),
 };
 const REGION_ORDER = Object.keys(REGION_LABELS);
 
 // The owner first, so a client's model is credited to the client.
 const madeBy = (m: ClassificationModelInfo) =>
-  m.owner === m.developer ? `By ${m.owner}` : `By ${m.owner}, developed by ${m.developer}`;
+  m.owner === m.developer
+    ? t('projects.model.by', 'By {{owner}}.', { owner: m.owner })
+    : t('projects.model.byAndDeveloper', 'By {{owner}}, developed by {{developer}}.', { owner: m.owner, developer: m.developer });
 const MODEL_ZOO_URL = 'https://docs.addaxai.com/docs/reference/model-zoo';
 
 export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, onClose }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -103,7 +109,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
       handleClose();
     },
     onError: (error: any) => {
-      setError(error.response?.data?.detail || error.message || 'Failed to create project');
+      setError(apiErrorMessage(error));
     },
   });
 
@@ -112,13 +118,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
     if (file) {
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        setError('Image must be less than 5MB');
+        setError(t('projects.form.imageTooBig', 'Image must be less than 5MB'));
         return;
       }
 
       // Validate file type
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
-        setError('Image must be JPEG or PNG');
+        setError(t('projects.form.imageType', 'Image must be JPEG or PNG'));
         return;
       }
 
@@ -163,15 +169,15 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Project name is required');
+      setError(t('projects.form.nameRequired', 'Project name is required'));
       return;
     }
     if (!modelId) {
-      setError('A species model is required');
+      setError(t('projects.model.required', 'A species model is required'));
       return;
     }
     if (requireTaxonomy && !taxonomyFile) {
-      setError('Species labels are required');
+      setError(t('projects.labels.required', 'Species labels are required'));
       return;
     }
     setError(null); // a new attempt, so the last attempt's error no longer applies
@@ -182,9 +188,9 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent onClose={handleClose} className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Create project</DialogTitle>
+          <DialogTitle>{t('projects.create.title', 'Create project')}</DialogTitle>
           <DialogDescription>
-            The cameras of one area, with the species model that names their animals.
+            {t('projects.create.description', 'The cameras of one area, with the species model that names their animals.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -193,14 +199,14 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
             {/* Project Name */}
             <div>
               <label htmlFor="name" className="text-sm font-medium block mb-1">
-                Project name
+                {t('projects.form.name', 'Project name')}
               </label>
               <input
                 id="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Wildlife monitoring"
+                placeholder={t('projects.form.namePlaceholder', 'e.g., Wildlife monitoring')}
                 className="w-full px-3 py-2 border rounded-md"
                 maxLength={255}
                 required
@@ -210,13 +216,17 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
             {/* Description */}
             <div>
               <label htmlFor="description" className="text-sm font-medium block mb-1">
-                Description <span className="font-normal text-muted-foreground">(optional)</span>
+                <Trans
+                  i18nKey="projects.form.description"
+                  defaults="Description <optional>(optional)</optional>"
+                  components={{ optional: <span className="font-normal text-muted-foreground" /> }}
+                />
               </label>
               <textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Brief description of the project"
+                placeholder={t('projects.form.descriptionPlaceholder', 'Brief description of the project')}
                 rows={3}
                 className="w-full px-3 py-2 border rounded-md resize-none"
               />
@@ -225,7 +235,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
             {/* Species model, locked after creation */}
             <div>
               <label htmlFor="model" className="text-sm font-medium block mb-1">
-                Species model
+                {t('projects.model.title', 'Species model')}
               </label>
               <Select
                 id="model"
@@ -236,7 +246,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
                 }}
                 required
               >
-                <option value="">{models ? 'Pick a model' : 'Loading models...'}</option>
+                <option value="">{models ? t('projects.model.pick', 'Pick a model') : t('projects.model.loading', 'Loading models...')}</option>
                 {modelsByRegion.map(({ region, models: group }) => (
                   <optgroup key={region} label={REGION_LABELS[region]}>
                     {group.map((model) => (
@@ -249,23 +259,25 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
               </Select>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedModel
-                  ? `${selectedModel.description}. ${madeBy(selectedModel)}.`
-                  : 'Pick the model made for your region.'}{' '}
-                It cannot be changed later.{' '}
+                  ? `${selectedModel.description}. ${madeBy(selectedModel)}`
+                  : t('projects.model.pickHelp', 'Pick the model made for your region.')}{' '}
+                {t('projects.model.fixed', 'It cannot be changed later.')}{' '}
                 <a
                   href={selectedModel?.info_url ?? MODEL_ZOO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-primary hover:underline"
                 >
-                  {selectedModel ? 'Model details' : 'Model zoo'}
+                  {selectedModel ? t('projects.model.details', 'Model details') : t('projects.model.zoo', 'Model zoo')}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </p>
               {selectedModel && !selectedModel.fits && (
                 <Callout variant="warning" className="mt-2">
                   {selectedModel.reason}
-                  {loadedNames.length > 0 && ` Loaded now are ${loadedNames.join(', ')}.`}
+                  {loadedNames.length > 0 && (
+                    <> {t('projects.model.loadedNow', 'Loaded now are {{models}}.', { models: loadedNames.join(', ') })}</>
+                  )}
                 </Callout>
               )}
             </div>
@@ -274,20 +286,24 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
             {requireTaxonomy && (
               <div>
                 <label className="text-sm font-medium block mb-1">
-                  Species labels
+                  {t('projects.labels.title', 'Species labels')}
                 </label>
                 <TaxonomyDropzone file={taxonomyFile} onFileChange={setTaxonomyFile} />
                 <p className="text-xs text-muted-foreground mt-1">
-                  A CSV with latin and common columns. See the{' '}
-                  <a
-                    href="https://connect.addaxai.com/speciesnet-setup/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={captionLinkClass}
-                  >
-                    SpeciesNet setup guide
-                  </a>{' '}
-                  for how to make one.
+                  <Trans
+                    i18nKey="projects.labels.createHelp"
+                    defaults="A CSV with latin and common columns. See the <guide>SpeciesNet setup guide</guide> for how to make one."
+                    components={{
+                      guide: (
+                        <a
+                          href="https://connect.addaxai.com/speciesnet-setup/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={captionLinkClass}
+                        />
+                      ),
+                    }}
+                  />
                 </p>
               </div>
             )}
@@ -295,14 +311,18 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
             {/* Image Upload */}
             <div>
               <label className="text-sm font-medium block mb-1">
-                Project image <span className="font-normal text-muted-foreground">(optional)</span>
+                <Trans
+                  i18nKey="projects.form.image"
+                  defaults="Project image <optional>(optional)</optional>"
+                  components={{ optional: <span className="font-normal text-muted-foreground" /> }}
+                />
               </label>
 
               {imagePreview ? (
                 <div className="relative">
                   <img
                     src={imagePreview}
-                    alt="Preview"
+                    alt={t('projects.form.preview', 'Preview')}
                     className="w-full h-48 object-cover rounded-md border"
                   />
                   <Button
@@ -325,10 +345,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
                   <input {...getInputProps()} />
                   <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
-                    {isDragActive ? 'Drop image here' : 'Drag and drop an image, or click to select'}
+                    {isDragActive ? t('projects.form.dropImage', 'Drop image here') : t('projects.form.pickImage', 'Drag and drop an image, or click to select')}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    JPEG or PNG, max 5MB
+                    {t('projects.form.imageRules', 'JPEG or PNG, max 5MB')}
                   </p>
                 </div>
               )}
@@ -340,7 +360,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               type="submit"
@@ -351,10 +371,10 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
               {createMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Creating...
+                  {t('projects.create.busy', 'Creating...')}
                 </>
               ) : (
-                'Create project'
+                t('projects.create.title', 'Create project')
               )}
             </Button>
           </DialogFooter>

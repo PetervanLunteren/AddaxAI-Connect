@@ -4,6 +4,7 @@
  * the decision. On: switch it off, with a code.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +27,7 @@ interface TwoFactorModalProps {
 }
 
 export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose }) => {
+  const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
   const { projects } = useProject();
   const toast = useToast();
@@ -57,7 +59,7 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
   const handleSetupDone = async () => {
     await refreshUser();
     close();
-    toast.success('Two-factor login is on');
+    toast.success(t('twoFactor.switchedOn', 'Two-factor login is on'));
   };
 
   // Another tab switched it on in the meantime. Read the account again, so
@@ -74,7 +76,7 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
       await disableTwoFactor(code);
       await refreshUser();
       close();
-      toast.success('Two-factor login is off');
+      toast.success(t('twoFactor.switchedOff', 'Two-factor login is off'));
     } catch (err) {
       setError(twoFactorErrorMessage(err));
     } finally {
@@ -93,12 +95,12 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
     <Dialog open={open} onOpenChange={handleDismiss}>
       <DialogContent onClose={showingCodes ? undefined : close}>
         <DialogHeader>
-          <DialogTitle>Two-factor login</DialogTitle>
+          <DialogTitle>{t('twoFactor.title', 'Two-factor login')}</DialogTitle>
           {!showingCodes && (
             <DialogDescription>
               {isOn
-                ? 'Two-factor login is on. You log in with your password and a code from your authenticator app.'
-                : 'Protect your account with a second step.'}
+                ? t('twoFactor.dialog.on', 'Two-factor login is on. You log in with your password and a code from your authenticator app.')
+                : t('twoFactor.dialog.off', 'Protect your account with a second step.')}
             </DialogDescription>
           )}
         </DialogHeader>
@@ -109,7 +111,7 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
               {TWO_FACTOR_CANNOT_SWITCH_OFF}
             </Callout>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={close}>Close</Button>
+              <Button type="button" variant="outline" onClick={close}>{t('common.close', 'Close')}</Button>
             </DialogFooter>
           </>
         )}
@@ -120,7 +122,7 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
               {error && <Callout variant="error">{error}</Callout>}
               <div>
                 <label htmlFor="two-factor-disable-code" className="block text-sm font-medium mb-1">
-                  To switch it off, type a code from the app or a recovery code
+                  {t('twoFactor.disable.label', 'To switch it off, type a code from the app or a recovery code')}
                 </label>
                 <input
                   id="two-factor-disable-code"
@@ -134,9 +136,9 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={close}>{t('common.cancel', 'Cancel')}</Button>
               <Button type="submit" variant="destructive" disabled={loading}>
-                {loading ? 'Switching off...' : 'Switch off'}
+                {loading ? t('twoFactor.disable.busy', 'Switching off...') : t('twoFactor.disable.submit', 'Switch off')}
               </Button>
             </DialogFooter>
           </form>

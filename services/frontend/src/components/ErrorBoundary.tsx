@@ -6,6 +6,7 @@
  * caller's own fallback (PageErrorBoundary).
  */
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { t } from 'i18next';
 import { logger } from '../utils/logger';
 
 interface Props {
@@ -89,10 +90,10 @@ class ErrorBoundary extends Component<Props, State> {
               </svg>
             </div>
             <h1 className="mt-4 text-xl font-semibold text-center text-gray-900">
-              Something went wrong
+              {t('errorBoundary.title', 'Something went wrong')}
             </h1>
             <p className="mt-2 text-sm text-center text-gray-600">
-              An unexpected error occurred. The error has been logged and we'll look into it.
+              {t('errorBoundary.text', "An unexpected error occurred. The error has been logged and we'll look into it.")}
             </p>
             {this.state.error && (
               <div className="mt-4 p-3 bg-gray-50 rounded border border-gray-200">
@@ -106,13 +107,13 @@ class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleReset}
                 className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
               >
-                Try again
+                {t('common.tryAgain', 'Try again')}
               </button>
               <button
                 onClick={() => (window.location.href = '/')}
                 className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors"
               >
-                Go home
+                {t('errorBoundary.goHome', 'Go home')}
               </button>
             </div>
           </div>

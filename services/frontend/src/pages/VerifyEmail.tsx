@@ -2,11 +2,13 @@
  * Email verification page
  */
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { rateLimitMessage, verifyEmail } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 
 export const VerifyEmail: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
   const [error, setError] = useState('');
@@ -16,7 +18,7 @@ export const VerifyEmail: React.FC = () => {
 
     if (!token) {
       setStatus('error');
-      setError('Invalid verification link');
+      setError(t('register.verify.noToken', 'Invalid verification link'));
       return;
     }
 
@@ -27,11 +29,11 @@ export const VerifyEmail: React.FC = () => {
       } catch (err: any) {
         setStatus('error');
         if (err.response?.data?.detail === 'VERIFY_USER_BAD_TOKEN') {
-          setError('Invalid or expired verification link');
+          setError(t('register.verify.badToken', 'Invalid or expired verification link'));
         } else if (err.response?.data?.detail === 'VERIFY_USER_ALREADY_VERIFIED') {
-          setError('This email is already verified');
+          setError(t('register.verify.already', 'This email is already verified'));
         } else {
-          setError(rateLimitMessage(err) ?? 'Verification failed. Please try again.');
+          setError(rateLimitMessage(err) ?? t('register.verify.failed', 'Verification failed. Please try again.'));
         }
       }
     };
@@ -41,10 +43,10 @@ export const VerifyEmail: React.FC = () => {
 
   if (status === 'verifying') {
     return (
-      <AuthLayout title="Verifying email" subtitle="Please wait...">
+      <AuthLayout title={t('register.verify.title', 'Verifying email')} subtitle={t('login.pleaseWait', 'Please wait...')}>
         <div className="text-center py-8">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Verifying your email...</p>
+          <p className="text-gray-600">{t('register.verify.busy', 'Verifying your email...')}</p>
         </div>
       </AuthLayout>
     );
@@ -52,7 +54,7 @@ export const VerifyEmail: React.FC = () => {
 
   if (status === 'success') {
     return (
-      <AuthLayout title="Email verified!" subtitle="You can now log in to your account">
+      <AuthLayout title={t('register.verify.doneTitle', 'Email verified!')} subtitle={t('register.verify.doneSubtitle', 'You can now log in to your account')}>
         <div className="text-center py-8">
           <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
             <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,13 +62,13 @@ export const VerifyEmail: React.FC = () => {
             </svg>
           </div>
           <p className="text-gray-600 mb-6">
-            Your email has been successfully verified.
+            {t('register.verify.done', 'Your email has been successfully verified.')}
           </p>
           <Link
             to="/login"
             className="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            Go to login
+            {t('login.go', 'Go to login')}
           </Link>
         </div>
       </AuthLayout>
@@ -74,7 +76,7 @@ export const VerifyEmail: React.FC = () => {
   }
 
   return (
-    <AuthLayout title="Verification failed" subtitle={error}>
+    <AuthLayout title={t('register.verify.failedTitle', 'Verification failed')} subtitle={error}>
       <div className="text-center py-8">
         <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
           <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +87,7 @@ export const VerifyEmail: React.FC = () => {
           to="/login"
           className="text-blue-600 hover:text-blue-500 font-medium"
         >
-          Return to login
+          {t('login.return', 'Return to login')}
         </Link>
       </div>
     </AuthLayout>

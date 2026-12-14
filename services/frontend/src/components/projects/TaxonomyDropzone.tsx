@@ -4,6 +4,7 @@
  * and project settings uploads it on save.
  */
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDropzone } from 'react-dropzone';
 import { FileSpreadsheet, X } from 'lucide-react';
 
@@ -14,6 +15,7 @@ interface TaxonomyDropzoneProps {
 }
 
 export const TaxonomyDropzone: React.FC<TaxonomyDropzoneProps> = ({ file, onFileChange, disabled = false }) => {
+  const { t } = useTranslation();
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) onFileChange(acceptedFiles[0]);
@@ -46,7 +48,7 @@ export const TaxonomyDropzone: React.FC<TaxonomyDropzoneProps> = ({ file, onFile
         <FileSpreadsheet className="h-6 w-6 text-muted-foreground" />
         <p className="text-sm font-medium">
           {isDragActive ? (
-            'Drop CSV here'
+            t('projects.labels.dropCsv', 'Drop CSV here')
           ) : file ? (
             <span className="inline-flex items-center gap-1">
               {file.name}
@@ -54,13 +56,13 @@ export const TaxonomyDropzone: React.FC<TaxonomyDropzoneProps> = ({ file, onFile
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onFileChange(null); }}
                 className="p-0.5 hover:bg-accent rounded"
-                title="Remove file"
+                title={t('projects.labels.removeFile', 'Remove file')}
               >
                 <X className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
             </span>
           ) : (
-            'Drop CSV here, or click to select'
+            t('projects.labels.pickCsv', 'Drop CSV here, or click to select')
           )}
         </p>
       </div>

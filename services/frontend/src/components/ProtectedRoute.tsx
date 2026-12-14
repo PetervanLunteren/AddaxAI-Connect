@@ -9,6 +9,7 @@
  * reloads it.
  */
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { languageDiffers, switchLanguage } from '../i18n';
@@ -19,6 +20,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const location = useLocation();
   const newLanguage = user && languageDiffers(user.language) ? user.language : null;
@@ -30,7 +32,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   if (loading || newLanguage) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+        <div className="text-gray-600">{t('common.loadingDots', 'Loading...')}</div>
       </div>
     );
   }

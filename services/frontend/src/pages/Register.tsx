@@ -2,14 +2,18 @@
  * Registration page - requires invitation token
  */
 import React, { useState, useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiErrorMessage } from '../api/client';
 import { rateLimitMessage, register, validateInviteToken } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
+import { roleName } from '../components/projects/ProjectCard';
+import { currentLanguage } from '../i18n';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
 
 export const Register: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [token, setToken] = useState('');
   const [email, setEmail] = useState('');
@@ -30,7 +34,7 @@ export const Register: React.FC = () => {
     const inviteToken = searchParams.get('token');
 
     if (!inviteToken) {
-      setError('No invitation token provided. Registration requires an invitation.');
+      setError(t('register.noToken', 'No invitation token provided. Registration requires an invitation.'));
       setValidatingToken(false);
       return;
     }
@@ -49,11 +53,11 @@ export const Register: React.FC = () => {
       } catch (err: any) {
         setValidatingToken(false);
         if (err.response?.status === 404) {
-          setError('Invalid invitation token. Please check your invitation email.');
+          setError(t('register.invalidToken', 'Invalid invitation token. Please check your invitation email.'));
         } else if (err.response?.status === 410) {
-          setError(err.response?.data?.detail || 'This invitation has expired or been used.');
+          setError(err.response?.data?.detail || t('register.expired', 'This invitation has expired or been used.'));
         } else {
-          setError(rateLimitMessage(err) ?? 'Failed to validate invitation. Please try again or contact support.');
+          setError(rateLimitMessage(err) ?? t('register.validateFailed', 'Failed to validate invitation. Please try again or contact support.'));
         }
       }
     };
@@ -67,7 +71,7 @@ export const Register: React.FC = () => {
 
     // Validate passwords match
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('password.mismatch', 'Passwords do not match'));
       return;
     }
 
@@ -80,13 +84,13 @@ export const Register: React.FC = () => {
     setLoading(true);
 
     try {
-      await register(email, password, token);
+      await register(email, password, token, currentLanguage());
       setSuccess(true);
     } catch (err: any) {
       if (err.response?.data?.detail === 'REGISTER_USER_ALREADY_EXISTS') {
-        setError('An account with this email already exists');
+        setError(t('register.emailTaken', 'An account with this email already exists'));
       } else {
-        setError(rateLimitMessage(err) ?? (err.response?.data?.detail ? apiErrorMessage(err) : 'Registration failed. Please try again.'));
+        setError(rateLimitMessage(err) ?? (err.response?.data?.detail ? apiErrorMessage(err) : t('register.failed', 'Registration failed. Please try again.')));
       }
     } finally {
       setLoading(false);
@@ -96,10 +100,10 @@ export const Register: React.FC = () => {
   // Show loading state while validating token
   if (validatingToken) {
     return (
-      <AuthLayout title="Validating invitation" subtitle="Please wait...">
+      <AuthLayout title={t('register.validating.title', 'Validating invitation')} subtitle={t('login.pleaseWait', 'Please wait...')}>
         <div className="text-center py-8">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Validating your invitation...</p>
+          <p className="text-gray-600">{t('register.validating.text', 'Validating your invitation...')}</p>
         </div>
       </AuthLayout>
     );
@@ -108,7 +112,7 @@ export const Register: React.FC = () => {
   // Show error state if token validation failed
   if (error && !email) {
     return (
-      <AuthLayout title="Invalid invitation" subtitle={error}>
+      <AuthLayout title={t('register.invalidTitle', 'Invalid invitation')} subtitle={error}>
         <div className="text-center py-8">
           <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
             <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,7 +123,7 @@ export const Register: React.FC = () => {
             to="/login"
             className="text-blue-600 hover:text-blue-500 font-medium"
           >
-            Return to login
+            {t('login.return', 'Return to login')}
           </Link>
         </div>
       </AuthLayout>
@@ -128,7 +132,7 @@ export const Register: React.FC = () => {
 
   if (success) {
     return (
-      <AuthLayout title="Account created" subtitle="You can now log in with your credentials">
+      <AuthLayout title={t('register.done.title', 'Account created')} subtitle={t('register.done.subtitle', 'You can now log in with your credentials')}>
         <div className="text-center">
           <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
             <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,31 +143,54 @@ export const Register: React.FC = () => {
             to="/login"
             className="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            Go to login
+            {t('login.go', 'Go to login')}
           </Link>
         </div>
       </AuthLayout>
     );
   }
 
+  const invitedAs = { role: <strong>{roleName(role)}</strong>, project: <strong>{projectName}</strong> };
+
   return (
-    <AuthLayout title="Create your account" subtitle={`Join ${projectName}`}>
+    <AuthLayout title={t('register.title', 'Create your account')} subtitle={t('register.join', 'Join {{project}}', { project: projectName })}>
       <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
               <Callout variant="error">{error}</Callout>
             )}
 
             <Callout variant="info">
-              You've been invited as <strong>{role.replace('-', ' ')}</strong>
-              {projectName !== 'AddaxAI Connect' && <> for <strong>{projectName}</strong></>}
-              {restrictedSiteCount != null && (
-                <> with access to {restrictedSiteCount} site{restrictedSiteCount !== 1 ? 's' : ''}</>
+              {restrictedSiteCount != null ? (
+                <Trans
+                  i18nKey="register.invited.sites"
+                  defaults="You've been invited as <role/> for <project/> with access to {{sites}}"
+                  values={{
+                    sites: t('register.invited.siteCount', {
+                      count: restrictedSiteCount,
+                      defaultValue_one: '{{count}} site',
+                      defaultValue_other: '{{count}} sites',
+                    }),
+                  }}
+                  components={invitedAs}
+                />
+              ) : projectName !== 'AddaxAI Connect' ? (
+                <Trans
+                  i18nKey="register.invited.project"
+                  defaults="You've been invited as <role/> for <project/>"
+                  components={invitedAs}
+                />
+              ) : (
+                <Trans
+                  i18nKey="register.invited.server"
+                  defaults="You've been invited as <role/>"
+                  components={invitedAs}
+                />
               )}
             </Callout>
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email address
+                {t('login.email', 'Email address')}
               </label>
               <div className="mt-1">
                 <input
@@ -178,13 +205,13 @@ export const Register: React.FC = () => {
                 />
               </div>
               <p className="mt-1 text-xs text-gray-500">
-                This email is from your invitation and cannot be changed
+                {t('register.emailFixed', 'This email is from your invitation and cannot be changed')}
               </p>
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
+                {t('login.password', 'Password')}
               </label>
               <div className="mt-1 relative">
                 <input
@@ -221,7 +248,7 @@ export const Register: React.FC = () => {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                Confirm password
+                {t('register.confirmPassword', 'Confirm password')}
               </label>
               <div className="mt-1 relative">
                 <input
@@ -259,7 +286,7 @@ export const Register: React.FC = () => {
                 disabled={loading}
                 className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account...' : 'Create account'}
+                {loading ? t('register.submitting', 'Creating account...') : t('register.submit', 'Create account')}
               </button>
             </div>
           </form>

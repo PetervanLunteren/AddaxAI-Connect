@@ -9,6 +9,7 @@
  * page (without one).
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import { Download, Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
@@ -24,6 +25,7 @@ import { downloadBlob } from '../utils/download';
 
 /** One look for the code fields on the login page and in the account dialog */
 export const CODE_INPUT_CLASS =
+  // eslint-disable-next-line no-restricted-syntax -- class names
   'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
 
 interface TwoFactorSetupProps {
@@ -66,6 +68,7 @@ const Step: React.FC<{
 );
 
 export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, onEnabled, onDone, onFailed, cancel }) => {
+  const { t } = useTranslation();
   const [setup, setSetup] = useState<SetupData | null>(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -95,7 +98,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
     // typo, and it should not count as one of the five wrong codes the server
     // allows before it blocks the account.
     if (!/^\d{6}$/.test(code.replace(/\s/g, ''))) {
-      setError('Type the six digits the app shows.');
+      setError(t('twoFactor.setup.sixDigits', 'Type the six digits the app shows.'));
       return;
     }
     setLoading(true);
@@ -116,11 +119,11 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
   // bare list of codes in a downloads folder means nothing.
   const downloadRecoveryCodes = () => {
     const text = [
-      'AddaxAI Connect recovery codes',
-      `Server: ${window.location.host}`,
-      `Account: ${setup?.email ?? ''}`,
+      t('twoFactor.file.title', 'AddaxAI Connect recovery codes'),
+      t('twoFactor.file.server', 'Server: {{server}}', { server: window.location.host }),
+      t('twoFactor.file.account', 'Account: {{email}}', { email: setup?.email ?? '' }),
       '',
-      'Each code logs you in once when you do not have your phone.',
+      t('twoFactor.file.explanation', 'Each code logs you in once when you do not have your phone.'),
       '',
       ...(recoveryCodes ?? []),
       '',
@@ -131,22 +134,21 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
   if (recoveryCodes) {
     return (
       <div className="space-y-4">
-        <Callout variant="success">Two-factor login is on.</Callout>
+        <Callout variant="success">{t('twoFactor.codes.on', 'Two-factor login is on.')}</Callout>
         <p className="text-sm text-gray-700">
-          Save these recovery codes somewhere safe, for example in a password manager. Each code
-          logs you in once when you do not have your phone. They are not shown again.
+          {t('twoFactor.codes.save', 'Save these recovery codes somewhere safe, for example in a password manager. Each code logs you in once when you do not have your phone. They are not shown again.')}
         </p>
         <div className="rounded-md border bg-gray-50 px-4 pb-4 pt-2">
           {/* The buttons have their own row, so they never sit on a code */}
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Recovery codes</span>
+            <span className="text-xs font-medium text-muted-foreground">{t('twoFactor.codes.title', 'Recovery codes')}</span>
             <div className="flex items-center">
               <button
                 type="button"
                 onClick={downloadRecoveryCodes}
                 className="inline-flex items-center justify-center p-2 hover:bg-accent rounded transition-colors"
-                title="Download as a text file"
-                aria-label="Download as a text file"
+                title={t('twoFactor.codes.download', 'Download as a text file')}
+                aria-label={t('twoFactor.codes.download', 'Download as a text file')}
               >
                 <Download className="h-3 w-3 text-muted-foreground" />
               </button>
@@ -161,7 +163,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
         </div>
         {/* A plain label. "I saved my codes" made people claim it, not do it. */}
         <Button type="button" className="w-full" onClick={() => onDone(accessToken)}>
-          Continue
+          {t('twoFactor.codes.continue', 'Continue')}
         </Button>
       </div>
     );
@@ -176,14 +178,13 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
   return (
     <form className="space-y-5" onSubmit={handleConfirm}>
       <ol className="space-y-5">
-        <Step number={1} title="Install an authenticator app on your phone">
+        <Step number={1} title={t('twoFactor.setup.install', 'Install an authenticator app on your phone')}>
           <p>
-            For example Google Authenticator or Microsoft Authenticator. Both are free in the
-            App Store and on Google Play.
+            {t('twoFactor.setup.installHelp', 'For example Google Authenticator or Microsoft Authenticator. Both are free in the App Store and on Google Play.')}
           </p>
         </Step>
 
-        <Step number={2} title="Scan this QR code with the app">
+        <Step number={2} title={t('twoFactor.setup.scan', 'Scan this QR code with the app')}>
           <div className="flex justify-center rounded-lg bg-white p-4">
             <QRCode value={setup.otpauth_uri} size={180} />
           </div>
@@ -191,17 +192,17 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
               code holds and opens the authenticator app on the phone itself. */}
           <p className="text-center sm:hidden">
             <a href={setup.otpauth_uri} className="font-medium text-primary underline underline-offset-4">
-              Open in your authenticator app
+              {t('twoFactor.setup.openApp', 'Open in your authenticator app')}
             </a>
           </p>
-          <p>Cannot scan it? Type this key into the app.</p>
+          <p>{t('twoFactor.setup.typeKey', 'Cannot scan it? Type this key into the app.')}</p>
           <div className="flex items-center justify-center gap-1 rounded-md border bg-gray-50 px-3 py-1">
             <code className="break-all font-mono text-xs">{setup.key}</code>
             <CopyButton text={setup.key} />
           </div>
         </Step>
 
-        <Step number={3} title="Type the six-digit code the app shows" titleFor="two-factor-setup-code">
+        <Step number={3} title={t('twoFactor.setup.typeCode', 'Type the six-digit code the app shows')} titleFor="two-factor-setup-code">
           <input
             id="two-factor-setup-code"
             type="text"
@@ -219,7 +220,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
       </ol>
 
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? 'Checking...' : 'Switch on two-factor login'}
+        {loading ? t('twoFactor.checking', 'Checking...') : t('twoFactor.setup.submit', 'Switch on two-factor login')}
       </Button>
       {cancel}
     </form>

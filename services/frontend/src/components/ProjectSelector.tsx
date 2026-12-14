@@ -4,11 +4,13 @@
  * Shows current project and allows switching between projects
  */
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, Check } from 'lucide-react';
 import { useProject } from '../contexts/ProjectContext';
 import { cn } from '../lib/utils';
 
 export const ProjectSelector: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject, projects, selectProject, loading } = useProject();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ export const ProjectSelector: React.FC = () => {
           'text-left'
         )}
       >
-        <span className="truncate">{selectedProject?.name || 'Select Project'}</span>
+        <span className="truncate">{selectedProject?.name || t('projects.selectPlaceholder', 'Select Project')}</span>
         <ChevronDown className={cn(
           'h-4 w-4 ml-2 flex-shrink-0 transition-transform',
           isOpen && 'rotate-180'

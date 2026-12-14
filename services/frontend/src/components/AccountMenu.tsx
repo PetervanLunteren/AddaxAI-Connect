@@ -7,6 +7,7 @@
  * are not here, they are in that project's sidebar.
  */
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen, KeyRound } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -14,6 +15,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useProject } from '../contexts/ProjectContext';
 
 export const AccountMenu: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { isServerAdmin } = useProject();
@@ -60,7 +62,7 @@ export const AccountMenu: React.FC = () => {
   const generalItems = [
     {
       icon: Info,
-      label: 'About',
+      label: t('accountMenu.about', 'About'),
       onClick: () => handleNavigate('/about'),
     },
   ];
@@ -69,27 +71,27 @@ export const AccountMenu: React.FC = () => {
   const serverAdminItems = [
     {
       icon: Activity,
-      label: 'System health',
+      label: t('accountMenu.systemHealth', 'System health'),
       onClick: () => handleNavigate('/server/health'),
     },
     {
       icon: Users,
-      label: 'Server admins',
+      label: t('accountMenu.serverAdmins', 'Server admins'),
       onClick: () => handleNavigate('/server/server-admin-management'),
     },
     {
       icon: Settings,
-      label: 'Server settings',
+      label: t('accountMenu.serverSettings', 'Server settings'),
       onClick: () => handleNavigate('/server/settings'),
     },
     {
       icon: Upload,
-      label: 'File management',
+      label: t('accountMenu.fileManagement', 'File management'),
       onClick: () => handleNavigate('/server/file-management'),
     },
     {
       icon: KeyRound,
-      label: 'Server API keys',
+      label: t('accountMenu.serverApiKeys', 'Server API keys'),
       onClick: () => handleNavigate('/server/api-keys'),
     },
   ];
@@ -108,7 +110,7 @@ export const AccountMenu: React.FC = () => {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           isOpen ? 'ring-2 ring-ring ring-offset-2' : 'hover:ring-2 hover:ring-ring hover:ring-offset-2'
         )}
-        aria-label="Account menu"
+        aria-label={t('accountMenu.label', 'Account menu')}
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
@@ -131,14 +133,14 @@ export const AccountMenu: React.FC = () => {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left hover:bg-accent"
             >
               <FolderOpen className="h-4 w-4" />
-              <span>Projects</span>
+              <span>{t('accountMenu.projects', 'Projects')}</span>
             </button>
             <button
               onClick={() => handleNavigate('/account')}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left hover:bg-accent"
             >
               <UserRound className="h-4 w-4" />
-              <span>Account</span>
+              <span>{t('accountMenu.account', 'Account')}</span>
             </button>
           </div>
 
@@ -172,7 +174,7 @@ export const AccountMenu: React.FC = () => {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left hover:bg-accent"
             >
               <BookOpen className="h-4 w-4" />
-              <span>Documentation</span>
+              <span>{t('accountMenu.documentation', 'Documentation')}</span>
             </a>
             {generalItems.map((item, index) => (
               <button
@@ -194,7 +196,7 @@ export const AccountMenu: React.FC = () => {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors text-left hover:bg-accent"
             >
               <LogOut className="h-4 w-4" />
-              <span>Log out</span>
+              <span>{t('accountMenu.logOut', 'Log out')}</span>
             </button>
           </div>
         </div>

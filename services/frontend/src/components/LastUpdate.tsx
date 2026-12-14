@@ -2,12 +2,14 @@
  * LastUpdate component - shows time since last classified image
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { statisticsApi } from '../api/statistics';
 import { useProject } from '../contexts/ProjectContext';
 import { formatRelative } from '../utils/datetime';
 
 export const LastUpdate: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   const projectId = selectedProject?.id;
 
@@ -30,7 +32,7 @@ export const LastUpdate: React.FC = () => {
   if (!data.last_update) {
     return (
       <div className="px-4 py-3 border-t border-border">
-        <p className="text-xs text-muted-foreground">No updates yet</p>
+        <p className="text-xs text-muted-foreground">{t('lastUpdate.none', 'No updates yet')}</p>
       </div>
     );
   }
@@ -38,7 +40,7 @@ export const LastUpdate: React.FC = () => {
   return (
     <div className="px-4 py-3 border-t border-border">
       <p className="text-xs text-muted-foreground">
-        Last update: {formatRelative(data.last_update)}
+        {t('lastUpdate.when', 'Last update: {{when}}', { when: formatRelative(data.last_update) })}
       </p>
     </div>
   );

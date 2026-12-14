@@ -2,6 +2,7 @@
  * Login page
  */
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Callout } from '../components/ui/Callout';
@@ -21,6 +22,7 @@ import {
 } from '../api/auth';
 
 export const Login: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login, completeLogin } = useAuth();
@@ -64,12 +66,12 @@ export const Login: React.FC = () => {
     } catch (err: any) {
       if (err.response?.status === 400) {
         if (err.response?.data?.detail === 'LOGIN_USER_NOT_VERIFIED') {
-          setError('Please verify your email before logging in. Check your inbox.');
+          setError(t('login.notVerified', 'Please verify your email before logging in. Check your inbox.'));
         } else {
-          setError('Invalid email or password');
+          setError(t('login.badCredentials', 'Invalid email or password'));
         }
       } else {
-        setError(rateLimitMessage(err) ?? 'Login failed. Please try again.');
+        setError(rateLimitMessage(err) ?? t('login.failed', 'Login failed. Please try again.'));
       }
     } finally {
       setLoading(false);
@@ -113,8 +115,12 @@ export const Login: React.FC = () => {
       if (left !== undefined) {
         toast.success(
           left === 0
-            ? 'That was your last recovery code. For new ones, switch two-factor login off and on again on the Account page, or ask an admin for a reset.'
-            : `Recovery code used. You have ${left} left.`,
+            ? t('login.recovery.last', 'That was your last recovery code. For new ones, switch two-factor login off and on again on the Account page, or ask an admin for a reset.')
+            : t('login.recovery.left', {
+                count: left,
+                defaultValue_one: 'Recovery code used. You have {{count}} left.',
+                defaultValue_other: 'Recovery code used. You have {{count}} left.',
+              }),
         );
       }
     } catch (err) {
@@ -134,7 +140,7 @@ export const Login: React.FC = () => {
       navigate(returnTo);
       window.location.reload();
     } catch {
-      setError('Demo login failed. Please try again.');
+      setError(t('login.demo.failed', 'Demo login failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -147,20 +153,20 @@ export const Login: React.FC = () => {
         onClick={() => backToPassword()}
         className="font-medium text-blue-600 hover:text-blue-500"
       >
-        Back to login
+        {t('login.back', 'Back to login')}
       </button>
     </div>
   );
 
   if (twoFactorStep?.two_factor === 'code_required') {
     return (
-      <AuthLayout subtitle="Two-factor login">
+      <AuthLayout subtitle={t('twoFactor.title', 'Two-factor login')}>
         <form className="space-y-6" onSubmit={handleCodeSubmit}>
           {error && <Callout variant="error">{error}</Callout>}
 
           <div>
             <label htmlFor="two-factor-code" className="block text-sm font-medium text-gray-700">
-              Code from your authenticator app
+              {t('login.code.label', 'Code from your authenticator app')}
             </label>
             <input
               id="two-factor-code"
@@ -174,7 +180,7 @@ export const Login: React.FC = () => {
               className={`mt-1 ${CODE_INPUT_CLASS}`}
             />
             <p className="mt-2 text-sm text-gray-500">
-              No phone at hand? Type one of your recovery codes.
+              {t('login.code.help', 'No phone at hand? Type one of your recovery codes.')}
             </p>
           </div>
 
@@ -182,11 +188,11 @@ export const Login: React.FC = () => {
             id="two-factor-remember"
             checked={remember}
             onChange={setRemember}
-            label="Remember this browser for 30 days"
+            label={t('login.code.remember', 'Remember this browser for 30 days')}
           />
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Checking...' : 'Log in'}
+            {loading ? t('twoFactor.checking', 'Checking...') : t('login.code.submit', 'Log in')}
           </Button>
 
           {backToLoginLink}
@@ -197,7 +203,7 @@ export const Login: React.FC = () => {
 
   if (twoFactorStep?.two_factor === 'setup_required') {
     return (
-      <AuthLayout subtitle="Set up two-factor login">
+      <AuthLayout subtitle={t('login.setup.subtitle', 'Set up two-factor login')}>
         <div className="space-y-6">
           {!setupEnabled && (
             <Callout variant="info">
@@ -221,7 +227,7 @@ export const Login: React.FC = () => {
   }
 
   return (
-    <AuthLayout subtitle={isDemoMode ? "Explore the platform with a demo account" : "Sign in to your account"}>
+    <AuthLayout subtitle={isDemoMode ? t('login.demo.subtitle', 'Explore the platform with a demo account') : t('login.subtitle', 'Sign in to your account')}>
       <div className="space-y-6">
         {error && (
           <Callout variant="error">{error}</Callout>
@@ -236,7 +242,7 @@ export const Login: React.FC = () => {
                 disabled={loading}
                 className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Signing in...' : 'Log in as demo visitor'}
+                {loading ? t('login.signingIn', 'Signing in...') : t('login.demo.button', 'Log in as demo visitor')}
               </button>
             </div>
 
@@ -245,7 +251,7 @@ export const Login: React.FC = () => {
                 <div className="w-full border-t border-gray-300" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">or sign in with your account</span>
+                <span className="px-2 bg-white text-gray-500">{t('login.demo.or', 'or sign in with your account')}</span>
               </div>
             </div>
           </>
@@ -254,7 +260,7 @@ export const Login: React.FC = () => {
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-              Email address
+              {t('login.email', 'Email address')}
             </label>
             <div className="mt-1">
               <input
@@ -272,7 +278,7 @@ export const Login: React.FC = () => {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-              Password
+              {t('login.password', 'Password')}
             </label>
             <div className="mt-1 relative">
               <input
@@ -307,7 +313,7 @@ export const Login: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="text-sm">
               <Link to="/forgot-password" className="font-medium text-blue-600 hover:text-blue-500">
-                Forgot your password?
+                {t('login.forgot', 'Forgot your password?')}
               </Link>
             </div>
           </div>
@@ -318,7 +324,7 @@ export const Login: React.FC = () => {
               disabled={loading}
               className={`w-full flex justify-center py-2 px-4 border rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed ${isDemoMode ? 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50' : 'border-transparent text-white bg-blue-600 hover:bg-blue-700'}`}
             >
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? t('login.signingIn', 'Signing in...') : t('login.signIn', 'Sign in')}
             </button>
           </div>
         </form>

@@ -286,6 +286,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         # Remove token before creating User (not part of User model)
         user_dict.pop('token', None)
 
+        # Without a language the column default applies. None would be stored as
+        # NULL, which the column refuses.
+        if user_dict.get('language') is None:
+            user_dict.pop('language', None)
+
         # Create new instance with updated fields
         from auth.schemas import UserCreate
         # Use model_construct to bypass validation (token field not needed here)
