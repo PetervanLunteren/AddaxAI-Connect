@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AddaxAI Connect VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
-"POT-Creation-Date: 2026-12-14 11:59+0100\n"
+"POT-Creation-Date: 2026-12-14 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -213,6 +213,64 @@ msgstr ""
 msgid "View cameras"
 msgstr ""
 
+#: services/notifications/delivery_liveness.py
+msgid "Ingestion worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Detection worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Classification worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Email delivery worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Telegram delivery worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "EarthRanger delivery worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Sensing Clues delivery worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "WildlifeNL delivery worker"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "%(server)s: %(worker)s down"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "Queue %(queue)s depth %(depth)s."
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Stale after"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue depth"
+msgstr ""
+
+#: services/notifications/delivery_liveness.py
+msgid "Open health page"
+msgstr ""
+
 #: services/notifications/detection_alerts.py
 #: services/notifications/theft_watch.py
 msgid "Unknown"
@@ -266,6 +324,11 @@ msgstr ""
 msgid "View images"
 msgstr ""
 
+#: services/notifications/disk_usage_alert.py
+#, python-format
+msgid "%(server)s - Disk usage alert (%(level)s%% crossed)"
+msgstr ""
+
 #: services/notifications/email_report.py
 msgid "Daily report"
 msgstr ""
@@ -281,6 +344,47 @@ msgstr ""
 #: services/notifications/excessive_images.py
 #: shared/shared/templates/excessive_images_alert.html
 msgid "Excessive image alert"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+#, python-format
+msgid "%(server)s - %(feature)s failed"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Hot disk"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Budget"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Objects hot / cold"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Cold tier migration"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Automated backup"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Checks passed"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Checks failed"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Warnings"
+msgstr ""
+
+#: services/notifications/infra_alert.py
+msgid "Security check"
 msgstr ""
 
 #: services/notifications/project_inactivity.py
@@ -420,6 +524,40 @@ msgstr ""
 msgid "This alert comes from one of your detection alert rules."
 msgstr ""
 
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Disk usage alert"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "Crossed %(threshold)s%% threshold"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "of root filesystem used"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Breakdown"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Total"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Used"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Free"
+msgstr ""
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "This alert will not repeat while usage stays at or above %(threshold)s%%. If usage drops below %(threshold)s%% and later crosses it again, a fresh alert is sent."
+msgstr ""
+
 #: shared/shared/templates/email_report.html
 #, python-format
 msgid "Showing results of %(period)s"
@@ -552,6 +690,49 @@ msgstr ""
 
 #: shared/shared/templates/excessive_images_alert.html
 msgid "Inspect triggers"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "Infrastructure alert"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Failure: %(feature)s"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "FAILED"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "last run %(timestamp)s"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "last run unknown"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "Details"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "Duration"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "Error"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+msgid "Server settings > System health"
+msgstr ""
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Open %(page)s for the full picture."
 msgstr ""
 
 #: shared/shared/templates/labels_removed.html

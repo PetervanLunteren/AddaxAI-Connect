@@ -41,6 +41,7 @@ from sqlalchemy import select
 
 from shared.config import get_settings
 from shared.database import get_sync_session
+from shared.i18n import N_, translations
 from shared.logger import get_logger
 from shared.models import ProjectNotificationPreference, User
 from shared.queue import (
@@ -85,37 +86,37 @@ class Worker(NamedTuple):
     """
     name: str          # matches the health page row
     heartbeat_key: str
-    label: str         # how the alert names it
+    label: str         # how the alert names it, translated per admin
     queue: Optional[str] = None
     depth_alert: Optional[int] = None
 
 
 WORKERS = [
-    Worker("ingestion", HEARTBEAT_KEY_INGESTION, "Ingestion worker"),
-    Worker("detection", HEARTBEAT_KEY_DETECTION, "Detection worker", QUEUE_IMAGE_INGESTED),
+    Worker("ingestion", HEARTBEAT_KEY_INGESTION, N_("Ingestion worker")),
+    Worker("detection", HEARTBEAT_KEY_DETECTION, N_("Detection worker"), QUEUE_IMAGE_INGESTED),
     Worker(
-        "classification", HEARTBEAT_KEY_CLASSIFICATION, "Classification worker",
+        "classification", HEARTBEAT_KEY_CLASSIFICATION, N_("Classification worker"),
         QUEUE_DETECTION_COMPLETE,
     ),
     Worker(
-        "notifications-email", HEARTBEAT_KEY_NOTIFICATIONS_EMAIL, "Email delivery worker",
+        "notifications-email", HEARTBEAT_KEY_NOTIFICATIONS_EMAIL, N_("Email delivery worker"),
         QUEUE_NOTIFICATION_EMAIL, QUEUE_DEPTH_ALERT,
     ),
     Worker(
         "notifications-telegram", HEARTBEAT_KEY_NOTIFICATIONS_TELEGRAM,
-        "Telegram delivery worker", QUEUE_NOTIFICATION_TELEGRAM, QUEUE_DEPTH_ALERT,
+        N_("Telegram delivery worker"), QUEUE_NOTIFICATION_TELEGRAM, QUEUE_DEPTH_ALERT,
     ),
     Worker(
         "notifications-earthranger", HEARTBEAT_KEY_NOTIFICATIONS_EARTHRANGER,
-        "EarthRanger delivery worker", QUEUE_NOTIFICATION_EARTHRANGER, QUEUE_DEPTH_ALERT,
+        N_("EarthRanger delivery worker"), QUEUE_NOTIFICATION_EARTHRANGER, QUEUE_DEPTH_ALERT,
     ),
     Worker(
         "notifications-sensingclues", HEARTBEAT_KEY_NOTIFICATIONS_SENSINGCLUES,
-        "Sensing Clues delivery worker", QUEUE_NOTIFICATION_SENSINGCLUES, QUEUE_DEPTH_ALERT,
+        N_("Sensing Clues delivery worker"), QUEUE_NOTIFICATION_SENSINGCLUES, QUEUE_DEPTH_ALERT,
     ),
     Worker(
         "notifications-wildlifenl", HEARTBEAT_KEY_NOTIFICATIONS_WILDLIFENL,
-        "WildlifeNL delivery worker", QUEUE_NOTIFICATION_WILDLIFENL, QUEUE_DEPTH_ALERT,
+        N_("WildlifeNL delivery worker"), QUEUE_NOTIFICATION_WILDLIFENL, QUEUE_DEPTH_ALERT,
     ),
 ]
 
@@ -131,6 +132,7 @@ def worker_problem(
     last_seen: Optional[datetime], worker: Worker, depth: Optional[int], now: datetime
 ) -> Optional[str]:
     """One human-readable reason when the worker is unhealthy, else None.
+    English, like every technical error in an admin alert (infra_alert.py).
 
     Both conditions can hold at once; they make one incident with one
     combined reason, not two alerts. A worker with no depth_alert is
@@ -222,13 +224,13 @@ def _load_state(redis_client) -> List[str]:
         return []
 
 
-def _admin_telegram_chats() -> List[Tuple[int, str]]:
-    """(user_id, chat_id) for every server admin with a linked Telegram
+def _admin_telegram_chats() -> List[Tuple[int, str, str]]:
+    """(user_id, chat_id, language) for every server admin with a linked Telegram
     chat, deduped by chat id so an admin linked in several projects gets
     one message."""
     with get_sync_session() as db:
         rows = db.execute(
-            select(User.id, ProjectNotificationPreference.telegram_chat_id)
+            select(User.id, ProjectNotificationPreference.telegram_chat_id, User.language)
             .join(
                 ProjectNotificationPreference,
                 ProjectNotificationPreference.user_id == User.id,
@@ -242,11 +244,23 @@ def _admin_telegram_chats() -> List[Tuple[int, str]]:
         ).all()
     seen = set()
     chats = []
-    for user_id, chat_id in rows:
+    for user_id, chat_id, language in rows:
         if chat_id not in seen:
             seen.add(chat_id)
-            chats.append((user_id, chat_id))
+            chats.append((user_id, chat_id, language))
     return chats
+
+
+def telegram_message(
+    language: str, worker: Worker, reason: str, depth: Optional[int], hostname: str
+) -> str:
+    """The Telegram alert about one worker. The reason stays English."""
+    _ = translations(language).gettext
+    title = _("%(server)s: %(worker)s down") % {"server": hostname, "worker": _(worker.label)}
+    lines = [f"*{title}*", reason.capitalize() + "."]
+    if worker.queue:
+        lines.append(_("Queue %(queue)s depth %(depth)s.") % {"queue": worker.queue, "depth": depth})
+    return "\n".join(lines)
 
 
 def _send_alerts(
@@ -272,20 +286,20 @@ def _send_alerts(
 
     # Email to all server admins, template shared with the infra alerts
     payload = {
-        "timestamp": last_seen.isoformat() if last_seen else "never",
+        "timestamp": last_seen.isoformat() if last_seen else None,
         "error": reason,
     }
-    extra = [("Stale after", f"{HEARTBEAT_STALE_AFTER_MINUTES} min")]
+    extra = [(N_("Stale after"), f"{HEARTBEAT_STALE_AFTER_MINUTES} min")]
     if worker.queue:
         extra = [
-            ("Queue", worker.queue),
-            ("Queue depth", str(depth)),
+            (N_("Queue"), worker.queue),
+            (N_("Queue depth"), str(depth)),
         ] + extra
-    subject, text_body, html = _build_email(worker.label, payload, hostname, extra)
 
     email_queue = RedisQueue(QUEUE_NOTIFICATION_EMAIL)
     emails_queued = 0
-    for user_id, user_email in _alert_recipients():
+    for user_id, user_email, language in _alert_recipients():
+        subject, text_body, html = _build_email(language, worker.label, payload, hostname, extra)
         log_id = create_notification_log(
             user_id=user_id,
             notification_type="delivery_liveness_alert",
@@ -303,17 +317,11 @@ def _send_alerts(
         emails_queued += 1
 
     # Telegram to every admin with a linked chat
-    message_lines = [
-        f"*{hostname}: {worker.label.lower()} down*",
-        reason.capitalize() + ".",
-    ]
-    if worker.queue:
-        message_lines.append(f"Queue {worker.queue} depth {depth}.")
-    message_text = "\n".join(message_lines)
-
     telegram_queue = RedisQueue(QUEUE_NOTIFICATION_TELEGRAM)
     telegrams_queued = 0
-    for user_id, chat_id in _admin_telegram_chats():
+    for user_id, chat_id, language in _admin_telegram_chats():
+        message_text = telegram_message(language, worker, reason, depth, hostname)
+        button = translations(language).gettext("Open health page")
         log_id = create_notification_log(
             user_id=user_id,
             notification_type="delivery_liveness_alert",
@@ -327,7 +335,7 @@ def _send_alerts(
             "message_text": message_text,
             "annotated_minio_path": None,
             "reply_markup": {
-                "inline_keyboard": [[{"text": "Open health page", "url": health_url}]]
+                "inline_keyboard": [[{"text": button, "url": health_url}]]
             },
         })
         telegrams_queued += 1

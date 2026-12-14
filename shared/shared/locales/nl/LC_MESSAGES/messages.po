@@ -214,6 +214,64 @@ msgstr "Geen locatie"
 msgid "View cameras"
 msgstr "Camera's bekijken"
 
+#: services/notifications/delivery_liveness.py
+msgid "Ingestion worker"
+msgstr "Dienst voor binnenkomende bestanden"
+
+#: services/notifications/delivery_liveness.py
+msgid "Detection worker"
+msgstr "Detectiedienst"
+
+#: services/notifications/delivery_liveness.py
+msgid "Classification worker"
+msgstr "Classificatiedienst"
+
+#: services/notifications/delivery_liveness.py
+msgid "Email delivery worker"
+msgstr "Dienst voor e-mailnotificaties"
+
+#: services/notifications/delivery_liveness.py
+msgid "Telegram delivery worker"
+msgstr "Dienst voor Telegram-notificaties"
+
+#: services/notifications/delivery_liveness.py
+msgid "EarthRanger delivery worker"
+msgstr "Dienst voor EarthRanger-notificaties"
+
+#: services/notifications/delivery_liveness.py
+msgid "Sensing Clues delivery worker"
+msgstr "Dienst voor Sensing Clues-notificaties"
+
+#: services/notifications/delivery_liveness.py
+msgid "WildlifeNL delivery worker"
+msgstr "Dienst voor WildlifeNL-notificaties"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "%(server)s: %(worker)s down"
+msgstr "%(server)s: %(worker)s werkt niet"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "Queue %(queue)s depth %(depth)s."
+msgstr "Lengte van wachtrij %(queue)s is %(depth)s."
+
+#: services/notifications/delivery_liveness.py
+msgid "Stale after"
+msgstr "Telt als stil na"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue"
+msgstr "Wachtrij"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue depth"
+msgstr "Lengte van de wachtrij"
+
+#: services/notifications/delivery_liveness.py
+msgid "Open health page"
+msgstr "Systeemstatus openen"
+
 #: services/notifications/detection_alerts.py
 #: services/notifications/theft_watch.py
 msgid "Unknown"
@@ -267,6 +325,11 @@ msgstr "Op kaart tonen"
 msgid "View images"
 msgstr "Foto's bekijken"
 
+#: services/notifications/disk_usage_alert.py
+#, python-format
+msgid "%(server)s - Disk usage alert (%(level)s%% crossed)"
+msgstr "%(server)s - Melding over schijfgebruik (%(level)s%% bereikt)"
+
 #: services/notifications/email_report.py
 msgid "Daily report"
 msgstr "Dagelijks rapport"
@@ -283,6 +346,47 @@ msgstr "Maandelijks rapport"
 #: shared/shared/templates/excessive_images_alert.html
 msgid "Excessive image alert"
 msgstr "Melding bij te veel foto's"
+
+#: services/notifications/infra_alert.py
+#, python-format
+msgid "%(server)s - %(feature)s failed"
+msgstr "%(server)s - Fout: %(feature)s"
+
+#: services/notifications/infra_alert.py
+msgid "Hot disk"
+msgstr "Lokale opslag"
+
+#: services/notifications/infra_alert.py
+msgid "Budget"
+msgstr "Budget"
+
+#: services/notifications/infra_alert.py
+msgid "Objects hot / cold"
+msgstr "Objecten lokaal / extern"
+
+#: services/notifications/infra_alert.py
+msgid "Cold tier migration"
+msgstr "Verplaatsing naar externe opslag"
+
+#: services/notifications/infra_alert.py
+msgid "Automated backup"
+msgstr "Automatische back-up"
+
+#: services/notifications/infra_alert.py
+msgid "Checks passed"
+msgstr "Controles geslaagd"
+
+#: services/notifications/infra_alert.py
+msgid "Checks failed"
+msgstr "Controles mislukt"
+
+#: services/notifications/infra_alert.py
+msgid "Warnings"
+msgstr "Waarschuwingen"
+
+#: services/notifications/infra_alert.py
+msgid "Security check"
+msgstr "Beveiligingscontrole"
 
 #: services/notifications/project_inactivity.py
 #: shared/shared/templates/project_inactivity_alert.html
@@ -421,6 +525,40 @@ msgstr "Zekerheid"
 msgid "This alert comes from one of your detection alert rules."
 msgstr "Deze melding komt van een van je meldingsregels voor detecties."
 
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Disk usage alert"
+msgstr "Melding over schijfgebruik"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "Crossed %(threshold)s%% threshold"
+msgstr "Drempelwaarde van %(threshold)s%% bereikt"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "of root filesystem used"
+msgstr "van de systeemschijf in gebruik"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Breakdown"
+msgstr "Details"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Total"
+msgstr "Totaal"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Used"
+msgstr "In gebruik"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Free"
+msgstr "Vrij"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "This alert will not repeat while usage stays at or above %(threshold)s%%. If usage drops below %(threshold)s%% and later crosses it again, a fresh alert is sent."
+msgstr "Je krijgt deze melding niet opnieuw zolang het gebruik op of boven %(threshold)s%% blijft. Zakt het gebruik onder %(threshold)s%% en komt het er later weer boven, dan krijg je een nieuwe melding."
+
 #: shared/shared/templates/email_report.html
 #, python-format
 msgid "Showing results of %(period)s"
@@ -554,6 +692,49 @@ msgstr "Op kaart bekijken"
 #: shared/shared/templates/excessive_images_alert.html
 msgid "Inspect triggers"
 msgstr "Foto's nakijken"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Infrastructure alert"
+msgstr "Melding over de server"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Failure: %(feature)s"
+msgstr "Fout: %(feature)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "FAILED"
+msgstr "FOUT"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "last run %(timestamp)s"
+msgstr "laatst gedraaid op %(timestamp)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "last run unknown"
+msgstr "niet bekend wanneer dit het laatst draaide"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Details"
+msgstr "Details"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Duration"
+msgstr "Duur"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Error"
+msgstr "Foutmelding"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Server settings > System health"
+msgstr "Serverinstellingen > Systeemstatus"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Open %(page)s for the full picture."
+msgstr "Ga naar %(page)s voor het hele overzicht."
 
 #: shared/shared/templates/labels_removed.html
 msgid "Species labels changed"

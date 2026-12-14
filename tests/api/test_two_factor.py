@@ -822,7 +822,7 @@ class TestNotices:
         from shared.email_renderer import render_email
         _, heading, message = TWO_FACTOR_NOTICES["reset"]
         html, text = render_email(
-            "two_factor_notice.html", heading=heading, message=message, login_url="https://x/login",
+            "two_factor_notice.html", language="en", heading=heading, message=message, login_url="https://x/login",
         )
         assert heading in html and message in text
 

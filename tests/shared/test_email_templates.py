@@ -122,6 +122,14 @@ SAMPLES = [
             for days, status in ((-3, "expired"), (0, "expired"), (1, "expiring_soon"), (45, "upcoming"))
         ],
     )),
+    ("disk_usage_alert.html", dict(
+        hostname=EMAIL, threshold=80, pct=81.2, total_gb="90 GB", used_gb="80 GB", free_gb="10 GB",
+    )),
+    # The error stays English, "Wolf" stands for it
+    *(("infra_alert.html", dict(
+        hostname=EMAIL, feature="Automated backup", timestamp=timestamp, duration_s=12,
+        extra_fields=[("Queue depth", "431")], error_msg="Wolf", health_url=URL,
+    )) for timestamp in ("2026-08-09", None)),
     # The mailer translates these two, see tests/api/test_mailer_language.py
     ("two_factor_notice.html", dict(heading="Wolf", message="Wolf", login_url=URL)),
     ("labels_removed.html", dict(
@@ -137,15 +145,9 @@ SAMPLES = [
 IDS = [f"{name}-{index}" for index, (name, _) in enumerate(SAMPLES)]
 
 
-# Templates that are still English. Empty when phase 4 of the translations is done.
-NOT_CONVERTED = {
-    "disk_usage_alert.html", "infra_alert.html",
-}
-
-
 def test_every_template_has_a_sample():
     names = {path.name for path in TEMPLATE_DIR.glob("*.html")}
-    assert names - {"base_email.html", "_macros.html"} - NOT_CONVERTED == {name for name, _ in SAMPLES}
+    assert names - {"base_email.html", "_macros.html"} == {name for name, _ in SAMPLES}
 
 
 @pytest.mark.parametrize("name, values", SAMPLES, ids=IDS)
@@ -161,6 +163,6 @@ def test_english(name, values):
 def test_every_text_goes_through_the_translate_function(name, values, fake_language, words_outside):
     html, text = render_email(name, language=fake_language, **values)
     title = html.split("<title>")[1].split("</title>")[0].replace("&lt;", "<").replace("&gt;", ">")
-    names = (PROJECT, EMAIL, SITE, NOTE, "Wolf", format_date(DAY, fake_language), "Sun")
+    names = (PROJECT, EMAIL, SITE, NOTE, "Wolf", "GB", " s\n", format_date(DAY, fake_language), "Sun")
     assert words_outside(text, *names) == []
     assert words_outside(title, *names) == []

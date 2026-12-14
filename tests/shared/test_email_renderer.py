@@ -70,7 +70,7 @@ class TestLabelsRemovedEmail:
             notifications_url="https://connect.example.org/projects/4/notifications",
         )
         values.update(context)
-        return render_email("labels_removed.html", **values)
+        return render_email("labels_removed.html", language="en", **values)
 
     def test_one_label_and_one_updated_rule(self):
         html, text = self._render(rules_updated=1)

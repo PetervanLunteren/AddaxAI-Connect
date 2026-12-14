@@ -16,6 +16,7 @@ from sqlalchemy import select
 from shared.config import get_settings
 from shared.database import get_sync_session
 from shared.email_renderer import render_email
+from shared.i18n import format_number, translations
 from shared.logger import get_logger
 from shared.models import User
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
@@ -72,43 +73,43 @@ def _load_last_level(redis_client) -> int:
         return 0
 
 
-def _alert_recipients() -> List[Tuple[int, str]]:
+def _alert_recipients() -> List[Tuple[int, str, str]]:
     """Resolve all active verified server admins for disk alerts.
 
-    Returns a list of (user_id, email) tuples. Scalar select avoids
+    Returns a list of (user_id, email, language) tuples. Scalar select avoids
     DetachedInstanceError when callers use the values after the session closes.
     """
     with get_sync_session() as db:
         rows = db.execute(
-            select(User.id, User.email).where(
+            select(User.id, User.email, User.language).where(
                 User.is_superuser == True,
                 User.is_active == True,
                 User.is_verified == True,
             )
         ).all()
-    return [(r.id, r.email) for r in rows if r.email]
+    return [(r.id, r.email, r.language) for r in rows if r.email]
 
 
-def _format_gb(n: int) -> str:
-    return f"{n / (1024 ** 3):.1f} GB"
+def _format_gb(n: int, language: str) -> str:
+    return f"{format_number(round(n / (1024 ** 3), 1), language)} GB"
 
 
-def _build_email(pct: float, total: int, used: int, free: int,
+def _build_email(language: str, pct: float, total: int, used: int, free: int,
                  level: int, hostname: str) -> tuple[str, str, str]:
-    subject = f"{hostname} - Disk usage alert ({level}% crossed)"
-
-    total_gb = _format_gb(total)
-    used_gb = _format_gb(used)
-    free_gb = _format_gb(free)
+    _ = translations(language).gettext
+    subject = _("%(server)s - Disk usage alert (%(level)s%% crossed)") % {
+        "server": hostname, "level": level,
+    }
 
     html_body, text_body = render_email(
         "disk_usage_alert.html",
+        language=language,
         hostname=hostname,
         threshold=level,
-        pct=pct,
-        total_gb=total_gb,
-        used_gb=used_gb,
-        free_gb=free_gb,
+        pct=round(pct, 1),
+        total_gb=_format_gb(total, language),
+        used_gb=_format_gb(used, language),
+        free_gb=_format_gb(free, language),
     )
     return subject, text_body, html_body
 
@@ -155,7 +156,6 @@ def check_disk_usage_and_alert() -> None:
         return
 
     hostname = settings.domain_name or socket.gethostname()
-    subject, text_body, html_body = _build_email(pct, total, used, free, current, hostname)
     trigger_data = {
         "threshold_pct": current,
         "current_pct": round(pct, 2),
@@ -168,8 +168,11 @@ def check_disk_usage_and_alert() -> None:
 
     email_queue = RedisQueue(QUEUE_NOTIFICATION_EMAIL)
     queued = 0
-    for user_id, user_email in recipients:
+    for user_id, user_email, language in recipients:
         try:
+            subject, text_body, html_body = _build_email(
+                language, pct, total, used, free, current, hostname,
+            )
             log_id = create_notification_log(
                 user_id=user_id,
                 notification_type="disk_usage_alert",

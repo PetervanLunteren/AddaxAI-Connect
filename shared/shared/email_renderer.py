@@ -10,7 +10,7 @@ from typing import Tuple
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
-from shared.i18n import ENGLISH, format_date, format_number, translations
+from shared.i18n import format_date, format_number, translations
 
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -39,7 +39,7 @@ def _jinja_env(language: str) -> Environment:
     return env
 
 
-def render_email(template_name: str, language: str = ENGLISH, **context) -> Tuple[str, str]:
+def render_email(template_name: str, language: str, **context) -> Tuple[str, str]:
     """
     Render an email template.
 

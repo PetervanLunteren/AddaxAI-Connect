@@ -33,14 +33,17 @@ class FakeRedis:
 def sent(monkeypatch):
     """Capture what would have been emailed, without touching the DB or Redis."""
     calls = []
-    monkeypatch.setattr(infra_alert, "_alert_recipients", lambda: [(1, "admin@example.com")])
-    monkeypatch.setattr(
-        infra_alert,
-        "_queue_email",
-        lambda recipients, subject, text_body, html_body, trigger: (
-            calls.append({"subject": subject, "text": text_body, "trigger": trigger}) or len(recipients)
-        ),
-    )
+
+    class Queue:
+        def __init__(self, _name):
+            pass
+
+        def publish(self, message):
+            calls.append({"subject": message["subject"], "text": message["body_text"]})
+
+    monkeypatch.setattr(infra_alert, "_alert_recipients", lambda: [(1, "admin@example.com", "en")])
+    monkeypatch.setattr(infra_alert, "create_notification_log", lambda **_: 1)
+    monkeypatch.setattr(infra_alert, "RedisQueue", Queue)
     return calls
 
 

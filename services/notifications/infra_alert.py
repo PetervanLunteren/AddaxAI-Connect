@@ -14,6 +14,10 @@ goes to server admins only, like the other two: the security state belongs to
 the machine rather than to a project, and telling a project viewer that the
 server has an unpatched kernel only spreads a list of weak spots to people who
 cannot act on it.
+
+The frame of the email follows the language of each admin. The error itself
+stays English: part of it comes from shell scripts, and it is what an admin
+searches for.
 """
 import json
 import os
@@ -27,6 +31,7 @@ from sqlalchemy import select
 from shared.config import get_settings
 from shared.database import get_sync_session
 from shared.email_renderer import render_email
+from shared.i18n import N_, translations
 from shared.logger import get_logger
 from shared.models import ServerSettings, User
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
@@ -46,17 +51,18 @@ SECURITY_REDIS_KEY = "security:last_check"
 SECURITY_STALE_HOURS = 48
 
 
-def _alert_recipients() -> List[Tuple[int, str]]:
-    """All active verified server admins. Matches disk_usage_alert."""
+def _alert_recipients() -> List[Tuple[int, str, str]]:
+    """(user_id, email, language) of all active verified server admins.
+    Matches disk_usage_alert."""
     with get_sync_session() as db:
         rows = db.execute(
-            select(User.id, User.email).where(
+            select(User.id, User.email, User.language).where(
                 User.is_superuser == True,
                 User.is_active == True,
                 User.is_verified == True,
             )
         ).all()
-    return [(r.id, r.email) for r in rows if r.email]
+    return [(r.id, r.email, r.language) for r in rows if r.email]
 
 
 def _load_toggles() -> Tuple[bool, bool, bool]:
@@ -89,44 +95,40 @@ def _load_status(redis_client, key: str) -> Optional[Dict]:
         return None
 
 
-def _build_email(feature_label: str, payload: Dict,
-                 hostname: str, extra_fields: Optional[List[Tuple[str, str]]] = None
-                 ) -> Tuple[str, str, str]:
-    headline = f"Failure: {feature_label}"
-    status_text = "FAILED"
-    status_color = "#882000"
-    subject = f"{hostname} - {feature_label} failed"
-
-    timestamp = payload.get("timestamp", "?")
-    duration_s = payload.get("duration_s")
-    error_msg = payload.get("error")
-
-    health_url = settings.app_url("/server/health")
+def _build_email(language: str, feature: str, payload: Dict, hostname: str,
+                 extra_fields: List[Tuple[str, str]]) -> Tuple[str, str, str]:
+    """(subject, text, html) in one language. `feature` and the labels of
+    `extra_fields` are English texts marked with N_, translated here and in
+    the template."""
+    _ = translations(language).gettext
+    subject = _("%(server)s - %(feature)s failed") % {"server": hostname, "feature": _(feature)}
 
     html, text_body = render_email(
         "infra_alert.html",
+        language=language,
         hostname=hostname,
-        feature_label=feature_label,
-        headline=headline,
-        status_text=status_text,
-        status_color=status_color,
-        timestamp=timestamp,
-        duration_s=duration_s,
-        extra_fields=extra_fields or [],
-        error_msg=error_msg,
-        health_url=health_url,
+        feature=feature,
+        timestamp=payload.get("timestamp"),
+        duration_s=payload.get("duration_s"),
+        extra_fields=extra_fields,
+        error_msg=payload.get("error"),
+        health_url=settings.app_url("/server/health"),
     )
 
     return subject, text_body, html
 
 
-def _queue_email(recipients: List[Tuple[int, str]], subject: str,
-                 text_body: str, html_body: str, trigger_data: Dict) -> int:
-    """Publish one email per recipient to notification-email. Returns queued count."""
+def _queue_email(recipients: List[Tuple[int, str, str]], feature: str, payload: Dict,
+                 hostname: str, extra_fields: List[Tuple[str, str]], trigger_data: Dict) -> int:
+    """Publish one email per recipient, in their language, to
+    notification-email. Returns queued count."""
     email_queue = RedisQueue(QUEUE_NOTIFICATION_EMAIL)
     queued = 0
-    for user_id, user_email in recipients:
+    for user_id, user_email, language in recipients:
         try:
+            subject, text_body, html_body = _build_email(
+                language, feature, payload, hostname, extra_fields,
+            )
             log_id = create_notification_log(
                 user_id=user_id,
                 notification_type="infra_alert",
@@ -154,7 +156,7 @@ def _check_cold_tier(redis_client, hostname: str, notify_on_failure: bool) -> No
     payload = _load_status(redis_client, COLD_TIER_REDIS_KEY)
     if payload is None:
         status = "error"
-        payload = {"timestamp": "unknown", "error": "no recent status in Redis (watchdog down or never ticked)"}
+        payload = {"timestamp": None, "error": "no recent status in Redis (watchdog down or never ticked)"}
     else:
         status = payload.get("status", "error")
     if status == "idle":
@@ -162,11 +164,11 @@ def _check_cold_tier(redis_client, hostname: str, notify_on_failure: bool) -> No
 
     extra: List[Tuple[str, str]] = []
     if payload.get("hot_gb") is not None:
-        extra.append(("Hot disk", f"{payload['hot_gb']} GB"))
+        extra.append((N_("Hot disk"), f"{payload['hot_gb']} GB"))
     if payload.get("budget_gb") is not None:
-        extra.append(("Budget", f"{payload['budget_gb']} GB"))
+        extra.append((N_("Budget"), f"{payload['budget_gb']} GB"))
     if payload.get("objects_hot") is not None and payload.get("objects_cold") is not None:
-        extra.append(("Objects hot / cold", f"{payload['objects_hot']} / {payload['objects_cold']}"))
+        extra.append((N_("Objects hot / cold"), f"{payload['objects_hot']} / {payload['objects_cold']}"))
 
     trigger = {"feature": "cold_tier", "status": status, "payload": payload,
                "generated_at": datetime.now(timezone.utc).isoformat()}
@@ -176,9 +178,8 @@ def _check_cold_tier(redis_client, hostname: str, notify_on_failure: bool) -> No
         if not recipients:
             logger.warning("Cold tier failure but no active server admins to notify")
         else:
-            subject, text_body, html = _build_email(
-                "Cold tier migration", payload, hostname, extra)
-            queued = _queue_email(recipients, subject, text_body, html, trigger)
+            queued = _queue_email(
+                recipients, N_("Cold tier migration"), payload, hostname, extra, trigger)
             logger.info("Cold tier failure alert queued",
                         admins_notified=queued, timestamp=payload.get("timestamp"))
 
@@ -189,7 +190,7 @@ def _check_backup(redis_client, hostname: str, notify_on_failure: bool) -> None:
     payload = _load_status(redis_client, BACKUP_REDIS_KEY)
     if payload is None:
         status = "error"
-        payload = {"timestamp": "unknown", "error": "no recent backup run (expected daily at 02:00 UTC)"}
+        payload = {"timestamp": None, "error": "no recent backup run (expected daily at 02:00 UTC)"}
     else:
         status = payload.get("status", "error")
 
@@ -212,9 +213,8 @@ def _check_backup(redis_client, hostname: str, notify_on_failure: bool) -> None:
         if not recipients:
             logger.warning("Backup failure but no active server admins to notify")
         else:
-            subject, text_body, html = _build_email(
-                "Automated backup", payload, hostname, [])
-            queued = _queue_email(recipients, subject, text_body, html, trigger)
+            queued = _queue_email(
+                recipients, N_("Automated backup"), payload, hostname, [], trigger)
             logger.info("Backup failure alert queued",
                         admins_notified=queued, timestamp=payload.get("timestamp"))
 
@@ -257,11 +257,11 @@ def _check_security(redis_client, hostname: str, notify_on_failure: bool) -> Non
 
     extra: List[Tuple[str, str]] = []
     if payload.get("passed") is not None:
-        extra.append(("Checks passed", str(payload["passed"])))
+        extra.append((N_("Checks passed"), str(payload["passed"])))
     if payload.get("failed") is not None:
-        extra.append(("Checks failed", str(payload["failed"])))
+        extra.append((N_("Checks failed"), str(payload["failed"])))
     if payload.get("warnings") is not None:
-        extra.append(("Warnings", str(payload["warnings"])))
+        extra.append((N_("Warnings"), str(payload["warnings"])))
 
     trigger = {"feature": "security", "status": status, "payload": payload,
                "generated_at": datetime.now(timezone.utc).isoformat()}
@@ -271,9 +271,8 @@ def _check_security(redis_client, hostname: str, notify_on_failure: bool) -> Non
         if not recipients:
             logger.warning("Security check failure but no active server admins to notify")
         else:
-            subject, text_body, html = _build_email(
-                "Security check", payload, hostname, extra)
-            queued = _queue_email(recipients, subject, text_body, html, trigger)
+            queued = _queue_email(
+                recipients, N_("Security check"), payload, hostname, extra, trigger)
             logger.info("Security check failure alert queued",
                         admins_notified=queued, timestamp=payload.get("timestamp"))
 

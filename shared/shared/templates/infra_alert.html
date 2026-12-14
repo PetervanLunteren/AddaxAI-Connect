@@ -1,19 +1,18 @@
 {% extends "base_email.html" %}
 
-{% block title %}Infrastructure alert{% endblock %}
+{% block title %}{{ _("Infrastructure alert") }}{% endblock %}
 
 {% block header_content %}
 <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ hostname }}</h1>
-<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ headline }}</p>
-<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ feature_label }}</p>
+<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{% trans feature=_(feature) %}Failure: {{ feature }}{% endtrans %}</p>
 {% endblock %}
 
 {% block content %}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
     <tr>
         <td align="center" style="padding: 10px;">
-            <p style="font-size: 36px; font-weight: 700; color: {{ status_color }}; line-height: 1.2; margin: 0;">{{ status_text }}</p>
-            <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">last run {{ timestamp }}</p>
+            <p style="font-size: 36px; font-weight: 700; color: #882000; line-height: 1.2; margin: 0;">{{ _("FAILED") }}</p>
+            <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{% if timestamp %}{% trans timestamp=timestamp %}last run {{ timestamp }}{% endtrans %}{% else %}{{ _("last run unknown") }}{% endif %}</p>
         </td>
     </tr>
 </table>
@@ -22,18 +21,18 @@
 {% block extra_sections %}
 <tr>
     <td style="padding: 24px; border-top: 1px solid #e5e7eb;">
-        <h2 style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 16px 0;">Details</h2>
+        <h2 style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 16px 0;">{{ _("Details") }}</h2>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
             {% if duration_s is not none %}
             <tr>
-                <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">Duration</td>
+                <td style="padding: 8px 0; font-size: 14px; color: #6b7280;">{{ _("Duration") }}</td>
                 <td style="padding: 8px 0; font-size: 14px; font-weight: 600; color: #1f2937; text-align: right;">{{ duration_s }} s</td>
             </tr>
             {% endif %}
             {% if extra_fields %}
             {% for label, value in extra_fields %}
             <tr>
-                <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #f3f4f6;">{{ label }}</td>
+                <td style="padding: 8px 0; font-size: 14px; color: #6b7280; border-top: 1px solid #f3f4f6;">{{ _(label) }}</td>
                 <td style="padding: 8px 0; font-size: 14px; font-weight: 600; color: #1f2937; text-align: right; border-top: 1px solid #f3f4f6;">{{ value }}</td>
             </tr>
             {% endfor %}
@@ -41,7 +40,7 @@
             {% if error_msg %}
             <tr>
                 <td colspan="2" style="padding: 16px 0; border-top: 1px solid #f3f4f6;">
-                    <p style="font-size: 12px; color: #6b7280; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">Error</p>
+                    <p style="font-size: 12px; color: #6b7280; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Error") }}</p>
                     <pre style="font-size: 13px; color: #882000; margin: 0; white-space: pre-wrap; word-break: break-word; font-family: SFMono-Regular, Menlo, Consolas, monospace;">{{ error_msg }}</pre>
                 </td>
             </tr>
@@ -54,5 +53,6 @@
 {% block cta %}{% endblock %}
 
 {% block footer_link %}
-<p style="margin: 0;">Open <a href="{{ health_url }}" style="color: #0f6064; text-decoration: none;">Server settings > System health</a> for the full picture.</p>
+{% set page %}<a href="{{ health_url }}" style="color: #0f6064; text-decoration: none;">{{ _("Server settings > System health") }}</a>{% endset %}
+<p style="margin: 0;">{% trans page=page %}Open {{ page }} for the full picture.{% endtrans %}</p>
 {% endblock %}

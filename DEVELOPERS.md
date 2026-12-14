@@ -2035,9 +2035,9 @@ plain http and the link would not open (issue #83).
 ## Translations
 
 The web app, the emails and the Telegram messages follow the language of the
-user, `users.language`, chosen on the Account page. The whole
-web app is converted. Of the emails and Telegram messages only the detection
-alert is, the rest follows.
+user, `users.language`, chosen on the Account page. An invitation follows the
+person who invites, because the receiver has no account yet. The bot's reply
+to an unknown chat is English.
 
 **The rules, the same on both sides**
 
@@ -2052,8 +2052,9 @@ alert is, the rest follows.
 - Words for the field (site, deployment, trap-day) are in `glossary.csv`.
 
 **Not translated:** server error messages (`detail=`), log lines, stored
-labels, export columns, the public API, text users typed, and text that is
-stored in the database.
+labels, export columns, the public API, text users typed, text that is
+stored in the database, what goes to an integration, and the error line in a
+server admin alert.
 
 ### In the browser
 
@@ -2118,24 +2119,48 @@ gettext, with Babel. `shared/shared/i18n.py` is the one place.
 from shared.i18n import translations, format_date
 
 _ = translations(user.language).gettext
+ngettext = translations(user.language).ngettext
 subject = _("%(species)s detected at %(site)s") % {"species": name, "site": site}
+title = ngettext("%(count)s camera", "%(count)s cameras", n) % {"count": n}
 date = format_date(captured_at, user.language)
 html, text = render_email("detection_alert.html", language=user.language, ...)
 ```
 ```html
 {{ _("View images") }}
 {% trans site=site_label %}detected at {{ site }}{% endtrans %}
+{% trans count=n %}{{ count }} site{% pluralize %}{{ count }} sites{% endtrans %}
+{% trans project=strong(project_name) %}You were added to {{ project }}.{% endtrans %}
+{{ day|date }} {{ total|number }}
 ```
 
 - **The key is the English sentence.** Change the sentence and the old
   translation is kept, marked fuzzy, and English shows until it is redone.
 - **Never an f-string inside `_()`**, and no `_()` inside an f-string. The
   tool skips both. Put values in with `%(name)s`.
-- **A text in a constant** is built before any language is known. Translate
-  where it is used, not where it is defined.
+- **One sentence, one text**, as in the browser. Never paste a word or an "s"
+  into a sentence.
+- **Code that collects data returns numbers, dates and codes, no words.** The
+  template writes the body of an email. What Python writes itself (the
+  subject, the Telegram message) is in one function per message that takes the
+  language, such as `alert_texts` in `detection_alerts.py`.
+- **A text in a constant** is built before any language is known. Mark it with
+  `N_("Daily report")` and translate it where it is used, `_(TITLES[key])`.
+- **A bold name in a sentence** goes in as a value, with `strong` from
+  `_macros.html`, so the translation files hold no markup.
+- **Dates and numbers** go through `format_date`, `format_month`,
+  `format_period` and `format_number`, or the `date` and `number` filters in a
+  template. Babel writes them for every language, English too.
+- **A percent sign** is written `%%` inside `_()`, and `%` inside
+  `{% trans %}`.
 - **Pass the language of the receiver**, never a global. A message that goes
-  to several people is rendered once per language.
+  to several people is rendered once per person.
 - The `.po` files are read with Babel at first use. There are no `.mo` files.
+
+The tests find a forgotten text. The `fake_language` fixture
+(`tests/conftest.py`) puts every text the tool can find between ⟦ and ⟧, and
+`words_outside` lists the words that are left. A new template needs sample
+values in `tests/shared/test_email_templates.py`, and a new `*_texts` function
+a test of its own.
 
 ### Adding a language
 
