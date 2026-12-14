@@ -32,7 +32,7 @@
       "title": "E-mailadres"
     },
     "language": {
-      "description": "De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen. <guide>Zo meld je het</guide>.",
+      "description": "De vertalingen zijn met AI gemaakt. <guide>Help je taalgenoten een handje</guide>.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
       "title": "Taal"
     },

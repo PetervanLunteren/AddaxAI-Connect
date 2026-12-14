@@ -32,7 +32,7 @@
       "title": "メールアドレス"
     },
     "language": {
-      "description": "翻訳はAIによるものなので、誤りが含まれることがあります。<guide>誤りを報告する方法</guide>。",
+      "description": "翻訳はAIによるものです。<guide>同じ言語を使う人のために、改善にご協力ください</guide>。",
       "saveFailed": "言語を変更できませんでした。{{reason}}",
       "title": "言語"
     },

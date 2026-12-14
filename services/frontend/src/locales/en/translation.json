@@ -32,7 +32,7 @@
       "title": "Email address"
     },
     "language": {
-      "description": "The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>.",
+      "description": "The translations are made by AI. <guide>Help out your fellow speakers</guide>.",
       "saveFailed": "Could not change the language, {{reason}}",
       "title": "Language"
     },

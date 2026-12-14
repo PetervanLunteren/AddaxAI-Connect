@@ -88,7 +88,7 @@ export const AccountPage: React.FC = () => {
             description={
               <Trans
                 i18nKey="account.language.description"
-                defaults="The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>."
+                defaults="The translations are made by AI. <guide>Help out your fellow speakers</guide>."
                 components={{
                   guide: <a href={TRANSLATIONS_DOCS_URL} target="_blank" rel="noopener noreferrer" className={captionLinkClass} />,
                 }}

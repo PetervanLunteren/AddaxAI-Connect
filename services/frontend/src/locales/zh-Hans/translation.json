@@ -32,7 +32,7 @@
       "title": "邮箱地址"
     },
     "language": {
-      "description": "翻译由 AI 完成，个别用词可能有误。<guide>如何反馈翻译错误</guide>。",
+      "description": "翻译由 AI 完成。<guide>帮助使用同一语言的用户改进翻译</guide>。",
       "saveFailed": "无法更改语言，{{reason}}",
       "title": "语言"
     },
