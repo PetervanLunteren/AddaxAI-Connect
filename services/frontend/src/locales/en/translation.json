@@ -32,7 +32,7 @@
       "title": "Email address"
     },
     "language": {
-      "description": "The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>.",
+      "description": "The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>.",
       "saveFailed": "Could not change the language, {{reason}}",
       "title": "Language"
     },

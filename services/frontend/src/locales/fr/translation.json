@@ -32,7 +32,7 @@
       "title": "Adresse e-mail"
     },
     "language": {
-      "description": "La langue de l’application, des e-mails et des messages Telegram que vous recevez. Les traductions sont faites par IA, un mot peut donc être mal choisi. <guide>Comment le signaler</guide>.",
+      "description": "Les traductions sont faites par IA, un mot peut donc être mal choisi. <guide>Comment le signaler</guide>.",
       "saveFailed": "Impossible de changer la langue, {{reason}}",
       "title": "Langue"
     },

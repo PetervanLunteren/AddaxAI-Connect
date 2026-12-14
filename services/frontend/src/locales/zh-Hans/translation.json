@@ -32,7 +32,7 @@
       "title": "邮箱地址"
     },
     "language": {
-      "description": "应用界面以及您收到的邮件和 Telegram 消息所用的语言。翻译由 AI 完成，个别用词可能有误。<guide>如何反馈翻译错误</guide>。",
+      "description": "翻译由 AI 完成，个别用词可能有误。<guide>如何反馈翻译错误</guide>。",
       "saveFailed": "无法更改语言，{{reason}}",
       "title": "语言"
     },

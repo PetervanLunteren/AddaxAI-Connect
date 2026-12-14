@@ -32,7 +32,7 @@
       "title": "Correo electrónico"
     },
     "language": {
-      "description": "El idioma de la aplicación y de los correos y mensajes de Telegram que recibes. Las traducciones están hechas con IA, así que puedes encontrar alguna palabra incorrecta. <guide>Cómo avisar de un error</guide>.",
+      "description": "Las traducciones están hechas con IA, así que puedes encontrar alguna palabra incorrecta. <guide>Cómo avisar de un error</guide>.",
       "saveFailed": "No se pudo cambiar el idioma, {{reason}}",
       "title": "Idioma"
     },

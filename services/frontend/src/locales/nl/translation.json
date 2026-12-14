@@ -32,7 +32,7 @@
       "title": "E-mailadres"
     },
     "language": {
-      "description": "De taal van de app en van de e-mails en Telegram-berichten die je krijgt. De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen. <guide>Zo meld je het</guide>.",
+      "description": "De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen. <guide>Zo meld je het</guide>.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
       "title": "Taal"
     },

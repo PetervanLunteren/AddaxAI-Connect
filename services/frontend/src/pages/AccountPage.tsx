@@ -88,7 +88,7 @@ export const AccountPage: React.FC = () => {
             description={
               <Trans
                 i18nKey="account.language.description"
-                defaults="The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>."
+                defaults="The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>."
                 components={{
                   guide: <a href={TRANSLATIONS_DOCS_URL} target="_blank" rel="noopener noreferrer" className={captionLinkClass} />,
                 }}

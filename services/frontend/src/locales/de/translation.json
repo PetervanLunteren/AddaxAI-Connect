@@ -32,7 +32,7 @@
       "title": "E-Mail-Adresse"
     },
     "language": {
-      "description": "Die Sprache der App und der E-Mails und Telegram-Nachrichten, die du bekommst. Die Übersetzungen stammen von einer KI, deshalb kann ein Wort falsch sein. <guide>So meldest du einen Fehler</guide>.",
+      "description": "Die Übersetzungen stammen von einer KI, deshalb kann ein Wort falsch sein. <guide>So meldest du einen Fehler</guide>.",
       "saveFailed": "Sprache konnte nicht geändert werden, {{reason}}",
       "title": "Sprache"
     },
