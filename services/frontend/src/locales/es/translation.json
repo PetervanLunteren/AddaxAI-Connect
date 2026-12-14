@@ -1,0 +1,3676 @@
+{
+  "about": {
+    "collaboration": {
+      "text": "Software de <addax>Addax Data Science</addax>, cámaras de <smartparks>Smart Parks</smartparks>. Las dos empresas ofrecen juntas AddaxAI Connect como servicio alojado.",
+      "title": "Colaboración"
+    },
+    "description": {
+      "text": "AddaxAI Connect es una plataforma de código abierto que ayuda a quienes trabajan en la conservación de la fauna a vigilar y proteger la biodiversidad. Analiza con IA las fotos de las cámaras trampa, para que los equipos de conservación puedan seguir las poblaciones de fauna y responder rápido a las amenazas en las áreas protegidas.",
+      "title": "Sobre el proyecto"
+    },
+    "links": {
+      "connectRepo": "Repositorio de AddaxAI Connect en GitHub",
+      "desktopRepo": "Repositorio de AddaxAI en GitHub",
+      "docs": "Documentación de AddaxAI Connect",
+      "title": "Enlaces"
+    },
+    "models": {
+      "developer": "Desarrollo",
+      "licence": "Licencia",
+      "model": "Modelo",
+      "owner": "Propiedad",
+      "text": "AddaxAI Connect usa <detector>MegaDetector v1000.0.0</detector>, un modelo general de detección de objetos entrenado con fotos de cámaras trampa, para localizar animales, personas y vehículos. Los animales detectados pasan después al modelo de especies que cada proyecto eligió al crearse. Estos son los modelos que puede elegir un proyecto, a quién pertenecen y quién los desarrolló.",
+      "title": "Modelos de IA"
+    },
+    "subtitle": "Información del sistema y versión",
+    "title": "Acerca de",
+    "version": "Versión"
+  },
+  "account": {
+    "email": {
+      "description": "Inicias sesión con esta dirección.",
+      "title": "Correo electrónico"
+    },
+    "language": {
+      "description": "El idioma de la aplicación y de los correos y mensajes de Telegram que recibes. Las traducciones están hechas con IA, así que puedes encontrar alguna palabra incorrecta. <guide>Cómo avisar de un error</guide>.",
+      "saveFailed": "No se pudo cambiar el idioma, {{reason}}",
+      "title": "Idioma"
+    },
+    "password": {
+      "description": "Al cambiar la contraseña se cierra tu sesión en todos los demás dispositivos.",
+      "title": "Contraseña"
+    },
+    "subtitle": "Tu propio acceso, el mismo en todos los proyectos",
+    "title": "Cuenta",
+    "twoFactor": {
+      "description": "Después de la contraseña, escribes un código de una aplicación de autenticación de tu teléfono.",
+      "manage": "Gestionar",
+      "off": "Desactivada",
+      "on": "Activada",
+      "setUp": "Configurar"
+    }
+  },
+  "accountMenu": {
+    "about": "Acerca de",
+    "account": "Cuenta",
+    "documentation": "Documentación",
+    "fileManagement": "Gestión de archivos",
+    "label": "Menú de la cuenta",
+    "logOut": "Cerrar sesión",
+    "projects": "Proyectos",
+    "serverAdmins": "Administradores del servidor",
+    "serverApiKeys": "Claves de API del servidor",
+    "serverSettings": "Configuración del servidor",
+    "systemHealth": "Estado del sistema"
+  },
+  "activity": {
+    "caption": {
+      "axisClock": "Eje en hora de reloj",
+      "axisSun": "Eje en hora solar (anclada según Vazquez 2019)",
+      "sunBands": "Franjas solares del {{date}}",
+      "timezone": "Zona horaria {{timezone}}"
+    },
+    "densityAxis": "Densidad de actividad",
+    "diel": {
+      "cathemeral": "Catemeral",
+      "crepuscular": "Crepuscular",
+      "diurnal": "Diurna",
+      "nocturnal": "Nocturna"
+    },
+    "filter": {
+      "clock": "Reloj",
+      "optionalB": "Segunda especie opcional",
+      "pickA": "Elegir especie A",
+      "speciesA": "Especie A",
+      "speciesB": "Especie B",
+      "sun": "Sol",
+      "timeAxis": "Eje de tiempo"
+    },
+    "hourAxis": "Hora del día (hora local del servidor)",
+    "how": {
+      "diel": "Cada especie se clasifica como diurna, nocturna, crepuscular o catemeral según Bennie et al. 2014: se toma la fase dominante cuando reúne al menos el 70 % de la densidad, y si no, catemeral.",
+      "smoothing": "Las curvas suavizan las horas de detección con un kernel circular, de modo que las horas vecinas se influyen entre sí. Δ lleva un intervalo de confianza del 95 % obtenido con un bootstrap pequeño. Se usa Δ₄ cuando las dos especies tienen al menos 50 detecciones, y Δ₁ por debajo de ese número.",
+      "sun": "El modo solar ancla cada detección a la salida y la puesta del sol de su fecha (Vazquez et al. 2019), para que la actividad de distintas estaciones tenga la misma referencia. Si no hay ninguna ubicación de cámara, se usa la hora de reloj."
+    },
+    "overlap": "Solapamiento",
+    "page": {
+      "loading": "Ajustando las curvas de actividad y el IC bootstrap del solapamiento",
+      "pick": "Elige una especie arriba para ver el gráfico.",
+      "subtitle": "KDE circular de las horas de detección, con suavizado de von Mises. Δ va de 0 (sin solapamiento) a 1 (idénticas).",
+      "subtitleEmpty": "Elige una especie para comparar patrones de actividad a lo largo del día",
+      "title": "Solapamiento de actividad"
+    },
+    "result": {
+      "interval_one": "IC del 95 % [{{low}}, {{high}}] con {{count}} réplica bootstrap, n mín. = {{n}}",
+      "interval_many": "IC del 95 % [{{low}}, {{high}}] con {{count}} de réplicas bootstrap, n mín. = {{n}}",
+      "interval_other": "IC del 95 % [{{low}}, {{high}}] con {{count}} réplicas bootstrap, n mín. = {{n}}",
+      "overlap": "Solapamiento Δ {{estimator}} = {{value}}",
+      "species_one": "n = {{shown}} detección, {{diel}}",
+      "species_many": "n = {{shown}} de detecciones, {{diel}}",
+      "species_other": "n = {{shown}} detecciones, {{diel}}"
+    },
+    "sample": {
+      "small": "Muestra pequeña, se usa Δ₁",
+      "tooFew": "Muy pocas detecciones, interpretar con cautela",
+      "unreliable": "Δ₄ puede ser poco fiable con n menor que 75"
+    },
+    "what": {
+      "curves": "Cada curva es una imagen suavizada de cuándo está activa una especie a lo largo de las 24 horas, hecha con las horas de sus detecciones. Cuando se muestran dos especies, la zona sombreada entre ellas es el coeficiente de solapamiento Δ, que va de 0 (nunca activas a la vez) a 1 (patrones idénticos)."
+    }
+  },
+  "apiKeys": {
+    "create": {
+      "button": "Crear clave",
+      "expiresAfter": "Vence en",
+      "expiryHint": "Una clave vencida deja de funcionar. Requiere atención avisa dos semanas antes.",
+      "failed": "No se creó la clave. {{reason}}",
+      "namePlaceholder": "La plataforma que recibe la clave",
+      "project": "Otra plataforma accede a este proyecto con la clave.",
+      "server": "Otra plataforma accede a este servidor con la clave.",
+      "serverWarning": "Una clave del servidor funciona en todos los proyectos de este servidor, también en los que se añadan después.",
+      "title": "Crear clave de API"
+    },
+    "created": {
+      "copy": "Copia esta clave ahora y ponla en la otra plataforma. No se vuelve a mostrar.",
+      "docs": "Cómo usar la API",
+      "done": "Listo",
+      "title": "Copiar la clave de <name/>",
+      "usage": "La otra plataforma envía la clave con cada solicitud."
+    },
+    "expiry": {
+      "days_one": "{{count}} día",
+      "days_many": "{{count}} de días",
+      "days_other": "{{count}} días",
+      "never": "Nunca",
+      "none": "Sin vencimiento",
+      "year": "1 año"
+    },
+    "page": {
+      "description": "Las claves que otra plataforma puede usar en este proyecto. Cada clave tiene sus propios permisos y su fecha de vencimiento.",
+      "title": "Claves de API"
+    },
+    "permission": {
+      "addCameras": "Añadir cámaras",
+      "addCamerasDetail": "Registrar cámaras nuevas. La clave no puede cambiar ni eliminar una cámara.",
+      "readCameras": "Leer los datos de las cámaras",
+      "readCamerasDetail": "Leer las cámaras con su estado, batería, tarjeta SD, vencimiento de la SIM, tags y campos personalizados.",
+      "readLocations": "Leer la ubicación de las cámaras",
+      "readLocationsDetail": "Leer también dónde está cada cámara, con el nombre del sitio y las coordenadas."
+    },
+    "revoke": {
+      "body": "Todo lo que usa esta clave deja de funcionar al momento, y la clave desaparece de esta lista. Esto no se puede deshacer.",
+      "button": "Revocar",
+      "done": "{{name}} revocada",
+      "failed": "No se revocó la clave. {{reason}}",
+      "keep": "Conservar",
+      "title": "¿Revocar {{name}}?"
+    },
+    "server": {
+      "description": "Estas claves funcionan en todos los proyectos de este servidor. Una clave para un solo proyecto se crea en ese proyecto, en Integraciones.",
+      "title": "Claves de API del servidor"
+    },
+    "status": {
+      "active": "Activa",
+      "expired": "Vencida",
+      "expiring": "Vence pronto"
+    },
+    "table": {
+      "actions": "Acciones",
+      "created": "Creada",
+      "createdBy": "Creada por",
+      "empty": "Aún no hay claves de API.",
+      "expires": "Vence",
+      "lastUsed": "Último uso",
+      "permissions": "Permisos",
+      "serverKey": "La gestiona un administrador del servidor",
+      "status": "Estado"
+    }
+  },
+  "bulk": {
+    "addTags": "Añadir tags",
+    "clearDate": "Borrar fecha",
+    "clearHabitat": "Borrar hábitat",
+    "clearNotes": "Borrar notas",
+    "clearSimExpiry": "Borrar en su lugar la fecha de vencimiento de la SIM",
+    "habitatPlaceholder": "p. ej. bosque caducifolio",
+    "removeTagPlaceholder": "Tag que quitar...",
+    "removeTags": "Quitar tags",
+    "replaceNotes": "Reemplazar notas",
+    "setDate": "Definir fecha",
+    "setHabitat": "Definir hábitat"
+  },
+  "bulkUpload": {
+    "blocked": {
+      "continue": "Continuar",
+      "text": "{{folder}} no pudo empezar. {{reason}} Las cargas siguientes esperan hasta que hagas clic en Continuar."
+    },
+    "column": {
+      "firstPhoto": "Primera foto",
+      "id": "ID",
+      "lastPhoto": "Última foto",
+      "photos": "Fotos",
+      "site": "Sitio",
+      "status": "Estado",
+      "uploaded": "Subida"
+    },
+    "deletePhotos": {
+      "body": "Esto elimina de forma permanente las fotos que añadió esta carga, con sus detecciones y los archivos guardados. La carga sigue en la lista.",
+      "done_one": "{{shown}} foto eliminada",
+      "done_many": "{{shown}} de fotos eliminadas",
+      "done_other": "{{shown}} fotos eliminadas",
+      "failed": "No se pudo eliminar, {{reason}}",
+      "title": "¿Eliminar las fotos importadas?"
+    },
+    "filesFailed_one": "{{written}} archivo no se subió. Revisa la conexión y reanuda la carga.",
+    "filesFailed_many": "{{written}} de archivos no se subieron. Revisa la conexión y reanuda la carga.",
+    "filesFailed_other": "{{written}} archivos no se subieron. Revisa la conexión y reanuda la carga.",
+    "filter": {
+      "photoDates": "Fechas de las fotos",
+      "site": "Sitio",
+      "status": "Estado"
+    },
+    "finished": {
+      "done": "La carga {{number}} ha terminado",
+      "failed": "La carga {{number}} ha fallado",
+      "title": "Carga masiva terminada"
+    },
+    "modal": {
+      "captionPick": "Una cámara y un sitio por carga. Hasta {{max}} fotos por carga.",
+      "captionReview": "Revisa los datos y empieza a subir.",
+      "captionScan": "Leyendo la fecha y los datos de la cámara de cada foto.",
+      "queued": "Añadida a la cola de cargas",
+      "started": "{{folder}}, procesamiento iniciado",
+      "titlePick": "Nueva carga masiva",
+      "titleReview": "Revisar la carga",
+      "titleScan": "Analizando la carpeta",
+      "wrongFolder": "Esta carpeta no coincide con la carga que estás reanudando. Elige la carpeta original, o cancela y empieza una carga nueva."
+    },
+    "page": {
+      "caption": "Sube fotos de tarjetas SD y sigue su análisis",
+      "title": "Carga masiva",
+      "upload": "Carga masiva"
+    },
+    "panel": {
+      "actions": "Acciones",
+      "by": "Por",
+      "camera": "Cámara",
+      "chosenSite": "Elegido al subir",
+      "clockCorrection": "Corrección del reloj",
+      "curation": "Ver en Revisión",
+      "deletePhotos": "Eliminar fotos",
+      "folder": "Carpeta",
+      "log": "Registro",
+      "logFailed": "No se pudo descargar el registro, {{reason}}",
+      "pausedHint": "Reanuda para enviar el resto de la carpeta.",
+      "progress": "Progreso",
+      "remove": "Quitar",
+      "result": "Resultado",
+      "resume": "Reanudar",
+      "stop": "Detener",
+      "title": "Carga {{number}}"
+    },
+    "pick": {
+      "cancelResume": "No reanudar",
+      "drop": "Suelta aquí la carpeta de la tarjeta SD, o haz clic para elegirla.",
+      "dropOriginal": "Suelta aquí la carpeta original de la tarjeta SD, o haz clic para elegirla.",
+      "noPhotos": "No se encontraron fotos JPEG en la carpeta",
+      "reading": "Leyendo la carpeta",
+      "resuming": "Reanudando la carga {{number}}. Vuelve a elegir la carpeta <folder/> para continuar.",
+      "tooLarge": "{{name}} supera el límite de {{max}} MB por archivo",
+      "tooMany": "La carpeta tiene {{shown}} fotos y el límite es {{max}}. Divídela en partes más pequeñas.",
+      "unfinished_one": "Carga sin terminar",
+      "unfinished_many": "Cargas sin terminar",
+      "unfinished_other": "Cargas sin terminar",
+      "unfinishedCamera_one": "<folder/><muted>, {{shown}} foto, para <camera/></muted>",
+      "unfinishedCamera_many": "<folder/><muted>, {{shown}} de fotos, para <camera/></muted>",
+      "unfinishedCamera_other": "<folder/><muted>, {{shown}} fotos, para <camera/></muted>",
+      "unfinishedFolder_one": "<folder/><muted>, {{shown}} foto</muted>",
+      "unfinishedFolder_many": "<folder/><muted>, {{shown}} de fotos</muted>",
+      "unfinishedFolder_other": "<folder/><muted>, {{shown}} fotos</muted>"
+    },
+    "result": {
+      "alreadyInProject": "Ya están en el proyecto",
+      "analysed": "Analizadas",
+      "analysedInProject": "Fotos analizadas en el proyecto",
+      "newPhotos": "Fotos nuevas",
+      "noDate": "Omitidas por no tener fecha",
+      "noLocation": "Omitidas por no tener ubicación",
+      "notJpeg": "Omitidas por no ser fotos JPEG",
+      "otherReason": "Omitidas por otro motivo",
+      "skipped": "Omitidas",
+      "tooLarge": "Omitidas por ser demasiado grandes",
+      "unknownCamera": "Omitidas por ser de una cámara desconocida",
+      "unreadable": "Omitidas por ser ilegibles"
+    },
+    "review": {
+      "alreadyInProject_one": "<bold>{{shown}}</bold> ya en el proyecto",
+      "alreadyInProject_many": "<bold>{{shown}}</bold> ya en el proyecto",
+      "alreadyInProject_other": "<bold>{{shown}}</bold> ya en el proyecto",
+      "back": "Atrás",
+      "cameraAdded": "Esta cámara se añadirá a este proyecto.",
+      "cameraCaption": "Opcional. Solo se muestran las cámaras que no envían fotos en vivo.",
+      "cameraCheckFailed": "No se pudo comprobar de qué cámara son estas fotos.",
+      "changeCorrection": "Cambiar la corrección",
+      "checkingCamera": "Comprobando de qué cámara son estas fotos",
+      "dateRange": "Periodo, {{range}}.",
+      "dateRangeCorrected": "Periodo, {{range}}, corregido en {{offset}}.",
+      "detectedCamera": "ID de cámara detectado <camera/>.",
+      "duplicateCheckFailed": "No se pudo comprobar qué fotos ya están en el proyecto.",
+      "followsCamera": "Estas fotos siguen a esta cámara, no al sitio desde el que llegaste.",
+      "inFolder_one": "<bold>{{shown}}</bold> foto en la carpeta",
+      "inFolder_many": "<bold>{{shown}}</bold> de fotos en la carpeta",
+      "inFolder_other": "<bold>{{shown}}</bold> fotos en la carpeta",
+      "inFolders_one": "<bold>{{shown}}</bold> foto en {{folders}} carpetas",
+      "inFolders_many": "<bold>{{shown}}</bold> de fotos en {{folders}} carpetas",
+      "inFolders_other": "<bold>{{shown}}</bold> fotos en {{folders}} carpetas",
+      "keepOpen": "<bold>Mantén esta pestaña abierta durante la carga.</bold> Cuando empiece el análisis, puedes cerrarla.",
+      "multipleCameras": "<bold>Esta carpeta contiene más de una cámara.</bold> La carga masiva admite una cámara por carpeta. Separa las fotos por cámara y sube cada grupo por su cuenta.",
+      "noDates": "<bold>Ninguna de estas fotos tiene fecha, así que no hay nada que subir.</bold> La fecha viene de la cámara, que la escribe en cada foto. Copia la carpeta directamente de la tarjeta SD, porque enviar las fotos por una aplicación de chat, un servicio en la nube o un editor de fotos puede borrarla. Si eso no ayuda, <issues>abre una incidencia en GitHub</issues> con algunas fotos.",
+      "noLocation_one": "{{shown}} foto no tiene ubicación. Se le asigna el sitio que tiene la cámara ese día. Si no tiene ninguno, asigna después el sitio a la cámara.",
+      "noLocation_many": "{{shown}} de fotos no tienen ubicación. Se les asigna el sitio que tiene la cámara esos días. Si no tiene ninguno, asigna después el sitio a la cámara.",
+      "noLocation_other": "{{shown}} fotos no tienen ubicación. Se les asigna el sitio que tiene la cámara esos días. Si no tiene ninguno, asigna después el sitio a la cámara.",
+      "nothingToUpload": "No se puede subir ninguna foto de esta carpeta",
+      "pickSite": "Elige un sitio antes de subir",
+      "ready_one": "<bold>{{shown}}</bold> lista para procesar",
+      "ready_many": "<bold>{{shown}}</bold> listas para procesar",
+      "ready_other": "<bold>{{shown}}</bold> listas para procesar",
+      "siteCaption": "El lugar donde se tomaron. Todas las fotos de una carga deben ser de un solo sitio y una sola cámara.",
+      "thumbnails": "Comprueba de un vistazo que elegiste la carpeta correcta.",
+      "undated_one": "{{shown}} foto no tiene fecha y no se subirá.",
+      "undated_many": "{{shown}} de fotos no tienen fecha y no se subirán.",
+      "undated_other": "{{shown}} fotos no tienen fecha y no se subirán.",
+      "unreadable_one": "<bold>{{shown}} foto no se puede abrir y no se subirá.</bold> Copia la carpeta a este equipo y elige esa copia. El navegador no puede leer archivos que solo están en línea en OneDrive, iCloud o Google Drive, ni los que están en una unidad de red.",
+      "unreadable_many": "<bold>{{shown}} de fotos no se pueden abrir y no se subirán.</bold> Copia la carpeta a este equipo y elige esa copia. El navegador no puede leer archivos que solo están en línea en OneDrive, iCloud o Google Drive, ni los que están en una unidad de red.",
+      "unreadable_other": "<bold>{{shown}} fotos no se pueden abrir y no se subirán.</bold> Copia la carpeta a este equipo y elige esa copia. El navegador no puede leer archivos que solo están en línea en OneDrive, iCloud o Google Drive, ni los que están en una unidad de red.",
+      "upload_one": "Subir {{shown}} foto",
+      "upload_many": "Subir {{shown}} de fotos",
+      "upload_other": "Subir {{shown}} fotos",
+      "wrongDates": "¿Fechas incorrectas? Corrige el reloj de la cámara"
+    },
+    "scan": {
+      "progress": "Leyendo EXIF, {{done}} de {{total}}.",
+      "starting": "Empezando..."
+    },
+    "site": {
+      "deleted": "Sitio eliminado"
+    },
+    "startFailed": "No se pudo iniciar el procesamiento, {{reason}}",
+    "status": {
+      "active": "En curso",
+      "ahead_one": "{{count}} carga por delante",
+      "ahead_many": "{{count}} de cargas por delante",
+      "ahead_other": "{{count}} cargas por delante",
+      "analysing": "Analizando {{percent}} %",
+      "done": "Terminada",
+      "failed": "Fallida",
+      "filesFailed_one": "{{shown}} con error",
+      "filesFailed_many": "{{shown}} con error",
+      "filesFailed_other": "{{shown}} con error",
+      "notStarted": "No pudo empezar",
+      "paused": "En pausa",
+      "stopped": "Detenida",
+      "uploading": "Subiendo {{percent}} %",
+      "waitingAnalysis": "En espera del análisis",
+      "waitingUpload": "En espera para subir"
+    },
+    "stop": {
+      "alsoDelete_one": "Eliminar también la {{shown}} foto ya importada",
+      "alsoDelete_many": "Eliminar también los {{shown}} de fotos ya importadas",
+      "alsoDelete_other": "Eliminar también las {{shown}} fotos ya importadas",
+      "body": "Las fotos ya analizadas se quedan en el proyecto. Las demás se omiten.",
+      "done": "Carga detenida",
+      "failed": "No se pudo detener, {{reason}}",
+      "title": "¿Detener esta carga?"
+    },
+    "table": {
+      "empty": "Aún no hay cargas.",
+      "loading": "Cargando la lista...",
+      "noMatch": "Ninguna carga coincide con los filtros.",
+      "shownOfTotal": "{{shown}} de {{total}} cargas"
+    },
+    "timeLeft": {
+      "fewHours": "Quedan unas horas",
+      "fewMinutes": "Quedan unos minutos",
+      "halfHour": "Queda cerca de media hora",
+      "hour": "Queda cerca de una hora",
+      "severalHours": "Quedan varias horas",
+      "tenMinutes": "Quedan unos 10 minutos",
+      "twentyMinutes": "Quedan unos 20 minutos",
+      "underMinute": "Queda menos de un minuto"
+    }
+  },
+  "calendar": {
+    "next": "Ir al mes siguiente",
+    "previous": "Ir al mes anterior",
+    "selected": "{{date}}, fecha seleccionada",
+    "today": "Hoy, {{date}}"
+  },
+  "camera": {
+    "deployments": {
+      "empty": "La cámara {{name}} aún no tiene despliegues.",
+      "loading": "Cargando los despliegues",
+      "openInCuration": "Abrir en Revisión",
+      "setSite": "Asignar sitio",
+      "showInImages": "Ver en Fotos",
+      "unplaced_one": "{{count}} foto aún no tiene sitio, tomada entre el {{from}} y el {{to}}.",
+      "unplaced_many": "{{count}} de fotos aún no tienen sitio, tomadas entre el {{from}} y el {{to}}.",
+      "unplaced_other": "{{count}} fotos aún no tienen sitio, tomadas entre el {{from}} y el {{to}}."
+    },
+    "field": {
+      "add": "Añadir campo",
+      "label": "Cámara",
+      "new": "Cámara nueva",
+      "remarks": "Observaciones",
+      "simExpiryDate": "Fecha de vencimiento de la SIM"
+    },
+    "history": {
+      "custom": "Personalizado",
+      "days_one": "{{count}} día",
+      "days_many": "{{count}} de días",
+      "days_other": "{{count}} días",
+      "empty": "No hay datos de estado para este periodo",
+      "failed": "No se pudo cargar el historial de estado",
+      "imagesSent": "Fotos enviadas",
+      "noData": "Sin datos",
+      "summary": "{{reports}} en {{days}}, del {{from}} al {{to}}",
+      "summaryDays_one": "{{count}} día",
+      "summaryDays_many": "{{count}} de días",
+      "summaryDays_other": "{{count}} días",
+      "summaryReports_one": "{{count}} informe",
+      "summaryReports_many": "{{count}} de informes",
+      "summaryReports_other": "{{count}} informes",
+      "tooltip": "{{metric}}: {{value}}{{unit}}"
+    },
+    "panel": {
+      "actions": "Acciones",
+      "customFields": "Campos personalizados",
+      "deployments": "Despliegues",
+      "details": "Detalles",
+      "edit": "Editar",
+      "fieldNamePlaceholder": "p. ej. tipo de batería",
+      "fieldValuePlaceholder": "p. ej. litio",
+      "history": "Historial",
+      "images": "Fotos",
+      "noDetails": "Sin más detalles",
+      "noSite": "Aún sin sitio",
+      "noTags": "Sin tags",
+      "overview": "Resumen",
+      "rejected": "Rechazados",
+      "remarksPlaceholder": "p. ej. una araña se mudó aquí y ahora la cámara es su casa",
+      "sentToday": "Fotos enviadas hoy",
+      "simExpiry": "{{date}} ({{status}})",
+      "tagsPlaceholder": "Por ejemplo «disparo poco fiable» o «carcasa camuflada»",
+      "totalImages": "Total de fotos",
+      "updateFailed": "No se pudo actualizar la cámara, {{reason}}"
+    },
+    "reference": {
+      "alt": "Foto de referencia de la cámara",
+      "altFull": "Foto de referencia de la cámara, tamaño completo",
+      "deleteFailed": "No se pudo eliminar, {{reason}}",
+      "dropHere": "Suelta la foto aquí",
+      "dropOrSelect": "Arrastra y suelta una foto, o haz clic para elegirla",
+      "label": "Foto de referencia",
+      "limits": "JPEG o PNG, máx. 5 MB",
+      "none": "Sin foto de referencia",
+      "tooLarge": "La foto debe ocupar menos de 5 MB",
+      "uploadFailed": "No se pudo subir, {{reason}}",
+      "uploading": "Subiendo...",
+      "wrongType": "La foto debe ser JPEG o PNG"
+    },
+    "rejected": {
+      "all": "Todos ({{number}})",
+      "empty": "No hay archivos rechazados.",
+      "help": "Archivos que envió esta cámara y que el servidor no pudo usar. No están en el mapa ni en las estadísticas. Los archivos de más de 30 días se eliminan.",
+      "loading": "Cargando los archivos rechazados",
+      "manage": "Gestionar los archivos rechazados",
+      "noRecent": "No hay archivos rechazados recientes.",
+      "older": "Archivos rechazados más antiguos ({{number}})",
+      "reasonCount": "{{reason}} ({{number}})",
+      "taken": "Tomada el {{when}}"
+    }
+  },
+  "cameraAlerts": {
+    "condition": {
+      "batteryLow": "Batería por debajo de",
+      "rejections": "Archivos rechazados, al menos",
+      "sdFull": "Tarjeta SD por encima de",
+      "silent": "Sin contacto durante más de"
+    },
+    "delete": {
+      "body": "La regla «{{rule}}» dejará de enviar alertas.",
+      "title": "¿Eliminar esta regla de alerta?"
+    },
+    "dialog": {
+      "addDescription": "La regla se comprueba una vez al día y te avisa una vez por incidente.",
+      "addTitle": "Añadir una regla de alerta",
+      "allCamerasHint": "Déjalo vacío para vigilar todas las cámaras del proyecto.",
+      "condition": "Condición",
+      "editDescription": "Si cambias lo que mide la regla, se reactiva y puede volver a avisar en la próxima comprobación.",
+      "editTitle": "Editar regla de alerta"
+    },
+    "rule": {
+      "batteryLow": "Batería por debajo del {{percent}} %",
+      "rejections_one": "Archivos rechazados, al menos {{count}} archivo en el último día",
+      "rejections_many": "Archivos rechazados, al menos {{count}} de archivos en el último día",
+      "rejections_other": "Archivos rechazados, al menos {{count}} archivos en el último día",
+      "sdFull": "Tarjeta SD por encima del {{percent}} %",
+      "silent_one": "Sin contacto durante más de {{count}} día",
+      "silent_many": "Sin contacto durante más de {{count}} de días",
+      "silent_other": "Sin contacto durante más de {{count}} días"
+    },
+    "sheet": {
+      "description": "Recibe un mensaje cuando una cámara requiere atención. Las reglas se comprueban una vez al día, avisan una vez por incidente y se reactivan cuando la cámara se recupera. Solo tú recibes tus alertas. Las reglas de batería y de tarjeta SD necesitan cámaras que envíen informes diarios. La regla de cámara sin contacto tiene en cuenta cualquier señal que llegue al servidor, tanto informes como fotos en vivo.",
+      "empty": "Aún no hay reglas de alerta.",
+      "firing_one": "{{count}} en alerta",
+      "firing_many": "{{count}} en alerta",
+      "firing_other": "{{count}} en alerta",
+      "title": "Alertas de estado de las cámaras"
+    },
+    "toast": {
+      "created": "Regla de alerta creada",
+      "createFailed": "No se pudo crear la regla de alerta, {{reason}}",
+      "deleted": "Regla de alerta eliminada",
+      "deleteFailed": "No se pudo eliminar la regla de alerta, {{reason}}",
+      "updated": "Regla de alerta actualizada",
+      "updateFailed": "No se pudo actualizar la regla de alerta, {{reason}}"
+    },
+    "unit": {
+      "days_one": "día",
+      "days_many": "días",
+      "days_other": "días",
+      "files_one": "archivo en el último día",
+      "files_many": "archivos en el último día",
+      "files_other": "archivos en el último día"
+    }
+  },
+  "cameras": {
+    "add": {
+      "created": "Cámara creada",
+      "creating": "Creando...",
+      "description": "Una cámara nueva en {{project}}",
+      "extraFields": "Campos adicionales",
+      "failed": "No se pudo crear la cámara, {{reason}}",
+      "fieldKey": "Nombre del campo",
+      "fieldValue": "Valor",
+      "fromCsv": "Importar desde CSV",
+      "idHelp": "Debe coincidir exactamente con el ID que envía la cámara, normalmente el IMEI o el número de serie. Para una cámara que nunca envía nada, usa un número propio, como el número de serie.",
+      "idPlaceholder": "p. ej. 860946063660255",
+      "remarksPlaceholder": "p. ej. montada en un roble, orientada al norte",
+      "simExpiryHelp": "Opcional. Se usa para la alerta mensual de vencimiento de la SIM, si está activada en este proyecto.",
+      "single": "Añadir una sola cámara",
+      "submit": "Crear cámara",
+      "title": "Añadir cámara"
+    },
+    "bulk": {
+      "addTags": "Añadir tags",
+      "addTagsHelp": "Los tags se añaden a cada cámara seleccionada. Los tags que ya existen se conservan y no se duplican.",
+      "addTagsTitle_one": "Añadir tags a {{count}} cámara",
+      "addTagsTitle_many": "Añadir tags a {{count}} de cámaras",
+      "addTagsTitle_other": "Añadir tags a {{count}} cámaras",
+      "failed": "No se pudieron actualizar las cámaras, {{reason}}",
+      "planService": "Planificar mantenimiento",
+      "removeTags": "Quitar tags",
+      "removeTagsHelp": "Cada tag de esta lista se quita de todas las cámaras seleccionadas. Si una cámara no tiene ese tag, no cambia nada.",
+      "removeTagsTitle_one": "Quitar tags de {{count}} cámara",
+      "removeTagsTitle_many": "Quitar tags de {{count}} de cámaras",
+      "removeTagsTitle_other": "Quitar tags de {{count}} cámaras",
+      "selected": "{{selected}} de {{total}} cámaras seleccionadas",
+      "setNotes": "Definir notas",
+      "setNotesHelp": "Esto reemplaza las notas de cada cámara seleccionada por el texto de abajo. Déjalo vacío para borrar las notas.",
+      "setNotesTitle_one": "Definir notas en {{count}} cámara",
+      "setNotesTitle_many": "Definir notas en {{count}} de cámaras",
+      "setNotesTitle_other": "Definir notas en {{count}} cámaras",
+      "setSimExpiry": "Definir vencimiento de la SIM",
+      "setSimExpiryHelp": "Esto sobrescribe la fecha de vencimiento de la SIM de cada cámara seleccionada.",
+      "setSimExpiryTitle_one": "Definir vencimiento de la SIM en {{count}} cámara",
+      "setSimExpiryTitle_many": "Definir vencimiento de la SIM en {{count}} de cámaras",
+      "setSimExpiryTitle_other": "Definir vencimiento de la SIM en {{count}} cámaras",
+      "updated_one": "{{count}} cámara actualizada",
+      "updated_many": "{{count}} de cámaras actualizadas",
+      "updated_other": "{{count}} cámaras actualizadas"
+    },
+    "column": {
+      "battery": "Batería",
+      "deviceId": "ID de cámara",
+      "lastImage": "Última foto",
+      "lastReport": "Último informe",
+      "lastService": "Último mantenimiento",
+      "location": "Última lectura GPS",
+      "notes": "Notas",
+      "rejected": "Archivos rechazados",
+      "sdUsed": "Uso de la SD",
+      "signal": "Señal",
+      "simExpiry": "Vencimiento de la SIM",
+      "site": "Sitio",
+      "status": "Estado",
+      "tags": "Tags",
+      "temperature": "Temperatura",
+      "unplaced": "Sin sitio"
+    },
+    "delete": {
+      "cameras": "Cámaras",
+      "choose_one": "Elige qué pasa con la cámara seleccionada.",
+      "choose_many": "Elige qué pasa con las cámaras seleccionadas.",
+      "choose_other": "Elige qué pasa con las cámaras seleccionadas.",
+      "classifications": "Clasificaciones",
+      "deleting": "Eliminando...",
+      "detections": "Detecciones",
+      "doneBody_one": "La cámara y todos sus datos se han eliminado de forma permanente.",
+      "doneBody_many": "Las cámaras y todos sus datos se han eliminado de forma permanente.",
+      "doneBody_other": "Las cámaras y todos sus datos se han eliminado de forma permanente.",
+      "doneTitle_one": "Cámara eliminada",
+      "doneTitle_many": "Cámaras eliminadas",
+      "doneTitle_other": "Cámaras eliminadas",
+      "failed": "No se pudieron eliminar las cámaras, {{reason}}",
+      "images": "Fotos",
+      "open": "Retirar o eliminar",
+      "option_one": "Eliminar la cámara y todos sus datos",
+      "option_many": "Eliminar las cámaras y todos sus datos",
+      "option_other": "Eliminar las cámaras y todos sus datos",
+      "optionHelp_one": "Desaparece todo lo que registró la cámara, incluidos los archivos de las fotos. Esto no se puede deshacer.",
+      "optionHelp_many": "Desaparece todo lo que registraron las cámaras, incluidos los archivos de las fotos. Esto no se puede deshacer.",
+      "optionHelp_other": "Desaparece todo lo que registraron las cámaras, incluidos los archivos de las fotos. Esto no se puede deshacer.",
+      "submit_one": "Eliminar cámara",
+      "submit_many": "Eliminar cámaras",
+      "submit_other": "Eliminar cámaras",
+      "whatToDo": "Qué hacer"
+    },
+    "filter": {
+      "batteryHigh": "Alta (>70 %)",
+      "batteryLow": "Baja (<30 %)",
+      "batteryMedium": "Media (30-70 %)",
+      "notRejecting": "Sin archivos rechazados",
+      "rejecting": "Con archivos rechazados",
+      "sdHigh": "Alto (>80 %)",
+      "sdLow": "Bajo (<50 %)",
+      "sdMedium": "Medio (50-80 %)",
+      "sdUsage": "Uso de la SD",
+      "searchPlaceholder": "Nombre, ID de cámara, tag, notas...",
+      "signalExcellent": "Excelente (20+)",
+      "signalFair": "Regular (10-14)",
+      "signalGood": "Buena (15-19)",
+      "signalNone": "Sin señal (0-1)",
+      "signalPoor": "Mala (2-9)",
+      "signalQuality": "Calidad de la señal",
+      "sim": "Tarjeta SIM",
+      "simExpiring": "SIM a punto de vencer",
+      "tag": "Tag",
+      "unplaced": "Fotos sin sitio",
+      "unplacedNo": "Todas las fotos tienen sitio",
+      "unplacedYes": "Con fotos sin sitio"
+    },
+    "import": {
+      "cameraId": "ID de cámara: {{id}}",
+      "description": "Sube un archivo CSV para registrar varias cámaras a la vez.",
+      "dropHere": "Suelta aquí el archivo CSV...",
+      "dropOrBrowse": "Arrastra y suelta aquí un archivo CSV, o haz clic para buscarlo",
+      "extraHelp": "Las columnas extra se guardan como campos personalizados. El sistema no las usa, pero puedes buscar en ellas.",
+      "extraTitle": "Añade las columnas extra que quieras",
+      "failed": "No se pudo importar el CSV, {{reason}}",
+      "failedCount": "Con error: {{number}}",
+      "fileSize": "({{size}} KB)",
+      "idsHelp": "El ID de una cámara debe coincidir exactamente con el identificador que envía la cámara, normalmente el IMEI o el número de serie.",
+      "idsTitle": "Solo necesitas una lista de los ID de las cámaras",
+      "importing": "Importando...",
+      "message": "Mensaje",
+      "noFile": "Elige un archivo CSV",
+      "noProject": "Elige primero un proyecto",
+      "optionalHelp": "Añade las columnas <code>Notes</code> o <code>SimExpiryDate</code>. Las fechas de vencimiento de la SIM usan el formato <code>YYYY-MM-DD</code>.",
+      "optionalTitle": "Si quieres, añade notas o el vencimiento de la SIM",
+      "row": "Fila",
+      "rowFailed": "Error",
+      "rowSuccess": "Correcto",
+      "submit": "Importar",
+      "successCount": "Correctas: {{number}}",
+      "title": "Importar cámaras desde CSV"
+    },
+    "location": {
+      "known": "Conocido"
+    },
+    "page": {
+      "caption": "Vigila el estado, la batería y la conexión de las cámaras",
+      "empty": "Aún no hay cámaras registradas.",
+      "loading": "Cargando las cámaras...",
+      "title": "Cámaras"
+    },
+    "retire": {
+      "camerasRetired": "Cámaras retiradas",
+      "doneBody_one": "La cámara sigue en el proyecto como retirada, con todo lo que registró. Su ID se puede volver a registrar.",
+      "doneBody_many": "Las cámaras siguen en el proyecto como retiradas, con todo lo que registraron. Sus ID se pueden volver a registrar.",
+      "doneBody_other": "Las cámaras siguen en el proyecto como retiradas, con todo lo que registraron. Sus ID se pueden volver a registrar.",
+      "doneTitle_one": "Cámara retirada",
+      "doneTitle_many": "Cámaras retiradas",
+      "doneTitle_other": "Cámaras retiradas",
+      "failed": "No se pudieron retirar las cámaras, {{reason}}",
+      "imagesKept": "Fotos conservadas",
+      "option_one": "Retirar la cámara y conservar los datos",
+      "option_many": "Retirar las cámaras y conservar los datos",
+      "option_other": "Retirar las cámaras y conservar los datos",
+      "optionHelp_one": "Para una cámara robada, perdida, rota o que pasa a otro proyecto. Sigue en el proyecto como retirada y ya no cuenta como inactiva. Se conservan las fotos, las etiquetas, los despliegues y el historial de estado y de mantenimiento. El ID de la cámara se puede volver a registrar.",
+      "optionHelp_many": "Para cámaras robadas, perdidas, rotas o que pasan a otro proyecto. Siguen en el proyecto como retiradas y ya no cuentan como inactivas. Se conservan las fotos, las etiquetas, los despliegues y el historial de estado y de mantenimiento. El ID de cada cámara se puede volver a registrar.",
+      "optionHelp_other": "Para cámaras robadas, perdidas, rotas o que pasan a otro proyecto. Siguen en el proyecto como retiradas y ya no cuentan como inactivas. Se conservan las fotos, las etiquetas, los despliegues y el historial de estado y de mantenimiento. El ID de cada cámara se puede volver a registrar.",
+      "retiring": "Retirando...",
+      "submit_one": "Retirar cámara",
+      "submit_many": "Retirar cámaras",
+      "submit_other": "Retirar cámaras",
+      "tasksRemoved": "Tareas de mantenimiento abiertas eliminadas"
+    },
+    "table": {
+      "noMatch": "Ninguna cámara coincide con los filtros.",
+      "noReports": "Esta cámara no envía informes diarios",
+      "selectAll": "Seleccionar todas las cámaras visibles",
+      "selectOne": "Seleccionar la cámara {{name}}",
+      "shownOfTotal": "{{shown}} de {{total}} cámaras",
+      "stale": "La cámara no está activa, se muestra el último valor recibido",
+      "visibleColumns": "Columnas visibles"
+    }
+  },
+  "cameraStatus": {
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "noSignal": "Sin señal en vivo",
+    "retired": "Retirada"
+  },
+  "clockOffset": {
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} de días",
+    "days_other": "{{count}} días",
+    "dialog": {
+      "apply": "Aplicar",
+      "cameraDate": "Fecha de la cámara",
+      "clear": "Borrar la corrección",
+      "commonFixes": "Correcciones frecuentes",
+      "description": "Un reloj de cámara mal ajustado se desvía lo mismo en todas las fotos. Usa la rueda del ratón sobre la foto para ampliarla y leer la fecha impresa. Si no coincide con la fecha de la cámara, pon la fecha correcta en una foto, mira algunas más para comprobarla y aplica la corrección. Las fotos que ya están en el proyecto conservan su fecha antigua, así que elimínalas primero si también hay que corregirlas.",
+      "next": "Foto siguiente",
+      "noDates": "Ninguna de estas fotos tiene una fecha que corregir.",
+      "position": "{{current}} de {{total}}",
+      "previous": "Foto anterior",
+      "shiftedBy": "Todas las fechas se desplazarán",
+      "title": "Corregir el reloj de la cámara",
+      "tooFar": "Más de 30 años. Revisa el año que escribiste.",
+      "trueDate": "Cuál es la fecha real"
+    },
+    "hours_one": "{{count}} hora",
+    "hours_many": "{{count}} de horas",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} de minutos",
+    "minutes_other": "{{count}} minutos",
+    "none": "Sin corrección",
+    "seconds_one": "{{count}} segundo",
+    "seconds_many": "{{count}} de segundos",
+    "seconds_other": "{{count}} segundos"
+  },
+  "columns": {
+    "always": "siempre",
+    "alwaysShown": "Siempre visible",
+    "reset": "Restablecer columnas"
+  },
+  "common": {
+    "actionsFor": "Acciones para {{name}}",
+    "add": "Añadir",
+    "cancel": "Cancelar",
+    "clear": "Borrar",
+    "clearAll": "Borrar todo",
+    "clearSelection": "Borrar selección",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "copy": "Copiar al portapapeles",
+    "create": "Crear",
+    "dateRange": "{{from}} a {{to}}",
+    "delete": "Eliminar",
+    "discard": "Descartar",
+    "dismissNotification": "Cerrar la notificación",
+    "email": "Correo electrónico",
+    "latitude": "Latitud",
+    "loading": "Cargando",
+    "loadingDots": "Cargando...",
+    "longitude": "Longitud",
+    "name": "Nombre",
+    "never": "Nunca",
+    "noResults": "Sin resultados",
+    "notAvailable": "Sin datos",
+    "notSet": "Sin definir",
+    "saveChanges": "Guardar cambios",
+    "saving": "Guardando...",
+    "search": "Buscar",
+    "searchDots": "Buscar...",
+    "selectAll": "Seleccionar todo",
+    "somethingWrong": "Algo salió mal. Inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo",
+    "typeToConfirm": "Escribe <word/><copy/> para confirmar",
+    "unknown": "Desconocido",
+    "unknownError": "Error desconocido"
+  },
+  "confusionMatrix": {
+    "cell": {
+      "ofColumn": "{{subjects}} ({{pct}} de la columna)",
+      "ofRow": "{{subjects}} ({{pct}} de la fila)",
+      "open": "Haz clic para abrir las fotos en la página Fotos.",
+      "subjects_one": "{{count}} sujeto",
+      "subjects_many": "{{count}} de sujetos",
+      "subjects_other": "{{count}} sujetos"
+    },
+    "explainer": {
+      "how": "El color de las celdas va por fila de verde azulado claro (bajo) a oscuro (alto), para que destaque la predicción dominante de cada clase real. Haz clic en una celda distinta de cero para abrir sus fotos. Una foto puede contener varios sujetos, así que esa lista puede ser más corta que el número de la celda. Las celdas con <em>en blanco</em>, <em>persona</em> o <em>vehículo</em> reflejan errores de detección, no de clasificación. Cuando la lista de clases se recorta, las clases más pequeñas se agrupan en una fila y una columna <em>otras</em>, para que los totales sigan cuadrando.",
+      "what": "Cada sujeto de una foto verificada suma en una celda. La fila es lo que registró una persona, la columna es lo que predijo la IA para ese mismo sujeto. Una foto con una persona junto a un vehículo contiene dos sujetos, así que suma en dos celdas y las dos pueden ser correctas. En la diagonal están las coincidencias. Fuera de la diagonal, la IA dio la clase equivocada. La columna <em>en blanco</em> significa que la IA no encontró nada donde una persona registró algo, y la fila <em>en blanco</em> significa que la IA encontró algo que nadie registró."
+    },
+    "mode": {
+      "counts": "Números",
+      "label": "Valores de las celdas",
+      "precision": "Precisión (% de columna)",
+      "recall": "Sensibilidad (% de fila)"
+    },
+    "open": "Haz clic en una celda distinta de cero para abrir sus fotos",
+    "predicted": "Predicción",
+    "subtitle": "Lo que registraron las personas frente a lo que predijo la IA, sujeto por sujeto",
+    "title": "Matriz de confusión",
+    "true": "Real"
+  },
+  "connection": {
+    "confirmed": "Última confirmación {{when}}.",
+    "connected": "Conectada",
+    "error": "Error",
+    "failed": "El último intento falló.",
+    "failedOn": "El último intento falló el {{when}}.",
+    "form": {
+      "chooseOne": "Elige una opción",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "replaceKey": "Reemplazar clave",
+      "save": "Guardar"
+    },
+    "never": "nunca",
+    "sent": "Último envío {{when}}, {{total}} en total.",
+    "test": {
+      "failed": "La prueba falló.",
+      "guide": "Guía de configuración y solución de problemas",
+      "passed": "Prueba correcta.",
+      "send": "Enviar evento de prueba",
+      "title": "Enviar un evento de prueba"
+    },
+    "untested": "Sin probar"
+  },
+  "curation": {
+    "column": {
+      "camera": "Cámara",
+      "date": "Fecha",
+      "filename": "Nombre del archivo",
+      "hidden": "Oculta",
+      "site": "Sitio",
+      "thumbnail": "Foto",
+      "verified": "Verificada"
+    },
+    "delete": {
+      "allDetail": "Las fotos desaparecen de todas partes, también de los recuentos y las estadísticas.",
+      "allDone_one": "{{written}} foto eliminada de forma permanente",
+      "allDone_many": "{{written}} de fotos eliminadas de forma permanente",
+      "allDone_other": "{{written}} fotos eliminadas de forma permanente",
+      "allTitle": "Eliminar fotos y registros",
+      "button": "Eliminar permanentemente",
+      "confirmAll_one": "Eliminar {{written}} foto",
+      "confirmAll_many": "Eliminar {{written}} de fotos",
+      "confirmAll_other": "Eliminar {{written}} fotos",
+      "confirmPhotos_one": "Eliminar {{written}} foto, conservar el registro",
+      "confirmPhotos_many": "Eliminar {{written}} de fotos, conservar los registros",
+      "confirmPhotos_other": "Eliminar {{written}} fotos, conservar los registros",
+      "deleting": "Eliminando...",
+      "failed": "No se pudieron eliminar las fotos. {{reason}}",
+      "impactDetections": "todas las detecciones y clasificaciones asociadas",
+      "impactFiles": "todos los recortes y miniaturas",
+      "impactHeading": "Esto eliminará",
+      "impactImages_one": "{{written}} foto y sus archivos",
+      "impactImages_many": "{{written}} de fotos y sus archivos",
+      "impactImages_other": "{{written}} fotos y sus archivos",
+      "impactObservations": "todas las observaciones hechas por personas",
+      "impactPhotos_one": "los archivos de foto y miniatura de {{written}} foto",
+      "impactPhotos_many": "los archivos de foto y miniatura de {{written}} de fotos",
+      "impactPhotos_other": "los archivos de foto y miniatura de {{written}} fotos",
+      "photosDetail": "En lugar de cada foto queda una imagen de sustitución que dice lo que mostraba. Se conservan las detecciones, las observaciones y los recuentos.",
+      "photosDone_one": "{{written}} foto eliminada, registro conservado",
+      "photosDone_many": "{{written}} de fotos eliminadas, registros conservados",
+      "photosDone_other": "{{written}} fotos eliminadas, registros conservados",
+      "photosTitle": "Eliminar fotos, conservar registros",
+      "progress": "Eliminando {{done}} de {{total}}",
+      "title": "Eliminar fotos permanentemente",
+      "warning_one": "Esta acción no se puede deshacer. Afecta a {{written}} foto.",
+      "warning_many": "Esta acción no se puede deshacer. Afecta a {{written}} de fotos.",
+      "warning_other": "Esta acción no se puede deshacer. Afecta a {{written}} fotos.",
+      "what": "Qué eliminar"
+    },
+    "description": "Oculta, descarga o elimina fotos de este proyecto",
+    "download": {
+      "button": "Descargar zip",
+      "confirm": "Descargar",
+      "failed": "No se pudieron descargar las fotos. {{reason}}",
+      "hint": "Descarga un zip con las fotos seleccionadas, hasta 20 000 a la vez, en una carpeta por sitio. Llevan el mismo difuminado de privacidad que en el resto de la aplicación.",
+      "large": "Un zip grande puede tardar mucho. Mantén el navegador abierto hasta que termine. Si se corta la conexión, la descarga empieza de nuevo.",
+      "preparing": "Preparando...",
+      "size": "El zip ocupará unos {{size}}, con una carpeta por sitio.",
+      "sizeUnknown": "El zip tiene una carpeta por sitio.",
+      "started_one": "Descarga iniciada, {{written}} foto",
+      "started_many": "Descarga iniciada, {{written}} de fotos",
+      "started_other": "Descarga iniciada, {{written}} fotos",
+      "title_one": "¿Descargar {{written}} foto?",
+      "title_many": "¿Descargar {{written}} de fotos?",
+      "title_other": "¿Descargar {{written}} fotos?"
+    },
+    "emptied": {
+      "body_one": "{{names}} ya no tiene cámaras ni fotos. ¿Eliminar también el sitio? Si una cámara vuelve a enviar desde ese lugar, se crea un sitio nuevo.",
+      "body_many": "{{names}} ya no tienen cámaras ni fotos. ¿Eliminarlos también? Si una cámara vuelve a enviar desde esos lugares, se crean sitios nuevos.",
+      "body_other": "{{names}} ya no tienen cámaras ni fotos. ¿Eliminarlos también? Si una cámara vuelve a enviar desde esos lugares, se crean sitios nuevos.",
+      "confirm_one": "Eliminar sitio",
+      "confirm_many": "Eliminar {{count}} de sitios",
+      "confirm_other": "Eliminar {{count}} sitios",
+      "deleted_one": "Sitio vacío eliminado",
+      "deleted_many": "{{count}} de sitios vacíos eliminados",
+      "deleted_other": "{{count}} sitios vacíos eliminados",
+      "failed": "No se pudo eliminar el sitio, {{reason}}",
+      "keep": "Conservar",
+      "oneFailed": "No se pudo eliminar «{{name}}»",
+      "someFailed_one": "No se pudo eliminar {{count}} sitio",
+      "someFailed_many": "No se pudieron eliminar {{count}} de sitios",
+      "someFailed_other": "No se pudieron eliminar {{count}} sitios",
+      "title_one": "El sitio ha quedado vacío",
+      "title_many": "Los sitios han quedado vacíos",
+      "title_other": "Los sitios han quedado vacíos"
+    },
+    "empty": "No se encontraron fotos",
+    "filter": {
+      "bulkUpload": "Carga masiva",
+      "camera": "Cámara",
+      "hidden": "Ocultas",
+      "oneBulkUpload": "Una carga masiva",
+      "searchFilename": "Buscar nombre de archivo",
+      "visibility": "Visibilidad",
+      "visible": "Visibles"
+    },
+    "hide": {
+      "button": "Ocultar del análisis",
+      "done_one": "{{written}} foto oculta del análisis",
+      "done_many": "{{written}} de fotos ocultas del análisis",
+      "done_other": "{{written}} fotos ocultas del análisis",
+      "failed": "No se pudieron ocultar las fotos. {{reason}}"
+    },
+    "page": {
+      "number": "Página {{page}} de {{total}}",
+      "showing_one": "Mostrando {{from}}-{{to}} de {{written}} foto",
+      "showing_many": "Mostrando {{from}}-{{to}} de {{written}} de fotos",
+      "showing_other": "Mostrando {{from}}-{{to}} de {{written}} fotos"
+    },
+    "restore": {
+      "button": "Incluir en el análisis",
+      "done_one": "{{written}} foto incluida de nuevo en el análisis",
+      "done_many": "{{written}} de fotos incluidas de nuevo en el análisis",
+      "done_other": "{{written}} fotos incluidas de nuevo en el análisis",
+      "failed": "No se pudieron volver a incluir las fotos. {{reason}}"
+    },
+    "selection": {
+      "matching_one": "Seleccionada la {{written}} foto que coincide",
+      "matching_many": "Seleccionados los {{written}} de fotos que coinciden",
+      "matching_other": "Seleccionadas las {{written}} fotos que coinciden",
+      "page": "Las {{number}} de esta página están seleccionadas.",
+      "selected_one": "{{written}} foto seleccionada",
+      "selected_many": "{{written}} de fotos seleccionadas",
+      "selected_other": "{{written}} fotos seleccionadas",
+      "selectMatching": "Seleccionar las {{number}} que coinciden con los filtros"
+    },
+    "title": "Revisión"
+  },
+  "dashboard": {
+    "activity": {
+      "clock": "Reloj de actividad por hora",
+      "day": "Día",
+      "detections_one": "{{count}} detección",
+      "detections_many": "{{count}} de detecciones",
+      "detections_other": "{{count}} detecciones",
+      "night": "Noche",
+      "none": "No hay datos de actividad",
+      "open": "Comparar en Análisis",
+      "openHint": "Abrir el solapamiento de actividad con estos filtros",
+      "pattern": "Patrón de 24 horas",
+      "patternTotal_one": "Patrón de 24 horas, {{total}} detección en total",
+      "patternTotal_many": "Patrón de 24 horas, {{total}} de detecciones en total",
+      "patternTotal_other": "Patrón de 24 horas, {{total}} detecciones en total",
+      "title": "Patrón de actividad",
+      "twilight": "Crepúsculo"
+    },
+    "bestPhotos": {
+      "all": "Las fotos de animales más nítidas de esta selección",
+      "detection": "Detección",
+      "none": "Aún no hay fotos que coincidan con esta selección",
+      "species": "Las fotos más nítidas de esta especie",
+      "title": "Mejores fotos"
+    },
+    "demographics": {
+      "ageClass": "Clase de edad",
+      "from": "A partir de observaciones verificadas",
+      "fromCount_one": "A partir de {{total}} observación verificada",
+      "fromCount_many": "A partir de {{total}} de observaciones verificadas",
+      "fromCount_other": "A partir de {{total}} observaciones verificadas",
+      "none": "Aún no hay observaciones verificadas en esta selección.",
+      "other": "Otro",
+      "title": "Sexo, clase de edad y comportamiento"
+    },
+    "lastDetection": {
+      "animal": "Animal",
+      "loading": "Buscando la foto más reciente",
+      "none": "Aún no hay fotos de animales",
+      "noneHint": "Cuando una cámara detecte un animal, su foto aparecerá aquí",
+      "title": "Última detección"
+    },
+    "map": {
+      "all": "Los sitios más oscuros tienen más detecciones por 100 días-trampa",
+      "none": "No hay sitios con ubicación en esta selección",
+      "open": "Abrir el mapa completo",
+      "openHint": "Abrir el mapa completo con estos filtros",
+      "species": "Los sitios más oscuros tienen más detecciones de esta especie por 100 días-trampa",
+      "title": "Mapa de detecciones"
+    },
+    "overview": {
+      "detectionShare": "{{share}} % de todas las fotos, {{empty}} % en blanco",
+      "nothingThisWeek": "Nada esta semana, última foto {{date}}",
+      "thisWeek": "Fotos esta semana",
+      "total": "{{total}} en total",
+      "verified": "Verificadas",
+      "verifiedOf_one": "{{verified}} de {{total}} foto",
+      "verifiedOf_many": "{{verified}} de {{total}} de fotos",
+      "verifiedOf_other": "{{verified}} de {{total}} fotos",
+      "withDetections": "Fotos con detecciones"
+    },
+    "page": {
+      "explore": "Explorar",
+      "exploreCaption": "Una especie a la vez, en el periodo que elijas.",
+      "overview": "Resumen",
+      "overviewCaption": "El estado del proyecto, con todas las especies.",
+      "title": "Panel"
+    },
+    "species": {
+      "abundance": "Abundancia",
+      "acrossEvents_one": "en {{shown}} evento independiente, {{mean}} por evento",
+      "acrossEvents_many": "en {{shown}} de eventos independientes, {{mean}} por evento",
+      "acrossEvents_other": "en {{shown}} eventos independientes, {{mean}} por evento",
+      "countedAxis": "Animales contados",
+      "countedCaption": "Animales contados por foto, así que un animal en diez fotos cuenta diez veces.",
+      "countedShare": "{{shown}} contados, {{share}} % del total",
+      "eventsAxis": "Eventos independientes",
+      "eventsCaption": "Visitas separadas, así que cinco animales en una foto cuentan como una.",
+      "eventsShare_one": "{{shown}} evento independiente, {{share}} % de todos los eventos",
+      "eventsShare_many": "{{shown}} de eventos independientes, {{share}} % de todos los eventos",
+      "eventsShare_other": "{{shown}} eventos independientes, {{share}} % de todos los eventos",
+      "frequency": "Frecuencia",
+      "individuals_one": "{{shown}} individuo",
+      "individuals_many": "{{shown}} de individuos",
+      "individuals_other": "{{shown}} individuos",
+      "individualsAxis": "Individuos",
+      "individualsCaption": "Individuos vistos, así que cinco animales en una foto cuentan como cinco.",
+      "individualsPerEvent_one": "{{shown}} individuo, {{mean}} por evento",
+      "individualsPerEvent_many": "{{shown}} de individuos, {{mean}} por evento",
+      "individualsPerEvent_other": "{{shown}} individuos, {{mean}} por evento",
+      "individualsShare_one": "{{shown}} individuo, {{share}} % de todos los animales contados",
+      "individualsShare_many": "{{shown}} de individuos, {{share}} % de todos los animales contados",
+      "individualsShare_other": "{{shown}} individuos, {{share}} % de todos los animales contados",
+      "none": "Aún no se han detectado animales en esta selección",
+      "title": "Especies detectadas",
+      "top": "Las {{shown}} primeras de {{total}}."
+    },
+    "tiles": {
+      "detections": "Total de detecciones",
+      "detectionsNote": "Todas las detecciones de esta selección",
+      "events": "Eventos independientes",
+      "eventsNote": "La misma especie en un lugar, una pausa de más de {{minutes}} min inicia un evento nuevo",
+      "groupSize": "Tamaño medio del grupo",
+      "individuals_one": "{{shown}} individuo contado",
+      "individuals_many": "{{shown}} de individuos contados",
+      "individuals_other": "{{shown}} individuos contados",
+      "noGrouping": "Sin agrupar, cada foto es un evento",
+      "sites": "Sitios activos",
+      "sitesNote": "Sitios con una cámara desplegada en este periodo",
+      "vsPreviousWeek": "{{change}} % frente a la semana anterior"
+    },
+    "trend": {
+      "averageDays_one": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} día",
+      "averageDays_many": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} de días",
+      "averageDays_other": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} días",
+      "averageMonths_one": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} mes",
+      "averageMonths_many": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} de meses",
+      "averageMonths_other": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} meses",
+      "averageWeeks_one": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} semana",
+      "averageWeeks_many": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} de semanas",
+      "averageWeeks_other": "Media de {{rate}} detecciones por 100 días-trampa en {{count}} semanas",
+      "byDay": "Por día",
+      "byMonth": "Por mes",
+      "byWeek": "Por semana",
+      "fourWeekAvg": "Media de 4 semanas",
+      "none": "No hay datos de detecciones",
+      "open": "Abrir tendencia",
+      "openHint": "Abrir la tendencia con estos filtros",
+      "rate": "Detecciones por 100 días-trampa",
+      "sevenDayAvg": "Media de 7 días",
+      "title": "Tendencia de detecciones",
+      "twelveMonthAvg": "Media de 12 meses",
+      "value": "{{value}} por 100 días-trampa"
+    },
+    "verification": {
+      "allImages": "Todas las fotos",
+      "none": "Sin datos",
+      "sorted": "Ordenadas de más a menos fotos",
+      "title": "Progreso de la verificación"
+    }
+  },
+  "dateRange": {
+    "all": "Todas las fechas",
+    "autumn": "Otoño de {{year}}",
+    "from": "Desde el {{date}}",
+    "last3Months": "Últimos 3 meses",
+    "lastMonth": "Mes pasado",
+    "lastYear": "Año pasado",
+    "spring": "Primavera de {{year}}",
+    "summer": "Verano de {{year}}",
+    "thisMonth": "Este mes",
+    "thisYear": "Este año",
+    "to": "Hasta el {{date}}",
+    "winter": "Invierno de {{years}}"
+  },
+  "deleteImpact": {
+    "cameras_one": "{{count}} cámara",
+    "cameras_many": "{{count}} de cámaras",
+    "cameras_other": "{{count}} cámaras",
+    "checking": "Comprobando qué contienen estas cámaras",
+    "delete": "Esto eliminará",
+    "deleteBlocked": "No se pudo comprobar qué contienen estas cámaras, así que no se pueden eliminar. {{reason}}",
+    "files": "los archivos de fotos guardados",
+    "history": "los despliegues, los datos de estado y el historial de mantenimiento",
+    "images_one": "{{count}} foto",
+    "images_many": "{{count}} de fotos",
+    "images_other": "{{count}} fotos",
+    "imagesVerified_one": "{{count}} foto, {{verified}} verificada a mano",
+    "imagesVerified_many": "{{count}} de fotos, {{verified}} verificadas a mano",
+    "imagesVerified_other": "{{count}} fotos, {{verified}} verificadas a mano",
+    "keep": "Esto conservará",
+    "observations": "todas las detecciones, clasificaciones y observaciones hechas por personas",
+    "remove": "Esto quitará",
+    "retireBlocked": "No se pudo comprobar qué contienen estas cámaras, así que no se pueden retirar. {{reason}}",
+    "retired": "las cámaras del servicio, cada despliegue actual se cierra en su última foto",
+    "rowVerified": ", {{verified}} verificadas",
+    "tasks_one": "{{count}} tarea de mantenimiento abierta",
+    "tasks_many": "{{count}} de tareas de mantenimiento abiertas",
+    "tasks_other": "{{count}} tareas de mantenimiento abiertas"
+  },
+  "deployments": {
+    "camera": {
+      "unknown": "Desconocida"
+    },
+    "card": {
+      "details": "Detalles",
+      "edit": "Editar",
+      "photos_one": "{{shown}} foto",
+      "photos_many": "{{shown}} de fotos",
+      "photos_other": "{{shown}} fotos"
+    },
+    "check": {
+      "failed": "No se pudo guardar. {{reason}}",
+      "markedBy": "{{name}} lo marcó como correcto el {{date}}",
+      "markedBySomeone": "Alguien lo marcó como correcto el {{date}}",
+      "question": "¿De verdad fue la cámara a {{site}}?",
+      "questionNoSite": "¿De verdad fue la cámara a un lugar sin sitio?",
+      "right": "Correcto, fue allí",
+      "stayed": "La cámara siguió en {{site}}. Sus fotos vuelven a estar allí.",
+      "wrong": "Incorrecto, siguió en {{site}}"
+    },
+    "column": {
+      "camera": "Cámara",
+      "firstDay": "Primer día",
+      "lastDay": "Último día",
+      "photos": "Fotos",
+      "site": "Sitio",
+      "status": "Estado",
+      "trapDays": "Días-trampa"
+    },
+    "correction": {
+      "days": "{{site}}, del {{from}} al {{to}}",
+      "daysOpen": "{{site}} desde el {{from}}"
+    },
+    "filter": {
+      "camera": "Cámara",
+      "date": "Fecha",
+      "moved": "Cambio de sitio",
+      "movedNo": "Sin cambio de sitio",
+      "movedYes": "Viene de otro sitio",
+      "site": "Sitio",
+      "status": "Estado"
+    },
+    "form": {
+      "addTitle": "Añadir despliegue",
+      "afterSaving": "Después de guardar",
+      "daysOutside": "Los días deben estar entre el 1 de enero de 2000 y hoy.",
+      "daysSwapped": "El último día no puede ser anterior al primero.",
+      "editTitle": "Editar despliegue",
+      "failed": "No se pudo guardar el despliegue. {{reason}}",
+      "firstDay": "Primer día",
+      "firstDayHelp": "El día en que se colocó la cámara aquí.",
+      "firstPhotoHere": "La primera foto aquí es del {{date}}.",
+      "firstPhotoNoSite": "La primera foto sin sitio es del {{date}}.",
+      "gone": "El despliegue en {{site}}, {{days}}, desaparece.",
+      "goneNoSite": "El despliegue sin sitio, {{days}}, desaparece.",
+      "helpAdd": "Dónde estuvo la cámara {{name}}, desde un primer día hasta un último día.",
+      "helpEdit": "La cámara {{name}} en un sitio, desde un primer día hasta un último día.",
+      "helpNoCamera": "Una cámara en un sitio, desde un primer día hasta un último día.",
+      "lastDay": "Último día",
+      "lastDayHelp": "Déjalo vacío mientras siga allí.",
+      "lastPhotoHere": "La última foto aquí es del {{date}}.",
+      "lastPhotoNoSite": "La última foto sin sitio es del {{date}}.",
+      "lostPhotos_one": "{{count}} foto se queda sin sitio.",
+      "lostPhotos_many": "{{count}} de fotos se quedan sin sitio.",
+      "lostPhotos_other": "{{count}} fotos se quedan sin sitio.",
+      "noEffect": "No cambia nada.",
+      "now": "Ahora",
+      "previewFailed": "No se pudo calcular el resultado. {{reason}}",
+      "previewHelp": "Aquí se muestra lo que hará Guardar.",
+      "previewing": "Calculando el resultado",
+      "save": "Guardar",
+      "saved": "Despliegue guardado",
+      "siteHelp": "Dónde estuvo la cámara. Elige el sitio en la lista o haz clic en su marcador en el mapa.",
+      "unchanged": "Aún no has cambiado nada."
+    },
+    "map": {
+      "empty": "No hay sitios con ubicación para mostrar.",
+      "move": "De {{from}} a {{to}}"
+    },
+    "page": {
+      "adminsOnly": "Los despliegues son para los administradores del proyecto.",
+      "caption": "Cada cámara en un sitio durante un periodo",
+      "empty": "Aún no hay despliegues.",
+      "loading": "Cargando los despliegues...",
+      "shown": "{{shown}} de {{total}} despliegues",
+      "title": "Despliegues"
+    },
+    "panel": {
+      "changed": "Este despliegue ha cambiado. La tabla muestra cómo es ahora.",
+      "movedFrom": "Viene de",
+      "movedTo": "Pasa a",
+      "openCuration": "Abrir en Revisión",
+      "title": "Despliegue"
+    },
+    "photo": {
+      "first": "Primera foto en {{site}}",
+      "firstNoSite": "Primera foto sin sitio",
+      "last": "Última foto en {{site}}",
+      "lastNoSite": "Última foto sin sitio",
+      "next": "Foto siguiente"
+    },
+    "setBy": {
+      "all": "Definido por {{name}} el {{date}}",
+      "bothDays": "Primer y último día definidos por {{name}} el {{date}}",
+      "firstDay": "Primer día definido por {{name}} el {{date}}",
+      "lastDay": "Último día definido por {{name}} el {{date}}",
+      "site": "Sitio asignado por {{name}} el {{date}}",
+      "siteFirstDay": "Sitio y primer día definidos por {{name}} el {{date}}",
+      "siteLastDay": "Sitio y último día definidos por {{name}} el {{date}}"
+    },
+    "setOn": {
+      "all": "Definido el {{date}}",
+      "bothDays": "Primer y último día definidos el {{date}}",
+      "firstDay": "Primer día definido el {{date}}",
+      "lastDay": "Último día definido el {{date}}",
+      "site": "Sitio asignado el {{date}}",
+      "siteFirstDay": "Sitio y primer día definidos el {{date}}",
+      "siteLastDay": "Sitio y último día definidos el {{date}}"
+    },
+    "site": {
+      "none": "Sin sitio"
+    },
+    "span": {
+      "toNow": "{{from}} hasta ahora"
+    },
+    "status": {
+      "corrected": "Corregido",
+      "suspicious": "Sospechoso",
+      "suspiciousReason": "De vuelta en el mismo sitio en menos de una semana, a menudo un error del GPS"
+    },
+    "table": {
+      "noMatch": "Ningún despliegue coincide con los filtros.",
+      "now": "ahora"
+    },
+    "undo": {
+      "body": "{{days}}. La aplicación vuelve a calcular el sitio de estos días, a partir del GPS o de una corrección anterior. Las fotos sin GPS de estos días se quedan sin sitio hasta que se les asigne uno de nuevo.",
+      "button": "Deshacer",
+      "done": "Deshecho",
+      "failed": "No se pudo deshacer. {{reason}}",
+      "title": "¿Deshacer esto?"
+    }
+  },
+  "detectionAlerts": {
+    "conditions": {
+      "absent": "Días sin aparecer",
+      "absentHint": "Avisar solo cuando la etiqueta no se haya detectado en ningún lugar del proyecto durante al menos este número de días. Útil para visitantes poco frecuentes que vuelven tras una larga ausencia.",
+      "cooldown": "Tiempo de espera en minutos",
+      "cooldownHint": "No se repite la alerta de la misma etiqueta en el mismo sitio durante este número de minutos. Así, una secuencia de alimentación da un solo mensaje.",
+      "groupSize": "Tamaño mínimo del grupo",
+      "groupSizeHint": "Avisar solo cuando la foto muestre al menos este número de individuos de la etiqueta.",
+      "off": "Desactivado",
+      "title": "Condiciones"
+    },
+    "delete": {
+      "body": "La regla para {{species}} ({{summary}}) dejará de enviar alertas.",
+      "title": "¿Eliminar esta regla de detección?"
+    },
+    "dialog": {
+      "addDescription": "Recibes un mensaje cada vez que se detecta una de las etiquetas elegidas.",
+      "addTitle": "Añadir una regla de detección",
+      "editDescription": "Si cambias lo que busca la regla, también se reinicia su tiempo de espera.",
+      "editTitle": "Editar regla de detección"
+    },
+    "hours": {
+      "any": "Cualquier hora",
+      "hint": "Hora del reloj de la cámara. El intervalo puede pasar de medianoche, así que de {{from}} a {{to}} cubre la noche.",
+      "hour": "{{hour}} h",
+      "incomplete": "Elige las dos horas, o deja las dos en cualquier hora.",
+      "same": "Elige dos horas distintas, o deja las dos en cualquier hora.",
+      "title": "Hora del día",
+      "to": "a"
+    },
+    "sheet": {
+      "description": "Recibe al momento un correo o un mensaje de Telegram con una foto cuando se detecta una de las etiquetas elegidas. Puedes limitar cada regla por sitio, hora del día o tamaño del grupo, ponerle un tiempo de espera, o reservarla para especies que vuelven tras una larga ausencia. Solo tú recibes tus alertas.",
+      "empty": "Aún no hay reglas de detección.",
+      "title": "Alertas de detección en tiempo real"
+    },
+    "species": {
+      "all": "Todas las especies",
+      "emptyMeansAll": "Déjalo vacío para incluir todas las especies.",
+      "pick": "Elegir especies",
+      "required": "Elige al menos una especie."
+    },
+    "summary": {
+      "absent_one": "{{count}}+ día sin aparecer",
+      "absent_many": "{{count}}+ días sin aparecer",
+      "absent_other": "{{count}}+ días sin aparecer",
+      "cooldown": "{{minutes}} min de espera",
+      "groupSize": "{{size}} o más",
+      "hours": "de {{from}} a {{to}}"
+    },
+    "toast": {
+      "created": "Regla de detección creada",
+      "createFailed": "No se pudo crear la regla de detección, {{reason}}",
+      "deleted": "Regla de detección eliminada",
+      "deleteFailed": "No se pudo eliminar la regla de detección, {{reason}}",
+      "updated": "Regla de detección actualizada",
+      "updateFailed": "No se pudo actualizar la regla de detección, {{reason}}"
+    }
+  },
+  "documents": {
+    "column": {
+      "actions": "Acciones",
+      "date": "Fecha",
+      "description": "Descripción",
+      "filename": "Nombre del archivo",
+      "size": "Tamaño",
+      "uploadedBy": "Subido por"
+    },
+    "delete": {
+      "deleting": "Eliminando...",
+      "description": "¿Seguro que quieres eliminar «{{name}}»? Esta acción no se puede deshacer.",
+      "failed": "No se pudo eliminar el documento, {{reason}}",
+      "title": "Eliminar documento"
+    },
+    "download": {
+      "failed": "No se pudo descargar el documento, {{reason}}"
+    },
+    "empty": {
+      "hint": "Haz clic en «Subir documento» para añadir archivos a este proyecto",
+      "title": "Aún no hay documentos"
+    },
+    "page": {
+      "caption": "Archivos del proyecto, como permisos, notas de campo y archivos de configuración",
+      "title": "Documentos",
+      "upload": "Subir documento"
+    },
+    "table": {
+      "download": "Descargar"
+    },
+    "upload": {
+      "description": "Sube un archivo a este proyecto. Tamaño máximo: 10 MB.",
+      "descriptionExample": "p. ej. Permiso de investigación 2026",
+      "descriptionLabel": "Descripción (opcional)",
+      "drop": "Arrastra y suelta aquí un archivo, o haz clic para buscarlo",
+      "failed": "No se pudo subir, {{reason}}",
+      "submit": "Subir",
+      "title": "Subir documento",
+      "tooLarge": "El archivo es demasiado grande. El tamaño máximo es de 10 MB.",
+      "uploading": "Subiendo..."
+    }
+  },
+  "errorBoundary": {
+    "goHome": "Ir al inicio",
+    "text": "Se produjo un error inesperado. El error ha quedado registrado y lo revisaremos.",
+    "title": "Algo salió mal"
+  },
+  "explainer": {
+    "caveats": "Limitaciones",
+    "how": "Cómo se calcula",
+    "references": "Referencias",
+    "settings": "Configuración del proyecto",
+    "title": "Acerca de esta vista",
+    "what": "Qué muestra"
+  },
+  "exports": {
+    "cameras": {
+      "description": "Lista de cámaras con su identidad, los últimos datos de estado y los campos personalizados (una fila por cámara).",
+      "title": "Cámaras"
+    },
+    "camtrapDp": {
+      "description": "Camera Trap Data Package, para compartir con GBIF y otras plataformas de biodiversidad.",
+      "metadata": "Solo metadatos",
+      "thumbnails": "Metadatos y miniaturas"
+    },
+    "detectionHistory": {
+      "description": "Matriz de presencia/ausencia por sitio y ocasión de muestreo, para el análisis de ocupación en R con <code>unmarked</code> o <code>camtrapR</code>.",
+      "noImages": "No hay fotos para crear un historial de detección",
+      "title": "Historial de detección (R)"
+    },
+    "download": {
+      "button": "Descargar",
+      "preparing": "Preparando la exportación..."
+    },
+    "failed": {
+      "title": "La exportación falló",
+      "tryAgain": "La exportación falló. Inténtalo de nuevo."
+    },
+    "noSite": {
+      "confirm": "Descargar de todos modos",
+      "title": "Algunas fotos quedan fuera"
+    },
+    "observations": {
+      "description": "Hoja de cálculo con las observaciones de especies (una fila por especie y foto).",
+      "title": "Observaciones"
+    },
+    "page": {
+      "caption": "Exporta los datos del proyecto en formatos estándar",
+      "title": "Exportaciones"
+    },
+    "service": {
+      "description": "Registro del mantenimiento de campo con la fecha, las acciones, quién atendió la cámara y las notas (una fila por visita).",
+      "title": "Visitas de mantenimiento"
+    },
+    "spatial": {
+      "description": "Datos geográficos de puntos para herramientas SIG (QGIS, ArcGIS).",
+      "title": "Datos espaciales"
+    }
+  },
+  "fileManagement": {
+    "ago": {
+      "days": "hace {{number}} d",
+      "hours": "hace {{number}} h",
+      "minutes": "hace {{number}} min",
+      "seconds": "hace {{number}} s"
+    },
+    "delete": {
+      "busy": "Eliminando...",
+      "confirm_one": "¿Seguro que quieres eliminar permanentemente {{count}} archivo? Esta acción no se puede deshacer.",
+      "confirm_many": "¿Seguro que quieres eliminar permanentemente {{count}} de archivos? Esta acción no se puede deshacer.",
+      "confirm_other": "¿Seguro que quieres eliminar permanentemente {{count}} archivos? Esta acción no se puede deshacer.",
+      "done_one": "{{count}} archivo eliminado",
+      "done_many": "{{count}} de archivos eliminados",
+      "done_other": "{{count}} archivos eliminados",
+      "doneWithErrors_one": "{{count}} archivo eliminado, con errores: {{errors}}",
+      "doneWithErrors_many": "{{count}} de archivos eliminados, con errores: {{errors}}",
+      "doneWithErrors_other": "{{count}} archivos eliminados, con errores: {{errors}}",
+      "failed": "No se pudieron eliminar los archivos, {{reason}}",
+      "title": "Eliminar archivos rechazados"
+    },
+    "deleteFile": {
+      "confirm": "¿Seguro que quieres eliminar <file/>? Esto no se puede deshacer.",
+      "failed": "No se pudo eliminar el archivo, {{reason}}",
+      "title": "Eliminar archivo"
+    },
+    "description": "Sube archivos y sigue su procesamiento",
+    "details": {
+      "error": "Detalles del error",
+      "exif": "Contiene metadatos EXIF",
+      "help": "Información sobre por qué se rechazó este archivo",
+      "path": "Ruta del archivo",
+      "reason": "Motivo del rechazo",
+      "size": "Tamaño del archivo",
+      "title": "Detalles del archivo rechazado"
+    },
+    "field": {
+      "filename": "Nombre del archivo",
+      "reason": "Motivo",
+      "rejectedAt": "Rechazado el",
+      "size": "Tamaño"
+    },
+    "rejected": {
+      "empty": "No hay archivos rechazados",
+      "failed": "No se pudieron cargar los archivos rechazados",
+      "help": "Archivos que el servidor rechazó al recibirlos. Los archivos rechazados de más de 30 días se eliminan automáticamente cada día a medianoche UTC.",
+      "reasons": "Motivos de rechazo",
+      "selected": "Seleccionados",
+      "selectedCount_one": "{{count}} archivo seleccionado",
+      "selectedCount_many": "{{count}} de archivos seleccionados",
+      "selectedCount_other": "{{count}} archivos seleccionados",
+      "title": "Archivos rechazados",
+      "total": "Total de rechazados",
+      "waiting_one": "{{count}} archivo en espera en la carpeta de subida.",
+      "waiting_many": "{{count}} de archivos en espera en la carpeta de subida.",
+      "waiting_other": "{{count}} archivos en espera en la carpeta de subida."
+    },
+    "reprocess": {
+      "action": "Volver a procesar",
+      "busy": "Volviendo a procesar...",
+      "confirm_one": "¿Devolver {{count}} archivo a la carpeta de subida para procesarlo de nuevo? El servidor lo recogerá automáticamente.",
+      "confirm_many": "¿Devolver {{count}} de archivos a la carpeta de subida para procesarlos de nuevo? El servidor los recogerá automáticamente.",
+      "confirm_other": "¿Devolver {{count}} archivos a la carpeta de subida para procesarlos de nuevo? El servidor los recogerá automáticamente.",
+      "done_one": "{{count}} archivo enviado a procesar de nuevo",
+      "done_many": "{{count}} de archivos enviados a procesar de nuevo",
+      "done_other": "{{count}} archivos enviados a procesar de nuevo",
+      "doneWithErrors_one": "{{count}} archivo enviado a procesar de nuevo, con errores: {{errors}}",
+      "doneWithErrors_many": "{{count}} de archivos enviados a procesar de nuevo, con errores: {{errors}}",
+      "doneWithErrors_other": "{{count}} archivos enviados a procesar de nuevo, con errores: {{errors}}",
+      "failed": "No se pudieron volver a procesar los archivos, {{reason}}",
+      "title": "Volver a procesar archivos rechazados"
+    },
+    "title": "Gestión de archivos",
+    "tree": {
+      "empty": "La carpeta de subida está vacía",
+      "files_one": "{{count}} archivo",
+      "files_many": "{{count}} de archivos",
+      "files_other": "{{count}} archivos",
+      "folders_one": "{{count}} carpeta",
+      "folders_many": "{{count}} de carpetas",
+      "folders_other": "{{count}} carpetas",
+      "help": "Archivos y carpetas que hay ahora en la carpeta de subida. No incluye los archivos rechazados.",
+      "title": "Carpeta de subida",
+      "total": "{{files}}, {{size}} en total",
+      "totalWithFolders": "{{files}}, {{folders}}, {{size}} en total"
+    },
+    "upload": {
+      "drop": "Suelta aquí los archivos, o haz clic para elegirlos",
+      "dropActive": "Suelta aquí los archivos...",
+      "failed": "Error",
+      "file": "Archivo",
+      "help": "Sube fotos (.jpg) y archivos de texto de los informes diarios (.txt) directamente a la carpeta FTPS de entrada.",
+      "message": "Mensaje",
+      "pending": "Pendiente...",
+      "status": "Estado",
+      "success": "Correcto",
+      "title": "Subir archivos",
+      "uploading": "Subiendo..."
+    }
+  },
+  "filters": {
+    "all": "Todos",
+    "any": "Todos",
+    "anyHour": "Cualquiera",
+    "display": "Vista",
+    "fromHour": "Desde las {{time}}",
+    "hourTo": "a",
+    "more": "Más",
+    "remove": "Quitar el filtro {{name}}",
+    "untilHour": "Hasta las {{time}}"
+  },
+  "groupSize": {
+    "allSpecies": "Todas las especies elegidas",
+    "compareHelp": "Las barras muestran cada especie como parte de sus propios eventos, para poder comparar especies con totales muy distintos.",
+    "events": "eventos",
+    "eventsAxis": "Eventos",
+    "eventShare_one": "{{count}} evento ({{pct}} %)",
+    "eventShare_many": "{{count}} de eventos ({{pct}} %)",
+    "eventShare_other": "{{count}} eventos ({{pct}} %)",
+    "how": {
+      "events": "Las fotos repetidas de la misma especie en el mismo lugar dentro del intervalo de independencia del proyecto se agrupan en un evento. El tamaño del grupo de un evento es su MaxN, el mayor número de individuos visibles en una sola foto de ese evento (O'Brien et al. 2003). Es el método habitual en fototrampeo, y la misma agrupación en eventos que usan las demás estadísticas.",
+      "labels": "Por defecto cuentan todas las fotos. Una foto verificada usa el número que introdujo una persona, y una foto sin verificar cuenta uno por cada cuadro delimitador. El filtro Etiquetas, en Más, permite cambiar a <em>Solo verificadas</em>, que deja fuera las fotos sin verificar, o a <em>Solo IA</em>, que cuenta uno por cada cuadro delimitador en todas las fotos, también en las verificadas."
+    },
+    "individuals": "Individuos por evento",
+    "lowSample_one": "Solo {{count}} evento, interpretar con cautela",
+    "lowSample_many": "Solo {{count}} de eventos, interpretar con cautela",
+    "lowSample_other": "Solo {{count}} eventos, interpretar con cautela",
+    "max": "máx.",
+    "mean": "media",
+    "min": "mín.",
+    "page": {
+      "charts": "Gráficos",
+      "combined": "Todo en un gráfico",
+      "excluded": "No se incluyen persona, vehículo ni en blanco",
+      "loading": "Agrupando las detecciones en eventos independientes",
+      "none": "No hay eventos en esta selección.",
+      "pick": "Elige una o más especies arriba para ver los gráficos.",
+      "pickSpecies": "Elegir especies",
+      "separate": "Uno por especie",
+      "subtitle": "Cuántos individuos se ven juntos, por especie",
+      "title": "Tamaño del grupo",
+      "verifiedOnly": "Solo cuentan las fotos verificadas, así que prueba a verificar algunas primero."
+    },
+    "shareAxis": "Porcentaje de los eventos de esa especie (%)",
+    "size": "Tamaño del grupo {{size}}",
+    "speciesShare": "{{name}}: {{pct}} % ({{events}} de {{total}} eventos)",
+    "what": {
+      "bars": "Cuántos individuos de cada especie se vieron juntos. Las barras muestran con qué frecuencia se dio cada tamaño de grupo, y la fila sobre cada gráfico da la media, el grupo más pequeño y el más grande, y en cuántos eventos independientes se basan los números."
+    }
+  },
+  "health": {
+    "check": {
+      "busy": "Comprobando el estado de los servicios...",
+      "failed": "No se pudo comprobar el estado de los servicios",
+      "unknownError": "Se produjo un error desconocido"
+    },
+    "description": "Vigila el estado de todos los servicios del sistema",
+    "service": {
+      "classification": "Servicio de clasificación",
+      "detection": "Servicio de detección",
+      "earthranger": "Servicio de notificaciones de EarthRanger",
+      "email": "Servicio de notificaciones por correo",
+      "frontend": "Interfaz web",
+      "ingestion": "Servicio de entrada de archivos",
+      "notifications": "Servicio de notificaciones",
+      "sensingclues": "Servicio de notificaciones de Sensing Clues",
+      "telegram": "Servicio de notificaciones de Telegram",
+      "wildlifenl": "Servicio de notificaciones de WildlifeNL"
+    },
+    "services": "Servicios del sistema",
+    "status": {
+      "healthy": "Funciona",
+      "unhealthy": "No funciona"
+    },
+    "summary": {
+      "all": "Todos los servicios funcionan ({{healthy}}/{{total}})",
+      "some": "{{healthy}} de {{total}} servicios funcionan"
+    },
+    "title": "Estado del sistema"
+  },
+  "healthLegend": {
+    "batteryGood": "Buena (>70 %)",
+    "batteryLow": "Baja (<30 %)",
+    "batteryMedium": "Media (30-70 %)",
+    "noCamera": "Sin cámara",
+    "signalGood": "Buena (≥15)",
+    "signalMedium": "Media (10-15)",
+    "signalPoor": "Mala (<10)"
+  },
+  "imageDetail": {
+    "adjust": {
+      "brightness": "Brillo",
+      "contrast": "Contraste",
+      "reset": "Restablecer",
+      "title": "Brillo: {{brightness}} %, contraste: {{contrast}} %"
+    },
+    "copy": {
+      "nothing": "No hay nada que copiar aquí. Guarda primero una verificación, o pulsa Editar en una foto verificada."
+    },
+    "deployment": {
+      "current": "{{number}}, {{from}} hasta ahora",
+      "ended": "{{number}}, {{from}} a {{to}}"
+    },
+    "details": {
+      "camera": "Cámara",
+      "cameraModel": "Modelo de cámara",
+      "coordinates": "Coordenadas",
+      "deployment": "Despliegue",
+      "file": "Archivo",
+      "hideExif": "Ocultar EXIF sin procesar",
+      "light": "Luz",
+      "openCamera": "Abrir esta cámara",
+      "received": "Recibida",
+      "show": "Ver detalles",
+      "showExif": "Ver EXIF sin procesar",
+      "site": "Sitio",
+      "size": "Tamaño",
+      "source": "Origen",
+      "sourceBulk": "Carga masiva",
+      "sourceLive": "Cámara en vivo",
+      "status": "Estado",
+      "taken": "Tomada"
+    },
+    "light": {
+      "day": "Día",
+      "night": "Noche"
+    },
+    "notes": {
+      "add": "+ Añadir notas",
+      "done": "Listo",
+      "label": "Notas",
+      "placeholder": "Añade notas sobre esta foto..."
+    },
+    "notFound": "Foto no encontrada",
+    "predictionsShown": "Mostrando las predicciones de la IA",
+    "share": {
+      "copied": "Enlace copiado",
+      "failed": "No se pudo copiar el enlace"
+    },
+    "shortcut": {
+      "close": "Cerrar",
+      "copy": "Las mismas filas que la última vez que se guardó",
+      "count": "Escribir el número",
+      "delete": "Eliminar observación",
+      "empty": "En blanco y siguiente",
+      "lifeStage": "Adulto, subadulto, juvenil",
+      "move": "Moverse entre observaciones",
+      "navigate": "Navegar",
+      "predictions": "Mostrar u ocultar las predicciones de la IA",
+      "scroll": "Desplazar",
+      "sex": "Macho, hembra",
+      "show": "Ver atajos de teclado",
+      "species": "Teclas de especie, cambian la observación activa a",
+      "undo": "Deshacer la última verificación",
+      "verify": "Verificar y siguiente",
+      "zoom": "Zoom",
+      "zoomKeys": "Acercar, alejar"
+    },
+    "status": {
+      "classified": "Lista",
+      "classifying": "Identificando la especie",
+      "detected": "En espera de la especie",
+      "failed": "El procesamiento falló",
+      "pending": "En espera de procesamiento",
+      "processing": "Buscando animales"
+    },
+    "tags": {
+      "label": "Tags",
+      "placeholder": "Por ejemplo «depredación» o «animal herido»"
+    },
+    "toolbar": {
+      "clearFlag": "Quitar la marca de revisión",
+      "download": "Descargar foto",
+      "fit": "Ajustar a la pantalla",
+      "flag": "Marcar para revisar",
+      "hidePredictions": "Ocultar las predicciones de la IA",
+      "like": "Me gusta",
+      "next": "Foto siguiente",
+      "openMaps": "Abrir en Google Maps",
+      "previous": "Foto anterior",
+      "removeBlur": "Ver sin difuminado de privacidad",
+      "restoreBlur": "Restaurar el difuminado de privacidad",
+      "share": "Compartir esta foto",
+      "showPredictions": "Ver las predicciones de la IA",
+      "unlike": "Ya no me gusta",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar"
+    },
+    "undo": {
+      "button": "Deshacer la última verificación (Ctrl+Z)",
+      "done": "Verificación deshecha",
+      "failed": "No se pudo deshacer, {{reason}}",
+      "nothing": "Aún no hay nada que deshacer"
+    }
+  },
+  "images": {
+    "card": {
+      "liked": "Me gusta",
+      "more": "+{{number}} más",
+      "needsReview": "Por revisar",
+      "verified": "Verificada"
+    },
+    "description": "Explora y filtra las fotos de fauna",
+    "empty": {
+      "clearFilters": "Borrar filtros",
+      "filtered": "Ninguna foto coincide con los filtros actuales.",
+      "none": "Aún no hay fotos."
+    },
+    "filter": {
+      "aiHas": "La IA predijo {{species}}",
+      "allCameras": "Todas las cámaras",
+      "allLabels": "Todas las etiquetas",
+      "allSites": "Todos los sitios",
+      "anyone": "Cualquiera",
+      "anyTags": "Todos los tags",
+      "cameras": "Cámaras",
+      "camerasCount_one": "{{count}} cámara",
+      "camerasCount_many": "{{count}} de cámaras",
+      "camerasCount_other": "{{count}} cámaras",
+      "classificationChip": "Clasificación",
+      "classificationConfidence": "Confianza de la clasificación",
+      "dateRange": "Periodo",
+      "detectionChip": "Detección",
+      "detectionConfidence": "Confianza de la detección",
+      "humanHas": "Alguien registró {{species}}",
+      "imageTags": "Tags de la foto",
+      "imageTagsCount_one": "{{count}} tag de foto",
+      "imageTagsCount_many": "{{count}} de tags de foto",
+      "imageTagsCount_other": "{{count}} tags de foto",
+      "labels": "Etiquetas",
+      "labelsCount_one": "{{count}} etiqueta",
+      "labelsCount_many": "{{count}} de etiquetas",
+      "labelsCount_other": "{{count}} etiquetas",
+      "liked": "Me gusta",
+      "likedNo": "Sin me gusta",
+      "likedYes": "Con me gusta",
+      "noSite": "Sin sitio",
+      "review": "Revisión",
+      "reviewNo": "No requiere revisión",
+      "reviewYes": "Por revisar",
+      "sites": "Sitios",
+      "sitesCount_one": "{{count}} sitio",
+      "sitesCount_many": "{{count}} de sitios",
+      "sitesCount_other": "{{count}} sitios",
+      "siteTags": "Tags del sitio",
+      "siteTagsCount_one": "{{count}} tag",
+      "siteTagsCount_many": "{{count}} de tags",
+      "siteTagsCount_other": "{{count}} tags",
+      "source": "Origen",
+      "sourceBulk": "Carga masiva",
+      "sourceLive": "En vivo (cámara)",
+      "timeOfDay": "Hora del día",
+      "validatedBy": "Verificada por",
+      "validatorsCount_one": "{{count}} persona",
+      "validatorsCount_many": "{{count}} de personas",
+      "validatorsCount_other": "{{count}} personas",
+      "verification": "Verificación",
+      "verifiedNo": "Sin verificar",
+      "verifiedYes": "Verificadas"
+    },
+    "loadFailed": "No se pudo cargar la foto",
+    "loading": "Cargando las fotos...",
+    "page": {
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "showing_one": "Mostrando {{from}} - {{to}} de {{written}} foto",
+      "showing_many": "Mostrando {{from}} - {{to}} de {{written}} de fotos",
+      "showing_other": "Mostrando {{from}} - {{to}} de {{written}} fotos"
+    },
+    "title": "Fotos"
+  },
+  "insights": {
+    "caption": {
+      "interval": "Intervalo de independencia de {{minutes}} min",
+      "noInterval": "Sin intervalo de independencia, cada foto cuenta como un evento"
+    },
+    "filter": {
+      "allSpecies": "Todas las especies",
+      "showTop": "Mostrar las primeras",
+      "species": "Especies",
+      "speciesCount_one": "{{count}} especie",
+      "speciesCount_many": "{{count}} de especies",
+      "speciesCount_other": "{{count}} especies",
+      "viewMode": "Tipo de vista"
+    }
+  },
+  "insightsMap": {
+    "display": {
+      "clusters": "Grupos",
+      "colours": "Colores",
+      "hexbins": "Hexágonos",
+      "metric": "Métrica",
+      "points": "Puntos"
+    },
+    "explainer": {
+      "how": "La abundancia son las detecciones del periodo divididas entre los días-trampa, sumados en todos los despliegues del sitio. Así, más cámaras o más tiempo añaden esfuerzo y la tasa sigue siendo comparable. La riqueza y la diversidad de Shannon solo cuentan especies de fauna, nunca personas ni vehículos, y son valores observados sin ninguna corrección. Un sitio que funciona más tiempo suele registrar más especies, así que valora la riqueza junto con los días-trampa que aparecen al lado. Los hexágonos y los grupos juntan sus sitios antes de calcular el valor, de modo que la riqueza es el número de especies distintas en toda la celda. Los despliegues activos cuentan hasta hoy. Las detecciones por debajo del umbral de confianza del proyecto se descartan, y una foto verificada por una persona siempre prevalece sobre la IA. Los colores se ajustan a las celdas visibles en cada momento, no a una escala fija entre proyectos.",
+      "what": "Una celda de color por sitio, en la ubicación del sitio. Un sitio junta todos sus despliegues, así que un lugar con varios despliegues (cambios de lugar, o más de una cámara) es un solo punto, no varios superpuestos. La métrica elige qué significa el color. La abundancia es la tasa de detección por 100 días-trampa. La riqueza de especies es el número de especies de fauna observadas, y cuando eliges especies cuenta solo dentro de esa selección. El esfuerzo de muestreo es el número de días-trampa. La diversidad de Shannon resume cuántas especies hay y cómo de repartidas están las detecciones entre ellas. Hay tres tipos de vista para dibujar las celdas. Los puntos muestran cada sitio por separado, los hexágonos juntan los sitios cercanos en una cuadrícula hexagonal, y los grupos reúnen los sitios cercanos en un solo círculo con el valor conjunto. Los despliegues sin sitio no se muestran, ni tampoco las fotos sin sitio (una cámara sin GPS hasta que se le asigna un sitio). La línea bajo el mapa dice cuántos son."
+    },
+    "subtitle": {
+      "abundance": "Tasa de detección por sitio, corregida por días-trampa",
+      "effort": "Días-trampa de esfuerzo por sitio",
+      "richness": "Especies observadas por sitio",
+      "shannon": "Diversidad de Shannon por sitio"
+    },
+    "title": "Mapa"
+  },
+  "install": {
+    "button": "Instalar aplicación",
+    "hint": {
+      "dismiss": "Cerrar el aviso de instalación",
+      "install": "Instalar",
+      "showSteps": "Ver los pasos",
+      "text": "AddaxAI Connect se puede instalar como aplicación en este dispositivo."
+    },
+    "ios": {
+      "add": "Toca Añadir.",
+      "addToHome": "Baja y toca «Añadir a pantalla de inicio» <plus/>.",
+      "onlySafari": "En iPhone y iPad, solo Safari puede instalar la aplicación. Abre primero esta página en Safari y sigue allí estos pasos.",
+      "share": "Toca el botón de compartir <share/> en Safari. En iPhone está en la parte inferior de la pantalla, a veces detrás del botón <more/> de abajo a la derecha. En iPad está arriba a la derecha."
+    },
+    "mac": {
+      "add": "Haz clic en Añadir.",
+      "addToDock": "Elige «Añadir al Dock».",
+      "openMenu": "Abre el menú Archivo de Safari."
+    },
+    "title": "Instalar como aplicación"
+  },
+  "integrations": {
+    "account": {
+      "back": "Atrás",
+      "change": "Cambiar conexión",
+      "changeTitle": "Cambiar la conexión",
+      "notConnected": "No hay ninguna cuenta conectada, así que no se envía nada. Las reglas de abajo se quedan como están y vuelven a funcionar cuando se conecta una."
+    },
+    "disconnect": {
+      "failed": "No se pudo desconectar. {{reason}}",
+      "keep": "Conservar"
+    },
+    "earthranger": {
+      "about": "EarthRanger es una plataforma de operaciones gratuita para áreas protegidas, usada por cientos de parques y reservas de todo el mundo. Da a los equipos de guardaparques un mapa en vivo de su área, con animales con seguimiento, patrullas, vehículos e incidentes, para que vean lo que pasa y decidan dónde actuar.",
+      "aboutProject": "Esta integración convierte el proyecto en una de esas fuentes de avisos. Cuando se cumple una regla de esta página, la alerta llega al mapa de los guardaparques como un evento con la foto anotada, en la ubicación de la cámara, a los pocos segundos de recibirse la foto. Allí se gestiona como cualquier otro incidente, y el registro completo de la foto se queda aquí, en AddaxAI Connect.",
+      "connectTitle": "Conectar EarthRanger",
+      "disconnectBody": "Se borra la clave de API y no se envían más eventos. Las reglas se conservan y vuelven a funcionar cuando se guarda una clave.",
+      "disconnected": "EarthRanger desconectado",
+      "disconnectTitle": "¿Desconectar EarthRanger?",
+      "empty": "Configura esto en el <portal>portal de Gundi</portal> y pega aquí la clave de API de la conexión. La <guide>guía de configuración</guide> te lleva paso a paso, también por los tipos de evento de EarthRanger que necesita tu sitio de EarthRanger.",
+      "keyHint": "Clave que termina en {{hint}}.",
+      "keyLabel": "Clave de API de Gundi",
+      "logo": "EarthRanger, un producto de Ai2",
+      "modalHelp": "Abre tu conexión en el <portal>portal de Gundi</portal>, ve a la sección de la clave de API y pégala aquí.",
+      "noActiveRules": "La clave está guardada, pero no hay reglas activas, así que aún no se envía nada. Añade abajo una regla de detección, de cámara o de vigilancia antirrobo para empezar a enviar eventos.",
+      "notConnected": "No hay ninguna clave de API guardada, así que no se envía nada. Las reglas de abajo se quedan como están y vuelven a funcionar cuando se guarda una clave.",
+      "replaceTitle": "Reemplazar la clave de API de Gundi",
+      "saved": "Clave de API guardada. Envía un evento de prueba para comprobar la conexión.",
+      "saveFailed": "No se pudo guardar la clave, {{reason}}",
+      "saveKey": "Guardar clave",
+      "subtitle": "Envía detecciones y alertas de cámara a EarthRanger como eventos en el mapa de los guardaparques.",
+      "testExplanation": "Esto envía un evento real a tu mapa de EarthRanger, con el título «{{title}}», para comprobar que la clave y la ruta funcionan. Después, márcalo como resuelto en el mapa.",
+      "testPassed": "Prueba correcta. El evento debería aparecer en tu mapa de EarthRanger en menos de un minuto.",
+      "untested": "Aún sin probar. Envía un evento de prueba para comprobar la clave y la ruta."
+    },
+    "page": {
+      "connection": "Conexión",
+      "documentation": "Documentación",
+      "manageCamera": "Gestionar reglas de cámara",
+      "manageTheft": "Gestionar reglas de vigilancia antirrobo"
+    },
+    "sensingclues": {
+      "about": "Sensing Clues es una plataforma tecnológica para la conservación, de una fundación sin ánimo de lucro. Con su aplicación de campo Cluey, guardaparques e investigadores registran observaciones en grupos compartidos, para que el equipo vea en un solo mapa lo que registró cada persona. Los grupos y sus miembros se gestionan en Central, la aplicación web.",
+      "aboutProject": "Esta integración convierte el proyecto en un miembro más de ese grupo. Cuando se cumple una regla de esta página, la alerta llega a tu grupo como una observación con la foto anotada, en la ubicación de la cámara, a los pocos segundos de recibirse la foto. El equipo la gestiona en Cluey como cualquier otra observación, y el registro completo de la foto se queda aquí, en AddaxAI Connect.",
+      "accountHint": "{{group}} como {{username}}.",
+      "chooseGroup": "Elige un grupo",
+      "connected": "Conectado. Envía una observación de prueba para ver cómo llega a tu grupo.",
+      "connectTitle": "Conectar Sensing Clues",
+      "disconnectBody": "Se borran la cuenta y el grupo, y no se envían más observaciones. Las reglas se conservan y vuelven a funcionar cuando se conecta una cuenta.",
+      "disconnected": "Sensing Clues desconectado",
+      "disconnectTitle": "¿Desconectar Sensing Clues?",
+      "empty": "Crea un grupo en Cluey o en <central>Central</central> y conecta una cuenta de Sensing Clues que sea miembro de ese grupo. La <guide>guía de configuración</guide> te lleva paso a paso.",
+      "group": "Grupo",
+      "groupHint": "Todas las personas de este grupo ven las observaciones.",
+      "groupNumber": "Grupo {{id}}",
+      "logIn": "Iniciar sesión",
+      "noActiveRules": "La cuenta está conectada, pero no hay reglas activas, así que aún no se envía nada. Añade abajo una regla de detección, de cámara o de vigilancia antirrobo para empezar a enviar observaciones.",
+      "noGroups": "Esta cuenta aún no es miembro de ningún grupo. Invítala a un grupo en Central y vuelve a iniciar sesión.",
+      "password": "Contraseña",
+      "passwordHint": "Se guarda en este servidor para poder enviar en tu nombre.",
+      "step1": "Paso 1 de 2. Inicia sesión con la cuenta de Sensing Clues que enviará las observaciones de este proyecto. Es más seguro usar una cuenta aparte para AddaxAI Connect que la tuya propia.",
+      "step2": "Paso 2 de 2. Sesión iniciada como {{username}}. Elige el grupo al que van estas observaciones.",
+      "subtitle": "Envía detecciones y alertas de cámara a un grupo de Sensing Clues como observaciones en la aplicación Cluey.",
+      "testExplanation": "Esto envía una observación real a tu grupo de Sensing Clues, con el título «{{title}}», para que veas llegar una igual que una alerta de verdad. Se queda en el grupo como cualquier otra observación.",
+      "testPassed": "Prueba correcta. La observación debería aparecer en tu grupo de Cluey en menos de un minuto.",
+      "testSend": "Enviar observación de prueba",
+      "testTitle": "Enviar una observación de prueba",
+      "untested": "Aún sin comprobar. Envía una observación de prueba para ver cómo llega a tu grupo.",
+      "username": "Nombre de usuario",
+      "usernamePlaceholder": "tu cuenta de Sensing Clues"
+    },
+    "wildlifenl": {
+      "about": "WildlifeNL es un programa de investigación neerlandés sobre cómo las personas y los animales silvestres comparten el paisaje. Su plataforma reúne avistamientos de muchas fuentes, y sus aplicaciones los muestran en un mapa y pueden avisar cuando se ve un animal en una zona que alguien sigue.",
+      "aboutProject": "Esta integración convierte el proyecto en una de esas fuentes. Cuando se cumple una regla de esta página, WildlifeNL recibe una detección con la especie, la hora, la ubicación de la cámara y la confianza, marcada como predicción de IA del modelo del proyecto. La foto no se envía, se queda aquí, en AddaxAI Connect. WildlifeNL comparte como datos abiertos lo que recibe, así que envía solo lo que el proyecto pueda compartir.",
+      "accountHint": "Cuenta {{username}}.",
+      "code": "Código de acceso",
+      "codeHint": "El acceso se guarda en este servidor para poder enviar en tu nombre.",
+      "connected": "Conectado. Añade abajo una regla de detección para empezar a enviar detecciones.",
+      "connectTitle": "Conectar WildlifeNL",
+      "disconnectBody": "Se borra el acceso y no se envían más detecciones. Las reglas se conservan y vuelven a funcionar cuando se conecta una cuenta.",
+      "disconnected": "WildlifeNL desconectado",
+      "disconnectTitle": "¿Desconectar WildlifeNL?",
+      "email": "Correo electrónico",
+      "empty": "Pide al equipo de WildlifeNL que dé permiso a tu correo electrónico para enviar detecciones, y conéctate aquí con esa dirección. La <guide>guía de configuración</guide> te lleva paso a paso.",
+      "noActiveRules": "La cuenta está conectada, pero no hay reglas activas, así que aún no se envía nada. Añade abajo una regla de detección para empezar a enviar detecciones.",
+      "sendCode": "Enviar código",
+      "step1": "Paso 1 de 2. Escribe el correo electrónico al que el equipo de WildlifeNL dio permiso para enviar detecciones. WildlifeNL le envía un código de acceso.",
+      "step2": "Paso 2 de 2. WildlifeNL envió un código de acceso a {{email}}. Escríbelo para conectarte.",
+      "subtitle": "Envía detecciones de animales a WildlifeNL, sin la foto.",
+      "testExplanation": "Esto pregunta a WildlifeNL si todavía acepta el acceso y si la cuenta puede enviar detecciones. No se envía nada.",
+      "testPassed": "La conexión funciona. WildlifeNL acepta el acceso y la cuenta puede enviar detecciones.",
+      "testSend": "Comprobar conexión",
+      "testTitle": "Comprobar la conexión",
+      "untested": "Aún sin comprobar. Comprueba la conexión para ver si WildlifeNL acepta el acceso y si la cuenta puede enviar detecciones."
+    }
+  },
+  "labelsFilter": {
+    "ai": "Solo IA",
+    "default": "Verificadas, si no IA",
+    "title": "Etiquetas",
+    "verified": "Solo verificadas"
+  },
+  "lastUpdate": {
+    "none": "Aún no hay actualizaciones",
+    "when": "Última actualización: {{when}}"
+  },
+  "layout": {
+    "missingProject": "Este proyecto no existe, o no tienes acceso a él.",
+    "pageFailed": "No se pudo cargar esta página.",
+    "projectsFailed": "No se pudieron cargar tus proyectos."
+  },
+  "liveFeed": {
+    "blur": {
+      "pending": "Difuminada hasta que la IA encuentre las personas y los vehículos. Se quita sola.",
+      "rejected": "Los archivos rechazados nunca pasan por la IA, así que siguen difuminados."
+    },
+    "description": "Las fotos más recientes de este proyecto, primero las más nuevas.",
+    "empty": "Aún no ha llegado nada.",
+    "field": {
+      "arrived": "Recibida",
+      "camera": "Cámara",
+      "captured": "Tomada",
+      "detail": "Detalle",
+      "file": "Archivo",
+      "reason": "Motivo"
+    },
+    "status": {
+      "classifying": "Clasificando",
+      "detected": "Detectada",
+      "done": "Lista",
+      "failed": "Fallida",
+      "pending": "Pendiente",
+      "processing": "Procesando"
+    },
+    "title": "Fotos en vivo"
+  },
+  "login": {
+    "back": "Volver al inicio de sesión",
+    "badCredentials": "Correo o contraseña incorrectos",
+    "code": {
+      "help": "¿No tienes el teléfono a mano? Escribe uno de tus códigos de recuperación.",
+      "label": "Código de tu aplicación de autenticación",
+      "remember": "Recordar este navegador durante 30 días",
+      "submit": "Iniciar sesión"
+    },
+    "demo": {
+      "button": "Entrar como visitante de la demo",
+      "failed": "No se pudo entrar en la demo. Inténtalo de nuevo.",
+      "or": "o inicia sesión con tu cuenta",
+      "subtitle": "Explora la plataforma con una cuenta de demostración"
+    },
+    "email": "Correo electrónico",
+    "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "go": "Ir al inicio de sesión",
+    "notVerified": "Confirma tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada.",
+    "password": "Contraseña",
+    "pleaseWait": "Espera un momento...",
+    "recovery": {
+      "last": "Ese era tu último código de recuperación. Para obtener códigos nuevos, desactiva y vuelve a activar la verificación en dos pasos en la página Cuenta, o pide a un administrador que la restablezca.",
+      "left_one": "Código de recuperación usado. Te queda {{count}}.",
+      "left_many": "Código de recuperación usado. Te quedan {{count}}.",
+      "left_other": "Código de recuperación usado. Te quedan {{count}}."
+    },
+    "return": "Volver al inicio de sesión",
+    "setup": {
+      "subtitle": "Configura la verificación en dos pasos"
+    },
+    "signIn": "Iniciar sesión",
+    "signingIn": "Iniciando sesión...",
+    "subtitle": "Inicia sesión en tu cuenta",
+    "tooManyRequests": "Hay demasiadas solicitudes en este momento. Espera un minuto e inténtalo de nuevo."
+  },
+  "map": {
+    "clustersHelp": "Los sitios cercanos se juntan en grupos. El color y el número de cada grupo muestran el valor de la leyenda para los sitios que contiene.",
+    "covered": "Periodo",
+    "deploymentsPooled": "Despliegues agrupados",
+    "detectionCount_one": "{{count}} detección",
+    "detectionCount_many": "{{count}} de detecciones",
+    "detectionCount_other": "{{count}} detecciones",
+    "detections": "Detecciones",
+    "failed": "No se pudo cargar el mapa, {{reason}}",
+    "fullscreen": "Activar o desactivar la pantalla completa",
+    "hexbinsHelp_one": "Los sitios se agrupan en {{count}} celda hexagonal. Su color muestra el valor de la leyenda para los sitios que contiene.",
+    "hexbinsHelp_many": "Los sitios se agrupan en {{count}} de celdas hexagonales. El color de cada hexágono muestra el valor de la leyenda para los sitios que contiene.",
+    "hexbinsHelp_other": "Los sitios se agrupan en {{count}} celdas hexagonales. El color de cada hexágono muestra el valor de la leyenda para los sitios que contiene.",
+    "loading": "Cargando los datos del mapa...",
+    "period": "{{from}} a {{to}}",
+    "periodOpen": "{{from}} hasta ahora",
+    "pointsHelp": "Cada punto es un sitio. Su color muestra el valor de la leyenda.",
+    "sites": "Sitios",
+    "sitesShown_one": "{{count}} sitio visible",
+    "sitesShown_many": "{{count}} de sitios visibles",
+    "sitesShown_other": "{{count}} sitios visibles",
+    "thisArea": "Esta zona",
+    "trapDays": "Días-trampa",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar"
+  },
+  "mapLayer": {
+    "light": "Claro",
+    "satellite": "Satélite",
+    "street": "Calles"
+  },
+  "mapMetric": {
+    "abundance": "Abundancia",
+    "abundanceLegend": "Detecciones por 100 días-trampa",
+    "abundanceValue": "{{value}} por 100 días-trampa",
+    "effort": "Esfuerzo de muestreo",
+    "effortLegend": "Esfuerzo en días-trampa",
+    "effortValue_one": "{{count}} día-trampa",
+    "effortValue_many": "{{count}} de días-trampa",
+    "effortValue_other": "{{count}} días-trampa",
+    "noDetections": "Sin detecciones",
+    "noWildlife": "Sin fauna",
+    "richness": "Riqueza de especies",
+    "richnessLegend": "Especies observadas",
+    "richnessValue_one": "{{count}} especie",
+    "richnessValue_many": "{{count}} de especies",
+    "richnessValue_other": "{{count}} especies",
+    "shannon": "Diversidad de Shannon",
+    "shannonLegend": "Diversidad de Shannon H'"
+  },
+  "mapSelect": {
+    "cameras": {
+      "help": "Mantén pulsada la tecla Mayús y arrastra para dibujar un recuadro alrededor de las cámaras que quieras. Haz clic en un punto para añadirlo o quitarlo. Si arrastras sin la tecla, se mueve el mapa.",
+      "missing_one": "{{count}} cámara sin ubicación no está en el mapa. Su selección en la tabla no cambia.",
+      "missing_many": "{{count}} de cámaras sin ubicación no están en el mapa. Su selección en la tabla no cambia.",
+      "missing_other": "{{count}} cámaras sin ubicación no están en el mapa. Su selección en la tabla no cambia.",
+      "noLocation": "Ninguna de estas cámaras tiene ubicación todavía.",
+      "noMatch": "Ninguna cámara coincide con los filtros de la tabla.",
+      "selected_one": "{{count}} cámara seleccionada",
+      "selected_many": "{{count}} de cámaras seleccionadas",
+      "selected_other": "{{count}} cámaras seleccionadas",
+      "title": "Seleccionar cámaras en el mapa"
+    },
+    "confirm": "Usar selección",
+    "open": "Seleccionar en el mapa",
+    "sites": {
+      "help": "Mantén pulsada la tecla Mayús y arrastra para dibujar un recuadro alrededor de los sitios que quieras. Haz clic en un punto para añadirlo o quitarlo. Si arrastras sin la tecla, se mueve el mapa.",
+      "missing_one": "{{count}} sitio sin ubicación no está en el mapa. Su selección en la tabla no cambia.",
+      "missing_many": "{{count}} de sitios sin ubicación no están en el mapa. Su selección en la tabla no cambia.",
+      "missing_other": "{{count}} sitios sin ubicación no están en el mapa. Su selección en la tabla no cambia.",
+      "noLocation": "Ninguno de estos sitios tiene ubicación todavía.",
+      "noMatch": "Ningún sitio coincide con los filtros de la tabla.",
+      "selected_one": "{{count}} sitio seleccionado",
+      "selected_many": "{{count}} de sitios seleccionados",
+      "selected_other": "{{count}} sitios seleccionados",
+      "title": "Seleccionar sitios en el mapa"
+    }
+  },
+  "naiveOccupancy": {
+    "axis": "Proporción de sitios activos donde se detectó la especie",
+    "caption": {
+      "sites_one": "{{count}} sitio activo",
+      "sites_many": "{{count}} de sitios activos",
+      "sites_other": "{{count}} sitios activos",
+      "window": "Periodo del {{from}} al {{to}}"
+    },
+    "how": {
+      "corrected": "El rombo es un modelo de ocupación de una sola temporada (MacKenzie 2002) por especie, con probabilidad de detección constante y ocasiones de muestreo de 7 días. La línea horizontal es el intervalo de confianza de Wald del 95 % del valor corregido. No se dibuja nada cuando hay menos de tres sitios activos, cuando la especie se detectó en todos los sitios o en ninguno, o cuando el modelo no puede fijar un intervalo de confianza. Para estimaciones publicables con covariables, descarga el CSV del historial de detección en la página Exportaciones y usa <code>unmarked</code> o <code>camtrapR</code> en R.",
+      "naive": "Una cámara cuenta como sitio activo si alguno de sus despliegues coincide con el periodo, aunque sea un solo día. No se incluyen las detecciones de personas y vehículos. En las fotos verificadas, lo que registró una persona sustituye a la etiqueta de la IA. «Naïve» significa que la barra muestra la presencia observada, sin corregir la posibilidad de que la especie estuviera allí sin ser detectada."
+    },
+    "noSites": "No hay sitios activos en este periodo",
+    "noSpecies": "No se detectaron especies en este periodo",
+    "subtitle": "Proporción de sitios con cámara donde se detectó cada especie",
+    "title": "Ocupación naïve",
+    "tooltip": {
+      "corrected": "Corregida {{pct}} %",
+      "correctedInterval": "Corregida {{pct}} % (IC del 95 %, de {{low}} % a {{high}} %)",
+      "detected_one": "Detectada en {{detected}} de {{count}} sitio activo ({{pct}} %)",
+      "detected_many": "Detectada en {{detected}} de {{count}} de sitios activos ({{pct}} %)",
+      "detected_other": "Detectada en {{detected}} de {{count}} sitios activos ({{pct}} %)"
+    },
+    "what": {
+      "bars": "Para cada especie, la proporción de sitios con cámara donde se detectó al menos una vez en el periodo. Las barras van de la especie más detectada a la menos detectada y llevan el recuento «detectada en X de Y sitios», para reconocer fácilmente las muestras pequeñas. Un rombo más oscuro con una línea horizontal marca la ocupación corregida por el modelo y su intervalo de confianza del 95 %, cuando los datos permiten un ajuste estable."
+    }
+  },
+  "nav": {
+    "activityOverlap": "Solapamiento de actividad",
+    "adminTools": "Administración",
+    "apiKeys": "Claves de API",
+    "backToProjects": "Volver a los proyectos",
+    "bulkUpload": "Carga masiva",
+    "cameras": "Cámaras",
+    "confusionMatrix": "Matriz de confusión",
+    "curation": "Revisión",
+    "dashboard": "Panel",
+    "deployments": "Despliegues",
+    "documents": "Documentos",
+    "exports": "Exportaciones",
+    "groupSize": "Tamaño del grupo",
+    "images": "Fotos",
+    "insights": "Análisis",
+    "integrations": "Integraciones",
+    "liveFeed": "Fotos en vivo",
+    "map": "Mapa",
+    "naiveOccupancy": "Ocupación naïve",
+    "notifications": "Notificaciones",
+    "openMenu": "Abrir menú",
+    "performance": "Rendimiento",
+    "projects": "Proyectos",
+    "service": "Mantenimiento",
+    "settings": "Configuración",
+    "sites": "Sitios",
+    "timeline": "Línea de tiempo",
+    "trend": "Tendencia",
+    "users": "Usuarios"
+  },
+  "notifications": {
+    "camera": {
+      "description": "Recibe un correo o un mensaje de Telegram cuando la batería de una cámara baja de un umbral, su tarjeta SD se llena o pasa demasiado tiempo sin contacto. Las alertas se envían una vez por incidente y se reactivan cuando la cámara se recupera. Solo tú recibes tus alertas.",
+      "manage": "Gestionar reglas de alerta"
+    },
+    "detection": {
+      "description": "Recibe al momento un correo o un mensaje de Telegram con una foto cada vez que se detecta una de las etiquetas elegidas. Puedes limitar las reglas por sitio, hora del día o tamaño del grupo, y ponerles un tiempo de espera. Solo tú recibes tus alertas.",
+      "manage": "Gestionar reglas de detección"
+    },
+    "excessive": {
+      "description": "Recibe un correo cuando una cámara supera un umbral diario de fotos. Suele indicar un problema, como hierba que se mueve con el viento o luz solar directa que activa el sensor una y otra vez.",
+      "perDay_one": "{{count}} foto al día",
+      "perDay_many": "{{count}} de fotos al día",
+      "perDay_other": "{{count}} fotos al día",
+      "title": "Alertas por exceso de fotos"
+    },
+    "inactivity": {
+      "description": "Recibe un correo si este proyecto no recibe ninguna foto en 48 horas. Suele significar que algo falla en el servidor o en la red.",
+      "title": "Alerta de inactividad del proyecto"
+    },
+    "option": {
+      "disabled": "Desactivado",
+      "enabled": "Activado"
+    },
+    "page": {
+      "description": "Configura las alertas de detección de especies y de eventos del sistema. Esta configuración solo se aplica a tu cuenta.",
+      "save": "Guardar preferencias",
+      "title": "Notificaciones"
+    },
+    "reminders": {
+      "description": "Programa un correo único para ti en una fecha futura. Útil para el final de un proyecto, los plazos de limpieza de temporada o los cambios de equipo. Solo tú recibes el correo.",
+      "manage": "Gestionar recordatorios"
+    },
+    "rule": {
+      "add": "Añadir regla",
+      "allSitesHint": "Déjalo vacío para vigilar todos los sitios del proyecto.",
+      "create": "Crear regla",
+      "delete": "Eliminar regla",
+      "edit": "Editar regla",
+      "keep": "Conservar",
+      "notifyVia": "Avisar por",
+      "pause": "Pausar regla",
+      "resume": "Reanudar regla",
+      "telegramNeedsLink": "Las alertas de Telegram necesitan una cuenta de Telegram vinculada, consulta la página Notificaciones.",
+      "telegramOnly": "No hay ninguna cuenta de Telegram vinculada, así que esta regla nunca te llegaría. Vincula Telegram en la página Notificaciones, o añade el correo."
+    },
+    "simExpiry": {
+      "description": "Recibe un correo el día 1 de cada mes con las cámaras de este proyecto cuya tarjeta SIM vence en los próximos dos meses o ya ha vencido. El correo llega cada mes hasta que se actualiza la fecha.",
+      "title": "Alerta de vencimiento de la SIM"
+    },
+    "species": {
+      "description": "Recibe un correo semanal, mensual o trimestral con los números de las especies elegidas. Cada informe incluye una tabla por sitio con recuentos, días-trampa y detecciones por 100 días-trampa. Solo tú recibes tus informes.",
+      "manage": "Gestionar informes de especies"
+    },
+    "telegram": {
+      "contactAdmin": "Contactar con el administrador",
+      "empty": "Vincula tu cuenta de Telegram para que las reglas de alerta puedan enviarte al momento mensajes de Telegram con fotos.",
+      "link": "Vincular Telegram",
+      "linkAgain": "Vincular de nuevo",
+      "linked": "Vinculada",
+      "linkedDetail": "Las reglas de alerta pueden enviarte mensajes de Telegram con fotos. ¿Dejaron de llegar los mensajes al cambiar de teléfono? Vincula la cuenta de nuevo.",
+      "linkFailed": "No se pudo crear el enlace, {{reason}}",
+      "modalTitle": "Vincular Telegram con {{project}}",
+      "modalTitleThis": "Vincular Telegram con este proyecto",
+      "notAvailable": "Los mensajes de Telegram aún no están disponibles. Este servidor no tiene un bot de Telegram configurado. Pide al administrador del servidor que lo configure.",
+      "open": "Abrir en Telegram",
+      "or": "o",
+      "prepareFailed": "No se pudo preparar un enlace nuevo. Cierra esta ventana e inténtalo de nuevo.",
+      "serverSettings": "Configuración del servidor",
+      "stepScan": "Escanea con el teléfono el código QR de arriba, o haz clic en el botón de arriba para abrir Telegram",
+      "stepStart": "Pulsa Iniciar en Telegram cuando te lo pida",
+      "title": "Cuenta de Telegram",
+      "unlink": "Desvincular",
+      "unlinkFailed": "No se pudo desvincular Telegram, {{reason}}",
+      "waiting": "Esperando a Telegram. Esta ventana se cierra cuando la cuenta queda vinculada."
+    },
+    "theft": {
+      "description": "Un intento experimental de detectar el robo o la manipulación de cámaras. Una persona más cerca de lo normal de una cámara genera una alerta al momento, y una cámara que pasa más tiempo sin contacto que su ritmo habitual genera una alerta en horas o días. Puede pasar por alto robos reales y puede dar falsas alarmas. Solo tú recibes tus alertas.",
+      "manage": "Gestionar vigilancia antirrobo"
+    },
+    "toast": {
+      "updated": "Preferencias de notificación actualizadas",
+      "updateFailed": "No se pudieron actualizar las preferencias, {{reason}}"
+    },
+    "updates": {
+      "daily": "Diario",
+      "description": "Recibe un correo programado con un resumen del proyecto, con el número de fotos nuevas, las especies detectadas y la actividad de las cámaras desde el último informe.",
+      "monthly": "Mensual (el día 1)",
+      "title": "Novedades del proyecto",
+      "weekly": "Semanal (cada lunes)"
+    }
+  },
+  "password": {
+    "change": {
+      "description": "Actualiza la contraseña de tu cuenta.",
+      "done": "Tu contraseña se ha cambiado correctamente.",
+      "failed": "No se pudo cambiar la contraseña",
+      "submitting": "Cambiando...",
+      "title": "Cambiar contraseña",
+      "wrongCurrent": "La contraseña actual no es correcta"
+    },
+    "confirmNew": "Confirmar contraseña nueva",
+    "current": "Contraseña actual",
+    "forgot": {
+      "failed": "No se pudo enviar el correo. Inténtalo de nuevo.",
+      "sending": "Enviando...",
+      "sent": "Si existe una cuenta con <email/>, se han enviado las instrucciones para restablecer la contraseña.",
+      "sentSubtitle": "El enlace vence en 1 hora",
+      "sentTitle": "Revisa tu correo",
+      "submit": "Enviar enlace",
+      "subtitle": "Escribe tu correo electrónico para recibir un enlace con el que restablecer la contraseña",
+      "title": "Restablecer la contraseña"
+    },
+    "hint": "Debe tener al menos {{min}} caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "new": "Contraseña nueva",
+    "reset": {
+      "badToken": "El enlace no es válido o ha vencido. Solicita uno nuevo.",
+      "done": "Tu contraseña se ha restablecido correctamente.",
+      "doneTitle": "Contraseña restablecida",
+      "failed": "No se pudo restablecer la contraseña. Inténtalo de nuevo.",
+      "noToken": "Enlace no válido",
+      "noTokenHelp": "El enlace falta o está incompleto",
+      "redirecting": "Redirigiendo al inicio de sesión...",
+      "requestNew": "Solicitar un enlace nuevo",
+      "submit": "Restablecer contraseña",
+      "submitting": "Restableciendo...",
+      "subtitle": "Escribe abajo tu contraseña nueva",
+      "title": "Definir una contraseña nueva"
+    },
+    "tooShort": "La contraseña debe tener al menos {{min}} caracteres"
+  },
+  "performance": {
+    "caption": {
+      "basedOn_one": "A partir de {{subjects}} sujeto en {{images}} fotos verificadas",
+      "basedOn_many": "A partir de {{subjects}} sujetos en {{images}} de fotos verificadas",
+      "basedOn_other": "A partir de {{subjects}} sujetos en {{images}} fotos verificadas",
+      "basedOnOneImage_one": "A partir de {{subjects}} sujeto en 1 foto verificada",
+      "basedOnOneImage_many": "A partir de {{subjects}} sujetos en 1 foto verificada",
+      "basedOnOneImage_other": "A partir de {{subjects}} sujetos en 1 foto verificada",
+      "folded_one": "{{count}} agrupada en «otras»",
+      "folded_many": "{{count}} agrupadas en «otras»",
+      "folded_other": "{{count}} agrupadas en «otras»",
+      "open": "Haz clic en una clase para abrir sus fotos",
+      "shown_one": "{{count}} clase visible",
+      "shown_many": "{{count}} de clases visibles",
+      "shown_other": "{{count}} clases visibles"
+    },
+    "filter": {
+      "allClasses": "Todas las clases",
+      "classes_one": "{{count}} clase",
+      "classes_many": "{{count}} de clases",
+      "classes_other": "{{count}} clases"
+    },
+    "how": {
+      "scores": "La celda F1 usa una escala de color de rojo (bajo) a verde azulado medio y oscuro (alto), para reconocer fácilmente las clases fuertes y débiles. Haz clic en una fila para abrir sus fotos verificadas. Las categorías del detector (<em>en blanco</em>, <em>persona</em>, <em>vehículo</em>) van en cursiva y no entran en las medias macro y ponderada, porque no son predicciones del clasificador. El grupo <em>otras</em> tampoco entra en las medias, pero sí cada una de sus clases. El filtro Etiquetas elige las clases que se muestran. Una clase elegida conserva todos sus fallos y falsas alarmas, así que sus puntuaciones no cambian. Para dejar fuera de las puntuaciones los sujetos de una discrepancia conocida, como una especie escrita a mano que la IA no puede conocer, quita las etiquetas de los dos lados. La tabla por sitio siempre incluye todas las etiquetas."
+    },
+    "macroF1": "F1 media macro",
+    "other": "Otras",
+    "page": {
+      "failed": "No se pudieron cargar los datos de rendimiento",
+      "none": "Ninguna foto verificada coincide con los filtros",
+      "noneHint": "Verifica algunas fotos en la página Fotos o amplía los filtros de arriba.",
+      "subtitle": "Precisión, sensibilidad y F1 por clase, con los sujetos de las fotos verificadas",
+      "title": "Rendimiento"
+    },
+    "sites": {
+      "few": "Valora con cuidado los sitios con pocas fotos verificadas, porque con unas pocas fotos cualquier tasa varía mucho",
+      "help": "Los sujetos acertados son la proporción de sujetos en que la IA coincidió con la persona que verificó. La tasa en blanco es la proporción de fotos verificadas donde esa persona no registró nada.",
+      "open": "Haz clic en un sitio para abrir sus fotos verificadas",
+      "title": "Rendimiento por sitio"
+    },
+    "subjectsMatched": "Sujetos acertados",
+    "table": {
+      "class": "Clase",
+      "detectorHint": "Categoría del detector, no es una clase del clasificador. No entra en las medias macro y ponderada.",
+      "emptyRate": "Tasa en blanco",
+      "macro": "Media macro",
+      "none": "Aún no hay datos suficientes.",
+      "noSite": "Fotos cuyo lugar no se pudo determinar",
+      "open": "Haz clic para abrir las fotos verificadas de {{name}}",
+      "otherHint": "Grupo de clases fuera del límite de Mostrar las primeras. Las medias cuentan cada una de estas clases por separado.",
+      "precision": "Precisión",
+      "recall": "Sensibilidad",
+      "site": "Sitio",
+      "subjects": "Sujetos",
+      "support": "Soporte",
+      "weighted": "Media ponderada"
+    },
+    "verifiedImages": "Fotos verificadas",
+    "weightedF1": "F1 media ponderada",
+    "what": {
+      "classes": "Una fila por clase. El soporte es el número de sujetos verificados que una persona registró como esta clase. La precisión es la proporción de sujetos predichos como esta clase que de verdad lo eran. La sensibilidad es la proporción de sujetos de esta clase que la IA encontró. F1 combina precisión y sensibilidad en una sola puntuación equilibrada. Como se cuentan sujetos y no fotos enteras, una foto con una persona junto a un vehículo acierta en los dos, en lugar de fallar en uno."
+    }
+  },
+  "projects": {
+    "add": "Añadir proyecto",
+    "card": {
+      "edit": "Editar"
+    },
+    "create": {
+      "busy": "Creando...",
+      "description": "Las cámaras de una zona, con el modelo de especies que nombra sus animales.",
+      "title": "Crear proyecto"
+    },
+    "delete": {
+      "busy": "Eliminando...",
+      "description": "Esta acción no se puede deshacer. Se eliminarán de forma permanente el proyecto y todos sus datos.",
+      "title": "Eliminar proyecto"
+    },
+    "deleted": {
+      "cameras": "Cámaras",
+      "classifications": "Clasificaciones",
+      "description": "El proyecto y todos sus datos se han eliminado de forma permanente.",
+      "detections": "Detecciones",
+      "images": "Fotos",
+      "title": "Proyecto eliminado"
+    },
+    "edit": {
+      "currentImage": "Foto actual del proyecto",
+      "description": "Actualiza el nombre, la descripción y la foto del proyecto.",
+      "newImage": "Foto nueva (sustituye a la actual)",
+      "newImagePreview": "Vista previa de la foto nueva",
+      "replaceImage": "Haz clic para reemplazar",
+      "title": "Editar proyecto"
+    },
+    "empty": "No tienes proyectos asignados. Contacta con un administrador.",
+    "emptyAdmin": "Aún no hay proyectos. Haz clic arriba en «Añadir proyecto» para crear el primero.",
+    "form": {
+      "description": "Descripción <optional>(opcional)</optional>",
+      "descriptionPlaceholder": "Descripción breve del proyecto",
+      "dropImage": "Suelta la foto aquí",
+      "image": "Foto del proyecto <optional>(opcional)</optional>",
+      "imageRules": "JPEG o PNG, máx. 5 MB",
+      "imageTooBig": "La foto debe ocupar menos de 5 MB",
+      "imageType": "La foto debe ser JPEG o PNG",
+      "name": "Nombre del proyecto",
+      "namePlaceholder": "p. ej. Seguimiento de fauna",
+      "nameRequired": "El nombre del proyecto es obligatorio",
+      "pickImage": "Arrastra y suelta una foto, o haz clic para elegirla",
+      "preview": "Vista previa"
+    },
+    "labelChange": {
+      "confirm": "Guardar y quitar",
+      "deleted_one": "{{count}} notificación no tiene ninguna otra etiqueta y se elimina",
+      "deleted_many": "{{count}} de notificaciones no tienen ninguna otra etiqueta y se eliminan",
+      "deleted_other": "{{count}} notificaciones no tienen ninguna otra etiqueta y se eliminan",
+      "description": "Hay usuarios de este proyecto con alertas de detección e informes de especies sobre etiquetas que no están en tu lista nueva.",
+      "emailed_one": "{{count}} usuario recibe un correo que explica lo que cambió.",
+      "emailed_many": "{{count}} de usuarios reciben un correo que explica lo que cambió.",
+      "emailed_other": "{{count}} usuarios reciben un correo que explica lo que cambió.",
+      "heading": "Esto quitará",
+      "list": "{{labels}} y {{last}}",
+      "removed_one": "{{labels}} de {{count}} notificación",
+      "removed_many": "{{labels}} de {{count}} de notificaciones",
+      "removed_other": "{{labels}} de {{count}} notificaciones",
+      "title": "Tu lista nueva afecta a algunas notificaciones"
+    },
+    "labels": {
+      "createHelp": "Un CSV con las columnas latin y common. Consulta la <guide>guía de configuración de SpeciesNet</guide> para saber cómo crearlo.",
+      "dialogTitle": "Etiquetas de especies ({{rows}})",
+      "dropCsv": "Suelta el CSV aquí",
+      "label": "Etiqueta",
+      "latin": "Latín",
+      "pickCsv": "Suelta el CSV aquí, o haz clic para elegirlo",
+      "removeFile": "Quitar archivo",
+      "required": "Las etiquetas de especies son obligatorias",
+      "rows_one": "{{count}} fila",
+      "rows_many": "{{count}} de filas",
+      "rows_other": "{{count}} filas",
+      "settingsHelp": "Las etiquetas que usa SpeciesNet en este proyecto. El taxónomo de IA de la <guide>guía de configuración de SpeciesNet</guide> te ayuda a crear o cambiar el CSV.",
+      "title": "Etiquetas de especies",
+      "viewOrDownload": "<view>Ver las etiquetas actuales ({{rows}})</view> o <download>descargar el CSV</download>."
+    },
+    "model": {
+      "by": "De {{owner}}.",
+      "byAndDeveloper": "De {{owner}}, desarrollado por {{developer}}.",
+      "details": "Detalles del modelo",
+      "fixed": "No se puede cambiar más adelante.",
+      "loadedNow": "Ahora están cargados {{models}}.",
+      "loading": "Cargando los modelos...",
+      "pick": "Elige un modelo",
+      "pickHelp": "Elige el modelo hecho para tu región.",
+      "required": "El modelo de especies es obligatorio",
+      "title": "Modelo de especies",
+      "zoo": "Catálogo de modelos"
+    },
+    "region": {
+      "africa": "África",
+      "americas": "América",
+      "asia": "Asia",
+      "europe": "Europa",
+      "global": "Global",
+      "oceania": "Oceanía"
+    },
+    "role": {
+      "projectAdmin": "administrador del proyecto",
+      "projectViewer": "visor del proyecto",
+      "serverAdmin": "administrador del servidor"
+    },
+    "selectPlaceholder": "Elegir proyecto",
+    "setupIncomplete": "La configuración del servidor no está completa. Primero, un administrador del servidor debe definir la zona horaria en la configuración del servidor.",
+    "subtitle": "Tus proyectos asignados",
+    "subtitleAdmin": "Gestiona los proyectos de seguimiento de fauna",
+    "title": "Proyectos"
+  },
+  "projectSettings": {
+    "classification": {
+      "help": "Oculta las predicciones de especies por debajo de esta confianza. Usa los <overrides>umbrales por especie</overrides> para filtrar las especies que dan muchos errores.",
+      "helpWithOverrides": "Oculta las predicciones de especies por debajo de esta confianza. Usa los <overrides>umbrales por especie ({{number}} en uso)</overrides> para filtrar las especies que dan muchos errores.",
+      "title": "Umbral de confianza de la clasificación"
+    },
+    "deletePhotos": {
+      "confirm": "Eliminar a partir de ahora",
+      "text": "Cada foto nueva que muestre alguno de ellos queda reemplazada por una imagen de sustitución en el primer minuto tras su llegada. El registro y sus recuentos se conservan. Esto no se puede deshacer.",
+      "titleBoth": "Eliminar a partir de ahora las fotos de personas y vehículos",
+      "titlePeople": "Eliminar a partir de ahora las fotos de personas",
+      "titleVehicles": "Eliminar a partir de ahora las fotos de vehículos"
+    },
+    "description": "Configura las opciones y preferencias de todo el proyecto",
+    "detection": {
+      "help": "Oculta las detecciones por debajo de esta confianza. Solo afecta a las fotos sin verificar.",
+      "title": "Umbral de confianza de la detección"
+    },
+    "effect": {
+      "detections": "Detecciones",
+      "detectionsHelp": "Todas las detecciones por encima del umbral de confianza",
+      "events": "Eventos independientes",
+      "eventsHelp": "Eventos distintos después de agrupar por independencia",
+      "hideBreakdown_one": "Ocultar desglose ({{count}} especie cambia)",
+      "hideBreakdown_many": "Ocultar desglose ({{count}} de especies cambian)",
+      "hideBreakdown_other": "Ocultar desglose ({{count}} especies cambian)",
+      "observations": "Observaciones independientes",
+      "observationsHelp": "Máximo de individuos por evento, sumado en todos los eventos",
+      "showBreakdown_one": "Ver desglose ({{count}} especie cambia)",
+      "showBreakdown_many": "Ver desglose ({{count}} de especies cambian)",
+      "showBreakdown_other": "Ver desglose ({{count}} especies cambian)",
+      "title": "Efecto en las estadísticas",
+      "unchanged_one": "{{count}} especie más sin cambios",
+      "unchanged_many": "{{count}} de especies más sin cambios",
+      "unchanged_other": "{{count}} especies más sin cambios"
+    },
+    "form": {
+      "reset": "Descartar cambios",
+      "restoreDefaults": "Restablecer valores predeterminados"
+    },
+    "interval": {
+      "disabled": "Desactivado",
+      "help": "Las detecciones consecutivas de la misma especie en la misma cámara dentro de este intervalo se unen en un evento independiente. El número de cada evento se basa en MaxN, el mayor número de individuos visibles en una sola foto de ese evento. Así no se cuenta dos veces al mismo animal en varias fotos. Afecta a todas las estadísticas, también a las anteriores.",
+      "minutes_one": "{{count}} minuto",
+      "minutes_many": "{{count}} de minutos",
+      "minutes_other": "{{count}} minutos",
+      "title": "Intervalo de independencia"
+    },
+    "mergedSites": {
+      "help": "Los sitios combinados se tratan como un solo lugar para el intervalo de independencia. Las cámaras de un mismo sitio ya cuentan como un solo lugar, así que usa esto solo para combinar sitios distintos, como los dos extremos de un paso de fauna.",
+      "manage": "Gestionar sitios combinados",
+      "title": "Sitios combinados"
+    },
+    "model": {
+      "details": "Detalles del modelo",
+      "help": "El modelo de IA que nombra los animales de este proyecto. Se eligió al crear el proyecto y no se puede cambiar. Para usar otro modelo, crea un proyecto nuevo.",
+      "title": "Modelo de especies"
+    },
+    "privacy": {
+      "blur": "Difuminar",
+      "delete": "Eliminar",
+      "help": "Difuminar oculta a las personas y los vehículos en todos los lugares donde aparecen las fotos. Eliminar borra la foto al llegar y conserva solo el registro. No se puede deshacer. Las fotos anteriores se quedan, elimínalas en Revisión.",
+      "keep": "Conservar",
+      "people": "Personas",
+      "title": "Privacidad",
+      "vehicles": "Vehículos"
+    },
+    "saved": {
+      "seeEffect": "Ver efecto",
+      "text": "¡Configuración guardada!"
+    },
+    "speciesFilter": {
+      "help": "Por defecto están seleccionadas todas las especies. Quita las que no viven en tu zona para que la clasificación sea más precisa. Solo se aplica a las fotos nuevas, las ya clasificadas no cambian.",
+      "placeholder": "Elegir especies...",
+      "title": "Filtro de especies"
+    },
+    "speciesNames": {
+      "help": "El idioma de los nombres de especies para todas las personas de este proyecto, en todas las pantallas, alertas, informes y exportaciones. Original muestra los nombres con los que se entrenó el modelo. Puedes cambiarlo en cualquier momento.",
+      "original": "Original",
+      "title": "Nombres de especies"
+    },
+    "title": "Configuración",
+    "twoFactor": {
+      "help": "Cada persona que puede abrir este proyecto debe iniciar sesión con un código de una aplicación de autenticación, además de su contraseña. Esto incluye a los administradores del servidor. Quien aún no lo tenga configurado lo hace en su próximo inicio de sesión.",
+      "title": "Exigir verificación en dos pasos"
+    }
+  },
+  "projectUsers": {
+    "add": {
+      "button": "Añadir usuario",
+      "failed": "No se pudo añadir el usuario, {{reason}}",
+      "help": "Escribe el correo electrónico de un usuario y asígnale un rol.",
+      "title": "Añadir usuario al proyecto"
+    },
+    "column": {
+      "actions": "Acciones",
+      "added": "Añadido",
+      "email": "Correo electrónico",
+      "registered": "Registrado",
+      "role": "Rol",
+      "twoFactor": "Dos pasos"
+    },
+    "description": "Gestiona el acceso y los permisos de los usuarios",
+    "empty": "Aún no hay usuarios en este proyecto.",
+    "invitation": {
+      "cancel": "Cancelar invitación",
+      "cancelFailed": "No se pudo cancelar la invitación, {{reason}}",
+      "confirm": "¿Seguro que quieres cancelar la invitación de {{email}}?"
+    },
+    "registered": {
+      "invited": "Invitado",
+      "yes": "Sí"
+    },
+    "remove": {
+      "action": "Quitar del proyecto",
+      "confirm": "¿Seguro que quieres quitar a {{email}} de este proyecto? Perderá todo el acceso a los datos del proyecto.",
+      "failed": "No se pudo quitar el usuario, {{reason}}",
+      "submit": "Quitar usuario",
+      "title": "Quitar usuario del proyecto"
+    },
+    "role": {
+      "change": "Cambiar rol",
+      "failed": "No se pudo cambiar el rol, {{reason}}",
+      "help": "Cambia el rol de {{email}} en este proyecto",
+      "restricted": "visor del proyecto (restringido)",
+      "submit": "Cambiar rol",
+      "title": "Cambiar el rol del usuario"
+    },
+    "sites": {
+      "help": "Déjalo vacío para dar acceso a todos los sitios. Si eliges sitios, el visor solo ve los datos de esos sitios.",
+      "label": "Restringir a sitios",
+      "only": "Solo ve {{sites}}",
+      "unknown": "Sitio {{id}}"
+    },
+    "title": "Usuarios"
+  },
+  "ramp": {
+    "heat": "Calor",
+    "rainbow": "Arcoíris",
+    "teal": "Verde azulado",
+    "thermal": "Térmico",
+    "viridis": "Viridis"
+  },
+  "register": {
+    "confirmPassword": "Confirmar contraseña",
+    "done": {
+      "subtitle": "Ya puedes iniciar sesión con tus datos",
+      "title": "Cuenta creada"
+    },
+    "emailFixed": "Este correo es el de tu invitación y no se puede cambiar",
+    "emailTaken": "Ya existe una cuenta con este correo electrónico",
+    "expired": "Esta invitación ha vencido o ya se ha usado.",
+    "failed": "No se pudo crear la cuenta. Inténtalo de nuevo.",
+    "invalidTitle": "Invitación no válida",
+    "invalidToken": "La invitación no es válida. Revisa el correo de invitación.",
+    "invited": {
+      "project": "Tienes una invitación como <role/> para <project/>",
+      "server": "Tienes una invitación como <role/>",
+      "siteCount_one": "{{count}} sitio",
+      "siteCount_many": "{{count}} de sitios",
+      "siteCount_other": "{{count}} sitios",
+      "sites": "Tienes una invitación como <role/> para <project/> con acceso a {{sites}}"
+    },
+    "join": "Unirse a {{project}}",
+    "noToken": "Falta la invitación. Para registrarte necesitas una invitación.",
+    "submit": "Crear cuenta",
+    "submitting": "Creando la cuenta...",
+    "title": "Crea tu cuenta",
+    "validateFailed": "No se pudo comprobar la invitación. Inténtalo de nuevo o contacta con soporte.",
+    "validating": {
+      "text": "Comprobando tu invitación...",
+      "title": "Comprobando la invitación"
+    },
+    "verify": {
+      "already": "Este correo electrónico ya está confirmado",
+      "badToken": "El enlace de confirmación no es válido o ha vencido",
+      "busy": "Confirmando tu correo electrónico...",
+      "done": "Tu correo electrónico se ha confirmado correctamente.",
+      "doneSubtitle": "Ya puedes iniciar sesión en tu cuenta",
+      "doneTitle": "¡Correo confirmado!",
+      "failed": "No se pudo confirmar. Inténtalo de nuevo.",
+      "failedTitle": "No se pudo confirmar",
+      "noToken": "El enlace de confirmación no es válido",
+      "title": "Confirmando el correo"
+    }
+  },
+  "rejection": {
+    "exifExtractionFailed": "Sin metadatos",
+    "invalidGps": "GPS no válido",
+    "lateDuplicate": "Duplicado tardío",
+    "missingDatetime": "Falta la fecha",
+    "missingDeviceId": "Falta el ID de cámara",
+    "missingGps": "Falta el GPS",
+    "noCameraExif": "Sin datos de la cámara",
+    "parseFailed": "Informe ilegible",
+    "rejected": "Rechazado",
+    "unknownCamera": "Cámara desconocida",
+    "unsupportedCamera": "Cámara no compatible",
+    "unsupportedFileType": "Archivo no compatible",
+    "validationFailed": "Archivo no válido"
+  },
+  "reminders": {
+    "cancel": {
+      "body": "El recordatorio del {{date}} no se enviará.",
+      "keep": "Conservar",
+      "title": "¿Cancelar este recordatorio?"
+    },
+    "dialog": {
+      "addDescription": "Elige una fecha futura y escribe el mensaje que quieres enviarte. El correo llega a tu bandeja de entrada ese día y no se repite.",
+      "addTitle": "Añadir un recordatorio programado",
+      "create": "Programar recordatorio",
+      "date": "Fecha",
+      "editDescription": "Cambia la fecha o el mensaje. El recordatorio se enviará en la fecha nueva.",
+      "message": "Mensaje",
+      "placeholder": "p. ej. La época de cría está a punto de empezar, no olvides retirar las cámaras antes de que sea tarde."
+    },
+    "history": {
+      "cancelled": "Cancelado",
+      "sent": "Enviado",
+      "title": "Historial ({{total}})"
+    },
+    "sheet": {
+      "add": "Añadir recordatorio",
+      "cancel": "Cancelar recordatorio",
+      "description": "Programa un correo único para ti en una fecha futura. El correo llega ese día y no se repite. Útil para el final de un proyecto, los plazos de limpieza de temporada o los cambios de equipo.",
+      "edit": "Editar recordatorio",
+      "empty": "No hay recordatorios programados.",
+      "title": "Recordatorios programados"
+    },
+    "toast": {
+      "cancelFailed": "No se pudo cancelar el recordatorio, {{reason}}",
+      "cancelled": "Recordatorio cancelado",
+      "created": "Recordatorio programado",
+      "createFailed": "No se pudo programar el recordatorio, {{reason}}",
+      "updated": "Recordatorio actualizado",
+      "updateFailed": "No se pudo actualizar el recordatorio, {{reason}}"
+    }
+  },
+  "rules": {
+    "earthranger": {
+      "cameraDescription": "Cada cámara que requiere atención envía un evento en su sitio al mapa de los guardaparques, una vez por incidente. Las reglas se comprueban una vez al día y se reactivan cuando la cámara se recupera. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "cameraRowDescription": "Enviar un evento en el sitio de la cámara cuando baja su batería, se llena su tarjeta SD, se queda sin contacto o envía archivos que se rechazan. Una vez por incidente.",
+      "cameraRowLabel": "Eventos de estado de las cámaras",
+      "cameraTitle": "Eventos de estado de las cámaras para EarthRanger",
+      "detectionDescription": "Cada coincidencia envía un evento con la foto al mapa de los guardaparques. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "detectionRowDescription": "Enviar un evento cuando se detecta una de las etiquetas elegidas.",
+      "detectionRowLabel": "Eventos de detección",
+      "detectionTitle": "Eventos de detección para EarthRanger",
+      "theftDescription": "Una persona más cerca de lo normal de una cámara, o una cámara que pasa más tiempo sin contacto que su ritmo habitual, envía un evento en el sitio al mapa de los guardaparques. Una cámara nueva o cambiada de lugar aprende primero su patrón normal durante 14 días. Esta función está en fase beta y puede dar falsas alarmas. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "theftRowDescription": "Enviar un evento cuando una persona está más cerca de lo normal de una cámara, o una cámara pasa más tiempo sin contacto que su ritmo habitual. Beta, puede dar falsas alarmas.",
+      "theftRowLabel": "Eventos de vigilancia antirrobo",
+      "theftTitle": "Eventos de vigilancia antirrobo para EarthRanger"
+    },
+    "sensingclues": {
+      "cameraDescription": "Cada cámara que requiere atención envía una observación en su sitio a tu grupo de Cluey, una vez por incidente. Las reglas se comprueban una vez al día y se reactivan cuando la cámara se recupera. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "cameraRowDescription": "Enviar una observación en el sitio de la cámara cuando baja su batería, se llena su tarjeta SD, se queda sin contacto o envía archivos que se rechazan. Una vez por incidente.",
+      "cameraRowLabel": "Observaciones de estado de las cámaras",
+      "cameraTitle": "Observaciones de estado de las cámaras para Sensing Clues",
+      "detectionDescription": "Cada coincidencia envía una observación con la foto a tu grupo de Cluey. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "detectionRowDescription": "Enviar una observación cuando se detecta una de las etiquetas elegidas.",
+      "detectionRowLabel": "Observaciones de detección",
+      "detectionTitle": "Observaciones de detección para Sensing Clues",
+      "theftDescription": "Una persona más cerca de lo normal de una cámara, o una cámara que pasa más tiempo sin contacto que su ritmo habitual, envía una observación en el sitio a tu grupo de Cluey. Una cámara nueva o cambiada de lugar aprende primero su patrón normal durante 14 días. Esta función está en fase beta y puede dar falsas alarmas. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "theftRowDescription": "Enviar una observación cuando una persona está más cerca de lo normal de una cámara, o una cámara pasa más tiempo sin contacto que su ritmo habitual. Beta, puede dar falsas alarmas.",
+      "theftRowLabel": "Observaciones de vigilancia antirrobo",
+      "theftTitle": "Observaciones de vigilancia antirrobo para Sensing Clues"
+    },
+    "wildlifenl": {
+      "detectionDescription": "Cada coincidencia envía una detección a WildlifeNL con la especie, la hora, la ubicación de la cámara y la confianza, sin la foto. Cada regla indica las especies que se envían, entre las que conoce WildlifeNL, así que las personas, los vehículos y los demás animales nunca van a WildlifeNL. Estas reglas son del proyecto y cualquier administrador puede cambiarlas.",
+      "detectionRowDescription": "Enviar una detección cuando se detecta una de las especies elegidas. Solo se pueden elegir especies que conoce WildlifeNL.",
+      "detectionRowLabel": "Detecciones",
+      "detectionTitle": "Detecciones para WildlifeNL"
+    }
+  },
+  "select": {
+    "clearAll": "Borrar todo",
+    "create": "Añadir «{{value}}»",
+    "noOptions": "Sin opciones",
+    "placeholder": "Elegir...",
+    "selected": "{{selected}} seleccionados",
+    "selectedOf": "{{selected}} de {{total}} seleccionados",
+    "typePlaceholder": "Elige o escribe..."
+  },
+  "server": {
+    "refresh": "Actualizar"
+  },
+  "serverAdmins": {
+    "add": {
+      "failed": "No se pudo añadir el administrador del servidor, {{reason}}",
+      "help": "Escribe un correo electrónico para añadir un administrador del servidor. Si el usuario ya existe, pasa a ser administrador. Si es nuevo, recibe una invitación.",
+      "title": "Añadir administrador del servidor"
+    },
+    "description": "Los administradores del servidor tienen acceso a todos los proyectos y pueden gestionar usuarios.",
+    "empty": "No se encontraron administradores del servidor.",
+    "invitation": {
+      "text": "¿Seguro que quieres cancelar la invitación de <email/>? Ya no podrá registrarse como administrador del servidor con esta invitación.",
+      "title": "¿Cancelar la invitación?"
+    },
+    "remove": {
+      "action": "Quitar administrador del servidor",
+      "failed": "No se pudo quitar el administrador del servidor, {{reason}}",
+      "submit": "Quitar",
+      "text": "¿Seguro que quieres quitar a <email/> como administrador del servidor? Pasa a ser un usuario normal, pero conserva su acceso a los proyectos de los que ya es miembro.",
+      "title": "¿Quitar el administrador del servidor?"
+    },
+    "title": "Administradores del servidor"
+  },
+  "serverSettings": {
+    "alerts": {
+      "saved": "Alertas guardadas"
+    },
+    "backup": {
+      "help": "Enviar un correo a los administradores del servidor cuando la copia de seguridad automática diaria falla o no se ejecuta. No hace nada en servidores donde la copia de seguridad automática está desactivada.",
+      "title": "Alertas de fallo de la copia de seguridad"
+    },
+    "bot": {
+      "configure": "Configurar bot",
+      "configured": "Bot de Telegram configurado",
+      "configureFailed": "No se pudo configurar Telegram, {{reason}}",
+      "configuring": "Configurando...",
+      "remove": "Quitar bot",
+      "removed": "Bot de Telegram quitado",
+      "removeFailed": "No se pudo quitar Telegram, {{reason}}",
+      "removing": "Quitando...",
+      "title": "Configurar el bot de Telegram",
+      "token": "Token del bot",
+      "tokenHelp": "El token que te dio @BotFather. Usa el nombre y el nombre de usuario del bot que aparecen arriba.",
+      "tokenMissing": "Escribe el token del bot"
+    },
+    "coldTier": {
+      "help": "Enviar un correo a los administradores del servidor cuando el control del almacenamiento externo no puede conectar con él, se bloquea o deja de funcionar. No hace nada en servidores donde el almacenamiento externo está desactivado.",
+      "title": "Alertas de fallo del almacenamiento externo"
+    },
+    "description": "Configura la zona horaria y las notificaciones de todo el servidor",
+    "picture": {
+      "clickOpen": "Haz clic en <box>Open</box>, junto al campo de mensaje",
+      "download": "Descargar el logotipo",
+      "logo": "Descarga el <box>logotipo<download/></box>",
+      "openBot": "Abre <bot/> en Telegram",
+      "select": "Elige tu bot, luego Edit info y luego Set New Photo",
+      "title": "Añadir una foto de perfil"
+    },
+    "removeBot": {
+      "submit": "Quitar",
+      "text": "Esto desactiva todas las notificaciones de Telegram de todos los proyectos de este servidor.",
+      "title": "Quitar la configuración de Telegram"
+    },
+    "security": {
+      "help": "Enviar un correo a los administradores del servidor cuando el control de seguridad diario encuentra un problema, por ejemplo el cortafuegos desactivado, la protección contra ataques de fuerza bruta parada o el acceso con contraseña activado en SSH. También avisa cuando el propio control deja de ejecutarse.",
+      "title": "Alertas del control de seguridad"
+    },
+    "steps": {
+      "account": "Asegúrate de tener una cuenta de Telegram en tu teléfono y la aplicación instalada",
+      "command": "Envía el comando <command/>",
+      "copyToken": "Copia el token del bot (es parecido a <example/>)",
+      "goTo": "Ve a: <site/>",
+      "link": "Sigue los pasos para vincular Telegram con tu teléfono",
+      "name": "Ponle un nombre a tu bot <name/>",
+      "search": "Busca <bot/>",
+      "title": "Sigue estos pasos para crear tu bot de Telegram:",
+      "username": "Elige el nombre de usuario <username/>"
+    },
+    "telegram": {
+      "active": "El bot <bot/> está activo. Cada usuario vincula su propio chat desde la configuración del proyecto. <picture>Añadir una foto de perfil</picture>.",
+      "help": "Envía alertas a Telegram. Un bot por servidor. Cada usuario vincula su propio chat desde la configuración del proyecto.",
+      "title": "Notificaciones de Telegram"
+    },
+    "timezone": {
+      "help": "La zona horaria con la que se configuraron las cámaras al instalarlas. No depende de la ubicación del servidor ni del navegador. Elige una opción «UTC±X fixed» si las cámaras usan un desfase fijo sin horario de verano, o el nombre de una ciudad para una zona que sí aplica el horario de verano. Se usa en los gráficos de actividad y en las horas de las exportaciones.",
+      "saved": "Zona horaria guardada",
+      "title": "Zona horaria del reloj de las cámaras"
+    },
+    "title": "Configuración del servidor"
+  },
+  "service": {
+    "action": {
+      "angleAdjustment": "Ajuste del ángulo",
+      "batteryChange": "Cambio de batería",
+      "cleaning": "Limpieza",
+      "inspection": "Inspección / revisión",
+      "other": "Otro",
+      "repair": "Reparación",
+      "sdCardSwap": "Cambio de tarjeta SD",
+      "vegetationClearing": "Limpieza de vegetación"
+    },
+    "assign": {
+      "button": "Asignar",
+      "done_one": "{{count}} tarea asignada",
+      "done_many": "{{count}} de tareas asignadas",
+      "done_other": "{{count}} tareas asignadas",
+      "failed": "No se pudieron asignar las tareas. {{reason}}",
+      "help": "Todas las tareas seleccionadas van a la misma persona. Elige Nadie para quitar la asignación.",
+      "nobody": "Nadie",
+      "title_one": "Asignar {{count}} tarea",
+      "title_many": "Asignar {{count}} de tareas",
+      "title_other": "Asignar {{count}} tareas"
+    },
+    "bulk": {
+      "tasksSelected": "{{selected}} de {{total}} tareas seleccionadas",
+      "visitsSelected": "{{selected}} de {{total}} visitas seleccionadas"
+    },
+    "cancel": {
+      "body": "No se registra nada, porque el trabajo no se hizo.",
+      "button": "Cancelar tareas",
+      "confirm_one": "Cancelar tarea",
+      "confirm_many": "Cancelar tareas",
+      "confirm_other": "Cancelar tareas",
+      "failed": "No se pudieron cancelar las tareas. {{reason}}",
+      "keep_one": "Conservar tarea",
+      "keep_many": "Conservar tareas",
+      "keep_other": "Conservar tareas",
+      "title_one": "¿Cancelar {{count}} tarea?",
+      "title_many": "¿Cancelar {{count}} de tareas?",
+      "title_other": "¿Cancelar {{count}} tareas?"
+    },
+    "column": {
+      "actions": "Acciones",
+      "assignedTo": "Asignada a",
+      "camera": "ID de cámara",
+      "date": "Fecha",
+      "due": "Fecha límite",
+      "note": "Nota",
+      "performedBy": "Realizada por",
+      "site": "Sitio"
+    },
+    "delete": {
+      "body": "Las visitas se eliminan del historial de mantenimiento. Esto no se puede deshacer.",
+      "failed": "No se pudieron eliminar las visitas. {{reason}}",
+      "title_one": "¿Eliminar {{count}} visita?",
+      "title_many": "¿Eliminar {{count}} de visitas?",
+      "title_other": "¿Eliminar {{count}} visitas?"
+    },
+    "field": {
+      "actions": "Acciones",
+      "assignedTo": "Asignada a",
+      "cameras": "Cámaras",
+      "date": "Fecha",
+      "dueDate": "Fecha límite",
+      "note": "Nota",
+      "performedBy": "Realizada por",
+      "sendEmail": "Enviar un correo a la persona asignada"
+    },
+    "filter": {
+      "action": "Acción",
+      "camera": "Cámara {{name}}",
+      "date": "Fecha",
+      "due": "Fecha límite",
+      "overdue": "Atrasadas",
+      "person": "Persona",
+      "site": "Sitio"
+    },
+    "page": {
+      "caption": "Trabajo planificado en tus cámaras y visitas ya hechas",
+      "loadingTasks": "Cargando las tareas...",
+      "loadingVisits": "Cargando las visitas...",
+      "noTasks": "No hay nada planificado.",
+      "noTasksAdmin": "No hay nada planificado. Usa Planificar mantenimiento para añadir trabajo para la próxima salida de campo.",
+      "noVisits": "Aún no hay visitas registradas.",
+      "tasksShown": "{{shown}} de {{total}} tareas",
+      "title": "Mantenimiento",
+      "visitsShown": "{{shown}} de {{total}} visitas"
+    },
+    "plan": {
+      "camerasSelected_one": "{{count}} cámara seleccionada",
+      "camerasSelected_many": "{{count}} de cámaras seleccionadas",
+      "camerasSelected_other": "{{count}} cámaras seleccionadas",
+      "editHelp": "Cambia qué hay que hacer, cuándo o quién lo hace.",
+      "editTitle": "Editar la tarea de {{name}}",
+      "failed": "No se pudo guardar la tarea. {{reason}}",
+      "help": "Se crea una tarea para cada cámara que elijas. Marca cada una como hecha cuando termine el trabajo.",
+      "notePlaceholder": "Opcional, p. ej. una zarza crece delante del objetivo",
+      "planned": "Mantenimiento planificado",
+      "save": "Guardar tarea",
+      "saved": "Tarea guardada",
+      "submit": "Planificar tarea",
+      "submitMany_one": "Planificar {{count}} tarea",
+      "submitMany_many": "Planificar {{count}} de tareas",
+      "submitMany_other": "Planificar {{count}} tareas",
+      "title": "Planificar mantenimiento"
+    },
+    "summary": {
+      "history": "Historial de mantenimiento",
+      "last": "Último mantenimiento",
+      "none": "Ninguna",
+      "open": "Tareas de mantenimiento abiertas",
+      "openNextDue": "{{open}}, la próxima para el {{date}}",
+      "openOverdue_one": "{{open}}, {{count}} atrasada",
+      "openOverdue_many": "{{open}}, {{count}} atrasadas",
+      "openOverdue_other": "{{open}}, {{count}} atrasadas",
+      "show": "Ver"
+    },
+    "tab": {
+      "done": "Hechas",
+      "open": "Abiertas"
+    },
+    "table": {
+      "noTasksMatch": "Ninguna tarea abierta coincide con los filtros.",
+      "noVisitsMatch": "Ninguna visita coincide con los filtros.",
+      "selectAllTasks": "Seleccionar todas las tareas visibles",
+      "selectAllVisits": "Seleccionar todas las visitas visibles",
+      "selectTask": "Seleccionar la tarea en {{name}}",
+      "selectVisit": "Seleccionar la visita en {{name}}"
+    },
+    "task": {
+      "done_one": "{{count}} tarea hecha",
+      "done_many": "{{count}} de tareas hechas",
+      "done_other": "{{count}} tareas hechas",
+      "markDone": "Marcar como hecha",
+      "overdue": "Atrasada",
+      "unassigned": "Nadie todavía"
+    },
+    "visit": {
+      "dateInFuture": "La fecha no puede ser futura.",
+      "doneHelp": "La tarea pasa a Hechas con lo que se hizo de verdad.",
+      "doneHelpMany": "Cada tarea pasa a Hechas con sus propias acciones planificadas y su nota.",
+      "doneTitle": "Marcar como hecha en {{name}}",
+      "doneTitleMany_one": "Marcar {{count}} tarea como hecha",
+      "doneTitleMany_many": "Marcar {{count}} de tareas como hechas",
+      "doneTitleMany_other": "Marcar {{count}} tareas como hechas",
+      "failed": "No se pudo registrar la visita. {{reason}}",
+      "log": "Registrar visita",
+      "logged": "Visita registrada",
+      "logHelp": "Se registra una visita con la misma fecha y las mismas acciones en cada cámara que elijas.",
+      "noPerformer": "Sin especificar",
+      "notePlaceholder": "Opcional, p. ej. objetivo empañado, se cambió el desecante"
+    }
+  },
+  "signal": {
+    "excellent": "Excelente",
+    "fair": "Regular",
+    "good": "Buena",
+    "none": "Sin señal",
+    "poor": "Mala"
+  },
+  "sim": {
+    "expired_one": "Venció hace {{count}} día",
+    "expired_many": "Venció hace {{count}} de días",
+    "expired_other": "Venció hace {{count}} días",
+    "expires_one": "Vence en {{count}} día",
+    "expires_many": "Vence en {{count}} de días",
+    "expires_other": "Vence en {{count}} días",
+    "expiresToday": "Vence hoy"
+  },
+  "sites": {
+    "add": {
+      "created": "Sitio creado",
+      "description": "Haz clic en el mapa para colocar el sitio, o escribe sus coordenadas. Las cámaras con GPS cerca de este punto se agrupan aquí.",
+      "duplicateName": "Ya existe un sitio con este nombre",
+      "failed": "No se pudo crear el sitio, {{reason}}",
+      "fromCsv": "Importar desde CSV",
+      "namePlaceholder": "p. ej. Loma norte",
+      "single": "Añadir un solo sitio",
+      "title": "Añadir sitio"
+    },
+    "bulk": {
+      "addTags": "Añadir tags",
+      "addTagsHelp": "Los tags se añaden a cada sitio seleccionado. Los tags que ya existen se conservan y no se duplican.",
+      "addTagsTitle_one": "Añadir tags a {{count}} sitio",
+      "addTagsTitle_many": "Añadir tags a {{count}} de sitios",
+      "addTagsTitle_other": "Añadir tags a {{count}} sitios",
+      "failed": "No se pudieron actualizar los sitios, {{reason}}",
+      "notesPlaceholder": "p. ej. claro junto al río",
+      "planService": "Planificar mantenimiento",
+      "removeTags": "Quitar tags",
+      "removeTagsHelp": "Cada tag de esta lista se quita de todos los sitios seleccionados. Si un sitio no tiene ese tag, no cambia nada.",
+      "removeTagsTitle_one": "Quitar tags de {{count}} sitio",
+      "removeTagsTitle_many": "Quitar tags de {{count}} de sitios",
+      "removeTagsTitle_other": "Quitar tags de {{count}} sitios",
+      "selected": "{{selected}} de {{total}} sitios seleccionados",
+      "setHabitat": "Definir hábitat",
+      "setHabitatHelp": "Esto reemplaza el hábitat de cada sitio seleccionado. Déjalo vacío para borrarlo.",
+      "setHabitatTitle_one": "Definir hábitat en {{count}} sitio",
+      "setHabitatTitle_many": "Definir hábitat en {{count}} de sitios",
+      "setHabitatTitle_other": "Definir hábitat en {{count}} sitios",
+      "setNotes": "Definir notas",
+      "setNotesHelp": "Esto reemplaza las notas de cada sitio seleccionado por el texto de abajo. Déjalo vacío para borrar las notas.",
+      "setNotesTitle_one": "Definir notas en {{count}} sitio",
+      "setNotesTitle_many": "Definir notas en {{count}} de sitios",
+      "setNotesTitle_other": "Definir notas en {{count}} sitios",
+      "updated_one": "{{count}} sitio actualizado",
+      "updated_many": "{{count}} de sitios actualizados",
+      "updated_other": "{{count}} sitios actualizados"
+    },
+    "colour": {
+      "battery": "Batería",
+      "label": "Color",
+      "none": "Ninguno",
+      "signal": "Señal",
+      "status": "Estado"
+    },
+    "column": {
+      "cameras": "Cámaras",
+      "coordinates": "Coordenadas",
+      "deployments": "Despliegues",
+      "habitat": "Hábitat",
+      "images": "Fotos",
+      "lastActivity": "Última actividad",
+      "notes": "Notas",
+      "tags": "Tags"
+    },
+    "delete": {
+      "body": "¿Eliminar «{{name}}»? Solo se puede eliminar un sitio donde no ha estado ninguna cámara. Para quitar un sitio que está en uso, combínalo con otro sitio.",
+      "done": "Sitio eliminado",
+      "failed": "No se pudo eliminar el sitio, {{reason}}",
+      "title": "Eliminar sitio"
+    },
+    "empty": {
+      "title": "Aún no hay sitios"
+    },
+    "field": {
+      "label": "Sitio",
+      "new": "Sitio nuevo",
+      "placeholder": "Elige un sitio"
+    },
+    "filter": {
+      "habitat": "Hábitat",
+      "searchPlaceholder": "Nombre, hábitat, tag, notas...",
+      "site": "Sitio",
+      "tag": "Tag",
+      "thisSite": "Este sitio"
+    },
+    "groups": {
+      "description": "Los sitios combinados se tratan como un solo lugar para el intervalo de independencia.",
+      "namePlaceholder": "Nombre de los sitios combinados",
+      "new": "Nueva combinación de sitios",
+      "noSites": "Sin sitios asignados",
+      "notMerged": "Sitios sin combinar ({{number}})",
+      "selectSites": "Elegir sitios...",
+      "siteById": "Sitio {{id}}",
+      "title": "Sitios combinados"
+    },
+    "import": {
+      "added": "Añadido",
+      "addedCount": "Añadidos {{number}}",
+      "description": "Añade los sitios de tu proyecto de una vez, antes de que ninguna cámara envíe fotos.",
+      "dropHere": "Suelta aquí el archivo CSV",
+      "dropOrBrowse": "Arrastra y suelta aquí un archivo CSV, o haz clic para buscarlo",
+      "failed": "No se pudo importar el archivo, {{reason}}",
+      "formatHelp": "Latitud y longitud en grados decimales, con punto como separador decimal. La columna <code>Notes</code> es opcional.",
+      "formatTitle": "Un nombre y una ubicación por sitio",
+      "notAddedCount": "No añadidos {{number}}",
+      "result": "Resultado",
+      "row": "Fila",
+      "submit": "Importar",
+      "title": "Importar sitios desde CSV"
+    },
+    "map": {
+      "empty": "No hay sitios con ubicación para mostrar."
+    },
+    "merge": {
+      "deployments_one": "{{shown}} despliegue",
+      "deployments_many": "{{shown}} de despliegues",
+      "deployments_other": "{{shown}} despliegues",
+      "description": "Elige el sitio que quieres conservar. «{{name}}» se combinará con él y después se eliminará. Esto no se puede deshacer.",
+      "destination": "Destino",
+      "done": "Sitios combinados",
+      "failed": "No se pudieron combinar los sitios, {{reason}}",
+      "images_one": "{{shown}} foto",
+      "images_many": "{{shown}} de fotos",
+      "images_other": "{{shown}} fotos",
+      "noOther": "No hay otro sitio con el que combinarlo.",
+      "otherSites": "Otros sitios",
+      "pick": "Elige en el mapa el sitio con el que quieres combinar <source/>.",
+      "removed": "Se elimina",
+      "submit": "Combinar",
+      "summary": "<source/> se combinará con <target/>. Sus {{deployments}} y {{images}} pasan a <target/>, y después se elimina <source/>. Esto no se puede deshacer.",
+      "title": "Combinar sitio"
+    },
+    "noSite": {
+      "inExport_one": "{{shown}} foto aún no tiene sitio y queda fuera de esta exportación.",
+      "inExport_many": "{{shown}} de fotos aún no tienen sitio y quedan fuera de esta exportación.",
+      "inExport_other": "{{shown}} fotos aún no tienen sitio y quedan fuera de esta exportación.",
+      "inOccupancy_one": "{{shown}} foto aún no tiene sitio y no está en estos datos de ocupación.",
+      "inOccupancy_many": "{{shown}} de fotos aún no tienen sitio y no están en estos datos de ocupación.",
+      "inOccupancy_other": "{{shown}} fotos aún no tienen sitio y no están en estos datos de ocupación.",
+      "inRates_one": "{{shown}} foto aún no tiene sitio y no está en estas tasas.",
+      "inRates_many": "{{shown}} de fotos aún no tienen sitio y no están en estas tasas.",
+      "inRates_other": "{{shown}} fotos aún no tienen sitio y no están en estas tasas.",
+      "inTrapDayRate_one": "{{shown}} foto aún no tiene sitio y no está en esta tasa por 100 días-trampa.",
+      "inTrapDayRate_many": "{{shown}} de fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
+      "inTrapDayRate_other": "{{shown}} fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
+      "link": "Asignar sitio",
+      "onMap_one": "{{shown}} foto aún no tiene sitio y no está en este mapa.",
+      "onMap_many": "{{shown}} de fotos aún no tienen sitio y no están en este mapa.",
+      "onMap_other": "{{shown}} fotos aún no tienen sitio y no están en este mapa.",
+      "onTimeline_one": "{{shown}} foto aún no tiene sitio y no está en esta línea de tiempo.",
+      "onTimeline_many": "{{shown}} de fotos aún no tienen sitio y no están en esta línea de tiempo.",
+      "onTimeline_other": "{{shown}} fotos aún no tienen sitio y no están en esta línea de tiempo."
+    },
+    "page": {
+      "caption": "Lugares físicos que agrupan los despliegues de las cámaras",
+      "empty": "Aún no hay sitios. Los sitios se crean automáticamente cuando las cámaras envían su ubicación, o puedes añadirlos con Añadir sitio.",
+      "loading": "Cargando los sitios",
+      "title": "Sitios"
+    },
+    "panel": {
+      "actions": "Acciones",
+      "earlierHere": "Antes aquí ({{number}})",
+      "habitatPlaceholder": "p. ej. bosque mixto",
+      "nameThisSite": "Poner nombre a este sitio",
+      "noCameraNow": "Ahora no hay ninguna cámara aquí.",
+      "noTags": "Sin tags",
+      "notesPlaceholder": "p. ej. se encharca con la lluvia, lleva las botas altas",
+      "openInCameras": "Abrir en Cámaras",
+      "overview": "Resumen",
+      "tagsPlaceholder": "Por ejemplo «humedal» o «territorio de nutria»",
+      "updated": "Sitio actualizado",
+      "updateFailed": "No se pudo actualizar el sitio, {{reason}}",
+      "upload": "Subir"
+    },
+    "plan": {
+      "skipped_one": "{{names}} no tiene cámara ahora y se omite.",
+      "skipped_many": "{{names}} no tienen cámara ahora y se omiten.",
+      "skipped_other": "{{names}} no tienen cámara ahora y se omiten."
+    },
+    "table": {
+      "noMatch": "Ningún sitio coincide con los filtros.",
+      "selectAll": "Seleccionar todos los sitios visibles",
+      "selectOne": "Seleccionar el sitio {{name}}",
+      "shownOfTotal": "{{shown}} de {{total}} sitios",
+      "visibleColumns": "Columnas visibles"
+    },
+    "tag": {
+      "alreadyOn": "Ya está en este sitio",
+      "count_one": "en {{count}} sitio",
+      "count_many": "en {{count}} de sitios",
+      "count_other": "en {{count}} sitios",
+      "deleteBody_one": "Quita «{{tag}}» de {{count}} sitio. Los sitios conservan sus otros tags.",
+      "deleteBody_many": "Quita «{{tag}}» de {{count}} de sitios. Los sitios conservan sus otros tags.",
+      "deleteBody_other": "Quita «{{tag}}» de {{count}} sitios. Los sitios conservan sus otros tags.",
+      "deleteConfirm": "Eliminar en todas partes",
+      "deleteFailed": "No se pudo eliminar, {{reason}}",
+      "deleteTitle": "Eliminar el tag en todas partes",
+      "removed_one": "Tag quitado de {{count}} sitio",
+      "removed_many": "Tag quitado de {{count}} de sitios",
+      "removed_other": "Tag quitado de {{count}} sitios",
+      "renamed_one": "Tag renombrado en {{count}} sitio",
+      "renamed_many": "Tag renombrado en {{count}} de sitios",
+      "renamed_other": "Tag renombrado en {{count}} sitios",
+      "renameFailed": "No se pudo renombrar, {{reason}}"
+    },
+    "unnamed": {
+      "chip": "Sin nombre",
+      "hint": "Este sitio todavía tiene su nombre automático. Ponle uno de verdad."
+    },
+    "view": {
+      "map": "Mapa",
+      "table": "Tabla"
+    }
+  },
+  "speciesReports": {
+    "delete": {
+      "body": "El informe de {{species}} dejará de llegar.",
+      "keep": "Conservar",
+      "title": "¿Eliminar este informe de especies?"
+    },
+    "dialog": {
+      "addTitle": "Añadir un informe de especies",
+      "create": "Crear informe",
+      "description": "Un correo por periodo con los números de las especies elegidas.",
+      "editTitle": "Editar informe de especies",
+      "labelsHint": "Hace falta al menos una etiqueta. Varias etiquetas van en el mismo correo.",
+      "rhythm": "Frecuencia",
+      "selectLabels": "Elegir etiquetas"
+    },
+    "frequency": {
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "weekly": "Semanal"
+    },
+    "hint": {
+      "monthly": "Se envía el día 1 de cada mes, con los datos del mes anterior",
+      "quarterly": "Se envía el 1 de enero, abril, julio y octubre, con los datos del trimestre anterior",
+      "weekly": "Se envía cada lunes, con los datos de la semana anterior"
+    },
+    "sheet": {
+      "add": "Añadir informe",
+      "delete": "Eliminar informe",
+      "description": "Recibe un correo con los números de las especies elegidas al final de cada semana, mes o trimestre. El informe muestra el total con el cambio desde el periodo anterior y una tabla por sitio con recuentos, días-trampa y detecciones por 100 días-trampa. Solo tú recibes tus informes.",
+      "edit": "Editar informe",
+      "empty": "Aún no hay informes de especies.",
+      "pause": "Pausar informe",
+      "resume": "Reanudar informe",
+      "title": "Informes de especies"
+    },
+    "summary": {
+      "monthly": "Mensual, con los datos del mes anterior",
+      "quarterly": "Trimestral, con los datos del trimestre anterior",
+      "weekly": "Semanal, con los datos de la semana anterior"
+    },
+    "toast": {
+      "created": "Informe de especies creado",
+      "createFailed": "No se pudo crear el informe de especies, {{reason}}",
+      "deleted": "Informe de especies eliminado",
+      "deleteFailed": "No se pudo eliminar el informe de especies, {{reason}}",
+      "updated": "Informe de especies actualizado",
+      "updateFailed": "No se pudo actualizar el informe de especies, {{reason}}"
+    }
+  },
+  "sun": {
+    "dawn": "amanecer",
+    "day": "día",
+    "dusk": "anochecer",
+    "midnight": "medianoche",
+    "night": "noche",
+    "noon": "mediodía",
+    "sunrise": "salida del sol",
+    "sunset": "puesta del sol"
+  },
+  "tagInput": {
+    "deleteTag": "Eliminar «{{tag}}» en todas partes",
+    "placeholder": "Añadir tag...",
+    "renameEverywhere": "Renombrar en todas partes",
+    "renameTag": "Renombrar «{{tag}}» en todas partes"
+  },
+  "theftWatch": {
+    "delete": {
+      "high": "La regla de sensibilidad alta dejará de enviar alertas.",
+      "low": "La regla de sensibilidad baja dejará de enviar alertas.",
+      "medium": "La regla de sensibilidad media dejará de enviar alertas.",
+      "title": "¿Eliminar esta regla de vigilancia antirrobo?"
+    },
+    "dialog": {
+      "addDescription": "Las alertas de personas llegan al momento, las de cámaras sin contacto en horas o días, según cada cámara.",
+      "addTitle": "Añadir una regla de vigilancia antirrobo",
+      "editDescription": "Si cambias la sensibilidad o los sitios, la regla se reactiva y puede volver a avisar en la próxima comprobación.",
+      "editTitle": "Editar regla de vigilancia antirrobo",
+      "high": "Alta (más alertas, avisos más tempranos)",
+      "low": "Baja (menos alertas, solo casos muy fuera de lo normal)",
+      "medium": "Media (equilibrada)",
+      "sensitivity": "Sensibilidad",
+      "sensitivityHint": "Una sensibilidad más alta reacciona antes, pero da más falsas alarmas."
+    },
+    "sensitivity": {
+      "high": "Sensibilidad alta",
+      "low": "Sensibilidad baja",
+      "medium": "Sensibilidad media"
+    },
+    "sheet": {
+      "beta": "beta",
+      "description": "Dos señales vigilan tus cámaras. Si una persona está más cerca de lo normal de una cámara, recibes una alerta al momento. Donde pasa gente a menudo, solo cuenta una persona mucho más cerca de lo habitual, y donde casi no pasa nadie, cuenta cualquier persona. Si una cámara pasa más tiempo sin contacto que su ritmo habitual, recibes una alerta en horas o días. Una cámara nueva o cambiada de lugar aprende primero su patrón normal durante 14 días, antes de que empiecen las alertas. Esta función está en fase beta. Puede pasar por alto robos reales y puede dar falsas alarmas. Solo tú recibes tus alertas.",
+      "empty": "Aún no hay reglas de vigilancia antirrobo.",
+      "title": "Vigilancia antirrobo"
+    },
+    "toast": {
+      "created": "Regla de vigilancia antirrobo creada",
+      "createFailed": "No se pudo crear la regla, {{reason}}",
+      "deleted": "Regla de vigilancia antirrobo eliminada",
+      "deleteFailed": "No se pudo eliminar la regla, {{reason}}",
+      "updated": "Regla de vigilancia antirrobo actualizada",
+      "updateFailed": "No se pudo actualizar la regla, {{reason}}"
+    }
+  },
+  "thresholds": {
+    "chart": {
+      "at": "Umbral {{value}}",
+      "axis": "Umbral",
+      "best": "Mejor",
+      "f1": "F1",
+      "none": "sin valor",
+      "now": "Ahora",
+      "precision": "Precisión",
+      "recall": "Sensibilidad"
+    },
+    "check": {
+      "button": "Comprobar con las fotos verificadas",
+      "examples_one": "{{count}} ejemplo verificado",
+      "examples_many": "{{count}} de ejemplos verificados",
+      "examples_other": "{{count}} ejemplos verificados",
+      "explanation": "La precisión es la frecuencia con la que la IA acierta cuando dice que sí. La sensibilidad es cuántos de los casos reales encuentra. F1 equilibra las dos. Se basa en {{examples}} de {{images}}, así que solo es tan buena como las fotos que se eligieron para verificar.",
+      "failed": "No se pudo hacer la comprobación. Inténtalo más tarde.",
+      "images_one": "{{count}} foto verificada",
+      "images_many": "{{count}} de fotos verificadas",
+      "images_other": "{{count}} fotos verificadas",
+      "use": "Usar {{value}}",
+      "useSuggestion": "Usar sugerencia"
+    },
+    "default": {
+      "none": "Aún no hay especies verificadas que usen el valor predeterminado, así que no hay nada que sugerir.",
+      "text": "Lo bien que la IA nombra las especies que usan el valor predeterminado con cada umbral, en las fotos verificadas por personas. Aquí pesan más las especies comunes, así que comprueba una especie rara en su propia fila.",
+      "title": "Comprobar el umbral de clasificación predeterminado"
+    },
+    "detection": {
+      "none": "Aún no hay animales, personas ni vehículos en las fotos verificadas.",
+      "text": "Lo bien que la IA detecta un animal, una persona o un vehículo con cada umbral, sea cual sea la especie, en las fotos verificadas por personas.",
+      "title": "Comprobar el umbral de detección"
+    },
+    "oneSpecies": {
+      "none": "Aún no hay ningún caso verificado de {{species}}, así que no hay nada que sugerir.",
+      "text": "Lo bien que la IA nombra {{species}} con cada umbral, en las fotos verificadas por personas.",
+      "title": "Comprobar el umbral de {{species}}"
+    },
+    "species": {
+      "done": "Listo",
+      "empty": "Aún no hay especies disponibles. Añade observaciones o configura el filtro de especies del proyecto.",
+      "help": "Cambia el umbral predeterminado ({{threshold}}) para especies concretas. Las especies sin marcar usan el valor predeterminado.",
+      "title": "Umbrales de clasificación por especie"
+    },
+    "verdict": {
+      "alreadyBest": "El valor actual de {{current}} ya da el mejor equilibrio.",
+      "noImages": "Aún no hay fotos verificadas. Verifica primero algunas fotos y vuelve a comprobarlo.",
+      "noneRight": "La IA no acierta ninguno de estos casos con ningún umbral, así que ningún valor ayuda.",
+      "suggestion": "El mejor equilibrio está en {{suggested}}. Ahora el valor es {{current}}.",
+      "tooFew_one": "Solo hay {{count}} ejemplo verificado, hacen falta al menos {{minimum}} para una sugerencia.",
+      "tooFew_many": "Solo hay {{count}} de ejemplos verificados, hacen falta al menos {{minimum}} para una sugerencia.",
+      "tooFew_other": "Solo hay {{count}} ejemplos verificados, hacen falta al menos {{minimum}} para una sugerencia."
+    }
+  },
+  "timeline": {
+    "caption": {
+      "busiestDay_one": "día con más actividad, {{count}} sitio",
+      "busiestDay_many": "día con más actividad, {{count}} de sitios",
+      "busiestDay_other": "día con más actividad, {{count}} sitios",
+      "days_one": "{{shown}} día con fotos",
+      "days_many": "{{shown}} de días con fotos",
+      "days_other": "{{shown}} días con fotos",
+      "sites_one": "{{count}} sitio",
+      "sites_many": "{{count}} de sitios",
+      "sites_other": "{{count}} sitios",
+      "zoom": "Arrastra para ampliar"
+    },
+    "daysWithSignal_one": "{{count}} día con contacto",
+    "daysWithSignal_many": "{{count}} de días con contacto",
+    "daysWithSignal_other": "{{count}} días con contacto",
+    "display": {
+      "bars": "Barras",
+      "compact": "Compacta",
+      "daysWithImages": "Días con fotos",
+      "density": "Altura de las filas",
+      "heatmap": "Mapa de calor",
+      "lastImage": "Última foto",
+      "normal": "Normal",
+      "siteName": "Nombre del sitio",
+      "sortRows": "Ordenar filas"
+    },
+    "how": {
+      "days": "Un día aparece relleno cuando una cámara del sitio envió ese día al menos una foto o un informe diario. Un día sin ninguno de los dos deja un hueco, así que los huecos visibles significan que el sitio se quedó sin contacto. El punto de estado sigue la misma regla que la página Cámaras (verde si una cámara del sitio dio señales en la última semana). Las marcas tenues indican el día en que empezó un despliegue nuevo. En el modo mapa de calor, las celdas pasan de días a semanas cuando el periodo visible supera un año."
+    },
+    "images_one": "{{written}} foto",
+    "images_many": "{{written}} de fotos",
+    "images_other": "{{written}} fotos",
+    "newDeployment": "Un despliegue nuevo empezó el {{date}}",
+    "ofTotal": "{{active}} de {{total}}",
+    "page": {
+      "imagesPerDay": "Fotos por día",
+      "none": "Ninguna actividad coincide con los filtros actuales.",
+      "subtitle": "Actividad por sitio a lo largo del tiempo, con una franja que muestra cuántos sitios enviaron fotos cada día",
+      "title": "Línea de tiempo"
+    },
+    "sitesActive": "Sitios activos",
+    "title": "Línea de tiempo",
+    "what": {
+      "rows": "Una fila por sitio. Un día aparece relleno cuando una cámara del sitio dio alguna señal ese día, ya sea una foto o un informe diario. Un día sin ninguno de los dos aparece como un hueco. La franja de abajo cuenta cuántos sitios dieron señales cada día. El modo mapa de calor sustituye las barras por una celda por día, con un color según cuántas fotos llegaron ese día."
+    }
+  },
+  "timezone": {
+    "fixed": "{{offset}} (fijo, sin horario de verano)",
+    "fixedGroup": "Desfase fijo",
+    "locationsGroup": "Lugares",
+    "search": "Buscar zona horaria..."
+  },
+  "todo": {
+    "dismiss": "Descartar",
+    "dismissAll": "Descartar todo",
+    "dismissHint": "Oculto para ti hasta que aparezca algo nuevo",
+    "empty": "Nada requiere atención",
+    "forYou": "Para ti",
+    "line": {
+      "apiKeys_one": "{{count}} clave de API vencida o a punto de vencer",
+      "apiKeys_many": "{{count}} de claves de API vencidas o a punto de vencer",
+      "apiKeys_other": "{{count}} claves de API vencidas o a punto de vencer",
+      "chooseSpecies": "Elige las especies de este proyecto",
+      "inactive_one": "{{count}} cámara inactiva",
+      "inactive_many": "{{count}} de cámaras inactivas",
+      "inactive_other": "{{count}} cámaras inactivas",
+      "integrationFailing": "{{name}} no funciona",
+      "lowBattery_one": "{{count}} cámara con poca batería",
+      "lowBattery_many": "{{count}} de cámaras con poca batería",
+      "lowBattery_other": "{{count}} cámaras con poca batería",
+      "myTasks_one": "{{count}} tarea de mantenimiento para ti",
+      "myTasks_many": "{{count}} de tareas de mantenimiento para ti",
+      "myTasks_other": "{{count}} tareas de mantenimiento para ti",
+      "overdueTasks_one": "{{count}} tarea de mantenimiento atrasada",
+      "overdueTasks_many": "{{count}} de tareas de mantenimiento atrasadas",
+      "overdueTasks_other": "{{count}} tareas de mantenimiento atrasadas",
+      "rejecting_one": "{{count}} cámara con archivos rechazados",
+      "rejecting_many": "{{count}} de cámaras con archivos rechazados",
+      "rejecting_other": "{{count}} cámaras con archivos rechazados",
+      "sdFull_one": "{{count}} tarjeta SD casi llena",
+      "sdFull_many": "{{count}} de tarjetas SD casi llenas",
+      "sdFull_other": "{{count}} tarjetas SD casi llenas",
+      "servicesDown_one": "{{count}} servicio del sistema no funciona",
+      "servicesDown_many": "{{count}} de servicios del sistema no funcionan",
+      "servicesDown_other": "{{count}} servicios del sistema no funcionan",
+      "simExpiring_one": "{{count}} tarjeta SIM a punto de vencer",
+      "simExpiring_many": "{{count}} de tarjetas SIM a punto de vencer",
+      "simExpiring_other": "{{count}} tarjetas SIM a punto de vencer",
+      "suspiciousMoves_one": "{{count}} cambio de sitio sospechoso",
+      "suspiciousMoves_many": "{{count}} de cambios de sitio sospechosos",
+      "suspiciousMoves_other": "{{count}} cambios de sitio sospechosos",
+      "telegram": "Telegram no está configurado",
+      "unknownFiles_one": "{{count}} archivo de cámaras desconocidas esta semana",
+      "unknownFiles_many": "{{count}} de archivos de cámaras desconocidas esta semana",
+      "unknownFiles_other": "{{count}} archivos de cámaras desconocidas esta semana",
+      "unknownIntegrationFailing": "Una integración no funciona",
+      "unplacedPhotos_one": "{{count}} cámara con fotos sin sitio",
+      "unplacedPhotos_many": "{{count}} de cámaras con fotos sin sitio",
+      "unplacedPhotos_other": "{{count}} cámaras con fotos sin sitio",
+      "update": "La versión {{version}} está disponible"
+    },
+    "new": "{{new}} sin ver",
+    "overdue": "{{overdue}} fuera de plazo",
+    "server": "Servidor",
+    "title": "Requiere atención",
+    "titleNew": "Requiere atención, {{new}} sin ver"
+  },
+  "trend": {
+    "axis": "Detecciones por 100 días-trampa",
+    "how": {
+      "dashboard": "La media de las tasas de los sitios es distinta de la tasa única del panel cuando los sitios funcionaron durante tiempos distintos. Aquí todos los sitios pesan lo mismo.",
+      "interval": "Después se calculan la media y la desviación estándar de los n sitios, y el intervalo de confianza del 95 % = media ± t × DE / √n, con t de la distribución de Student con n − 1 grados de libertad, el método del índice de captura con cámaras trampa de Nueva Zelanda (Sweetapple & Hickling 2024). El límite inferior se detiene en cero. Con pocos sitios el intervalo es amplio y aproximado, así que fíjate en el número de sitios que aparece al lado.",
+      "periods": "Un sitio cuenta en una semana o un mes cuando estuvo activo al menos el 80 % de sus días, para que una cámara que empezó o paró a mitad no distorsione el periodo. Un periodo sin ningún sitio así es un hueco, no un cero, y también lo es una semana o un mes que el periodo elegido deja incompleto. Las fotos sin sitio no se incluyen.",
+      "rate": "Por sitio, tasa = detecciones / días-trampa × 100. Una detección cuenta individuos, el grupo más grande visto en cada evento independiente. Un día-trampa es un día de una cámara en el sitio, así que dos cámaras en un sitio son dos días-trampa al día. Un sitio con días-trampa y sin detecciones tiene una tasa de cero. Los sitios combinados cuentan como un solo sitio."
+    },
+    "interval": "Intervalo del 95 %, de {{low}} a {{high}}",
+    "lines": {
+      "charts": "Un gráfico por especie",
+      "label": "Líneas",
+      "species": "Por especie",
+      "summed": "Sumadas"
+    },
+    "meanRate": "Tasa media",
+    "noEffort": "Ningún sitio con esfuerzo de muestreo en esta selección.",
+    "noFullMonth": "Ningún sitio estuvo activo el 80 % de algún mes en esta selección.",
+    "noFullWeek": "Ningún sitio estuvo activo el 80 % de alguna semana en esta selección.",
+    "oneMonth": "Este periodo es de un solo mes, demasiado corto para dibujar una tendencia.",
+    "oneWeek": "Este periodo es de una sola semana, demasiado corto para dibujar una tendencia.",
+    "page": {
+      "loading": "Calculando la tasa de cada sitio",
+      "pick": "Elige de una a cuatro especies para dibujar una línea de cada una, o pon Líneas en Sumadas.",
+      "subtitle": "Tasa de detección a lo largo del tiempo, con su incertidumbre",
+      "title": "Tendencia"
+    },
+    "period": {
+      "label": "Periodo",
+      "month": "Mensual",
+      "week": "Semanal"
+    },
+    "rate": "{{name}} {{rate}} por 100 días-trampa",
+    "sites_one": "{{count}} sitio",
+    "sites_many": "{{count}} de sitios",
+    "sites_other": "{{count}} sitios",
+    "what": {
+      "index": "La tasa es un índice de la frecuencia con la que los animales pasan ante las cámaras, no un recuento de animales. Puede seguir de cerca la densidad (Rovero & Marshall 2009), pero también sube y baja con la actividad de los animales, por ejemplo entre estaciones.",
+      "lines": "Líneas elige qué es una línea. <em>Sumadas</em> dibuja una sola línea para todas las especies del filtro juntas. <em>Por especie</em> dibuja una línea para cada una, hasta cuatro especies. <em>Un gráfico por especie</em> da a cada una su propio gráfico y su propia escala, para ver una especie rara junto a una común.",
+      "rate": "Cada sitio tiene su propia tasa de detección. Una línea es la media de esas tasas por semana o mes, y la banda que la rodea muestra lo segura que es esa media. Con más sitios, o con sitios que coinciden, la banda es más estrecha. Pasa el cursor por un punto para ver sus fechas, su intervalo de confianza del 95 % y el número de sitios en que se basa."
+    }
+  },
+  "twoFactor": {
+    "alreadyOn": "La verificación en dos pasos ya está activada en esta cuenta.",
+    "badCode": "El código no es correcto. Inténtalo de nuevo.",
+    "cannotSwitchOff": "Uno de tus proyectos exige la verificación en dos pasos, así que no puedes desactivarla.",
+    "checking": "Comprobando...",
+    "codes": {
+      "continue": "Continuar",
+      "download": "Descargar como archivo de texto",
+      "on": "La verificación en dos pasos está activada.",
+      "save": "Guarda estos códigos de recuperación en un lugar seguro, por ejemplo en un gestor de contraseñas. Cada código te permite iniciar sesión una vez cuando no tienes el teléfono. No se vuelven a mostrar.",
+      "title": "Códigos de recuperación"
+    },
+    "dialog": {
+      "off": "Protege tu cuenta con un segundo paso.",
+      "on": "La verificación en dos pasos está activada. Inicias sesión con tu contraseña y un código de tu aplicación de autenticación."
+    },
+    "disable": {
+      "busy": "Desactivando...",
+      "label": "Para desactivarla, escribe un código de la aplicación o un código de recuperación",
+      "submit": "Desactivar"
+    },
+    "file": {
+      "account": "Cuenta: {{email}}",
+      "explanation": "Cada código te permite iniciar sesión una vez cuando no tienes el teléfono.",
+      "server": "Servidor: {{server}}",
+      "title": "Códigos de recuperación de AddaxAI Connect"
+    },
+    "noSetup": "Empieza la configuración de nuevo.",
+    "notForDemo": "La cuenta de demostración no puede usar la verificación en dos pasos.",
+    "notOn": "La verificación en dos pasos no está activada en esta cuenta.",
+    "reset": {
+      "ownChoice": "Esta persona puede volver a activarla por su cuenta, en su página Cuenta.",
+      "requiredByProject": "Este proyecto exige la verificación en dos pasos a todos los usuarios, así que esta persona la configura de nuevo en su próximo inicio de sesión.",
+      "requiredByServer": "Un proyecto de este servidor exige la verificación en dos pasos, y los administradores del servidor pueden abrir todos los proyectos, así que esta persona la configura de nuevo en su próximo inicio de sesión.",
+      "text": "Esto desactiva la verificación en dos pasos de <email/>. Esta persona recibe un correo para avisarle.",
+      "title": "Restablecer la verificación en dos pasos"
+    },
+    "setup": {
+      "install": "Instala una aplicación de autenticación en tu teléfono",
+      "installHelp": "Por ejemplo, Google Authenticator o Microsoft Authenticator. Las dos son gratuitas en App Store y en Google Play.",
+      "openApp": "Abrir en tu aplicación de autenticación",
+      "scan": "Escanea este código QR con la aplicación",
+      "sixDigits": "Escribe los seis dígitos que muestra la aplicación.",
+      "submit": "Activar la verificación en dos pasos",
+      "typeCode": "Escribe el código de seis dígitos que muestra la aplicación",
+      "typeKey": "¿No puedes escanearlo? Escribe esta clave en la aplicación."
+    },
+    "setUpToContinue": "Uno de tus proyectos exige la verificación en dos pasos. Configúrala para continuar.",
+    "switchedOff": "La verificación en dos pasos está desactivada",
+    "switchedOn": "La verificación en dos pasos está activada",
+    "title": "Verificación en dos pasos",
+    "tooLong": "Ha pasado demasiado tiempo. Inicia sesión de nuevo.",
+    "tooManyCodes": "Demasiados códigos incorrectos. Espera 15 minutos e inténtalo de nuevo.",
+    "unavailable": "La verificación en dos pasos no está disponible en este momento. Inténtalo de nuevo en un minuto."
+  },
+  "verification": {
+    "addObservation": "Añadir observación",
+    "behavior": {
+      "aggression": "Agresión",
+      "courtship": "Cortejo",
+      "drinking": "Beber",
+      "foraging": "Forrajeo",
+      "grooming": "Acicalamiento",
+      "label": "Comportamiento",
+      "marking": "Marcaje",
+      "nursing": "Amamantamiento",
+      "resting": "Descanso",
+      "traveling": "Desplazamiento",
+      "unknown": "Comportamiento: desconocido",
+      "vigilance": "Vigilancia"
+    },
+    "decrease": "Reducir el número",
+    "details": "Detalles",
+    "edit": "Editar",
+    "empty": {
+      "animal": "En blanco por el umbral de detección. El detector vio un posible animal con {{confidence}}.",
+      "animalThreshold": "En blanco por el umbral de detección. El detector vio un posible animal con {{confidence}}, y el umbral es {{threshold}}.",
+      "label": "En blanco",
+      "noGuess": "En blanco por el umbral de especie. Se detectó un animal con {{confidence}}, pero la especie propuesta quedó por debajo del umbral.",
+      "nothing": "El detector no encontró nada en esta foto, ni siquiera una detección débil.",
+      "person": "En blanco por el umbral de detección. El detector vio una posible persona con {{confidence}}.",
+      "personThreshold": "En blanco por el umbral de detección. El detector vio una posible persona con {{confidence}}, y el umbral es {{threshold}}.",
+      "species": "En blanco por el umbral de especie. Se detectó un animal con {{confidence}}, pero la especie propuesta ({{species}} con {{speciesConfidence}}) quedó por debajo del umbral.",
+      "speciesThreshold": "En blanco por el umbral de especie. Se detectó un animal con {{confidence}}, pero la especie propuesta ({{species}} con {{speciesConfidence}}) necesitaba {{threshold}}.",
+      "vehicle": "En blanco por el umbral de detección. El detector vio un posible vehículo con {{confidence}}.",
+      "vehicleThreshold": "En blanco por el umbral de detección. El detector vio un posible vehículo con {{confidence}}, y el umbral es {{threshold}}."
+    },
+    "increase": "Aumentar el número",
+    "lifeStage": {
+      "adult": "Adulto",
+      "juvenile": "Juvenil",
+      "label": "Clase de edad",
+      "subadult": "Subadulto",
+      "unknown": "Edad: desconocida"
+    },
+    "noDetections": "Sin detecciones",
+    "notVerified": "Aún sin verificar",
+    "remove": "Quitar",
+    "sameAsLast": {
+      "button": "Igual que la última",
+      "hint": "Las mismas filas que la última foto guardada (C)",
+      "nothing": "Aún no se ha guardado nada en esta sesión"
+    },
+    "saveFailed": "No se pudo guardar la verificación, {{reason}}",
+    "sex": {
+      "female": "Hembra",
+      "label": "Sexo",
+      "male": "Macho",
+      "unknown": "Sexo: desconocido"
+    },
+    "speciesPlaceholder": "Elige o escribe...",
+    "split": "Dividir en dos filas",
+    "verified": "Verificada",
+    "verifiedBy": "Verificada por {{email}}",
+    "verify": "Verificar",
+    "verifying": "Verificando..."
+  }
+}

@@ -10,4 +10,5 @@ export const ENGLISH = 'en';
 export const LANGUAGES: Record<string, string> = {
   en: 'English',
   nl: 'Nederlands',
+  es: 'Español',
 };

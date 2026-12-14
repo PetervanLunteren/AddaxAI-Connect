@@ -1,0 +1,1189 @@
+# Spanish translations for AddaxAI Connect.
+# Copyright (C) 2026 Addax Data Science
+# This file is distributed under the same license as the AddaxAI Connect
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AddaxAI Connect VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
+"POT-Creation-Date: 2026-12-14 12:50+0100\n"
+"PO-Revision-Date: 2026-12-14 15:43+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on for your AddaxAI Connect account"
+msgstr "La verificación en dos pasos está activada en tu cuenta de AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on"
+msgstr "La verificación en dos pasos está activada"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched on for your account. From now on you need a code from your authenticator app to log in."
+msgstr "Se ha activado la verificación en dos pasos en tu cuenta. A partir de ahora necesitas un código de tu aplicación de autenticación para iniciar sesión."
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off for your AddaxAI Connect account"
+msgstr "La verificación en dos pasos está desactivada en tu cuenta de AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off"
+msgstr "La verificación en dos pasos está desactivada"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched off for your account. You now log in with your password only."
+msgstr "Se ha desactivado la verificación en dos pasos en tu cuenta. Ahora inicias sesión solo con tu contraseña."
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset for your AddaxAI Connect account"
+msgstr "Se ha restablecido la verificación en dos pasos de tu cuenta de AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset"
+msgstr "Se ha restablecido la verificación en dos pasos"
+
+#: services/api/mailer/sender.py
+msgid "An admin reset the two-factor login of your account, for example because of a lost phone. Your authenticator app and your recovery codes no longer work for this account. You can set it up again after you log in."
+msgstr "Un administrador ha restablecido la verificación en dos pasos de tu cuenta, por ejemplo porque se perdió un teléfono. Tu aplicación de autenticación y tus códigos de recuperación ya no funcionan con esta cuenta. Puedes configurarla de nuevo después de iniciar sesión."
+
+#: services/api/mailer/sender.py
+msgid "project admin"
+msgstr "administrador del proyecto"
+
+#: services/api/mailer/sender.py
+msgid "project viewer"
+msgstr "visor del proyecto"
+
+#: services/api/mailer/sender.py
+#: shared/shared/templates/email_verification.html
+msgid "Verify your email"
+msgstr "Confirma tu correo electrónico"
+
+#: services/api/mailer/sender.py
+msgid "Password reset"
+msgstr "Restablecer la contraseña"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been invited to join %(project)s on AddaxAI Connect"
+msgstr "Tienes una invitación para unirte a %(project)s en AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been added to %(project)s on AddaxAI Connect"
+msgstr "Tienes acceso a %(project)s en AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "You've been promoted to server admin on AddaxAI Connect"
+msgstr "Ahora administras el servidor de AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "You've been invited as server admin on AddaxAI Connect"
+msgstr "Tienes una invitación como administrador del servidor en AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Your role in %(project)s has been updated"
+msgstr "Tu rol en %(project)s ha cambiado"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Service tasks for you in %(project)s"
+msgstr "Tareas de mantenimiento para ti en %(project)s"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Species labels changed in %(project)s"
+msgstr "Las etiquetas de especies de %(project)s han cambiado"
+
+#: services/api/routers/service.py
+msgid "Battery change"
+msgstr "Cambio de batería"
+
+#: services/api/routers/service.py
+msgid "SD card swap"
+msgstr "Cambio de tarjeta SD"
+
+#: services/api/routers/service.py
+msgid "Cleaning"
+msgstr "Limpieza"
+
+#: services/api/routers/service.py
+msgid "Vegetation clearing"
+msgstr "Limpieza de vegetación"
+
+#: services/api/routers/service.py
+msgid "Inspection / check"
+msgstr "Inspección / revisión"
+
+#: services/api/routers/service.py
+msgid "Adjusted angle"
+msgstr "Ajuste del ángulo"
+
+#: services/api/routers/service.py
+msgid "Repair"
+msgstr "Reparación"
+
+#: services/api/routers/service.py
+msgid "Other"
+msgstr "Otro"
+
+#: services/notifications-telegram/worker.py
+#, python-format
+msgid "Linked to project %(project)s."
+msgstr "Vinculado con el proyecto %(project)s."
+
+#: services/notifications-telegram/worker.py
+msgid "Alerts from this project now come to this chat. To get alerts from another project here too, link it from that project's Notifications page."
+msgstr "Las alertas de este proyecto llegan ahora a este chat. Para recibir aquí también las alertas de otro proyecto, vincúlalo desde la página Notificaciones de ese proyecto."
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with battery below %(threshold)s%%"
+msgid_plural "%(count)s cameras with battery below %(threshold)s%%"
+msgstr[0] "%(count)s cámara con la batería por debajo del %(threshold)s %%"
+msgstr[1] "%(count)s de cámaras con la batería por debajo del %(threshold)s %%"
+msgstr[2] "%(count)s cámaras con la batería por debajo del %(threshold)s %%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera with the SD card above %(threshold)s%% full"
+msgid_plural "%(count)s cameras with the SD card above %(threshold)s%% full"
+msgstr[0] "%(count)s cámara con la tarjeta SD llena por encima del %(threshold)s %%"
+msgstr[1] "%(count)s de cámaras con la tarjeta SD llena por encima del %(threshold)s %%"
+msgstr[2] "%(count)s cámaras con la tarjeta SD llena por encima del %(threshold)s %%"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] "%(count)s día"
+msgstr[1] "%(count)s de días"
+msgstr[2] "%(count)s días"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera silent for more than %(days)s"
+msgid_plural "%(count)s cameras silent for more than %(days)s"
+msgstr[0] "%(count)s cámara sin contacto durante más de %(days)s"
+msgstr[1] "%(count)s de cámaras sin contacto durante más de %(days)s"
+msgstr[2] "%(count)s cámaras sin contacto durante más de %(days)s"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s camera still rejecting files, %(threshold)s or more in the last day"
+msgid_plural "%(count)s cameras still rejecting files, %(threshold)s or more in the last day"
+msgstr[0] "%(count)s cámara sigue enviando archivos que se rechazan, %(threshold)s o más en el último día"
+msgstr[1] "%(count)s de cámaras siguen enviando archivos que se rechazan, %(threshold)s o más en el último día"
+msgstr[2] "%(count)s cámaras siguen enviando archivos que se rechazan, %(threshold)s o más en el último día"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(percent)s%% full"
+msgstr "%(percent)s %% llena"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "last seen %(date)s"
+msgstr "último contacto el %(date)s"
+
+#: services/notifications/camera_alerts.py
+#, python-format
+msgid "%(count)s rejected file"
+msgid_plural "%(count)s rejected files"
+msgstr[0] "%(count)s archivo rechazado"
+msgstr[1] "%(count)s de archivos rechazados"
+msgstr[2] "%(count)s archivos rechazados"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "Camera %(id)s"
+msgstr "Cámara %(id)s"
+
+#: services/notifications/camera_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No site"
+msgstr "Sin sitio"
+
+#: services/notifications/camera_alerts.py
+#: shared/shared/templates/camera_alert.html
+msgid "View cameras"
+msgstr "Ver cámaras"
+
+#: services/notifications/delivery_liveness.py
+msgid "Ingestion worker"
+msgstr "Servicio de entrada de archivos"
+
+#: services/notifications/delivery_liveness.py
+msgid "Detection worker"
+msgstr "Servicio de detección"
+
+#: services/notifications/delivery_liveness.py
+msgid "Classification worker"
+msgstr "Servicio de clasificación"
+
+#: services/notifications/delivery_liveness.py
+msgid "Email delivery worker"
+msgstr "Servicio de notificaciones por correo"
+
+#: services/notifications/delivery_liveness.py
+msgid "Telegram delivery worker"
+msgstr "Servicio de notificaciones de Telegram"
+
+#: services/notifications/delivery_liveness.py
+msgid "EarthRanger delivery worker"
+msgstr "Servicio de notificaciones de EarthRanger"
+
+#: services/notifications/delivery_liveness.py
+msgid "Sensing Clues delivery worker"
+msgstr "Servicio de notificaciones de Sensing Clues"
+
+#: services/notifications/delivery_liveness.py
+msgid "WildlifeNL delivery worker"
+msgstr "Servicio de notificaciones de WildlifeNL"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "%(server)s: %(worker)s down"
+msgstr "%(server)s: %(worker)s, no funciona"
+
+#: services/notifications/delivery_liveness.py
+#, python-format
+msgid "Queue %(queue)s depth %(depth)s."
+msgstr "Hay %(depth)s elementos en la cola %(queue)s."
+
+#: services/notifications/delivery_liveness.py
+msgid "Stale after"
+msgstr "Sin respuesta a partir de"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue"
+msgstr "Cola"
+
+#: services/notifications/delivery_liveness.py
+msgid "Queue depth"
+msgstr "Longitud de la cola"
+
+#: services/notifications/delivery_liveness.py
+msgid "Open health page"
+msgstr "Abrir estado del sistema"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(species)s detected!"
+msgstr "¡Detección de %(species)s!"
+
+#: services/notifications/detection_alerts.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Site"
+msgstr "Sitio"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Time"
+msgstr "Hora"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "Date"
+msgstr "Fecha"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Project"
+msgstr "Proyecto"
+
+#: services/notifications/detection_alerts.py
+#, python-format
+msgid "%(project)s: %(species)s detected at %(site)s"
+msgstr "%(project)s: detección de %(species)s en %(site)s"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+msgid "Show on map"
+msgstr "Ver en el mapa"
+
+#: services/notifications/detection_alerts.py
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+msgid "View images"
+msgstr "Ver fotos"
+
+#: services/notifications/disk_usage_alert.py
+#, python-format
+msgid "%(server)s - Disk usage alert (%(level)s%% crossed)"
+msgstr "%(server)s - Alerta de uso del disco (más del %(level)s %%)"
+
+#: services/notifications/email_report.py
+msgid "Daily report"
+msgstr "Informe diario"
+
+#: services/notifications/email_report.py
+msgid "Weekly report"
+msgstr "Informe semanal"
+
+#: services/notifications/email_report.py
+msgid "Monthly report"
+msgstr "Informe mensual"
+
+#: services/notifications/excessive_images.py
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Excessive image alert"
+msgstr "Alerta por exceso de fotos"
+
+#: services/notifications/infra_alert.py
+#, python-format
+msgid "%(server)s - %(feature)s failed"
+msgstr "%(server)s - Error en %(feature)s"
+
+#: services/notifications/infra_alert.py
+msgid "Hot disk"
+msgstr "Almacenamiento local"
+
+#: services/notifications/infra_alert.py
+msgid "Budget"
+msgstr "Límite"
+
+#: services/notifications/infra_alert.py
+msgid "Objects hot / cold"
+msgstr "Objetos en local / externo"
+
+#: services/notifications/infra_alert.py
+msgid "Cold tier migration"
+msgstr "Traslado al almacenamiento externo"
+
+#: services/notifications/infra_alert.py
+msgid "Automated backup"
+msgstr "Copia de seguridad automática"
+
+#: services/notifications/infra_alert.py
+msgid "Checks passed"
+msgstr "Comprobaciones correctas"
+
+#: services/notifications/infra_alert.py
+msgid "Checks failed"
+msgstr "Comprobaciones con error"
+
+#: services/notifications/infra_alert.py
+msgid "Warnings"
+msgstr "Advertencias"
+
+#: services/notifications/infra_alert.py
+msgid "Security check"
+msgstr "Control de seguridad"
+
+#: services/notifications/project_inactivity.py
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "No images received in 48 hours"
+msgstr "No se han recibido fotos en 48 horas"
+
+#: services/notifications/reminders.py
+#, python-format
+msgid "%(project)s: reminder"
+msgstr "%(project)s: recordatorio"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Weekly species report"
+msgstr "Informe semanal de especies"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Monthly species report"
+msgstr "Informe mensual de especies"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Quarterly species report"
+msgstr "Informe trimestral de especies"
+
+#: services/notifications/sim_expiry.py
+#, python-format
+msgid "%(count)s SIM card expiring soon"
+msgid_plural "%(count)s SIM cards expiring soon"
+msgstr[0] "%(count)s tarjeta SIM a punto de vencer"
+msgstr[1] "%(count)s de tarjetas SIM a punto de vencer"
+msgstr[2] "%(count)s tarjetas SIM a punto de vencer"
+
+#: services/notifications/theft_watch.py
+msgid "People are rarely seen by this camera."
+msgstr "Esta cámara casi nunca ve personas."
+
+#: services/notifications/theft_watch.py
+msgid "The person is unusually close for this camera."
+msgstr "La persona está más cerca de lo normal para esta cámara."
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "A person was detected at %(site)s."
+msgstr "Se detectó una persona en %(site)s."
+
+#: services/notifications/theft_watch.py
+msgid "Theft watch (beta)"
+msgstr "Vigilancia antirrobo (beta)"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(project)s: person close to the camera at %(site)s"
+msgstr "%(project)s: persona cerca de la cámara en %(site)s"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s"
+msgstr "último contacto el %(date)s, %(time)s"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "last heard %(date)s, %(time)s, battery was %(percent)s%%"
+msgstr "último contacto el %(date)s, %(time)s, con la batería al %(percent)s %%"
+
+#: services/notifications/theft_watch.py
+msgid "No other nearby cameras are silent."
+msgstr "Ninguna otra cámara cercana está sin contacto."
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s other nearby camera is also silent."
+msgid_plural "%(count)s other nearby cameras are also silent."
+msgstr[0] "%(count)s cámara cercana más también está sin contacto."
+msgstr[1] "%(count)s de cámaras cercanas más también están sin contacto."
+msgstr[2] "%(count)s cámaras cercanas más también están sin contacto."
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "%(count)s camera silent for longer than usual"
+msgid_plural "%(count)s cameras silent for longer than usual"
+msgstr[0] "%(count)s cámara lleva más tiempo de lo habitual sin contacto"
+msgstr[1] "%(count)s de cámaras llevan más tiempo de lo habitual sin contacto"
+msgstr[2] "%(count)s cámaras llevan más tiempo de lo habitual sin contacto"
+
+#: services/notifications/theft_watch.py
+#, python-format
+msgid "and %(count)s more"
+msgstr "y %(count)s más"
+
+#: services/notifications/theft_watch.py
+#: shared/shared/templates/theft_watch_silence.html
+msgid "View last images"
+msgstr "Ver las últimas fotos"
+
+#: shared/shared/templates/base_email.html
+msgid "Camera trap image processing platform"
+msgstr "Plataforma de procesamiento de fotos de cámaras trampa"
+
+#: shared/shared/templates/camera_alert.html
+msgid "Camera alert"
+msgstr "Alerta de cámara"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Cameras"
+msgstr "Cámaras"
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "This alert fires once per incident and re-arms when a camera recovers."
+msgstr "Esta alerta se envía una vez por incidente y se reactiva cuando la cámara se recupera."
+
+#: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/detection_alert.html
+msgid "Manage alert rules"
+msgstr "Gestionar reglas de alerta"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Detection alert"
+msgstr "Alerta de detección"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/theft_watch_person.html
+#, python-format
+msgid "detected at %(site)s"
+msgstr "detección en %(site)s"
+
+#: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Count"
+msgstr "Número"
+
+#: shared/shared/templates/detection_alert.html
+msgid "Confidence"
+msgstr "Confianza"
+
+#: shared/shared/templates/detection_alert.html
+msgid "This alert comes from one of your detection alert rules."
+msgstr "Esta alerta viene de una de tus reglas de alerta de detección."
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Disk usage alert"
+msgstr "Alerta de uso del disco"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "Crossed %(threshold)s%% threshold"
+msgstr "Se superó el umbral del %(threshold)s %%"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "of root filesystem used"
+msgstr "del disco del sistema en uso"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Breakdown"
+msgstr "Desglose"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Total"
+msgstr "Total"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Used"
+msgstr "En uso"
+
+#: shared/shared/templates/disk_usage_alert.html
+msgid "Free"
+msgstr "Libre"
+
+#: shared/shared/templates/disk_usage_alert.html
+#, python-format
+msgid "This alert will not repeat while usage stays at or above %(threshold)s%%. If usage drops below %(threshold)s%% and later crosses it again, a fresh alert is sent."
+msgstr "Esta alerta no se repite mientras el uso siga en el %(threshold)s %% o más. Si baja del %(threshold)s %% y después lo vuelve a superar, se envía una alerta nueva."
+
+#: shared/shared/templates/email_report.html
+#, python-format
+msgid "Showing results of %(period)s"
+msgstr "Resultados de %(period)s"
+
+#: shared/shared/templates/email_report.html
+msgid "images"
+msgstr "fotos"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "detections"
+msgstr "detecciones"
+
+#: shared/shared/templates/email_report.html
+msgid "species"
+msgstr "especies"
+
+#: shared/shared/templates/email_report.html
+msgid "Top species"
+msgstr "Especies más detectadas"
+
+#: shared/shared/templates/email_report.html
+msgid "cameras"
+msgstr "cámaras"
+
+#: shared/shared/templates/email_report.html
+msgid "inactive"
+msgstr "inactivas"
+
+#: shared/shared/templates/email_report.html
+msgid "avg battery"
+msgstr "batería media"
+
+#: shared/shared/templates/email_report.html
+msgid "avg SD used"
+msgstr "uso medio de la SD"
+
+#: shared/shared/templates/email_report.html
+msgid "Low battery"
+msgstr "Batería baja"
+
+#: shared/shared/templates/email_report.html
+msgid "High SD usage"
+msgstr "Uso alto de la SD"
+
+#: shared/shared/templates/email_report.html
+msgid "Inactive"
+msgstr "Inactivas"
+
+#: shared/shared/templates/email_report.html
+msgid "All cameras OK"
+msgstr "Todas las cámaras funcionan bien"
+
+#: shared/shared/templates/email_report.html
+msgid "Not sending daily reports"
+msgstr "No envían informes diarios"
+
+#: shared/shared/templates/email_report.html
+msgid "Battery and SD status not available for these cameras."
+msgstr "El estado de la batería y de la tarjeta SD de estas cámaras no está disponible."
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Visit project"
+msgstr "Ver proyecto"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/excessive_images_alert.html
+#: shared/shared/templates/project_inactivity_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Manage notification settings"
+msgstr "Gestionar la configuración de notificaciones"
+
+#: shared/shared/templates/email_verification.html
+msgid "Welcome to AddaxAI Connect! Please verify your email address to complete your registration."
+msgstr "¡Te damos la bienvenida a AddaxAI Connect! Confirma tu correo electrónico para completar el registro."
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#, python-format
+msgid "This link will expire in %(count)s hour."
+msgid_plural "This link will expire in %(count)s hours."
+msgstr[0] "Este enlace vence en %(count)s hora."
+msgstr[1] "Este enlace vence en %(count)s de horas."
+msgstr[2] "Este enlace vence en %(count)s horas."
+
+#: shared/shared/templates/email_verification.html
+msgid "Verify email"
+msgstr "Confirmar correo"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "Or copy this link: %(url)s"
+msgstr "O copia este enlace: %(url)s"
+
+#: shared/shared/templates/email_verification.html
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "Si no creaste una cuenta, puedes ignorar este correo sin problema."
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "camera went over your threshold of %(threshold)s images a day"
+msgid_plural "cameras went over your threshold of %(threshold)s images a day"
+msgstr[0] "cámara superó tu umbral de %(threshold)s fotos al día"
+msgstr[1] "cámaras superaron tu umbral de %(threshold)s fotos al día"
+msgstr[2] "cámaras superaron tu umbral de %(threshold)s fotos al día"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Flagged cameras"
+msgstr "Cámaras con exceso de fotos"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(number)s image"
+msgid_plural "%(number)s images"
+msgstr[0] "%(number)s foto"
+msgstr[1] "%(number)s de fotos"
+msgstr[2] "%(number)s fotos"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(images)s received between %(first)s and %(last)s"
+msgstr "%(images)s, entre %(first)s y %(last)s"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "View on map"
+msgstr "Ver en el mapa"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Inspect triggers"
+msgstr "Revisar las fotos"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Infrastructure alert"
+msgstr "Alerta del servidor"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Failure: %(feature)s"
+msgstr "Error: %(feature)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "FAILED"
+msgstr "ERROR"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "last run %(timestamp)s"
+msgstr "última ejecución, %(timestamp)s"
+
+#: shared/shared/templates/infra_alert.html
+msgid "last run unknown"
+msgstr "última ejecución desconocida"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Details"
+msgstr "Detalles"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Duration"
+msgstr "Duración"
+
+#: shared/shared/templates/infra_alert.html
+msgid "Error"
+msgstr "Error"
+
+#: shared/shared/templates/infra_alert.html
+msgid "System health"
+msgstr "Estado del sistema"
+
+#: shared/shared/templates/infra_alert.html
+#, python-format
+msgid "Open %(page)s for the full picture."
+msgstr "Abre %(page)s para ver todos los detalles."
+
+#: shared/shared/templates/labels_removed.html
+msgid "Species labels changed"
+msgstr "Cambio en las etiquetas de especies"
+
+#: shared/shared/templates/labels_removed.html
+msgid "A project admin changed the species labels of this project."
+msgstr "Un administrador del proyecto cambió las etiquetas de especies de este proyecto."
+
+#: shared/shared/templates/labels_removed.html
+msgid "This label no longer exists, and your notifications used it."
+msgid_plural "These labels no longer exist, and your notifications used them."
+msgstr[0] "Esta etiqueta ya no existe, y tus notificaciones la usaban."
+msgstr[1] "Estas etiquetas ya no existen, y tus notificaciones las usaban."
+msgstr[2] "Estas etiquetas ya no existen, y tus notificaciones las usaban."
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s of your notifications also uses other labels and still works for those."
+msgid_plural "%(count)s of your notifications also use other labels and still work for those."
+msgstr[0] "%(count)s de tus notificaciones también usa otras etiquetas y sigue funcionando para ellas."
+msgstr[1] "%(count)s de tus notificaciones también usan otras etiquetas y siguen funcionando para ellas."
+msgstr[2] "%(count)s de tus notificaciones también usan otras etiquetas y siguen funcionando para ellas."
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s notification had no other label and was deleted."
+msgid_plural "%(count)s notifications had no other label and were deleted."
+msgstr[0] "%(count)s notificación no tenía ninguna otra etiqueta y se eliminó."
+msgstr[1] "%(count)s de notificaciones no tenían ninguna otra etiqueta y se eliminaron."
+msgstr[2] "%(count)s notificaciones no tenían ninguna otra etiqueta y se eliminaron."
+
+#: shared/shared/templates/labels_removed.html
+msgid "Open notifications"
+msgstr "Abrir notificaciones"
+
+#: shared/shared/templates/labels_removed.html
+msgid "You received this email because your own notifications in this project used a label that was removed."
+msgstr "Recibes este correo porque tus propias notificaciones de este proyecto usaban una etiqueta que se quitó."
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset your password"
+msgstr "Restablecer la contraseña"
+
+#: shared/shared/templates/password_reset.html
+msgid "We received a request to reset your password. Click the button below to choose a new password."
+msgstr "Hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el botón de abajo para elegir una nueva."
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset password"
+msgstr "Restablecer contraseña"
+
+#: shared/shared/templates/password_reset.html
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "Si no solicitaste restablecer la contraseña, puedes ignorar este correo sin problema."
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "Added to %(project)s"
+msgstr "Acceso a %(project)s"
+
+#: shared/shared/templates/project_assignment.html
+msgid "Added to project"
+msgstr "Acceso a un proyecto"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "%(inviter)s has added you to the project %(project)s as %(role)s."
+msgstr "%(inviter)s te ha añadido al proyecto %(project)s como %(role)s."
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "Your access is limited to %(count)s site, %(sites)s. Data from other sites in the project stays hidden."
+msgid_plural "Your access is limited to %(count)s sites, %(sites)s. Data from other sites in the project stays hidden."
+msgstr[0] "Tu acceso se limita a %(count)s sitio, %(sites)s. Los datos de los demás sitios del proyecto permanecen ocultos."
+msgstr[1] "Tu acceso se limita a %(count)s de sitios, %(sites)s. Los datos de los demás sitios del proyecto permanecen ocultos."
+msgstr[2] "Tu acceso se limita a %(count)s sitios, %(sites)s. Los datos de los demás sitios del proyecto permanecen ocultos."
+
+#: shared/shared/templates/project_assignment.html
+msgid "You can now access this project from your dashboard."
+msgstr "Ya puedes abrir este proyecto desde tu panel."
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_role_change.html
+msgid "View project"
+msgstr "Ver proyecto"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You received this email because you were added to a project on AddaxAI Connect."
+msgstr "Recibes este correo porque te han añadido a un proyecto en AddaxAI Connect."
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "Project inactivity alert"
+msgstr "Alerta de inactividad del proyecto"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "images received in the last 48 hours"
+msgstr "fotos recibidas en las últimas 48 horas"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "This may indicate a problem with the FTPS server, network connectivity, or all cameras in this project."
+msgstr "Puede indicar un problema con el servidor FTPS, la conexión de red o todas las cámaras de este proyecto."
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "View project dashboard"
+msgstr "Ver el panel del proyecto"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "You're invited to %(project)s"
+msgstr "Tienes una invitación para %(project)s"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Project invitation"
+msgstr "Invitación a un proyecto"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join the project %(project)s as %(role)s."
+msgstr "%(inviter)s te ha invitado a unirte al proyecto %(project)s como %(role)s."
+
+#: shared/shared/templates/project_invitation.html
+msgid "Create an account to accept this invitation and start collaborating."
+msgstr "Crea una cuenta para aceptar esta invitación y empezar a colaborar."
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "This invitation will expire in %(count)s day."
+msgid_plural "This invitation will expire in %(count)s days."
+msgstr[0] "Esta invitación vence en %(count)s día."
+msgstr[1] "Esta invitación vence en %(count)s de días."
+msgstr[2] "Esta invitación vence en %(count)s días."
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Accept invitation"
+msgstr "Aceptar invitación"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "If you don't recognize this invitation, you can safely ignore this email."
+msgstr "Si no reconoces esta invitación, puedes ignorar este correo sin problema."
+
+#: shared/shared/templates/project_reminder.html
+msgid "Reminder"
+msgstr "Recordatorio"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Scheduled reminder"
+msgstr "Recordatorio programado"
+
+#: shared/shared/templates/project_reminder.html
+msgid "You set up this reminder yourself. It will not repeat."
+msgstr "Tú configuraste este recordatorio. No se repetirá."
+
+#: shared/shared/templates/project_reminder.html
+msgid "Manage scheduled reminders"
+msgstr "Gestionar recordatorios programados"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Role updated in %(project)s"
+msgstr "Cambio de rol en %(project)s"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Role updated"
+msgstr "Cambio de rol"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Your role in %(project)s has been changed by %(changer)s."
+msgstr "%(changer)s ha cambiado tu rol en %(project)s."
+
+#: shared/shared/templates/project_role_change.html
+msgid "Previous role:"
+msgstr "Rol anterior:"
+
+#: shared/shared/templates/project_role_change.html
+msgid "New role:"
+msgstr "Rol nuevo:"
+
+#: shared/shared/templates/project_role_change.html
+msgid "You received this email because your role was updated on AddaxAI Connect."
+msgstr "Recibes este correo porque tu rol ha cambiado en AddaxAI Connect."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "n/a"
+msgstr "n/d"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "events"
+msgstr "eventos"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "vs previous period"
+msgstr "frente al periodo anterior"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "active sites"
+msgstr "sitios activos"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(total)s in this period (%(change)s vs previous), detected at %(detected)s of %(active)s active sites"
+msgstr "%(total)s en este periodo (%(change)s frente al anterior), con detecciones en %(detected)s de %(active)s sitios activos"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in this period."
+msgstr "No se registró esfuerzo de muestreo en este periodo."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Trap-days"
+msgstr "Días-trampa"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Per 100 trap-days"
+msgstr "Por 100 días-trampa"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "%(count)s sitio activo más no tuvo detecciones (%(trap_days)s días-trampa)."
+msgstr[1] "%(count)s de sitios activos más no tuvieron detecciones (%(trap_days)s días-trampa)."
+msgstr[2] "%(count)s sitios activos más no tuvieron detecciones (%(trap_days)s días-trampa)."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "%(count)s sitio activo no tuvo detecciones (%(trap_days)s días-trampa)."
+msgstr[1] "%(count)s de sitios activos no tuvieron detecciones (%(trap_days)s días-trampa)."
+msgstr[2] "%(count)s sitios activos no tuvieron detecciones (%(trap_days)s días-trampa)."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s of the counted individuals could not be assigned to a site."
+msgstr "%(count)s de los individuos contados no se pudieron asignar a un sitio."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "About these numbers"
+msgstr "Sobre estos números"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Counted as independent events with a %(minutes)s minute interval."
+msgstr "Contado como eventos independientes, con un intervalo de %(minutes)s minutos."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counted as raw detections without an independence interval."
+msgstr "Contado como detecciones sin agrupar, sin intervalo de independencia."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counts include unverified AI identifications."
+msgstr "Los recuentos incluyen identificaciones de la IA sin verificar."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Camera effort is counted within the report period only."
+msgstr "El esfuerzo de muestreo se cuenta solo dentro del periodo del informe."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgstr "Esfuerzo total de %(total)s días-trampa, en el periodo anterior %(previous)s días-trampa."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s site had no camera effort in this period and is not shown."
+msgid_plural "%(count)s sites had no camera effort in this period and are not shown."
+msgstr[0] "%(count)s sitio no tuvo esfuerzo de muestreo en este periodo y no se muestra."
+msgstr[1] "%(count)s de sitios no tuvieron esfuerzo de muestreo en este periodo y no se muestran."
+msgstr[2] "%(count)s sitios no tuvieron esfuerzo de muestreo en este periodo y no se muestran."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in the previous period, so no comparison is shown."
+msgstr "No se registró esfuerzo de muestreo en el periodo anterior, así que no se muestra una comparación."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Camera effort changed by %(percent)s%% compared with the previous period, so the rates of the two periods are not directly comparable."
+msgstr "El esfuerzo de muestreo cambió un %(percent)s %% respecto al periodo anterior, así que las tasas de los dos periodos no se pueden comparar directamente."
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Server admin invitation"
+msgstr "Invitación como administrador del servidor"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Admin invitation"
+msgstr "Invitación como administrador"
+
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join AddaxAI Connect as a server administrator."
+msgstr "%(inviter)s te ha invitado a unirte a AddaxAI Connect como administrador del servidor."
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Create an account to accept this invitation and manage the platform."
+msgstr "Crea una cuenta para aceptar esta invitación y gestionar la plataforma."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Server admin access granted"
+msgstr "Acceso de administrador del servidor"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Admin access granted"
+msgstr "Acceso de administrador"
+
+#: shared/shared/templates/server_admin_promotion.html
+#, python-format
+msgid "%(promoter)s has granted you server admin access on AddaxAI Connect."
+msgstr "%(promoter)s te ha dado acceso de administrador del servidor en AddaxAI Connect."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "As a server admin, you can manage users, projects, and system settings."
+msgstr "Como administrador del servidor, puedes gestionar usuarios, proyectos y la configuración del sistema."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Go to dashboard"
+msgstr "Ir al panel"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "You received this email because you were granted admin access on AddaxAI Connect."
+msgstr "Recibes este correo porque te han dado acceso de administrador en AddaxAI Connect."
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Service tasks"
+msgstr "Tareas de mantenimiento"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "%(count)s service task for you"
+msgid_plural "%(count)s service tasks for you"
+msgstr[0] "%(count)s tarea de mantenimiento para ti"
+msgstr[1] "%(count)s de tareas de mantenimiento para ti"
+msgstr[2] "%(count)s tareas de mantenimiento para ti"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Assigned by %(assigner)s"
+msgstr "Asignadas por %(assigner)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Due %(date)s"
+msgstr "Fecha límite, %(date)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No due date"
+msgstr "Sin fecha límite"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Open service tasks"
+msgstr "Abrir tareas de mantenimiento"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "You received this email because a project admin assigned you a service task."
+msgstr "Recibes este correo porque un administrador del proyecto te asignó una tarea de mantenimiento."
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "SIM expiry alert"
+msgstr "Alerta de vencimiento de la SIM"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "SIM card expiring on or before %(date)s"
+msgid_plural "SIM cards expiring on or before %(date)s"
+msgstr[0] "tarjeta SIM vence el %(date)s o antes"
+msgstr[1] "tarjetas SIM vencen el %(date)s o antes"
+msgstr[2] "tarjetas SIM vencen el %(date)s o antes"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expired %(count)s day ago"
+msgid_plural "Expired %(count)s days ago"
+msgstr[0] "Venció hace %(count)s día"
+msgstr[1] "Venció hace %(count)s de días"
+msgstr[2] "Venció hace %(count)s días"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Expires today"
+msgstr "Vence hoy"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expires in %(count)s day"
+msgid_plural "Expires in %(count)s days"
+msgstr[0] "Vence en %(count)s día"
+msgstr[1] "Vence en %(count)s de días"
+msgstr[2] "Vence en %(count)s días"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Open camera list"
+msgstr "Abrir la lista de cámaras"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch"
+msgstr "Vigilancia antirrobo"
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "beta"
+msgstr "beta"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Person"
+msgstr "Persona"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Why this alert"
+msgstr "Por qué recibes esta alerta"
+
+#: shared/shared/templates/theft_watch_person.html
+msgid "Theft watch is in beta. It can miss real events and it can raise false alarms. Please check the image before acting."
+msgstr "La vigilancia antirrobo está en fase beta. Puede pasar por alto casos reales y puede dar falsas alarmas. Revisa la foto antes de actuar."
+
+#: shared/shared/templates/theft_watch_person.html
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Manage rules"
+msgstr "Gestionar reglas"
+
+#: shared/shared/templates/theft_watch_silence.html
+msgid "Theft watch is in beta. A silent camera can also mean an empty battery, a full SD card, or bad signal."
+msgstr "La vigilancia antirrobo está en fase beta. Una cámara sin contacto también puede deberse a una batería agotada, una tarjeta SD llena o mala señal."
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Did you not expect this? Change your password and contact your project admin."
+msgstr "¿No esperabas este cambio? Cambia tu contraseña y contacta con el administrador de tu proyecto."
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Go to login"
+msgstr "Ir al inicio de sesión"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "You received this email because the login settings of your AddaxAI Connect account changed."
+msgstr "Recibes este correo porque cambió la configuración de acceso de tu cuenta de AddaxAI Connect."
+
