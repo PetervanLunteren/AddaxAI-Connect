@@ -49,14 +49,21 @@ const fakeLanguage: PostProcessorModule = {
 const fakeLanguageOn = (): boolean =>
   import.meta.env.DEV && localStorage.getItem(FAKE_LANGUAGE_KEY) === '1';
 
-/** The saved choice, else the browser's language when we have it, else English. */
+/**
+ * The saved choice, else the browser's language when we have it, else English.
+ *
+ * A browser names a language in its own way, "zh-CN" where we offer
+ * "zh-Hans". So a tag is tried as it is, then as language and script, then
+ * as the language alone. Intl knows the script of a tag: simplified for
+ * "zh-CN", traditional for "zh-TW", which we do not offer.
+ */
 function deviceLanguage(): string {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved && saved in LANGUAGES) return saved;
   for (const tag of navigator.languages) {
-    if (tag in LANGUAGES) return tag;
-    const language = tag.split('-')[0];
-    if (language in LANGUAGES) return language;
+    const { language, script } = new Intl.Locale(tag).maximize();
+    const offered = [tag, `${language}-${script}`, language].find((name) => name in LANGUAGES);
+    if (offered) return offered;
   }
   return ENGLISH;
 }

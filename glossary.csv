@@ -1,5 +1,7 @@
 term,explanation,nl
 (form of address),"How the app speaks to the user, informal or formal.","je, jij, jouw (informal)"
+(buttons),The form of a button or menu item.,"infinitive, as in Opslaan and Verwijderen"
+(writing rules),"What a writer of the language does without thinking: punctuation, quotes, capitals, gender, loan words.","No title case. Words the field keeps in English stay English (heatmap, recall, dashboard)."
 site,"A physical place where cameras stand. Has a name, a location and photos.",locatie
 camera,"A camera trap, known by its device ID.",camera
 camera trap,A camera in the field that takes a photo by itself when something moves.,cameraval
@@ -78,7 +80,7 @@ notification,"Any message the app sends: an alert, a report or a reminder.",noti
 project,"One study with its own cameras, sites, users and species list.",project
 server admin,A user who manages the whole server.,serverbeheerder
 project admin,A user who manages one project.,projectbeheerder
-project viewer,A user who can only look at one project.,projectbekijker
+project viewer,A user who can only look at one project.,meekijker
 invitation,The email that lets a new user make an account.,uitnodiging
 two-factor login,Logging in with a password and a code from a phone app.,tweestapsverificatie
 recovery code,A one-time code to log in when the phone is gone.,herstelcode
@@ -87,6 +89,16 @@ export,A file with data from a project to download.,export
 integration,A link that sends detections to another platform.,koppeling
 dashboard,"The first page of a project, with the main numbers.",dashboard
 insights,"The pages with the analyses: occupancy, activity, trend and others.",inzichten
+silent,A camera that has sent nothing for some time.,stil
+beta,A feature that works but is still being tried out.,bèta
+false alarm,An alert that turned out to be nothing.,vals alarm
+individual,"One animal, when animals are counted.",individu
+subject,"One animal, person or vehicle on a photo, in the pages that compare the AI with people.",onderwerp
+occasion,"One time window of an occupancy analysis, such as 7 days.",tijdvak
+system health,The page for server admins that shows whether every part of the server works.,systeemstatus
+worker,"A program on the server that does one job, such as detection or sending emails.",dienst
+queue,The line of photos or messages that wait for a worker.,wachtrij
+cold tier,The remote storage older photos move to.,externe opslag
 AddaxAI Connect,"Name, never translated.",AddaxAI Connect
 MegaDetector,"Name, never translated.",MegaDetector
 SpeciesNet,"Name, never translated.",SpeciesNet

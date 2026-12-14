@@ -4,7 +4,10 @@ The server's translations (shared/i18n.py): which text a reader gets.
 The Dutch texts come from the small file of the `dutch` fixture
 (tests/conftest.py), never from the real Dutch file.
 """
+import json
+import re
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 from babel.messages.pofile import read_po
@@ -71,6 +74,27 @@ class TestFormatNumber:
         assert i18n.format_number(1234, "pjt") == "1,234"
 
 
+BROWSER_LOCALES = Path(__file__).parents[2] / "services/frontend/src/locales"
+PLURAL_FORM = re.compile(r"_(zero|one|two|few|many|other)$")
+# {{name}} and the tags of <Trans>: <guide>, </guide>, <source/>
+PLACEHOLDER = re.compile(r"{{\s*\w+\s*}}|</?\w+\s*/?>")
+
+
+def browser_texts(language: str) -> dict[str, str]:
+    """The texts of one browser file, as "page.area.text" to text."""
+    def flatten(node: dict, prefix: str = "") -> dict[str, str]:
+        texts = {}
+        for key, value in node.items():
+            if isinstance(value, dict):
+                texts.update(flatten(value, f"{prefix}{key}."))
+            else:
+                texts[prefix + key] = value
+        return texts
+
+    with (BROWSER_LOCALES / language / "translation.json").open(encoding="utf-8") as handle:
+        return flatten(json.load(handle))
+
+
 class TestTranslationFiles:
     """The form of the real files, never how complete they are. A missing
     translation is not an error, a broken file is."""
@@ -91,4 +115,23 @@ class TestTranslationFiles:
             for message, errors in catalog.check()
             for error in errors
         ]
+        assert problems == []
+
+    BROWSER_LANGUAGES = sorted(
+        path.name for path in BROWSER_LOCALES.iterdir() if path.name != i18n.ENGLISH
+    )
+
+    @pytest.mark.parametrize("language", BROWSER_LANGUAGES)
+    def test_browser_file_reads_and_placeholders_match(self, language):
+        """A plural has other forms per language ("_many" in French, only
+        "_other" in Japanese), so a form is held against the English text
+        with the same name, else against the English "_other"."""
+        english = browser_texts(i18n.ENGLISH)
+        problems = []
+        for key, text in browser_texts(language).items():
+            source = english.get(key, english.get(PLURAL_FORM.sub("_other", key)))
+            if source is None:
+                problems.append((key, "not in the English file"))
+            elif text and sorted(PLACEHOLDER.findall(text)) != sorted(PLACEHOLDER.findall(source)):
+                problems.append((key, text))
         assert problems == []

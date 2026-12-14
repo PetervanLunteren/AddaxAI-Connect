@@ -60,7 +60,7 @@ msgstr "projectbeheerder"
 
 #: services/api/mailer/sender.py
 msgid "project viewer"
-msgstr "projectbekijker"
+msgstr "meekijker"
 
 #: services/api/mailer/sender.py
 #: shared/shared/templates/email_verification.html
@@ -728,8 +728,8 @@ msgid "Error"
 msgstr "Foutmelding"
 
 #: shared/shared/templates/infra_alert.html
-msgid "Server settings > System health"
-msgstr "Serverinstellingen > Systeemstatus"
+msgid "System health"
+msgstr "Systeemstatus"
 
 #: shared/shared/templates/infra_alert.html
 #, python-format

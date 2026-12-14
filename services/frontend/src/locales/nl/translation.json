@@ -32,7 +32,7 @@
       "title": "E-mailadres"
     },
     "language": {
-      "description": "De taal van de app en van de e-mails en Telegram-berichten die je krijgt. De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen.",
+      "description": "De taal van de app en van de e-mails en Telegram-berichten die je krijgt. De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen. <guide>Zo meld je het</guide>.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
       "title": "Taal"
     },
@@ -1462,7 +1462,7 @@
   "filters": {
     "all": "Alle",
     "any": "Alle",
-    "anyHour": "Elk uur",
+    "anyHour": "Alle uren",
     "display": "Weergave",
     "fromHour": "Vanaf {{time}}",
     "hourTo": "tot",
@@ -1607,7 +1607,7 @@
       "navigate": "Bladeren",
       "predictions": "AI-voorspellingen aan of uit",
       "scroll": "Scrollen",
-      "sex": "Man, vrouw",
+      "sex": "Mannelijk, vrouwelijk",
       "show": "Sneltoetsen tonen",
       "species": "Soorttoetsen, zet de actieve waarneming op",
       "undo": "Laatste controle ongedaan maken",
@@ -2359,7 +2359,7 @@
     },
     "role": {
       "projectAdmin": "projectbeheerder",
-      "projectViewer": "projectbekijker",
+      "projectViewer": "meekijker",
       "serverAdmin": "serverbeheerder"
     },
     "selectPlaceholder": "Kies een project",
@@ -2488,12 +2488,12 @@
       "change": "Rol wijzigen",
       "failed": "Kon de rol niet wijzigen, {{reason}}",
       "help": "Wijzig de rol van {{email}} in dit project",
-      "restricted": "projectbekijker (beperkt)",
+      "restricted": "meekijker (beperkt)",
       "submit": "Rol wijzigen",
       "title": "Rol van gebruiker wijzigen"
     },
     "sites": {
-      "help": "Laat leeg voor toegang tot alle locaties. Als je locaties kiest, ziet de projectbekijker alleen gegevens van die locaties.",
+      "help": "Laat leeg voor toegang tot alle locaties. Als je locaties kiest, ziet de meekijker alleen gegevens van die locaties.",
       "label": "Beperken tot locaties",
       "only": "Ziet alleen {{sites}}",
       "unknown": "Locatie {{id}}"
@@ -3474,9 +3474,9 @@
     },
     "saveFailed": "Kon de controle niet opslaan, {{reason}}",
     "sex": {
-      "female": "Vrouw",
+      "female": "Vrouwelijk",
       "label": "Geslacht",
-      "male": "Man",
+      "male": "Mannelijk",
       "unknown": "Geslacht: onbekend"
     },
     "speciesPlaceholder": "Kies of typ...",

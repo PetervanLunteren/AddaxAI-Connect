@@ -7,7 +7,7 @@
  * this page only gives them a place that can be linked to.
  */
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { ServerPageLayout } from '../components/layout/ServerPageLayout';
 import { Card, CardContent } from '../components/ui/Card';
@@ -22,6 +22,9 @@ import { useAuth } from '../hooks/useAuth';
 import { setLanguage } from '../api/auth';
 import { LANGUAGES, switchLanguage } from '../i18n';
 import { apiErrorMessage } from '../api/client';
+import { captionLinkClass } from '../components/projects/SpeciesLabelsRow';
+
+const TRANSLATIONS_DOCS_URL = 'https://connect.addaxai.com/translations/';
 
 export const AccountPage: React.FC = () => {
   const { user } = useAuth();
@@ -82,10 +85,15 @@ export const AccountPage: React.FC = () => {
           <SettingRow
             title={t('account.language.title', 'Language')}
             titleFor="account-language"
-            description={t(
-              'account.language.description',
-              'The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word.',
-            )}
+            description={
+              <Trans
+                i18nKey="account.language.description"
+                defaults="The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word. <guide>How to report one</guide>."
+                components={{
+                  guide: <a href={TRANSLATIONS_DOCS_URL} target="_blank" rel="noopener noreferrer" className={captionLinkClass} />,
+                }}
+              />
+            }
           >
             <Select
               id="account-language"

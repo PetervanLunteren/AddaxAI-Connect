@@ -4,7 +4,7 @@ Once your server is running, here is how to check that everything is healthy and
 
 ## System health page
 
-The web interface has a built-in health page at `Server settings > System health` (server admins only). It checks connectivity to all infrastructure services (PostgreSQL, Redis, MinIO), verifies that the API and frontend are responding, and shows queue depth for each worker. The depth on the detection and classification rows includes images from an SD-card upload, so a large upload shows there as a backlog while the worker stays healthy.
+The web interface has a built-in health page, System health in the account menu (server admins only). It checks connectivity to all infrastructure services (PostgreSQL, Redis, MinIO), verifies that the API and frontend are responding, and shows queue depth for each worker. The depth on the detection and classification rows includes images from an SD-card upload, so a large upload shows there as a backlog while the worker stays healthy.
 
 ![System health page](https://github.com/user-attachments/assets/c0708b35-a2b6-4c4a-8000-8c4022cde0b9)
 

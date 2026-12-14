@@ -68,7 +68,7 @@ Open the new server's URL. Log in with a user that existed on the old server. Ch
 - A camera opens and shows its latest image.
 - A recent image renders at full size.
 - A old image renders at full size.
-- `Server settings > System health` shows every row healthy.
+- System health, in the account menu, shows every row healthy.
 
 ## Restore a specific day
 
