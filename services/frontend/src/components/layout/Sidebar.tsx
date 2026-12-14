@@ -168,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         )}
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1 [&_button]:text-left [&_svg]:shrink-0">
           {navItems.map((item) => (
             <React.Fragment key={item.to}>
               {item.startsSection && (
