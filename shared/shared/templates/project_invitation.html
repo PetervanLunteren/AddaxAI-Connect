@@ -1,25 +1,30 @@
 {% extends "base_email.html" %}
+{% from "_macros.html" import strong %}
 
-{% block title %}You're invited to {{ project_name }} - AddaxAI Connect{% endblock %}
+{% block title %}{% trans project=project_name %}You're invited to {{ project }}{% endtrans %} - AddaxAI Connect{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">Project invitation</h1>
+<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">{{ _("Project invitation") }}</h1>
 {% endblock %}
 
 {% block content %}
 <p style="margin: 0 0 16px 0; color: #1f2937;">
-    <strong style="color: #0f6064;">{{ inviter_email }}</strong> has invited you to join the project <strong style="color: #0f6064;">{{ project_name }}</strong> as {{ role }}.
+    {% trans inviter=strong(inviter_email), project=strong(project_name), role=role %}{{ inviter }} has invited you to join the project {{ project }} as {{ role }}.{% endtrans %}
 </p>
 {% if restricted_site_names %}
 <p style="margin: 0 0 16px 0; color: #1f2937;">
-    Your access is limited to {{ restricted_site_names | length }} site{{ 's' if restricted_site_names | length != 1 else '' }}, {{ restricted_site_names | join(', ') }}. Data from other sites in the project stays hidden.
+    {% trans count=restricted_site_names|length, sites=restricted_site_names|join(', ') %}
+    Your access is limited to {{ count }} site, {{ sites }}. Data from other sites in the project stays hidden.
+    {% pluralize %}
+    Your access is limited to {{ count }} sites, {{ sites }}. Data from other sites in the project stays hidden.
+    {% endtrans %}
 </p>
 {% endif %}
 <p style="margin: 0 0 16px 0; color: #1f2937;">
-    Create an account to accept this invitation and start collaborating.
+    {{ _("Create an account to accept this invitation and start collaborating.") }}
 </p>
 <p style="margin: 0; color: #6b7280; font-size: 14px;">
-    This invitation will expire in {{ expiry_days }} days.
+    {% trans count=expiry_days %}This invitation will expire in {{ count }} day.{% pluralize %}This invitation will expire in {{ count }} days.{% endtrans %}
 </p>
 {% endblock %}
 
@@ -29,12 +34,12 @@
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
                 <td style="background: #0f6064; border-radius: 8px;">
-                    <a href="{{ registration_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">Accept invitation</a>
+                    <a href="{{ registration_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Accept invitation") }}</a>
                 </td>
             </tr>
         </table>
         <p style="margin: 16px 0 0 0; font-size: 13px; color: #6b7280; word-break: break-all; overflow-wrap: anywhere;">
-            Or copy this link: {{ registration_url }}
+            {% trans url=registration_url %}Or copy this link: {{ url }}{% endtrans %}
         </p>
     </td>
 </tr>
@@ -42,6 +47,6 @@
 
 {% block footer_link %}
 <p style="margin: 0; color: #6b7280; font-size: 13px;">
-    If you don't recognize this invitation, you can safely ignore this email.
+    {{ _("If you don't recognize this invitation, you can safely ignore this email.") }}
 </p>
 {% endblock %}

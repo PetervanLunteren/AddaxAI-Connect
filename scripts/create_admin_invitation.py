@@ -29,6 +29,7 @@ from shared.config import get_settings
 from shared.models import User, UserInvitation
 from shared.database import Base
 from shared.email_renderer import render_email
+from shared.i18n import ENGLISH
 from shared.smtp import stamp_headers
 
 
@@ -76,6 +77,7 @@ def send_admin_invitation_email(
     # Render HTML email from template
     html_content, text_content = render_email(
         "server_admin_invitation.html",
+        language=ENGLISH,  # the first admin, nobody's choice is known yet
         # MAIL_FROM may carry a display name, the text wants the address
         inviter_email=parseaddr(mail_from)[1],
         registration_url=registration_url,

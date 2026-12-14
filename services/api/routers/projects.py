@@ -901,6 +901,7 @@ async def update_project_user_role(
                 old_role=old_role,
                 new_role=request.role,
                 changer_email=current_user.email,
+                language=user.language,
             ),
             "role change",
             user_email=user.email,
@@ -1326,6 +1327,7 @@ async def add_project_user_by_email(
                 role=data.role,
                 inviter_name=current_user.email,  # Using email as name for now
                 inviter_email=current_user.email,
+                language=existing_user.language,
                 restricted_site_names=site_names,
             ),
             "project assignment",
@@ -1400,6 +1402,7 @@ async def add_project_user_by_email(
                 role=data.role,
                 inviter_name=current_user.email,  # Using email as name for now
                 inviter_email=current_user.email,
+                language=current_user.language,  # no account yet, so the inviter's
                 restricted_site_names=site_names,
             ),
             "invitation",

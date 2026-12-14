@@ -1,0 +1,3 @@
+{# A name in bold, to put in a sentence as a value. The sentence then stays one text, without markup in the translation files:
+   {% trans project=strong(project_name) %}You were added to {{ project }}.{% endtrans %} #}
+{% macro strong(text) %}<strong style="color: #0f6064;">{{ text }}</strong>{% endmacro %}

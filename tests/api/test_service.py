@@ -148,7 +148,7 @@ class TestTaskEmail:
         )
 
     def test_one_email_lists_every_task(self):
-        assert self.context()["task_count"] == 3
+        assert len(self.context()["tasks"]) == 3
 
     def test_sorted_by_site_name_without_site_first(self):
         labels = [t["camera_label"] for t in self.context()["tasks"]]
@@ -156,12 +156,12 @@ class TestTaskEmail:
 
     def test_each_task_keeps_its_own_actions_in_vocabulary_order(self):
         last = self.context()["tasks"][-1]
-        assert last["actions_label"] == "Battery change, SD card swap"
+        assert last["actions"] == ["Battery change", "SD card swap"]
 
-    def test_due_label(self):
+    def test_due_date(self):
         tasks = self.context()["tasks"]
-        assert tasks[-1]["due_label"] == "20 Oct 2026"
-        assert tasks[0]["due_label"] is None
+        assert tasks[-1]["due_date"] == date(2026, 10, 20)
+        assert tasks[0]["due_date"] is None
 
 
 def _sql(query) -> str:

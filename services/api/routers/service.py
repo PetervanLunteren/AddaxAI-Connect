@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from shared.database import get_async_session
+from shared.i18n import N_
 from shared.logger import get_logger
 from shared.models import (
     Camera,
@@ -45,19 +46,20 @@ router = APIRouter(prefix="/api/projects/{project_id}", tags=["service"])
 # The service-action vocabulary and its human labels, in display order. The
 # frontend keeps its own copy of the labels (TypeScript can't import this,
 # see services/frontend/src/lib/service-actions.ts); test_service pins the
-# value set so the two cannot drift.
+# value set so the two cannot drift. Marked for translation here: the email
+# translates them, the export keeps the English.
 ACTION_LABELS = {
-    "battery_change": "Battery change",
-    "sd_card_swap": "SD card swap",
-    "cleaning": "Cleaning",
-    "vegetation_clearing": "Vegetation clearing",
-    "inspection": "Inspection / check",
+    "battery_change": N_("Battery change"),
+    "sd_card_swap": N_("SD card swap"),
+    "cleaning": N_("Cleaning"),
+    "vegetation_clearing": N_("Vegetation clearing"),
+    "inspection": N_("Inspection / check"),
     # In-place angle change only. Moving a camera to a new site is a
     # placement change (the Placements tab), not a service action, so this
     # is named "angle" rather than "reposition" to avoid that overlap.
-    "angle_adjustment": "Adjusted angle",
-    "repair": "Repair",
-    "other": "Other",
+    "angle_adjustment": N_("Adjusted angle"),
+    "repair": N_("Repair"),
+    "other": N_("Other"),
 }
 VALID_ACTION_TYPES = set(ACTION_LABELS)
 
@@ -108,10 +110,6 @@ def is_overdue(due_date: Optional[date], today: date) -> bool:
     return due_date is not None and due_date < today
 
 
-def _date_label(d: Optional[date]) -> Optional[str]:
-    return f"{d.day} {d:%b %Y}" if d else None
-
-
 def task_email_context(project_name: str, assigner_email: str, tasks: List[dict]) -> dict:
     """Template values for the one email a request sends to an assignee.
 
@@ -123,8 +121,8 @@ def task_email_context(project_name: str, assigner_email: str, tasks: List[dict]
         {
             "site_name": t["site_name"],
             "camera_label": t["camera_label"],
-            "actions_label": ", ".join(label for key, label in ACTION_LABELS.items() if key in t["action_types"]),
-            "due_label": _date_label(t["due_date"]),
+            "actions": [label for key, label in ACTION_LABELS.items() if key in t["action_types"]],
+            "due_date": t["due_date"],
             "note": t["note"],
         }
         for t in tasks
@@ -133,7 +131,6 @@ def task_email_context(project_name: str, assigner_email: str, tasks: List[dict]
     return {
         "project_name": project_name,
         "assigner_email": assigner_email,
-        "task_count": len(rows),
         "tasks": rows,
     }
 
@@ -271,7 +268,7 @@ async def _email_assignee(
     same as the invitation and role change emails.
     """
     try:
-        assignee_email = (await db.execute(select(User.email).where(User.id == assignee_id))).scalar_one()
+        assignee = (await db.execute(select(User).where(User.id == assignee_id))).scalar_one()
         project_name = (await db.execute(select(Project.name).where(Project.id == project_id))).scalar_one()
         rows = (await db.execute(
             _tasks_query(project_id, None).where(CameraServiceTask.id.in_(task_ids))
@@ -290,7 +287,9 @@ async def _email_assignee(
                 for task, camera, _site_id, site_name, _assignee_email in rows
             ],
         )
-        await get_email_sender().send_service_tasks_email(assignee_email, project_id, context)
+        await get_email_sender().send_service_tasks_email(
+            assignee.email, project_id, context, assignee.language
+        )
     except Exception as e:
         logger.error("Service tasks email failed", project_id=project_id, error=str(e), exc_info=True)
 

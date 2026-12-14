@@ -16,7 +16,125 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on for your AddaxAI Connect account"
+msgstr "Tweestapsverificatie staat aan voor je AddaxAI Connect-account"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is on"
+msgstr "Tweestapsverificatie staat aan"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched on for your account. From now on you need a code from your authenticator app to log in."
+msgstr "Tweestapsverificatie is aangezet voor je account. Vanaf nu heb je een code uit je authenticator-app nodig om in te loggen."
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off for your AddaxAI Connect account"
+msgstr "Tweestapsverificatie staat uit voor je AddaxAI Connect-account"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login is off"
+msgstr "Tweestapsverificatie staat uit"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was switched off for your account. You now log in with your password only."
+msgstr "Tweestapsverificatie is uitgezet voor je account. Je logt nu in met alleen je wachtwoord."
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset for your AddaxAI Connect account"
+msgstr "Tweestapsverificatie is gereset voor je AddaxAI Connect-account"
+
+#: services/api/mailer/sender.py
+msgid "Two-factor login was reset"
+msgstr "Tweestapsverificatie is gereset"
+
+#: services/api/mailer/sender.py
+msgid "An admin reset the two-factor login of your account, for example because of a lost phone. Your authenticator app and your recovery codes no longer work for this account. You can set it up again after you log in."
+msgstr "Een beheerder heeft de tweestapsverificatie van je account gereset, bijvoorbeeld omdat je je telefoon kwijt bent. Je authenticator-app en je herstelcodes werken niet meer voor dit account. Nadat je bent ingelogd, kun je tweestapsverificatie opnieuw instellen."
+
+#: services/api/mailer/sender.py
+msgid "project admin"
+msgstr "projectbeheerder"
+
+#: services/api/mailer/sender.py
+msgid "project viewer"
+msgstr "projectbekijker"
+
+#: services/api/mailer/sender.py
+#: shared/shared/templates/email_verification.html
+msgid "Verify your email"
+msgstr "Bevestig je e-mailadres"
+
+#: services/api/mailer/sender.py
+msgid "Password reset"
+msgstr "Wachtwoord opnieuw instellen"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been invited to join %(project)s on AddaxAI Connect"
+msgstr "Je bent uitgenodigd voor %(project)s op AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "You've been added to %(project)s on AddaxAI Connect"
+msgstr "Je bent toegevoegd aan %(project)s op AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "You've been promoted to server admin on AddaxAI Connect"
+msgstr "Je bent nu serverbeheerder op AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+msgid "You've been invited as server admin on AddaxAI Connect"
+msgstr "Je bent uitgenodigd als serverbeheerder op AddaxAI Connect"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Your role in %(project)s has been updated"
+msgstr "Je rol in %(project)s is gewijzigd"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Service tasks for you in %(project)s"
+msgstr "Onderhoudstaken voor jou in %(project)s"
+
+#: services/api/mailer/sender.py
+#, python-format
+msgid "Species labels changed in %(project)s"
+msgstr "Soortlabels gewijzigd in %(project)s"
+
+#: services/api/routers/service.py
+msgid "Battery change"
+msgstr "Batterij vervangen"
+
+#: services/api/routers/service.py
+msgid "SD card swap"
+msgstr "SD-kaart wisselen"
+
+#: services/api/routers/service.py
+msgid "Cleaning"
+msgstr "Schoonmaken"
+
+#: services/api/routers/service.py
+msgid "Vegetation clearing"
+msgstr "Begroeiing weghalen"
+
+#: services/api/routers/service.py
+msgid "Inspection / check"
+msgstr "Inspecteren / nakijken"
+
+#: services/api/routers/service.py
+msgid "Adjusted angle"
+msgstr "Hoek aanpassen"
+
+#: services/api/routers/service.py
+msgid "Repair"
+msgstr "Repareren"
+
+#: services/api/routers/service.py
+msgid "Other"
+msgstr "Overig"
 
 #: services/notifications/detection_alerts.py
 msgid "Unknown"
@@ -88,4 +206,272 @@ msgstr "Deze melding komt van een van je meldingsregels voor detecties."
 #: shared/shared/templates/detection_alert.html
 msgid "Manage alert rules"
 msgstr "Meldingsregels beheren"
+
+#: shared/shared/templates/email_verification.html
+msgid "Welcome to AddaxAI Connect! Please verify your email address to complete your registration."
+msgstr "Welkom bij AddaxAI Connect! Bevestig je e-mailadres om je registratie af te ronden."
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#, python-format
+msgid "This link will expire in %(count)s hour."
+msgid_plural "This link will expire in %(count)s hours."
+msgstr[0] "Deze link verloopt over %(count)s uur."
+msgstr[1] "Deze link verloopt over %(count)s uur."
+
+#: shared/shared/templates/email_verification.html
+msgid "Verify email"
+msgstr "E-mailadres bevestigen"
+
+#: shared/shared/templates/email_verification.html
+#: shared/shared/templates/password_reset.html
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "Or copy this link: %(url)s"
+msgstr "Of kopieer deze link: %(url)s"
+
+#: shared/shared/templates/email_verification.html
+msgid "If you didn't create an account, you can safely ignore this email."
+msgstr "Heb je geen account aangemaakt? Dan kun je deze e-mail negeren."
+
+#: shared/shared/templates/labels_removed.html
+msgid "Species labels changed"
+msgstr "Soortlabels gewijzigd"
+
+#: shared/shared/templates/labels_removed.html
+msgid "A project admin changed the species labels of this project."
+msgstr "Een projectbeheerder heeft de soortlabels van dit project gewijzigd."
+
+#: shared/shared/templates/labels_removed.html
+msgid "This label no longer exists, and your notifications used it."
+msgid_plural "These labels no longer exist, and your notifications used them."
+msgstr[0] "Dit label bestaat niet meer, en je notificaties gebruikten het."
+msgstr[1] "Deze labels bestaan niet meer, en je notificaties gebruikten ze."
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s of your notifications also uses other labels and still works for those."
+msgid_plural "%(count)s of your notifications also use other labels and still work for those."
+msgstr[0] "%(count)s van je notificaties gebruikt ook andere labels en werkt daar nog voor."
+msgstr[1] "%(count)s van je notificaties gebruiken ook andere labels en werken daar nog voor."
+
+#: shared/shared/templates/labels_removed.html
+#, python-format
+msgid "%(count)s notification had no other label and was deleted."
+msgid_plural "%(count)s notifications had no other label and were deleted."
+msgstr[0] "%(count)s notificatie had geen ander label en is verwijderd."
+msgstr[1] "%(count)s notificaties hadden geen ander label en zijn verwijderd."
+
+#: shared/shared/templates/labels_removed.html
+msgid "Open notifications"
+msgstr "Notificaties openen"
+
+#: shared/shared/templates/labels_removed.html
+msgid "You received this email because your own notifications in this project used a label that was removed."
+msgstr "Je krijgt deze e-mail omdat je eigen notificaties in dit project een label gebruikten dat is verwijderd."
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset your password"
+msgstr "Wachtwoord opnieuw instellen"
+
+#: shared/shared/templates/password_reset.html
+msgid "We received a request to reset your password. Click the button below to choose a new password."
+msgstr "We hebben een verzoek gekregen om je wachtwoord opnieuw in te stellen. Klik op de knop hieronder om een nieuw wachtwoord te kiezen."
+
+#: shared/shared/templates/password_reset.html
+msgid "Reset password"
+msgstr "Wachtwoord instellen"
+
+#: shared/shared/templates/password_reset.html
+msgid "If you didn't request a password reset, you can safely ignore this email."
+msgstr "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren."
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "Added to %(project)s"
+msgstr "Toegevoegd aan %(project)s"
+
+#: shared/shared/templates/project_assignment.html
+msgid "Added to project"
+msgstr "Toegevoegd aan project"
+
+#: shared/shared/templates/project_assignment.html
+#, python-format
+msgid "%(inviter)s has added you to the project %(project)s as %(role)s."
+msgstr "%(inviter)s heeft je als %(role)s toegevoegd aan het project %(project)s."
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "Your access is limited to %(count)s site, %(sites)s. Data from other sites in the project stays hidden."
+msgid_plural "Your access is limited to %(count)s sites, %(sites)s. Data from other sites in the project stays hidden."
+msgstr[0] "Je hebt alleen toegang tot %(count)s locatie, %(sites)s. Gegevens van andere locaties in het project blijven verborgen."
+msgstr[1] "Je hebt alleen toegang tot %(count)s locaties, %(sites)s. Gegevens van andere locaties in het project blijven verborgen."
+
+#: shared/shared/templates/project_assignment.html
+msgid "You can now access this project from your dashboard."
+msgstr "Je kunt dit project nu openen vanaf je dashboard."
+
+#: shared/shared/templates/project_assignment.html
+#: shared/shared/templates/project_role_change.html
+msgid "View project"
+msgstr "Project bekijken"
+
+#: shared/shared/templates/project_assignment.html
+msgid "You received this email because you were added to a project on AddaxAI Connect."
+msgstr "Je krijgt deze e-mail omdat je bent toegevoegd aan een project op AddaxAI Connect."
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "You're invited to %(project)s"
+msgstr "Je bent uitgenodigd voor %(project)s"
+
+#: shared/shared/templates/project_invitation.html
+msgid "Project invitation"
+msgstr "Uitnodiging voor project"
+
+#: shared/shared/templates/project_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join the project %(project)s as %(role)s."
+msgstr "%(inviter)s heeft je als %(role)s uitgenodigd voor het project %(project)s."
+
+#: shared/shared/templates/project_invitation.html
+msgid "Create an account to accept this invitation and start collaborating."
+msgstr "Maak een account aan om deze uitnodiging te accepteren en mee te werken."
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "This invitation will expire in %(count)s day."
+msgid_plural "This invitation will expire in %(count)s days."
+msgstr[0] "Deze uitnodiging verloopt over %(count)s dag."
+msgstr[1] "Deze uitnodiging verloopt over %(count)s dagen."
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Accept invitation"
+msgstr "Uitnodiging accepteren"
+
+#: shared/shared/templates/project_invitation.html
+#: shared/shared/templates/server_admin_invitation.html
+msgid "If you don't recognize this invitation, you can safely ignore this email."
+msgstr "Herken je deze uitnodiging niet? Dan kun je deze e-mail negeren."
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Role updated in %(project)s"
+msgstr "Rol gewijzigd in %(project)s"
+
+#: shared/shared/templates/project_role_change.html
+msgid "Role updated"
+msgstr "Rol gewijzigd"
+
+#: shared/shared/templates/project_role_change.html
+#, python-format
+msgid "Your role in %(project)s has been changed by %(changer)s."
+msgstr "Je rol in %(project)s is gewijzigd door %(changer)s."
+
+#: shared/shared/templates/project_role_change.html
+msgid "Previous role:"
+msgstr "Vorige rol:"
+
+#: shared/shared/templates/project_role_change.html
+msgid "New role:"
+msgstr "Nieuwe rol:"
+
+#: shared/shared/templates/project_role_change.html
+msgid "You received this email because your role was updated on AddaxAI Connect."
+msgstr "Je krijgt deze e-mail omdat je rol op AddaxAI Connect is gewijzigd."
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Server admin invitation"
+msgstr "Uitnodiging als serverbeheerder"
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Admin invitation"
+msgstr "Uitnodiging als beheerder"
+
+#: shared/shared/templates/server_admin_invitation.html
+#, python-format
+msgid "%(inviter)s has invited you to join AddaxAI Connect as a server administrator."
+msgstr "%(inviter)s heeft je uitgenodigd als serverbeheerder op AddaxAI Connect."
+
+#: shared/shared/templates/server_admin_invitation.html
+msgid "Create an account to accept this invitation and manage the platform."
+msgstr "Maak een account aan om deze uitnodiging te accepteren en het platform te beheren."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Server admin access granted"
+msgstr "Je bent nu serverbeheerder"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Admin access granted"
+msgstr "Je bent nu beheerder"
+
+#: shared/shared/templates/server_admin_promotion.html
+#, python-format
+msgid "%(promoter)s has granted you server admin access on AddaxAI Connect."
+msgstr "%(promoter)s heeft je serverbeheerder gemaakt op AddaxAI Connect."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "As a server admin, you can manage users, projects, and system settings."
+msgstr "Als serverbeheerder kun je gebruikers, projecten en systeeminstellingen beheren."
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "Go to dashboard"
+msgstr "Naar het dashboard"
+
+#: shared/shared/templates/server_admin_promotion.html
+msgid "You received this email because you were granted admin access on AddaxAI Connect."
+msgstr "Je krijgt deze e-mail omdat je beheerder bent geworden op AddaxAI Connect."
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Service tasks"
+msgstr "Onderhoudstaken"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "%(count)s service task for you"
+msgid_plural "%(count)s service tasks for you"
+msgstr[0] "%(count)s onderhoudstaak voor jou"
+msgstr[1] "%(count)s onderhoudstaken voor jou"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Assigned by %(assigner)s"
+msgstr "Toegewezen door %(assigner)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No site"
+msgstr "Geen locatie"
+
+#: shared/shared/templates/service_tasks_assigned.html
+#, python-format
+msgid "Due %(date)s"
+msgstr "Uiterlijk %(date)s"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "No due date"
+msgstr "Geen uiterste datum"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "Open service tasks"
+msgstr "Onderhoudstaken openen"
+
+#: shared/shared/templates/service_tasks_assigned.html
+msgid "You received this email because a project admin assigned you a service task."
+msgstr "Je krijgt deze e-mail omdat een projectbeheerder je een onderhoudstaak heeft toegewezen."
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Did you not expect this? Change your password and contact your project admin."
+msgstr "Had je dit niet verwacht? Wijzig dan je wachtwoord en neem contact op met je projectbeheerder."
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "Go to login"
+msgstr "Naar inloggen"
+
+#: shared/shared/templates/two_factor_notice.html
+msgid "You received this email because the login settings of your AddaxAI Connect account changed."
+msgstr "Je krijgt deze e-mail omdat de inloginstellingen van je AddaxAI Connect-account zijn gewijzigd."
 

@@ -11,7 +11,7 @@
     {{ message }}
 </p>
 <p style="margin: 0; color: #1f2937;">
-    Did you not expect this? Change your password and contact your project admin.
+    {{ _("Did you not expect this? Change your password and contact your project admin.") }}
 </p>
 {% endblock %}
 
@@ -21,7 +21,7 @@
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
                 <td style="background: #0f6064; border-radius: 8px;">
-                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">Go to login</a>
+                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Go to login") }}</a>
                 </td>
             </tr>
         </table>
@@ -31,6 +31,6 @@
 
 {% block footer_link %}
 <p style="margin: 0; color: #6b7280; font-size: 13px;">
-    You received this email because the login settings of your AddaxAI Connect account changed.
+    {{ _("You received this email because the login settings of your AddaxAI Connect account changed.") }}
 </p>
 {% endblock %}

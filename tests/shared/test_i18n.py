@@ -34,8 +34,8 @@ class TestTranslations:
 class TestFormatDate:
     DAY = datetime(2026, 8, 9, 14, 30)
 
-    def test_english_keeps_its_form(self):
-        assert i18n.format_date(self.DAY, "en") == self.DAY.strftime('%a, %d %b %Y')
+    def test_english(self):
+        assert i18n.format_date(self.DAY, "en") == "Sun, Aug 9, 2026"
 
     def test_dutch(self):
         assert i18n.format_date(self.DAY, "nl") == "zo 9 aug 2026"
@@ -45,7 +45,30 @@ class TestFormatDate:
 
     @pytest.mark.parametrize("language", ["pjt", "x-noongar", ""])
     def test_an_unknown_language_is_english(self, language):
-        assert i18n.format_date(self.DAY, language) == "Sun, 09 Aug 2026"
+        assert i18n.format_date(self.DAY, language) == "Sun, Aug 9, 2026"
+
+    def test_month(self):
+        assert i18n.format_month(self.DAY, "en") == "August 2026"
+        assert i18n.format_month(self.DAY, "nl") == "augustus 2026"
+
+    def test_period(self):
+        monday, sunday = datetime(2026, 8, 3), datetime(2026, 8, 9)
+        # Babel puts thin spaces around its dash
+        assert i18n.format_period(monday, sunday, "en").replace("\u2009", " ") == "Aug 3 – 9, 2026"
+        assert i18n.format_period(monday, sunday, "nl") == "3–9 aug 2026"
+
+    def test_period_over_new_year_names_both_years(self):
+        period = i18n.format_period(datetime(2025, 12, 29), datetime(2026, 1, 4), "en")
+        assert "2025" in period and "2026" in period
+
+
+class TestFormatNumber:
+    def test_per_language(self):
+        assert i18n.format_number(1234.5, "en") == "1,234.5"
+        assert i18n.format_number(1234.5, "nl") == "1.234,5"
+
+    def test_an_unknown_language_is_english(self):
+        assert i18n.format_number(1234, "pjt") == "1,234"
 
 
 class TestTranslationFiles:

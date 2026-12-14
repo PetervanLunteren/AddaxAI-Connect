@@ -120,7 +120,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
         try:
             email_sender = get_email_sender()
-            await email_sender.send_password_reset_email(user.email, token)
+            await email_sender.send_password_reset_email(user.email, token, user.language)
 
             logger.info(
                 "Password reset email sent successfully",
@@ -179,7 +179,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
             request: Request object
         """
         email_sender = get_email_sender()
-        await email_sender.send_verification_email(user.email, token)
+        await email_sender.send_verification_email(user.email, token, user.language)
 
         logger.info(
             "Verification email requested",

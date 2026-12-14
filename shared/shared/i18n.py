@@ -9,6 +9,10 @@ language has no translation for a text, when the translation is marked fuzzy
 (the English changed since it was made), or when the language is not known.
 A missing translation is never an error.
 
+Dates and numbers for people go through the format functions below. Babel
+writes them, the same way for every language. A clock time is `%H:%M`
+everywhere.
+
 The translations are the `.po` files in `locales/`. They are read with Babel
 when a language is first asked for and kept in memory, so there are no
 compiled `.mo` files in git or in the images.
@@ -22,13 +26,14 @@ from gettext import NullTranslations
 from pathlib import Path
 
 from babel import Locale, UnknownLocaleError
-from babel.dates import format_date as babel_format_date
+from babel.dates import format_interval, format_skeleton
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
+from babel.numbers import format_decimal
 from babel.support import Translations
 
 # The languages a user can pick, as BCP 47 tags. A new language is a line
-# here, a line in services/frontend/src/i18n.ts and a folder in locales/.
+# here, a line in services/frontend/src/languages.ts and a folder in locales/.
 ENGLISH = "en"
 LANGUAGES = (ENGLISH, "nl")
 
@@ -60,15 +65,38 @@ def translations(language: str) -> NullTranslations:
     return Translations(compiled)
 
 
-def format_date(value: date, language: str) -> str:
-    """A date for people, with the weekday: "Sat, 12 Dec 2026" in English,
-    "za 12 dec 2026" in Dutch. English for a language Babel does not know."""
+def N_(text: str) -> str:
+    """Mark a text in a constant for translation, and return it as it is.
+
+    A constant is built before any language is known. This lets the tool that
+    collects the texts find it. Translate it where it is used, `_(LABELS[key])`.
+    """
+    return text
+
+
+def _locale(language: str) -> Locale:
+    """What Babel knows of a language. English for one it does not know."""
     try:
-        locale = Locale.parse(_babel_name(language))
+        return Locale.parse(_babel_name(language))
     except (UnknownLocaleError, ValueError):
-        locale = Locale.parse(ENGLISH)
-    # English keeps the form the emails always had. The other languages get
-    # the same parts in their own order.
-    if locale.language == ENGLISH:
-        return babel_format_date(value, "EEE, dd MMM y", locale=locale)
-    return babel_format_date(value, locale.datetime_skeletons["yMMMEd"], locale=locale)
+        return Locale.parse(ENGLISH)
+
+
+def format_date(value: date, language: str) -> str:
+    """A day: "Wed, Aug 5, 2026" in English, "wo 5 aug 2026" in Dutch."""
+    return format_skeleton("yMMMEd", value, locale=_locale(language))
+
+
+def format_month(value: date, language: str) -> str:
+    """The month of a day: "August 2026", "augustus 2026"."""
+    return format_skeleton("yMMMM", value, locale=_locale(language))
+
+
+def format_period(start: date, end: date, language: str) -> str:
+    """A number of days: "Aug 3 – 9, 2026", "3–9 aug 2026"."""
+    return format_interval(start, end, "yMMMd", locale=_locale(language))
+
+
+def format_number(value: float, language: str) -> str:
+    """A number: "1,234.5" in English, "1.234,5" in Dutch."""
+    return format_decimal(value, locale=_locale(language))

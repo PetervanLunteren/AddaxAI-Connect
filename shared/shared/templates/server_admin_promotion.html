@@ -1,17 +1,18 @@
 {% extends "base_email.html" %}
+{% from "_macros.html" import strong %}
 
-{% block title %}Server admin access granted - AddaxAI Connect{% endblock %}
+{% block title %}{{ _("Server admin access granted") }} - AddaxAI Connect{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">Admin access granted</h1>
+<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">{{ _("Admin access granted") }}</h1>
 {% endblock %}
 
 {% block content %}
 <p style="margin: 0 0 16px 0; color: #1f2937;">
-    <strong style="color: #0f6064;">{{ promoter_email }}</strong> has granted you server admin access on AddaxAI Connect.
+    {% trans promoter=strong(promoter_email) %}{{ promoter }} has granted you server admin access on AddaxAI Connect.{% endtrans %}
 </p>
 <p style="margin: 0; color: #1f2937;">
-    As a server admin, you can manage users, projects, and system settings.
+    {{ _("As a server admin, you can manage users, projects, and system settings.") }}
 </p>
 {% endblock %}
 
@@ -21,7 +22,7 @@
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
                 <td style="background: #0f6064; border-radius: 8px;">
-                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">Go to dashboard</a>
+                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Go to dashboard") }}</a>
                 </td>
             </tr>
         </table>
@@ -31,6 +32,6 @@
 
 {% block footer_link %}
 <p style="margin: 0; color: #6b7280; font-size: 13px;">
-    You received this email because you were granted admin access on AddaxAI Connect.
+    {{ _("You received this email because you were granted admin access on AddaxAI Connect.") }}
 </p>
 {% endblock %}

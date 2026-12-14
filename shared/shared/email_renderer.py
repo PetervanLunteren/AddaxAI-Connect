@@ -10,7 +10,7 @@ from typing import Tuple
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
-from shared.i18n import ENGLISH, translations
+from shared.i18n import ENGLISH, format_date, format_number, translations
 
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -33,6 +33,9 @@ def _jinja_env(language: str) -> Environment:
     # without the line breaks ending up in the text to translate.
     env.policies["ext.i18n.trimmed"] = True
     env.install_gettext_translations(translations(language), newstyle=True)
+    # {{ day|date }} and {{ count|number }}
+    env.filters["date"] = lambda value: format_date(value, language)
+    env.filters["number"] = lambda value: format_number(value, language)
     return env
 
 

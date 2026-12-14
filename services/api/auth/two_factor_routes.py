@@ -117,7 +117,7 @@ async def _check_code(user: User, code: str) -> None:
         raise _bad_request("TWO_FACTOR_BAD_CODE")
 
 
-async def send_notice(email: str, event: str) -> None:
+async def send_notice(email: str, event: str, language: str) -> None:
     """Tell a user their two-factor login changed. A mail problem is logged
     and does not undo the change, which is already committed.
 
@@ -125,7 +125,7 @@ async def send_notice(email: str, event: str) -> None:
     nobody waits a second or more on the mail server.
     """
     try:
-        await get_email_sender().send_two_factor_notice_email(email, event)
+        await get_email_sender().send_two_factor_notice_email(email, event, language)
     except Exception as e:
         logger.error(
             "Failed to send two-factor notice",
@@ -164,7 +164,7 @@ async def reset_two_factor(
     await db.commit()
     await clear_two_factor_failures(user.id)
     logger.info("Two-factor login reset by an admin", user_id=user.id, admin_user_id=admin.id)
-    background_tasks.add_task(send_notice, user.email, "reset")
+    background_tasks.add_task(send_notice, user.email, "reset", user.language)
     return user
 
 
@@ -273,7 +273,7 @@ async def enable(
     recovery_codes = two_factor.start_two_factor(user, step, now_stamp())
     await db.commit()
     logger.info("Two-factor login switched on", user_id=user.id)
-    background_tasks.add_task(send_notice, user.email, "enabled")
+    background_tasks.add_task(send_notice, user.email, "enabled", user.language)
 
     result: dict = {"recovery_codes": recovery_codes}
     if by_pending_token:
@@ -299,5 +299,5 @@ async def disable(
     user.clear_two_factor()
     await db.commit()
     logger.info("Two-factor login switched off", user_id=user.id)
-    background_tasks.add_task(send_notice, user.email, "disabled")
+    background_tasks.add_task(send_notice, user.email, "disabled", user.language)
     return {"message": "Two-factor login is off"}

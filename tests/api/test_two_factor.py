@@ -63,7 +63,7 @@ def code_at(secret: bytes, moment: float) -> str:
 
 def make_user(two_factor_on: bool = False, **fields) -> tuple[User, bytes]:
     """A user, and the authenticator secret when two-factor is on."""
-    user = User(id=7, email="ranger@example.org", is_active=True, is_superuser=False)
+    user = User(id=7, email="ranger@example.org", is_active=True, is_superuser=False, language="nl")
     secret = new_secret()
     if two_factor_on:
         user.totp_secret = encrypt_secret(secret)
@@ -499,8 +499,8 @@ class FakeTasks:
     def __init__(self):
         self.sent = []
 
-    def add_task(self, func, email, event):
-        assert func is two_factor_routes.send_notice
+    def add_task(self, func, email, event, language):
+        assert func is two_factor_routes.send_notice and language == "nl"
         self.sent.append((email, event))
 
 
@@ -811,16 +811,16 @@ class TestNotices:
         # The notice runs after the answer has gone out. An exception there
         # would have nowhere to go.
         class BrokenSender:
-            async def send_two_factor_notice_email(self, email, event):
+            async def send_two_factor_notice_email(self, email, event, language):
                 raise ConnectionError("smtp is down")
 
         monkeypatch.setattr(two_factor_routes, "get_email_sender", lambda: BrokenSender())
-        await two_factor_routes.send_notice("ranger@example.org", "enabled")  # must not raise
+        await two_factor_routes.send_notice("ranger@example.org", "enabled", "nl")  # must not raise
 
     def test_template_renders(self):
         from mailer.sender import TWO_FACTOR_NOTICES
         from shared.email_renderer import render_email
-        heading, message = TWO_FACTOR_NOTICES["reset"]
+        _, heading, message = TWO_FACTOR_NOTICES["reset"]
         html, text = render_email(
             "two_factor_notice.html", heading=heading, message=message, login_url="https://x/login",
         )

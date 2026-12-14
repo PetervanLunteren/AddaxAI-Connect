@@ -1,11 +1,11 @@
 {% extends "base_email.html" %}
 
-{% block title %}{{ project_name }} - Service tasks{% endblock %}
+{% block title %}{{ project_name }} - {{ _("Service tasks") }}{% endblock %}
 
 {% block header_content %}
 <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
-<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ task_count }} service task{{ 's' if task_count != 1 else '' }} for you</p>
-<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">Assigned by {{ assigner_email }}</p>
+<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{% trans count=tasks|length %}{{ count }} service task for you{% pluralize %}{{ count }} service tasks for you{% endtrans %}</p>
+<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{% trans assigner=assigner_email %}Assigned by {{ assigner }}{% endtrans %}</p>
 {% endblock %}
 
 {% block content %}
@@ -19,11 +19,11 @@
             <tr>
                 <td style="padding: 12px 0; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
                     <p style="font-size: 15px; font-weight: 600; color: #1f2937; margin: 0;">
-                        {{ task.site_name or 'No site' }}
+                        {{ task.site_name or _("No site") }}
                         <span style="font-weight: 400; color: #9ca3af; font-size: 13px;"> · {{ task.camera_label }}</span>
                     </p>
-                    <p style="font-size: 14px; color: #1f2937; margin: 4px 0 0 0;">{{ task.actions_label }}</p>
-                    <p style="font-size: 13px; color: #6b7280; margin: 2px 0 0 0;">{% if task.due_label %}Due {{ task.due_label }}{% else %}No due date{% endif %}</p>
+                    <p style="font-size: 14px; color: #1f2937; margin: 4px 0 0 0;">{% for action in task.actions %}{{ _(action) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+                    <p style="font-size: 13px; color: #6b7280; margin: 2px 0 0 0;">{% if task.due_date %}{% trans date=task.due_date|date %}Due {{ date }}{% endtrans %}{% else %}{{ _("No due date") }}{% endif %}</p>
                     {% if task.note %}
                     <p style="font-size: 13px; line-height: 1.5; color: #6b7280; font-style: italic; margin: 4px 0 0 0; white-space: pre-wrap;">{{ task.note }}</p>
                     {% endif %}
@@ -41,7 +41,7 @@
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
             <tr>
                 <td style="background: #0f6064; border-radius: 8px;">
-                    <a href="{{ service_url }}" style="display: inline-block; padding: 12px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">Open service tasks</a>
+                    <a href="{{ service_url }}" style="display: inline-block; padding: 12px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Open service tasks") }}</a>
                 </td>
             </tr>
         </table>
@@ -51,6 +51,6 @@
 
 {% block footer_link %}
 <p style="margin: 0; color: #6b7280; font-size: 13px;">
-    You received this email because a project admin assigned you a service task.
+    {{ _("You received this email because a project admin assigned you a service task.") }}
 </p>
 {% endblock %}

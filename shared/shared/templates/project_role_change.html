@@ -1,22 +1,23 @@
 {% extends "base_email.html" %}
+{% from "_macros.html" import strong %}
 
-{% block title %}Role updated in {{ project_name }} - AddaxAI Connect{% endblock %}
+{% block title %}{% trans project=project_name %}Role updated in {{ project }}{% endtrans %} - AddaxAI Connect{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">Role updated</h1>
+<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">{{ _("Role updated") }}</h1>
 {% endblock %}
 
 {% block content %}
 <p style="margin: 0 0 16px 0; color: #1f2937;">
-    Your role in <strong style="color: #0f6064;">{{ project_name }}</strong> has been changed by <strong style="color: #0f6064;">{{ changer_email }}</strong>.
+    {% trans project=strong(project_name), changer=strong(changer_email) %}Your role in {{ project }} has been changed by {{ changer }}.{% endtrans %}
 </p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0;">
     <tr>
-        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Previous role:</td>
+        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">{{ _("Previous role:") }}</td>
         <td style="padding: 8px 0 8px 16px; color: #1f2937;">{{ old_role }}</td>
     </tr>
     <tr>
-        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">New role:</td>
+        <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">{{ _("New role:") }}</td>
         <td style="padding: 8px 0 8px 16px; color: #1f2937;">{{ new_role }}</td>
     </tr>
 </table>
@@ -28,7 +29,7 @@
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
                 <td style="background: #0f6064; border-radius: 8px;">
-                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">View project</a>
+                    <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("View project") }}</a>
                 </td>
             </tr>
         </table>
@@ -38,6 +39,6 @@
 
 {% block footer_link %}
 <p style="margin: 0; color: #6b7280; font-size: 13px;">
-    You received this email because your role was updated on AddaxAI Connect.
+    {{ _("You received this email because your role was updated on AddaxAI Connect.") }}
 </p>
 {% endblock %}

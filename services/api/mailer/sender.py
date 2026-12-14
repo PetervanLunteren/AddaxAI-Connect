@@ -13,6 +13,7 @@ from typing import Any, Awaitable, Callable, List, Optional
 from shared.config import get_settings
 from shared.logger import get_logger
 from shared.email_renderer import render_email
+from shared.i18n import N_, translations
 from shared.notify_guard import email_allowed
 from shared.smtp import smtp_send_kwargs, stamp_headers
 from auth.invitations import INVITATION_DAYS
@@ -20,31 +21,45 @@ from auth.invitations import INVITATION_DAYS
 logger = get_logger("api.mailer")
 
 
-# Heading and message of the notice a user gets when their two-factor login
-# changes. The heading is also the start of the subject.
+# Subject, heading and message of the notice a user gets when their two-factor
+# login changes. Marked for translation here, translated when it is sent.
 TWO_FACTOR_NOTICES = {
     "enabled": (
-        "Two-factor login is on",
-        "Two-factor login was switched on for your account. From now on you "
-        "need a code from your authenticator app to log in.",
+        N_("Two-factor login is on for your AddaxAI Connect account"),
+        N_("Two-factor login is on"),
+        N_("Two-factor login was switched on for your account. From now on you "
+           "need a code from your authenticator app to log in."),
     ),
     "disabled": (
-        "Two-factor login is off",
-        "Two-factor login was switched off for your account. You now log in "
-        "with your password only.",
+        N_("Two-factor login is off for your AddaxAI Connect account"),
+        N_("Two-factor login is off"),
+        N_("Two-factor login was switched off for your account. You now log in "
+           "with your password only."),
     ),
     "reset": (
-        "Two-factor login was reset",
-        "An admin reset the two-factor login of your account, for example "
-        "because of a lost phone. Your authenticator app and your recovery "
-        "codes no longer work for this account. You can set it up again "
-        "after you log in.",
+        N_("Two-factor login was reset for your AddaxAI Connect account"),
+        N_("Two-factor login was reset"),
+        N_("An admin reset the two-factor login of your account, for example "
+           "because of a lost phone. Your authenticator app and your recovery "
+           "codes no longer work for this account. You can set it up again "
+           "after you log in."),
     ),
+}
+
+# What a project role is called in a sentence, as in the web app.
+ROLE_NAMES = {
+    "project-admin": N_("project admin"),
+    "project-viewer": N_("project viewer"),
 }
 
 
 class EmailSender:
-    """SMTP email sender for authentication flows"""
+    """SMTP email sender for authentication flows.
+
+    Every send_* method takes the language to write in: `users.language` of
+    the receiver, or of the person who invites when the receiver has no
+    account yet.
+    """
 
     def __init__(self):
         """
@@ -168,6 +183,7 @@ class EmailSender:
         self,
         email: str,
         token: str,
+        language: str,
     ) -> bool:
         """
         Send email verification link.
@@ -183,17 +199,20 @@ class EmailSender:
 
         html_content, text_content = render_email(
             "email_verification.html",
+            language=language,
             verification_url=verification_url,
             expiry_hours=24,
         )
 
-        subject = "AddaxAI Connect - Verify Your Email"
+        _ = translations(language).gettext
+        subject = "AddaxAI Connect - " + _("Verify your email")
         return await self.send_email(email, subject, text_content, html_content)
 
     async def send_password_reset_email(
         self,
         email: str,
         token: str,
+        language: str,
     ) -> bool:
         """
         Send password reset link.
@@ -215,11 +234,13 @@ class EmailSender:
 
         html_content, text_content = render_email(
             "password_reset.html",
+            language=language,
             reset_url=reset_url,
             expiry_hours=1,
         )
 
-        subject = "AddaxAI Connect - Password Reset"
+        _ = translations(language).gettext
+        subject = "AddaxAI Connect - " + _("Password reset")
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -235,6 +256,7 @@ class EmailSender:
         role: str,
         inviter_name: str,
         inviter_email: str,
+        language: str,
         restricted_site_names: Optional[List[str]] = None,
     ) -> bool:
         """
@@ -261,23 +283,23 @@ class EmailSender:
             token_length=len(token)
         )
 
-        # Format role for display
-        role_display = role.replace('-', ' ').title()
+        _ = translations(language).gettext
 
         # Registration link with secure token
         registration_url = self.settings.app_url(f"/register?token={token}")
 
         html_content, text_content = render_email(
             "project_invitation.html",
+            language=language,
             project_name=project_name,
-            role=role_display,
+            role=_(ROLE_NAMES[role]),
             inviter_email=inviter_email,
             registration_url=registration_url,
             expiry_days=INVITATION_DAYS,
             restricted_site_names=restricted_site_names,
         )
 
-        subject = f"You've been invited to join {project_name} on AddaxAI Connect"
+        subject = _("You've been invited to join %(project)s on AddaxAI Connect") % {"project": project_name}
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -293,6 +315,7 @@ class EmailSender:
         role: str,
         inviter_name: str,
         inviter_email: str,
+        language: str,
         restricted_site_names: Optional[List[str]] = None,
     ) -> bool:
         """
@@ -317,22 +340,22 @@ class EmailSender:
             role=role,
         )
 
-        # Format role for display
-        role_display = role.replace('-', ' ').title()
+        _ = translations(language).gettext
 
         # Login link
         login_url = self.settings.app_url("/login")
 
         html_content, text_content = render_email(
             "project_assignment.html",
+            language=language,
             project_name=project_name,
-            role=role_display,
+            role=_(ROLE_NAMES[role]),
             inviter_email=inviter_email,
             login_url=login_url,
             restricted_site_names=restricted_site_names,
         )
 
-        subject = f"You've been added to {project_name} on AddaxAI Connect"
+        subject = _("You've been added to %(project)s on AddaxAI Connect") % {"project": project_name}
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -345,6 +368,7 @@ class EmailSender:
         self,
         email: str,
         promoter_email: str,
+        language: str,
     ) -> bool:
         """
         Send server admin promotion notification to existing user.
@@ -366,11 +390,13 @@ class EmailSender:
 
         html_content, text_content = render_email(
             "server_admin_promotion.html",
+            language=language,
             promoter_email=promoter_email,
             login_url=login_url,
         )
 
-        subject = "You've been promoted to Server Admin on AddaxAI Connect"
+        _ = translations(language).gettext
+        subject = _("You've been promoted to server admin on AddaxAI Connect")
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -378,7 +404,7 @@ class EmailSender:
             email=email,
         )
 
-    async def send_two_factor_notice_email(self, email: str, event: str) -> bool:
+    async def send_two_factor_notice_email(self, email: str, event: str, language: str) -> bool:
         """
         Tell a user that the two-factor login of their account changed.
 
@@ -392,18 +418,18 @@ class EmailSender:
             KeyError: If the event is not known
             aiosmtplib.SMTPException: If email sending fails
         """
-        heading, message = TWO_FACTOR_NOTICES[event]
+        _ = translations(language).gettext
+        subject, heading, message = (_(text) for text in TWO_FACTOR_NOTICES[event])
 
         html_content, text_content = render_email(
             "two_factor_notice.html",
+            language=language,
             heading=heading,
             message=message,
             login_url=self.settings.app_url("/login"),
         )
 
-        return await self.send_email(
-            email, f"{heading} for your AddaxAI Connect account", text_content, html_content,
-        )
+        return await self.send_email(email, subject, text_content, html_content)
 
         logger.info("Two-factor notice email sent", email=email, two_factor_event=event)
 
@@ -412,6 +438,7 @@ class EmailSender:
         email: str,
         token: str,
         inviter_email: str,
+        language: str,
     ) -> bool:
         """
         Send server admin invitation email with secure token.
@@ -435,12 +462,14 @@ class EmailSender:
 
         html_content, text_content = render_email(
             "server_admin_invitation.html",
+            language=language,
             inviter_email=inviter_email,
             registration_url=registration_url,
             expiry_days=INVITATION_DAYS,
         )
 
-        subject = "You've been invited as Server Admin on AddaxAI Connect"
+        _ = translations(language).gettext
+        subject = _("You've been invited as server admin on AddaxAI Connect")
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -455,6 +484,7 @@ class EmailSender:
         old_role: str,
         new_role: str,
         changer_email: str,
+        language: str,
     ) -> bool:
         """
         Send project role change notification to user.
@@ -477,23 +507,22 @@ class EmailSender:
             new_role=new_role,
         )
 
-        # Format roles for display
-        old_role_display = old_role.replace('-', ' ').title()
-        new_role_display = new_role.replace('-', ' ').title()
+        _ = translations(language).gettext
 
         # Login link
         login_url = self.settings.app_url("/login")
 
         html_content, text_content = render_email(
             "project_role_change.html",
+            language=language,
             project_name=project_name,
-            old_role=old_role_display,
-            new_role=new_role_display,
+            old_role=_(ROLE_NAMES[old_role]),
+            new_role=_(ROLE_NAMES[new_role]),
             changer_email=changer_email,
             login_url=login_url,
         )
 
-        subject = f"Your role in {project_name} has been updated"
+        subject = _("Your role in %(project)s has been updated") % {"project": project_name}
         return await self.send_email(email, subject, text_content, html_content)
 
         logger.info(
@@ -507,6 +536,7 @@ class EmailSender:
         email: str,
         project_id: int,
         context: dict,
+        language: str,
     ) -> bool:
         """
         Send one email listing the service tasks just assigned to a user.
@@ -521,9 +551,10 @@ class EmailSender:
         """
         service_url = self.settings.app_url(f"/projects/{project_id}/service")
         html_content, text_content = render_email(
-            "service_tasks_assigned.html", service_url=service_url, **context
+            "service_tasks_assigned.html", language=language, service_url=service_url, **context
         )
-        subject = f"Service tasks for you in {context['project_name']}"
+        _ = translations(language).gettext
+        subject = _("Service tasks for you in %(project)s") % {"project": context["project_name"]}
         return await self.send_email(email, subject, text_content, html_content)
         logger.info("Service tasks email sent", email=email, project_id=project_id)
 
@@ -535,6 +566,7 @@ class EmailSender:
         labels: List[str],
         rules_updated: int,
         rules_deleted: int,
+        language: str,
     ) -> bool:
         """
         Tell a user that labels left a project and what that did to their
@@ -553,13 +585,15 @@ class EmailSender:
         """
         html_content, text_content = render_email(
             "labels_removed.html",
+            language=language,
             project_name=project_name,
             labels=labels,
             rules_updated=rules_updated,
             rules_deleted=rules_deleted,
             notifications_url=self.settings.app_url(f"/projects/{project_id}/notifications"),
         )
-        subject = f"Species labels changed in {project_name}"
+        _ = translations(language).gettext
+        subject = _("Species labels changed in %(project)s") % {"project": project_name}
         return await self.send_email(email, subject, text_content, html_content)
         logger.info("Labels removed email sent", email=email, project_id=project_id)
 

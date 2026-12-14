@@ -51,7 +51,10 @@ def stand_in(monkeypatch):
             return rules
 
         async def _reachable_owners(db, project_id, owner_ids):
-            return {i: f"user{i}@example.org" for i in owner_ids if i not in unreachable}
+            return {
+                i: SimpleNamespace(email=f"user{i}@example.org", language="nl")
+                for i in owner_ids if i not in unreachable
+            }
 
         monkeypatch.setattr(label_changes, "_rules", _rules)
         monkeypatch.setattr(label_changes, "_reachable_owners", _reachable_owners)
@@ -179,6 +182,7 @@ class TestRecipients:
         assert (two.labels, two.rules_updated, two.rules_deleted) == ({"porcupine"}, 1, 1)
         assert (three.labels, three.rules_updated, three.rules_deleted) == ({"aardvark"}, 0, 1)
         assert impact.users_emailed == 2
+        assert two.language == three.language == "nl"
 
     @pytest.mark.asyncio
     async def test_the_admin_who_does_it_gets_no_email(self, clean):
@@ -258,13 +262,13 @@ class TestEmails:
 
         monkeypatch.setattr(label_changes, "get_email_sender", lambda: _Sender())
         recipients = [
-            label_changes.Recipient(email="broken@example.org", labels={"wolf"}, rules_deleted=1),
-            label_changes.Recipient(email="a@example.org", labels={"wolf", "aardvark"}, rules_updated=2),
+            label_changes.Recipient(email="broken@example.org", language="en", labels={"wolf"}, rules_deleted=1),
+            label_changes.Recipient(email="a@example.org", language="nl", labels={"wolf", "aardvark"}, rules_updated=2),
         ]
         await label_changes.send_label_change_emails(4, "Namibia", {}, recipients)
         assert sent == [{
             "email": "a@example.org", "project_id": 4, "project_name": "Namibia",
-            "labels": ["Aardvark", "Wolf"], "rules_updated": 2, "rules_deleted": 0,
+            "labels": ["Aardvark", "Wolf"], "rules_updated": 2, "rules_deleted": 0, "language": "nl",
         }]
 
     @pytest.mark.asyncio
@@ -276,6 +280,6 @@ class TestEmails:
                 sent.append(kwargs["labels"])
 
         monkeypatch.setattr(label_changes, "get_email_sender", lambda: _Sender())
-        recipients = [label_changes.Recipient(email="a@example.org", labels={"wolf", "red_deer"})]
+        recipients = [label_changes.Recipient(email="a@example.org", language="nl", labels={"wolf", "red_deer"})]
         await label_changes.send_label_change_emails(4, "Écrins", label_names(DEEPFAUNE_ID, "fr"), recipients)
         assert sent == [["Cerf", "Loup"]]

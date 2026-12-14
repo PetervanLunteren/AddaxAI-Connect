@@ -215,7 +215,7 @@ CAPTURED_AT = datetime(2026, 8, 9, 14, 30, 0)  # naive camera clock
 
 class TestAlertTexts:
     """The words this module writes itself: the subject and the Telegram
-    message. English must read exactly as before there were languages."""
+    message."""
 
     def _texts(self, language, site="North gate", captured_at=CAPTURED_AT):
         return da.alert_texts(language, "Test project", "Wolf", site, captured_at)
@@ -227,7 +227,7 @@ class TestAlertTexts:
             "*Wolf detected!*\n"
             "*Site:* North gate\n"
             "*Time:* 14:30:00\n"
-            "*Date:* Sun, 09 Aug 2026\n"
+            "*Date:* Sun, Aug 9, 2026\n"
             "*Project:* Test project"
         )
         assert (texts.map_button, texts.images_button) == ("Show on map", "View images")

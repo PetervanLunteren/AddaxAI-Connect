@@ -55,6 +55,7 @@ class LabelChangeImpact(BaseModel):
 class Recipient:
     """One user whose own rules changed, and what changed for them."""
     email: str
+    language: str
     labels: set[str] = field(default_factory=set)
     rules_updated: int = 0
     rules_deleted: int = 0
@@ -89,8 +90,8 @@ async def _rules(db: AsyncSession, project_id: int) -> list:
     return rules
 
 
-async def _reachable_owners(db: AsyncSession, project_id: int, owner_ids: Iterable[int]) -> dict[int, str]:
-    """Email per owner who can still get and use the message: active,
+async def _reachable_owners(db: AsyncSession, project_id: int, owner_ids: Iterable[int]) -> dict[int, User]:
+    """The owners who can still get and use the message: active,
     verified, and with access to the project."""
     owner_ids = set(owner_ids)
     if not owner_ids:
@@ -103,7 +104,7 @@ async def _reachable_owners(db: AsyncSession, project_id: int, owner_ids: Iterab
         )
     )
     return {
-        user.id: user.email
+        user.id: user
         for user in result.scalars().all()
         if await can_access_project(user, project_id, db)
     }
@@ -149,7 +150,7 @@ async def clean_gone_labels(
 
         personal = project_channel_of(getattr(rule, "channels", None)) is None
         if personal and rule.created_by_user_id != current_user.id:
-            owner = changed_by_owner.setdefault(rule.created_by_user_id, Recipient(email=""))
+            owner = changed_by_owner.setdefault(rule.created_by_user_id, Recipient(email="", language=""))
             owner.labels.update(gone)
             owner.rules_updated += bool(kept)
             owner.rules_deleted += not kept
@@ -168,11 +169,13 @@ async def clean_gone_labels(
             "overrides": {label: value for label, value in overrides.items() if label not in gone_thresholds},
         }
 
-    emails = await _reachable_owners(db, project.id, changed_by_owner)
+    owners = await _reachable_owners(db, project.id, changed_by_owner)
     recipients = []
-    for owner_id, email in emails.items():
-        changed_by_owner[owner_id].email = email
-        recipients.append(changed_by_owner[owner_id])
+    for owner_id, user in owners.items():
+        recipient = changed_by_owner[owner_id]
+        recipient.email = user.email
+        recipient.language = user.language
+        recipients.append(recipient)
 
     impact = LabelChangeImpact(
         labels=sorted(gone_labels),
@@ -216,6 +219,7 @@ async def send_label_change_emails(
                 labels=sorted(display_name(label, names) for label in recipient.labels),
                 rules_updated=recipient.rules_updated,
                 rules_deleted=recipient.rules_deleted,
+                language=recipient.language,
             )
         except Exception as e:
             logger.error("Labels removed email failed", project_id=project_id, error=str(e), exc_info=True)

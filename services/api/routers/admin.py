@@ -208,6 +208,7 @@ async def add_server_admin(
             lambda sender: sender.send_server_admin_promotion_email(
                 email=data.email,
                 promoter_email=current_user.email,
+                language=existing_user.language,
             ),
             "server admin promotion",
             email=data.email,
@@ -253,6 +254,7 @@ async def add_server_admin(
                 email=data.email,
                 token=invite_token,
                 inviter_email=current_user.email,
+                language=current_user.language,  # no account yet, so the inviter's
             ),
             "server admin invitation",
             email=data.email,
