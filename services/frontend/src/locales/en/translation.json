@@ -1,10 +1,67 @@
 {
+  "about": {
+    "collaboration": {
+      "text": "Software by <addax>Addax Data Science</addax>, camera hardware by <smartparks>Smart Parks</smartparks>. The two offer AddaxAI Connect together as a hosted service.",
+      "title": "Collaboration"
+    },
+    "description": {
+      "text": "AddaxAI Connect is an open-source platform that helps wildlife conservationists monitor and protect biodiversity. By automatically analyzing camera trap images with AI, it enables conservation teams to track wildlife populations and respond quickly to threats in protected areas.",
+      "title": "Project description"
+    },
+    "links": {
+      "connectRepo": "AddaxAI Connect GitHub repository",
+      "desktopRepo": "AddaxAI GitHub repository",
+      "docs": "AddaxAI Connect documentation",
+      "title": "Links"
+    },
+    "models": {
+      "developer": "Developer",
+      "licence": "Licence",
+      "model": "Model",
+      "owner": "Owner",
+      "text": "AddaxAI Connect employs <detector>MegaDetector v1000.0.0</detector>, a general-purpose object detection model trained on camera trap imagery, to locate animals, people, and vehicles. Detected animals are then passed to the species model each project picked at creation. These are the models a project can pick, with who they belong to and who built them.",
+      "title": "AI Models"
+    },
+    "subtitle": "System information and version",
+    "title": "About",
+    "version": "Version"
+  },
   "account": {
+    "email": {
+      "description": "You log in with this address.",
+      "title": "Email address"
+    },
     "language": {
       "description": "The language of the app and of the emails and Telegram messages you get. The translations are made by AI, so you may find a wrong word.",
       "saveFailed": "Could not change the language, {{reason}}",
       "title": "Language"
+    },
+    "password": {
+      "description": "Changing your password logs you out everywhere else.",
+      "title": "Password"
+    },
+    "subtitle": "Your own login, the same in every project",
+    "title": "Account",
+    "twoFactor": {
+      "description": "After your password you type a code from an authenticator app on your phone.",
+      "manage": "Manage",
+      "off": "Off",
+      "on": "On",
+      "setUp": "Set up"
     }
+  },
+  "accountMenu": {
+    "about": "About",
+    "account": "Account",
+    "documentation": "Documentation",
+    "fileManagement": "File management",
+    "label": "Account menu",
+    "logOut": "Log out",
+    "projects": "Projects",
+    "serverAdmins": "Server admins",
+    "serverApiKeys": "Server API keys",
+    "serverSettings": "Server settings",
+    "systemHealth": "System health"
   },
   "activity": {
     "densityAxis": "Activity density",
@@ -35,21 +92,250 @@
     "selected": "{{date}}, selected",
     "today": "Today, {{date}}"
   },
+  "camera": {
+    "deployments": {
+      "empty": "No deployments for camera {{name}} yet.",
+      "loading": "Loading deployments",
+      "openInCuration": "Open in Curation",
+      "setSite": "Set site",
+      "showInImages": "Show in Images",
+      "unplaced_one": "{{count}} photo has no site yet, taken from {{from}} to {{to}}.",
+      "unplaced_other": "{{count}} photos have no site yet, taken from {{from}} to {{to}}."
+    },
+    "field": {
+      "add": "Add field",
+      "label": "Camera",
+      "new": "New camera",
+      "remarks": "Remarks",
+      "simExpiryDate": "SIM expiry date"
+    },
+    "history": {
+      "custom": "Custom",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "empty": "No health data available for this period",
+      "failed": "Failed to load health history",
+      "imagesSent": "Images sent",
+      "noData": "No data",
+      "summary": "{{reports}} across {{days}}, from {{from}} to {{to}}",
+      "summaryDays_one": "{{count}} day",
+      "summaryDays_other": "{{count}} days",
+      "summaryReports_one": "{{count}} report",
+      "summaryReports_other": "{{count}} reports",
+      "tooltip": "{{metric}}: {{value}}{{unit}}"
+    },
+    "panel": {
+      "actions": "Actions",
+      "customFields": "Custom fields",
+      "deployments": "Deployments",
+      "details": "Details",
+      "edit": "Edit",
+      "fieldNamePlaceholder": "e.g. battery type",
+      "fieldValuePlaceholder": "e.g. lithium",
+      "history": "History",
+      "images": "Images",
+      "noDetails": "No additional details",
+      "noSite": "No site yet",
+      "noTags": "No tags",
+      "overview": "Overview",
+      "rejected": "Rejected",
+      "remarksPlaceholder": "e.g. a spider moved in and now treats the camera as its home",
+      "sentToday": "Images sent today",
+      "simExpiry": "{{date}} ({{status}})",
+      "tagsPlaceholder": "For example \"unreliable trigger\" or \"camouflaged casing\"",
+      "totalImages": "Total images",
+      "updateFailed": "Failed to update camera, {{reason}}"
+    },
+    "reference": {
+      "alt": "Camera reference",
+      "altFull": "Camera reference, full size",
+      "deleteFailed": "Delete failed, {{reason}}",
+      "dropHere": "Drop image here",
+      "dropOrSelect": "Drag and drop an image, or click to select",
+      "label": "Reference image",
+      "limits": "JPEG or PNG, max 5MB",
+      "none": "No reference image",
+      "tooLarge": "Image must be less than 5MB",
+      "uploadFailed": "Upload failed, {{reason}}",
+      "uploading": "Uploading...",
+      "wrongType": "Image must be JPEG or PNG"
+    },
+    "rejected": {
+      "all": "All ({{number}})",
+      "empty": "No rejected files.",
+      "help": "Files this camera sent that the server could not use. They are not on the map or in the statistics. Files older than 30 days are removed.",
+      "loading": "Loading rejected files",
+      "manage": "Manage rejected files",
+      "noRecent": "No recent rejected files.",
+      "older": "Older rejected files ({{number}})",
+      "reasonCount": "{{reason}} ({{number}})",
+      "taken": "Taken {{when}}"
+    }
+  },
   "cameras": {
+    "add": {
+      "created": "Camera created",
+      "creating": "Creating...",
+      "description": "A new camera in {{project}}",
+      "extraFields": "Additional fields",
+      "failed": "Could not create camera, {{reason}}",
+      "fieldKey": "Key",
+      "fieldValue": "Value",
+      "fromCsv": "Import from CSV",
+      "idHelp": "Must exactly match the ID the camera sends, usually the IMEI or serial number. For a camera that never sends, use your own number, such as the serial number.",
+      "idPlaceholder": "e.g., 860946063660255",
+      "remarksPlaceholder": "e.g., Mounted on oak tree, facing north",
+      "simExpiryHelp": "Optional. Used by the monthly SIM expiry alert if enabled for this project.",
+      "single": "Add a single camera",
+      "submit": "Create camera",
+      "title": "Add camera"
+    },
     "bulk": {
+      "addTags": "Add tags",
       "addTagsHelp": "Tags are appended to each selected camera. Existing tags are kept and duplicates collapse.",
       "addTagsTitle_one": "Add tags to {{count}} camera",
       "addTagsTitle_other": "Add tags to {{count}} cameras",
+      "failed": "Bulk update failed, {{reason}}",
+      "planService": "Plan service",
+      "removeTags": "Remove tags",
       "removeTagsHelp": "Each tag listed here is taken off every selected camera. Tags that are not present on a camera are skipped.",
       "removeTagsTitle_one": "Remove tags from {{count}} camera",
       "removeTagsTitle_other": "Remove tags from {{count}} cameras",
       "selected": "{{selected}} of {{total}} cameras selected",
+      "setNotes": "Set notes",
       "setNotesHelp": "This replaces the notes field on every selected camera with the text below. Leave it empty to clear notes.",
       "setNotesTitle_one": "Set notes on {{count}} camera",
       "setNotesTitle_other": "Set notes on {{count}} cameras",
+      "setSimExpiry": "Set SIM expiry",
       "setSimExpiryHelp": "This overwrites any existing SIM expiry date on every selected camera.",
       "setSimExpiryTitle_one": "Set SIM expiry on {{count}} camera",
-      "setSimExpiryTitle_other": "Set SIM expiry on {{count}} cameras"
+      "setSimExpiryTitle_other": "Set SIM expiry on {{count}} cameras",
+      "updated_one": "Updated {{count}} camera",
+      "updated_other": "Updated {{count}} cameras"
+    },
+    "column": {
+      "battery": "Battery",
+      "deviceId": "Camera ID",
+      "lastImage": "Last image",
+      "lastReport": "Last report",
+      "lastService": "Last service",
+      "location": "Last GPS reading",
+      "notes": "Notes",
+      "rejected": "Rejected files",
+      "sdUsed": "SD used",
+      "signal": "Signal",
+      "simExpiry": "SIM expiry",
+      "site": "Site",
+      "status": "Status",
+      "tags": "Tags",
+      "temperature": "Temperature",
+      "unplaced": "Without site"
+    },
+    "delete": {
+      "cameras": "Cameras",
+      "choose_one": "Choose what happens to the selected camera.",
+      "choose_other": "Choose what happens to the selected cameras.",
+      "classifications": "Classifications",
+      "deleting": "Deleting...",
+      "detections": "Detections",
+      "doneBody_one": "The camera and all associated data have been permanently removed.",
+      "doneBody_other": "The cameras and all associated data have been permanently removed.",
+      "doneTitle_one": "Camera deleted",
+      "doneTitle_other": "Cameras deleted",
+      "failed": "Failed to delete cameras, {{reason}}",
+      "images": "Images",
+      "open": "Retire or delete",
+      "option_one": "Delete the camera and all its data",
+      "option_other": "Delete the cameras and all their data",
+      "optionHelp_one": "Everything the camera recorded disappears, including the stored photo files. This cannot be undone.",
+      "optionHelp_other": "Everything the cameras recorded disappears, including the stored photo files. This cannot be undone.",
+      "submit_one": "Delete camera",
+      "submit_other": "Delete cameras",
+      "whatToDo": "What to do"
+    },
+    "filter": {
+      "batteryHigh": "High (>70%)",
+      "batteryLow": "Low (<30%)",
+      "batteryMedium": "Medium (30-70%)",
+      "notRejecting": "Not rejecting",
+      "rejecting": "Rejecting files",
+      "sdHigh": "High (>80%)",
+      "sdLow": "Low (<50%)",
+      "sdMedium": "Medium (50-80%)",
+      "sdUsage": "SD usage",
+      "searchPlaceholder": "Name, device ID, tag, notes...",
+      "signalExcellent": "Excellent (20+)",
+      "signalFair": "Fair (10-14)",
+      "signalGood": "Good (15-19)",
+      "signalNone": "No signal (0-1)",
+      "signalPoor": "Poor (2-9)",
+      "signalQuality": "Signal quality",
+      "sim": "SIM card",
+      "simExpiring": "SIM expiring",
+      "tag": "Tag",
+      "unplaced": "Photos without site",
+      "unplacedNo": "All photos have a site",
+      "unplacedYes": "Has photos without site"
+    },
+    "import": {
+      "cameraId": "Camera ID: {{id}}",
+      "description": "Upload a CSV file to register multiple cameras at once.",
+      "dropHere": "Drop CSV file here...",
+      "dropOrBrowse": "Drag and drop a CSV file here, or click to browse",
+      "extraHelp": "Extra columns are stored as custom fields. Not used by the system but searchable.",
+      "extraTitle": "Add any extra columns you like",
+      "failed": "Failed to import CSV, {{reason}}",
+      "failedCount": "Failed: {{number}}",
+      "fileSize": "({{size}} KB)",
+      "idsHelp": "A camera ID must exactly match the identifier the camera sends, usually the IMEI or serial number.",
+      "idsTitle": "All you need is a list of camera IDs",
+      "importing": "Importing...",
+      "message": "Message",
+      "noFile": "Please select a CSV file",
+      "noProject": "Please select a project first",
+      "optionalHelp": "Add <code>Notes</code> or <code>SimExpiryDate</code> columns. SIM expiry dates use <code>YYYY-MM-DD</code>.",
+      "optionalTitle": "Optionally add notes or a SIM expiry",
+      "row": "Row",
+      "rowFailed": "Failed",
+      "rowSuccess": "Success",
+      "submit": "Import",
+      "successCount": "Success: {{number}}",
+      "title": "Import cameras from CSV"
+    },
+    "location": {
+      "known": "Known"
+    },
+    "page": {
+      "caption": "Monitor camera health, battery levels, and connectivity status",
+      "empty": "No cameras registered yet.",
+      "loading": "Loading cameras...",
+      "title": "Cameras"
+    },
+    "retire": {
+      "camerasRetired": "Cameras retired",
+      "doneBody_one": "The camera stays in the project as retired, with everything it recorded. Its Camera ID is free to register again.",
+      "doneBody_other": "The cameras stay in the project as retired, with everything they recorded. Their Camera IDs are free to register again.",
+      "doneTitle_one": "Camera retired",
+      "doneTitle_other": "Cameras retired",
+      "failed": "Failed to retire cameras, {{reason}}",
+      "imagesKept": "Images kept",
+      "option_one": "Retire the camera, keep the data",
+      "option_other": "Retire the cameras, keep the data",
+      "optionHelp_one": "For a camera that is stolen, lost, broken or moving to another project. It stays in the project as retired and no longer counts as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.",
+      "optionHelp_other": "For cameras that are stolen, lost, broken or moving to another project. They stay in the project as retired and no longer count as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.",
+      "retiring": "Retiring...",
+      "submit_one": "Retire camera",
+      "submit_other": "Retire cameras",
+      "tasksRemoved": "Open service tasks removed"
+    },
+    "table": {
+      "noMatch": "No cameras match your filters.",
+      "noReports": "This camera does not send daily reports",
+      "selectAll": "Select all visible cameras",
+      "selectOne": "Select camera {{name}}",
+      "shownOfTotal": "{{shown}} of {{total}} cameras",
+      "stale": "Camera is not active, showing the last reported value",
+      "visibleColumns": "Visible columns"
     }
   },
   "cameraStatus": {
@@ -82,6 +368,7 @@
     "clearAll": "Clear all",
     "clearSelection": "Clear selection",
     "close": "Close",
+    "confirm": "Confirm",
     "copy": "Copy to clipboard",
     "create": "Create",
     "dateRange": "{{from}} to {{to}}",
@@ -119,6 +406,113 @@
     "sent": "Last sent {{when}}, {{total}} in total.",
     "untested": "Untested"
   },
+  "curation": {
+    "column": {
+      "camera": "Camera",
+      "date": "Date",
+      "filename": "Filename",
+      "hidden": "Hidden",
+      "site": "Site",
+      "thumbnail": "Thumb",
+      "verified": "Verified"
+    },
+    "delete": {
+      "allDetail": "The images disappear from everywhere, including counts and statistics.",
+      "allDone_one": "{{written}} image permanently deleted",
+      "allDone_other": "{{written}} images permanently deleted",
+      "allTitle": "Delete photos and records",
+      "button": "Delete permanently",
+      "confirmAll_one": "Delete {{written}} image",
+      "confirmAll_other": "Delete {{written}} images",
+      "confirmPhotos_one": "Delete {{written}} photo, keep record",
+      "confirmPhotos_other": "Delete {{written}} photos, keep records",
+      "deleting": "Deleting...",
+      "failed": "Could not delete the images. {{reason}}",
+      "impactDetections": "all associated detections and classifications",
+      "impactFiles": "all crop and thumbnail files",
+      "impactHeading": "This will delete",
+      "impactImages_one": "{{written}} image and its files",
+      "impactImages_other": "{{written}} images and their files",
+      "impactObservations": "all human observations",
+      "impactPhotos_one": "the photo and thumbnail files of {{written}} image",
+      "impactPhotos_other": "the photo and thumbnail files of {{written}} images",
+      "photosDetail": "Each photo becomes a placeholder that says what it showed. Detections, observations and counts stay.",
+      "photosDone_one": "{{written}} photo removed, record kept",
+      "photosDone_other": "{{written}} photos removed, records kept",
+      "photosTitle": "Delete photos, keep records",
+      "progress": "Deleting {{done}} of {{total}}",
+      "title": "Delete images permanently",
+      "warning_one": "This action cannot be undone. It applies to {{written}} image.",
+      "warning_other": "This action cannot be undone. It applies to {{written}} images.",
+      "what": "What to delete"
+    },
+    "description": "Hide, download, or delete images in this project",
+    "download": {
+      "button": "Download zip",
+      "confirm": "Download",
+      "failed": "Could not download the images. {{reason}}",
+      "hint": "Download a zip of the selected photos, up to 20,000 at a time, in a folder per site. They carry the same privacy blur as everywhere else in the app.",
+      "large": "A large zip can take a long time. Keep the browser open until it is done; if the connection drops, the download starts over.",
+      "preparing": "Preparing...",
+      "size": "The zip will be about {{size}}, with a folder per site.",
+      "sizeUnknown": "The zip has a folder per site.",
+      "started_one": "Download started, {{written}} photo",
+      "started_other": "Download started, {{written}} photos",
+      "title_one": "Download {{written}} photo?",
+      "title_other": "Download {{written}} photos?"
+    },
+    "emptied": {
+      "body_one": "{{names}} has no cameras and no images left. Delete the site too? If a camera sends from that spot again, a new site is made.",
+      "body_other": "{{names}} have no cameras and no images left. Delete them too? If a camera sends from those spots again, new sites are made.",
+      "confirm_one": "Delete site",
+      "confirm_other": "Delete {{count}} sites",
+      "deleted_one": "Empty site deleted",
+      "deleted_other": "{{count}} empty sites deleted",
+      "failed": "Could not delete the site, {{reason}}",
+      "keep": "Keep",
+      "oneFailed": "Could not delete \"{{name}}\"",
+      "someFailed_one": "Could not delete {{count}} site",
+      "someFailed_other": "Could not delete {{count}} sites",
+      "title_one": "Site is now empty",
+      "title_other": "Sites are now empty"
+    },
+    "empty": "No images found",
+    "filter": {
+      "bulkUpload": "Bulk upload",
+      "camera": "Camera",
+      "hidden": "Hidden",
+      "oneBulkUpload": "One bulk upload",
+      "searchFilename": "Search filename",
+      "visibility": "Visibility",
+      "visible": "Visible"
+    },
+    "hide": {
+      "button": "Hide from analysis",
+      "done_one": "{{written}} image hidden from analysis",
+      "done_other": "{{written}} images hidden from analysis",
+      "failed": "Could not hide the images. {{reason}}"
+    },
+    "page": {
+      "number": "Page {{page}} of {{total}}",
+      "showing_one": "Showing {{from}}-{{to}} of {{written}} image",
+      "showing_other": "Showing {{from}}-{{to}} of {{written}} images"
+    },
+    "restore": {
+      "button": "Show in analysis",
+      "done_one": "{{written}} image restored to analysis",
+      "done_other": "{{written}} images restored to analysis",
+      "failed": "Could not restore the images. {{reason}}"
+    },
+    "selection": {
+      "matching_one": "All {{written}} matching image selected",
+      "matching_other": "All {{written}} matching images selected",
+      "page": "All {{number}} on this page are selected.",
+      "selected_one": "{{written}} image selected",
+      "selected_other": "{{written}} images selected",
+      "selectMatching": "Select all {{number}} matching the filters"
+    },
+    "title": "Curation"
+  },
   "dateRange": {
     "all": "All dates",
     "autumn": "Autumn {{year}}",
@@ -153,6 +547,152 @@
     "rowVerified": ", {{verified}} verified",
     "tasks_one": "{{count}} open service task",
     "tasks_other": "{{count}} open service tasks"
+  },
+  "deployments": {
+    "camera": {
+      "unknown": "Not known"
+    },
+    "card": {
+      "details": "Details",
+      "edit": "Edit",
+      "photos_one": "{{shown}} photo",
+      "photos_other": "{{shown}} photos"
+    },
+    "check": {
+      "failed": "Could not save. {{reason}}",
+      "markedBy": "Marked right by {{name}} on {{date}}",
+      "markedBySomeone": "Marked right by someone on {{date}}",
+      "question": "Did the camera really go to {{site}}?",
+      "questionNoSite": "Did the camera really go to no site?",
+      "right": "Right, it went there",
+      "stayed": "The camera stayed at {{site}}. Its photos are back there.",
+      "wrong": "Wrong, it stayed at {{site}}"
+    },
+    "column": {
+      "camera": "Camera",
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "photos": "Photos",
+      "site": "Site",
+      "status": "Status",
+      "trapDays": "Trap-days"
+    },
+    "correction": {
+      "days": "{{site}}, {{from}} to {{to}}",
+      "daysOpen": "{{site}} from {{from}}"
+    },
+    "filter": {
+      "camera": "Camera",
+      "date": "Date",
+      "moved": "Moved",
+      "movedNo": "Did not move",
+      "movedYes": "From another site",
+      "site": "Site",
+      "status": "Status"
+    },
+    "form": {
+      "addTitle": "Add deployment",
+      "afterSaving": "After saving",
+      "daysOutside": "Days must lie between 1 January 2000 and today.",
+      "daysSwapped": "The last day cannot be before the first day.",
+      "editTitle": "Edit deployment",
+      "failed": "Could not save the deployment. {{reason}}",
+      "firstDay": "First day",
+      "firstDayHelp": "The day the camera was put here.",
+      "firstPhotoHere": "The first photo here is from {{date}}.",
+      "firstPhotoNoSite": "The first photo without a site is from {{date}}.",
+      "gone": "The deployment at {{site}}, {{days}}, goes.",
+      "goneNoSite": "The deployment at no site, {{days}}, goes.",
+      "helpAdd": "Where camera {{name}} stood, from a first day to a last day.",
+      "helpEdit": "Camera {{name}} at one site, from a first day to a last day.",
+      "helpNoCamera": "One camera at one site, from a first day to a last day.",
+      "lastDay": "Last day",
+      "lastDayHelp": "Leave empty while it is still there.",
+      "lastPhotoHere": "The last photo here is from {{date}}.",
+      "lastPhotoNoSite": "The last photo without a site is from {{date}}.",
+      "lostPhotos_one": "{{count}} photo has no site then.",
+      "lostPhotos_other": "{{count}} photos have no site then.",
+      "noEffect": "Nothing changes.",
+      "now": "Now",
+      "previewFailed": "Could not work out the result. {{reason}}",
+      "previewHelp": "What Save does shows here.",
+      "previewing": "Working out the result",
+      "save": "Save",
+      "saved": "Deployment saved",
+      "siteHelp": "Where the camera stood. Pick it from the list or click its pin on the map.",
+      "unchanged": "Nothing changed yet."
+    },
+    "map": {
+      "empty": "No sites with a location to show.",
+      "move": "{{from}} to {{to}}"
+    },
+    "page": {
+      "adminsOnly": "Deployments are for project admins.",
+      "caption": "Every camera at a site for a period",
+      "empty": "No deployments yet.",
+      "loading": "Loading deployments...",
+      "shown": "{{shown}} of {{total}} deployments",
+      "title": "Deployments"
+    },
+    "panel": {
+      "changed": "This deployment changed. The table shows what it is now.",
+      "movedFrom": "Moved from",
+      "movedTo": "Moved to",
+      "openCuration": "Open in Curation",
+      "title": "Deployment"
+    },
+    "photo": {
+      "first": "First photo at {{site}}",
+      "firstNoSite": "First photo at no site",
+      "last": "Last photo at {{site}}",
+      "lastNoSite": "Last photo at no site",
+      "next": "Next photo"
+    },
+    "setBy": {
+      "all": "Set by {{name}} on {{date}}",
+      "bothDays": "First and last day set by {{name}} on {{date}}",
+      "firstDay": "First day set by {{name}} on {{date}}",
+      "lastDay": "Last day set by {{name}} on {{date}}",
+      "site": "Site set by {{name}} on {{date}}",
+      "siteFirstDay": "Site and first day set by {{name}} on {{date}}",
+      "siteLastDay": "Site and last day set by {{name}} on {{date}}"
+    },
+    "setOn": {
+      "all": "Set on {{date}}",
+      "bothDays": "First and last day set on {{date}}",
+      "firstDay": "First day set on {{date}}",
+      "lastDay": "Last day set on {{date}}",
+      "site": "Site set on {{date}}",
+      "siteFirstDay": "Site and first day set on {{date}}",
+      "siteLastDay": "Site and last day set on {{date}}"
+    },
+    "site": {
+      "none": "No site"
+    },
+    "span": {
+      "toNow": "{{from}} to now"
+    },
+    "status": {
+      "corrected": "Corrected",
+      "suspicious": "Suspicious",
+      "suspiciousReason": "Back at the same site within a week, often a GPS error"
+    },
+    "table": {
+      "noMatch": "No deployments match your filters.",
+      "now": "now"
+    },
+    "undo": {
+      "body": "{{days}}. The app works out the site of these days again, from the GPS or an earlier correction. Photos without GPS in these days have no site until it is set again.",
+      "button": "Undo",
+      "done": "Undone",
+      "failed": "Could not undo this. {{reason}}",
+      "title": "Undo this?"
+    }
+  },
+  "errorBoundary": {
+    "goHome": "Go home",
+    "text": "An unexpected error occurred. The error has been logged and we'll look into it.",
+    "title": "Something went wrong"
   },
   "explainer": {
     "caveats": "Caveats",
@@ -199,18 +739,276 @@
     "signalMedium": "Medium (10-15)",
     "signalPoor": "Poor (<10)"
   },
+  "imageDetail": {
+    "adjust": {
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "reset": "Reset",
+      "title": "Brightness: {{brightness}}%, contrast: {{contrast}}%"
+    },
+    "copy": {
+      "nothing": "Nothing to copy here. Save a verification first, or press Edit on a verified image."
+    },
+    "deployment": {
+      "current": "{{number}}, {{from}} to now",
+      "ended": "{{number}}, {{from}} to {{to}}"
+    },
+    "details": {
+      "camera": "Camera",
+      "cameraModel": "Camera model",
+      "coordinates": "Coordinates",
+      "deployment": "Deployment",
+      "file": "File",
+      "hideExif": "Hide raw EXIF",
+      "light": "Light",
+      "openCamera": "Open this camera",
+      "received": "Received",
+      "show": "Show details",
+      "showExif": "Show raw EXIF",
+      "site": "Site",
+      "size": "Size",
+      "source": "Source",
+      "sourceBulk": "Bulk upload",
+      "sourceLive": "Live camera",
+      "status": "Status",
+      "taken": "Taken"
+    },
+    "light": {
+      "day": "Day",
+      "night": "Night"
+    },
+    "notes": {
+      "add": "+ Add notes",
+      "done": "Done",
+      "label": "Notes",
+      "placeholder": "Add notes about this image..."
+    },
+    "notFound": "Image not found",
+    "predictionsShown": "Showing AI predictions",
+    "share": {
+      "copied": "Link copied",
+      "failed": "Could not copy the link"
+    },
+    "shortcut": {
+      "close": "Close",
+      "copy": "Same rows as last saved",
+      "count": "Type the count",
+      "delete": "Delete observation",
+      "empty": "Empty + next",
+      "lifeStage": "Adult, subadult, juvenile",
+      "move": "Move between observations",
+      "navigate": "Navigate",
+      "predictions": "Toggle AI predictions",
+      "scroll": "Scroll",
+      "sex": "Male, female",
+      "show": "Show shortcuts",
+      "species": "Species keys, set the focused observation to",
+      "undo": "Undo last verification",
+      "verify": "Verify + next",
+      "zoom": "Zoom",
+      "zoomKeys": "Zoom in, out"
+    },
+    "status": {
+      "classified": "Done",
+      "classifying": "Identifying species",
+      "detected": "Waiting for species",
+      "failed": "Processing failed",
+      "pending": "Waiting to be processed",
+      "processing": "Looking for animals"
+    },
+    "tags": {
+      "label": "Tags",
+      "placeholder": "For example \"predation event\" or \"injured animal\""
+    },
+    "toolbar": {
+      "clearFlag": "Clear review flag",
+      "download": "Download image",
+      "fit": "Fit to screen",
+      "flag": "Flag for review",
+      "hidePredictions": "Hide AI predictions",
+      "like": "Like",
+      "next": "Next image",
+      "openMaps": "Open in Google Maps",
+      "previous": "Previous image",
+      "removeBlur": "Show without privacy blur",
+      "restoreBlur": "Restore privacy blur",
+      "share": "Share this image",
+      "showPredictions": "Show AI predictions",
+      "unlike": "Unlike",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    },
+    "undo": {
+      "button": "Undo the last verification (Ctrl+Z)",
+      "done": "Verification undone",
+      "failed": "Could not undo, {{reason}}",
+      "nothing": "Nothing to undo yet"
+    }
+  },
+  "images": {
+    "card": {
+      "liked": "Liked",
+      "more": "+{{number}} more",
+      "needsReview": "Needs review",
+      "verified": "Verified"
+    },
+    "description": "Browse and filter captured wildlife images",
+    "empty": {
+      "clearFilters": "Clear filters",
+      "filtered": "No images match the current filters.",
+      "none": "No images uploaded yet."
+    },
+    "filter": {
+      "aiHas": "AI predicted {{species}}",
+      "allCameras": "All cameras",
+      "allLabels": "All labels",
+      "allSites": "All sites",
+      "anyone": "Anyone",
+      "anyTags": "Any tags",
+      "cameras": "Cameras",
+      "camerasCount_one": "{{count}} camera",
+      "camerasCount_other": "{{count}} cameras",
+      "classificationChip": "Classification",
+      "classificationConfidence": "Classification confidence",
+      "dateRange": "Date range",
+      "detectionChip": "Detection",
+      "detectionConfidence": "Detection confidence",
+      "humanHas": "People recorded {{species}}",
+      "imageTags": "Image tags",
+      "imageTagsCount_one": "{{count}} image tag",
+      "imageTagsCount_other": "{{count}} image tags",
+      "labels": "Labels",
+      "labelsCount_one": "{{count}} label",
+      "labelsCount_other": "{{count}} labels",
+      "liked": "Liked",
+      "likedNo": "Not liked",
+      "likedYes": "Liked",
+      "noSite": "No site",
+      "review": "Review",
+      "reviewNo": "No review needed",
+      "reviewYes": "Needs review",
+      "sites": "Sites",
+      "sitesCount_one": "{{count}} site",
+      "sitesCount_other": "{{count}} sites",
+      "siteTags": "Site tags",
+      "siteTagsCount_one": "{{count}} tag",
+      "siteTagsCount_other": "{{count}} tags",
+      "source": "Source",
+      "sourceBulk": "Bulk upload",
+      "sourceLive": "Live (camera)",
+      "timeOfDay": "Time of day",
+      "validatedBy": "Validated by",
+      "validatorsCount_one": "{{count}} validator",
+      "validatorsCount_other": "{{count}} validators",
+      "verification": "Verification",
+      "verifiedNo": "Unverified",
+      "verifiedYes": "Verified"
+    },
+    "loadFailed": "Failed to load image",
+    "loading": "Loading images...",
+    "page": {
+      "next": "Next",
+      "previous": "Previous",
+      "showing_one": "Showing {{from}} - {{to}} of {{written}} image",
+      "showing_other": "Showing {{from}} - {{to}} of {{written}} images"
+    },
+    "title": "Images"
+  },
+  "install": {
+    "button": "Install app",
+    "hint": {
+      "dismiss": "Dismiss install hint",
+      "install": "Install",
+      "showSteps": "Show steps",
+      "text": "AddaxAI Connect can be installed as an app on this device."
+    },
+    "ios": {
+      "add": "Tap Add.",
+      "addToHome": "Scroll down and tap Add to Home Screen <plus/>.",
+      "onlySafari": "On iPhone and iPad only Safari can install the app. Open this page in Safari first, then follow these steps there.",
+      "share": "Tap the share button <share/> in Safari. On iPhone it sits at the bottom of the screen, sometimes behind the <more/> button at the bottom right. On iPad it sits at the top right."
+    },
+    "mac": {
+      "add": "Click Add.",
+      "addToDock": "Choose Add to Dock.",
+      "openMenu": "Open the File menu in Safari."
+    },
+    "title": "Install as an app"
+  },
   "labelsFilter": {
     "ai": "AI only",
     "default": "Verified, else AI",
     "title": "Labels",
     "verified": "Verified only"
   },
+  "lastUpdate": {
+    "none": "No updates yet",
+    "when": "Last update: {{when}}"
+  },
   "layout": {
     "missingProject": "This project does not exist, or you have no access to it.",
     "pageFailed": "Could not load this page.",
     "projectsFailed": "Could not load your projects."
   },
+  "liveFeed": {
+    "blur": {
+      "pending": "Blurred until the AI has found the people and vehicles. This clears on its own.",
+      "rejected": "Rejected files never go through the AI, so they stay blurred."
+    },
+    "description": "The most recent images for this project, newest first.",
+    "empty": "Nothing has come in yet.",
+    "field": {
+      "arrived": "Arrived",
+      "camera": "Camera",
+      "captured": "Captured",
+      "detail": "Detail",
+      "file": "File",
+      "reason": "Reason"
+    },
+    "status": {
+      "classifying": "Classifying",
+      "detected": "Detected",
+      "done": "Done",
+      "failed": "Failed",
+      "pending": "Pending",
+      "processing": "Processing"
+    },
+    "title": "Live feed"
+  },
   "login": {
+    "back": "Back to login",
+    "badCredentials": "Invalid email or password",
+    "code": {
+      "help": "No phone at hand? Type one of your recovery codes.",
+      "label": "Code from your authenticator app",
+      "remember": "Remember this browser for 30 days",
+      "submit": "Log in"
+    },
+    "demo": {
+      "button": "Log in as demo visitor",
+      "failed": "Demo login failed. Please try again.",
+      "or": "or sign in with your account",
+      "subtitle": "Explore the platform with a demo account"
+    },
+    "email": "Email address",
+    "failed": "Login failed. Please try again.",
+    "forgot": "Forgot your password?",
+    "go": "Go to login",
+    "notVerified": "Please verify your email before logging in. Check your inbox.",
+    "password": "Password",
+    "pleaseWait": "Please wait...",
+    "recovery": {
+      "last": "That was your last recovery code. For new ones, switch two-factor login off and on again on the Account page, or ask an admin for a reset.",
+      "left_one": "Recovery code used. You have {{count}} left.",
+      "left_other": "Recovery code used. You have {{count}} left."
+    },
+    "return": "Return to login",
+    "setup": {
+      "subtitle": "Set up two-factor login"
+    },
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "subtitle": "Sign in to your account",
     "tooManyRequests": "Too many requests right now. Wait a minute and try again."
   },
   "map": {
@@ -312,7 +1110,43 @@
     "users": "Users"
   },
   "password": {
+    "change": {
+      "description": "Update your account password.",
+      "done": "Your password has been successfully changed.",
+      "failed": "Failed to change password",
+      "submitting": "Changing...",
+      "title": "Change password",
+      "wrongCurrent": "Incorrect current password"
+    },
+    "confirmNew": "Confirm new password",
+    "current": "Current password",
+    "forgot": {
+      "failed": "Failed to send reset email. Please try again.",
+      "sending": "Sending...",
+      "sent": "If an account exists with <email/>, password reset instructions have been sent.",
+      "sentSubtitle": "The reset link will expire in 1 hour",
+      "sentTitle": "Check your email",
+      "submit": "Send reset link",
+      "subtitle": "Enter your email to receive a reset link",
+      "title": "Reset your password"
+    },
     "hint": "Must be at least {{min}} characters",
+    "mismatch": "Passwords do not match",
+    "new": "New password",
+    "reset": {
+      "badToken": "Invalid or expired reset link. Please request a new one.",
+      "done": "Your password has been successfully reset.",
+      "doneTitle": "Password reset",
+      "failed": "Failed to reset password. Please try again.",
+      "noToken": "Invalid reset link",
+      "noTokenHelp": "The link is missing or malformed",
+      "redirecting": "Redirecting to login...",
+      "requestNew": "Request a new reset link",
+      "submit": "Reset password",
+      "submitting": "Resetting...",
+      "subtitle": "Enter your new password below",
+      "title": "Set new password"
+    },
     "tooShort": "Password must be at least {{min}} characters"
   },
   "performance": {
@@ -321,12 +1155,161 @@
     "verifiedImages": "Verified images",
     "weightedF1": "Weighted avg F1"
   },
+  "projects": {
+    "add": "Add project",
+    "card": {
+      "edit": "Edit"
+    },
+    "create": {
+      "busy": "Creating...",
+      "description": "The cameras of one area, with the species model that names their animals.",
+      "title": "Create project"
+    },
+    "delete": {
+      "busy": "Deleting...",
+      "description": "This action cannot be undone. This will permanently delete the project and all associated data.",
+      "title": "Delete project"
+    },
+    "deleted": {
+      "cameras": "Cameras",
+      "classifications": "Classifications",
+      "description": "The project and all associated data have been permanently removed.",
+      "detections": "Detections",
+      "images": "Images",
+      "title": "Project deleted successfully"
+    },
+    "edit": {
+      "currentImage": "Current project image",
+      "description": "Update project name, description, and image.",
+      "newImage": "New image (will replace current)",
+      "newImagePreview": "New image preview",
+      "replaceImage": "Click to replace",
+      "title": "Edit project"
+    },
+    "empty": "No projects assigned. Contact an administrator.",
+    "emptyAdmin": "No projects yet. Click \"Add project\" above to create your first project.",
+    "form": {
+      "description": "Description <optional>(optional)</optional>",
+      "descriptionPlaceholder": "Brief description of the project",
+      "dropImage": "Drop image here",
+      "image": "Project image <optional>(optional)</optional>",
+      "imageRules": "JPEG or PNG, max 5MB",
+      "imageTooBig": "Image must be less than 5MB",
+      "imageType": "Image must be JPEG or PNG",
+      "name": "Project name",
+      "namePlaceholder": "e.g., Wildlife monitoring",
+      "nameRequired": "Project name is required",
+      "pickImage": "Drag and drop an image, or click to select",
+      "preview": "Preview"
+    },
+    "labelChange": {
+      "confirm": "Save and remove",
+      "deleted_one": "{{count}} notification has no other label and is deleted",
+      "deleted_other": "{{count}} notifications have no other label and are deleted",
+      "description": "Users in this project have detection alerts and species reports set on labels that are not in your new list.",
+      "emailed_one": "{{count}} user gets an email that says what changed.",
+      "emailed_other": "{{count}} users get an email that says what changed.",
+      "heading": "This will remove",
+      "list": "{{labels}} and {{last}}",
+      "removed_one": "{{labels}} from {{count}} notification",
+      "removed_other": "{{labels}} from {{count}} notifications",
+      "title": "Your new list breaks some notifications"
+    },
+    "labels": {
+      "createHelp": "A CSV with latin and common columns. See the <guide>SpeciesNet setup guide</guide> for how to make one.",
+      "dialogTitle": "Species labels ({{rows}})",
+      "dropCsv": "Drop CSV here",
+      "label": "Label",
+      "latin": "Latin",
+      "pickCsv": "Drop CSV here, or click to select",
+      "removeFile": "Remove file",
+      "required": "Species labels are required",
+      "rows_one": "{{count}} row",
+      "rows_other": "{{count}} rows",
+      "settingsHelp": "The labels SpeciesNet uses in this project. The AI taxonomist in the <guide>SpeciesNet setup guide</guide> makes or changes the CSV with you.",
+      "title": "Species labels",
+      "viewOrDownload": "<view>View the current labels ({{rows}})</view> or <download>download the CSV</download>."
+    },
+    "model": {
+      "by": "By {{owner}}.",
+      "byAndDeveloper": "By {{owner}}, developed by {{developer}}.",
+      "details": "Model details",
+      "fixed": "It cannot be changed later.",
+      "loadedNow": "Loaded now are {{models}}.",
+      "loading": "Loading models...",
+      "pick": "Pick a model",
+      "pickHelp": "Pick the model made for your region.",
+      "required": "A species model is required",
+      "title": "Species model",
+      "zoo": "Model zoo"
+    },
+    "region": {
+      "africa": "Africa",
+      "americas": "Americas",
+      "asia": "Asia",
+      "europe": "Europe",
+      "global": "Global",
+      "oceania": "Oceania"
+    },
+    "role": {
+      "projectAdmin": "project admin",
+      "projectViewer": "project viewer",
+      "serverAdmin": "server admin"
+    },
+    "selectPlaceholder": "Select Project",
+    "setupIncomplete": "Server setup incomplete. A server admin sets the timezone in server settings first.",
+    "subtitle": "Your assigned projects",
+    "subtitleAdmin": "Manage wildlife monitoring projects",
+    "title": "Projects"
+  },
   "ramp": {
     "heat": "Heat",
     "rainbow": "Rainbow",
     "teal": "Teal",
     "thermal": "Thermal",
     "viridis": "Viridis"
+  },
+  "register": {
+    "confirmPassword": "Confirm password",
+    "done": {
+      "subtitle": "You can now log in with your credentials",
+      "title": "Account created"
+    },
+    "emailFixed": "This email is from your invitation and cannot be changed",
+    "emailTaken": "An account with this email already exists",
+    "expired": "This invitation has expired or been used.",
+    "failed": "Registration failed. Please try again.",
+    "invalidTitle": "Invalid invitation",
+    "invalidToken": "Invalid invitation token. Please check your invitation email.",
+    "invited": {
+      "project": "You've been invited as <role/> for <project/>",
+      "server": "You've been invited as <role/>",
+      "siteCount_one": "{{count}} site",
+      "siteCount_other": "{{count}} sites",
+      "sites": "You've been invited as <role/> for <project/> with access to {{sites}}"
+    },
+    "join": "Join {{project}}",
+    "noToken": "No invitation token provided. Registration requires an invitation.",
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "title": "Create your account",
+    "validateFailed": "Failed to validate invitation. Please try again or contact support.",
+    "validating": {
+      "text": "Validating your invitation...",
+      "title": "Validating invitation"
+    },
+    "verify": {
+      "already": "This email is already verified",
+      "badToken": "Invalid or expired verification link",
+      "busy": "Verifying your email...",
+      "done": "Your email has been successfully verified.",
+      "doneSubtitle": "You can now log in to your account",
+      "doneTitle": "Email verified!",
+      "failed": "Verification failed. Please try again.",
+      "failedTitle": "Verification failed",
+      "noToken": "Invalid verification link",
+      "title": "Verifying email"
+    }
   },
   "rejection": {
     "exifExtractionFailed": "No metadata",
@@ -399,13 +1382,135 @@
       "sdCardSwap": "SD card swap",
       "vegetationClearing": "Vegetation clearing"
     },
+    "assign": {
+      "button": "Assign",
+      "done_one": "{{count}} task assigned",
+      "done_other": "{{count}} tasks assigned",
+      "failed": "Could not assign the tasks. {{reason}}",
+      "help": "Every selected task goes to the same person. Pick nobody to unassign them.",
+      "nobody": "Nobody",
+      "title_one": "Assign {{count}} task",
+      "title_other": "Assign {{count}} tasks"
+    },
     "bulk": {
       "tasksSelected": "{{selected}} of {{total}} tasks selected",
       "visitsSelected": "{{selected}} of {{total}} visits selected"
     },
+    "cancel": {
+      "body": "Nothing is logged, because the work was not done.",
+      "button": "Cancel tasks",
+      "confirm_one": "Cancel task",
+      "confirm_other": "Cancel tasks",
+      "failed": "Could not cancel the tasks. {{reason}}",
+      "keep_one": "Keep task",
+      "keep_other": "Keep tasks",
+      "title_one": "Cancel {{count}} task?",
+      "title_other": "Cancel {{count}} tasks?"
+    },
+    "column": {
+      "actions": "Actions",
+      "assignedTo": "Assigned to",
+      "camera": "Camera ID",
+      "date": "Date",
+      "due": "Due",
+      "note": "Note",
+      "performedBy": "Performed by",
+      "site": "Site"
+    },
+    "delete": {
+      "body": "The visits are removed from the service history. This cannot be undone.",
+      "failed": "Could not delete the visits. {{reason}}",
+      "title_one": "Delete {{count}} visit?",
+      "title_other": "Delete {{count}} visits?"
+    },
+    "field": {
+      "actions": "Actions",
+      "assignedTo": "Assigned to",
+      "cameras": "Cameras",
+      "date": "Date",
+      "dueDate": "Due date",
+      "note": "Note",
+      "performedBy": "Performed by",
+      "sendEmail": "Send email to assignee"
+    },
+    "filter": {
+      "action": "Action",
+      "camera": "Camera {{name}}",
+      "date": "Date",
+      "due": "Due",
+      "overdue": "Overdue",
+      "person": "Person",
+      "site": "Site"
+    },
+    "page": {
+      "caption": "Planned work on your cameras and the visits already done",
+      "loadingTasks": "Loading tasks...",
+      "loadingVisits": "Loading visits...",
+      "noTasks": "Nothing planned.",
+      "noTasksAdmin": "Nothing planned. Use Plan service to add work for the next field trip.",
+      "noVisits": "No visits logged yet.",
+      "tasksShown": "{{shown}} of {{total}} tasks",
+      "title": "Service",
+      "visitsShown": "{{shown}} of {{total}} visits"
+    },
     "plan": {
       "camerasSelected_one": "{{count}} camera selected",
-      "camerasSelected_other": "{{count}} cameras selected"
+      "camerasSelected_other": "{{count}} cameras selected",
+      "editHelp": "Change what needs doing, when, or who does it.",
+      "editTitle": "Edit task for {{name}}",
+      "failed": "Could not save the task. {{reason}}",
+      "help": "One task is made for every camera you pick. Mark each one done when the work is finished.",
+      "notePlaceholder": "Optional, e.g. bramble grows in front of the lens",
+      "planned": "Service planned",
+      "save": "Save task",
+      "saved": "Task saved",
+      "submit": "Plan task",
+      "submitMany_one": "Plan {{count}} task",
+      "submitMany_other": "Plan {{count}} tasks",
+      "title": "Plan service"
+    },
+    "summary": {
+      "history": "Service history",
+      "last": "Last service",
+      "none": "None",
+      "open": "Open service tasks",
+      "openNextDue": "{{open}}, next due {{date}}",
+      "openOverdue_one": "{{open}}, {{count}} overdue",
+      "openOverdue_other": "{{open}}, {{count}} overdue",
+      "show": "Show"
+    },
+    "tab": {
+      "done": "Done",
+      "open": "Open"
+    },
+    "table": {
+      "noTasksMatch": "No open tasks match your filters.",
+      "noVisitsMatch": "No visits match your filters.",
+      "selectAllTasks": "Select all visible tasks",
+      "selectAllVisits": "Select all visible visits",
+      "selectTask": "Select task at {{name}}",
+      "selectVisit": "Select visit at {{name}}"
+    },
+    "task": {
+      "done_one": "{{count}} task done",
+      "done_other": "{{count}} tasks done",
+      "markDone": "Mark done",
+      "overdue": "Overdue",
+      "unassigned": "Nobody yet"
+    },
+    "visit": {
+      "dateInFuture": "The date cannot be in the future.",
+      "doneHelp": "The task moves to Done with what was actually done.",
+      "doneHelpMany": "Each task moves to Done with its own planned actions and note.",
+      "doneTitle": "Mark done at {{name}}",
+      "doneTitleMany_one": "Mark {{count}} task done",
+      "doneTitleMany_other": "Mark {{count}} tasks done",
+      "failed": "Could not log the visit. {{reason}}",
+      "log": "Log visit",
+      "logged": "Visit logged",
+      "logHelp": "One visit with the same date and actions is logged on every camera you pick.",
+      "noPerformer": "Not specified",
+      "notePlaceholder": "Optional, e.g. lens fogged up, replaced the desiccant"
     }
   },
   "signal": {
@@ -695,12 +1800,116 @@
     "alreadyOn": "Two-factor login is already on for this account.",
     "badCode": "That code is not right. Try again.",
     "cannotSwitchOff": "One of your projects requires two-factor login, so you cannot switch it off.",
+    "checking": "Checking...",
+    "codes": {
+      "continue": "Continue",
+      "download": "Download as a text file",
+      "on": "Two-factor login is on.",
+      "save": "Save these recovery codes somewhere safe, for example in a password manager. Each code logs you in once when you do not have your phone. They are not shown again.",
+      "title": "Recovery codes"
+    },
+    "dialog": {
+      "off": "Protect your account with a second step.",
+      "on": "Two-factor login is on. You log in with your password and a code from your authenticator app."
+    },
+    "disable": {
+      "busy": "Switching off...",
+      "label": "To switch it off, type a code from the app or a recovery code",
+      "submit": "Switch off"
+    },
+    "file": {
+      "account": "Account: {{email}}",
+      "explanation": "Each code logs you in once when you do not have your phone.",
+      "server": "Server: {{server}}",
+      "title": "AddaxAI Connect recovery codes"
+    },
     "noSetup": "Start the setup again.",
     "notForDemo": "The demo account cannot use two-factor login.",
     "notOn": "Two-factor login is not on for this account.",
+    "reset": {
+      "ownChoice": "They can switch it on again themselves, on their Account page.",
+      "required": "{{reason}}, so they set it up again at their next login.",
+      "text": "This switches two-factor login off for <email/>. They get an email about it.",
+      "title": "Reset two-factor login"
+    },
+    "setup": {
+      "install": "Install an authenticator app on your phone",
+      "installHelp": "For example Google Authenticator or Microsoft Authenticator. Both are free in the App Store and on Google Play.",
+      "openApp": "Open in your authenticator app",
+      "scan": "Scan this QR code with the app",
+      "sixDigits": "Type the six digits the app shows.",
+      "submit": "Switch on two-factor login",
+      "typeCode": "Type the six-digit code the app shows",
+      "typeKey": "Cannot scan it? Type this key into the app."
+    },
     "setUpToContinue": "One of your projects requires two-factor login. Set it up to continue.",
+    "switchedOff": "Two-factor login is off",
+    "switchedOn": "Two-factor login is on",
+    "title": "Two-factor login",
     "tooLong": "That took too long. Log in again.",
     "tooManyCodes": "Too many wrong codes. Wait 15 minutes and try again.",
     "unavailable": "Two-factor login is not available right now. Try again in a minute."
+  },
+  "verification": {
+    "addObservation": "Add observation",
+    "behavior": {
+      "aggression": "Aggression",
+      "courtship": "Courtship",
+      "drinking": "Drinking",
+      "foraging": "Foraging",
+      "grooming": "Grooming",
+      "label": "Behaviour",
+      "marking": "Marking",
+      "nursing": "Nursing",
+      "resting": "Resting",
+      "traveling": "Traveling",
+      "unknown": "Behaviour: unknown",
+      "vigilance": "Vigilance"
+    },
+    "decrease": "Decrease count",
+    "details": "Details",
+    "edit": "Edit",
+    "empty": {
+      "animal": "Empty because of the detection threshold. The detector saw a possible animal at {{confidence}}.",
+      "animalThreshold": "Empty because of the detection threshold. The detector saw a possible animal at {{confidence}}, and the threshold is {{threshold}}.",
+      "label": "Empty",
+      "noGuess": "Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess stayed under it.",
+      "nothing": "The detector found nothing in this image, not even a weak detection.",
+      "person": "Empty because of the detection threshold. The detector saw a possible person at {{confidence}}.",
+      "personThreshold": "Empty because of the detection threshold. The detector saw a possible person at {{confidence}}, and the threshold is {{threshold}}.",
+      "species": "Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) stayed under it.",
+      "speciesThreshold": "Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) needed {{threshold}}.",
+      "vehicle": "Empty because of the detection threshold. The detector saw a possible vehicle at {{confidence}}.",
+      "vehicleThreshold": "Empty because of the detection threshold. The detector saw a possible vehicle at {{confidence}}, and the threshold is {{threshold}}."
+    },
+    "increase": "Increase count",
+    "lifeStage": {
+      "adult": "Adult",
+      "juvenile": "Juvenile",
+      "label": "Life stage",
+      "subadult": "Subadult",
+      "unknown": "Age: unknown"
+    },
+    "noDetections": "No detections",
+    "notVerified": "Not verified yet",
+    "remove": "Remove",
+    "sameAsLast": {
+      "button": "Same as last",
+      "hint": "Same rows as the last saved image (C)",
+      "nothing": "Nothing saved yet in this session"
+    },
+    "saveFailed": "Failed to save verification, {{reason}}",
+    "sex": {
+      "female": "Female",
+      "label": "Sex",
+      "male": "Male",
+      "unknown": "Sex: unknown"
+    },
+    "speciesPlaceholder": "Select or type...",
+    "split": "Split into two rows",
+    "verified": "Verified",
+    "verifiedBy": "Verified by {{email}}",
+    "verify": "Verify",
+    "verifying": "Verifying..."
   }
 }

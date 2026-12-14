@@ -22,7 +22,7 @@ chartDefaults.locale = formatLocale();
 // from our own public folder so it also works offline. The font name is the
 // first entry of the body font stack in styles/index.css; without that the
 // polyfill registers the font but nothing uses it. Same setup as AddaxAI.
-polyfillCountryFlagEmojis('Twemoji Country Flags', '/TwemojiCountryFlags.woff2');
+polyfillCountryFlagEmojis('Twemoji Country Flags', '/TwemojiCountryFlags.woff2'); // eslint-disable-line i18next/no-literal-string
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

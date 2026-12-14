@@ -1,7 +1,7 @@
 // One rule: text for people goes through the translate function.
 //
-// The rule is on for the files that are converted, listed below. Add a folder
-// here when its texts are done. See "Translations" in DEVELOPERS.md.
+// The rule is on for every file, except the few under `ignores`. See
+// "Translations" in DEVELOPERS.md.
 import tsParser from '@typescript-eslint/parser';
 import i18next from 'eslint-plugin-i18next';
 
@@ -11,14 +11,15 @@ import i18next from 'eslint-plugin-i18next';
 // nothing. The comments stay as notes for the reader.
 const reactHooksNames = { rules: { 'exhaustive-deps': { create: () => ({}) } } };
 
-// The plugin skips two places on purpose: a constant in capitals, such as
-// STATUS_LABELS, and the event handlers of a plain HTML element. This finds the
-// text in those: a word with a capital, or two words, not inside t() and not
+// The plugin skips three places on purpose: a constant in capitals, such as
+// STATUS_LABELS, the event handlers of a plain HTML element, and a default
+// value, such as ({ label = 'Confirm' }). This finds the text in those: a word with a capital, or two words, not inside t() and not
 // in a comparison (e.key === 'Enter').
 const TEXT = '/^[A-Z][a-z]+$|[A-Za-z,.]+ [A-Za-z]+/';
 const IN_T = ':not(CallExpression[callee.name="t"], Property[key.name=/^defaultValue/], BinaryExpression[operator="==="])';
 const textThePluginSkips = [
   'VariableDeclarator[id.name=/^[A-Z][A-Z0-9_]*$/]',
+  'AssignmentPattern',
   'JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name=/^(on[A-Z]|label$)/]',
 ].flatMap((place) => [`Literal[value=${TEXT}]`, `TemplateElement[value.raw=${TEXT}]`].flatMap((text) => [
   { selector: `${place} > ${text}`, message: 'Text for people goes through t()' },
@@ -29,21 +30,20 @@ export default [
   // The react-hooks comments never match a report, see above
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
-    files: [
-      'src/pages/SitesPage.tsx',
-      'src/components/sites/**/*.{ts,tsx}',
-      'src/components/SiteDetailSheet.tsx',
-      'src/components/SiteGroupsModal.tsx',
-      'src/components/ui/**/*.{ts,tsx}',
-      'src/components/layout/**/*.{ts,tsx}',
-      'src/components/BulkEditDialogs.tsx',
-      'src/components/DeleteImpactList.tsx',
-      'src/components/TagInput.tsx',
-      'src/components/map/**/*.{ts,tsx}',
-      'src/components/plots/**/*.{ts,tsx}',
-      'src/components/performance/**/*.{ts,tsx}',
-      'src/{api,contexts,hooks,lib,utils,workers}/**/*.{ts,tsx}',
-      'src/App.tsx',
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      // No text for people, or a language in its own name
+      'src/i18n.ts',
+      'src/languages.ts',
+      'src/geodata/**',
+      // Still to convert, see the steps in the translation plan
+      'src/components/{ApiKeys,CameraAlertRulesSheet,ClassificationThresholdsModal,ClockOffsetDialog,ConnectionRow}.tsx',
+      'src/components/{DetectionAlertRulesSheet,IntegrationPage,RemindersSheet,SensingCluesConnectModal}.tsx',
+      'src/components/{SpeciesReportsSheet,TheftWatchSheet,ThresholdCheckDialog,WildlifeNLConnectModal}.tsx',
+      'src/components/{bulk-upload,dashboard}/**',
+      'src/pages/{ApiKeysPage,DocumentsPage,ExportsPage,NotificationsPage,ProjectUsersPage}.tsx',
+      'src/pages/admin/{BulkUploadPage,ProjectSettingsPage}.tsx',
+      'src/pages/{dashboard,insights,integrations,server}/**',
     ],
     languageOptions: {
       parser: tsParser,

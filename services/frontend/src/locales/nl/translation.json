@@ -1,10 +1,67 @@
 {
+  "about": {
+    "collaboration": {
+      "text": "Software van <addax>Addax Data Science</addax>, camerahardware van <smartparks>Smart Parks</smartparks>. Samen bieden ze AddaxAI Connect aan als gehoste dienst.",
+      "title": "Samenwerking"
+    },
+    "description": {
+      "text": "AddaxAI Connect is een open-sourceplatform dat natuurbeschermers helpt om biodiversiteit te volgen en te beschermen. Het analyseert cameravalfoto's automatisch met AI. Zo kunnen natuurbeschermingsteams dierpopulaties volgen en snel reageren op bedreigingen in beschermde gebieden.",
+      "title": "Over het project"
+    },
+    "links": {
+      "connectRepo": "GitHub-repository van AddaxAI Connect",
+      "desktopRepo": "GitHub-repository van AddaxAI",
+      "docs": "Documentatie van AddaxAI Connect",
+      "title": "Links"
+    },
+    "models": {
+      "developer": "Ontwikkelaar",
+      "licence": "Licentie",
+      "model": "Model",
+      "owner": "Eigenaar",
+      "text": "AddaxAI Connect gebruikt <detector>MegaDetector v1000.0.0</detector>, een algemeen objectdetectiemodel dat is getraind op cameravalfoto's, om dieren, personen en voertuigen te vinden. Gevonden dieren gaan daarna naar het soortmodel dat bij het aanmaken van het project is gekozen. Dit zijn de modellen waaruit een project kan kiezen, met wie de eigenaar is en wie ze heeft gemaakt.",
+      "title": "AI-modellen"
+    },
+    "subtitle": "Systeeminformatie en versie",
+    "title": "Over",
+    "version": "Versie"
+  },
   "account": {
+    "email": {
+      "description": "Je logt in met dit adres.",
+      "title": "E-mailadres"
+    },
     "language": {
       "description": "De taal van de app en van de e-mails en Telegram-berichten die je krijgt. De vertalingen zijn met AI gemaakt, dus je kunt een verkeerd woord tegenkomen.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
       "title": "Taal"
+    },
+    "password": {
+      "description": "Als je je wachtwoord wijzigt, word je overal elders uitgelogd.",
+      "title": "Wachtwoord"
+    },
+    "subtitle": "Je eigen login, dezelfde in elk project",
+    "title": "Account",
+    "twoFactor": {
+      "description": "Na je wachtwoord typ je een code uit een authenticator-app op je telefoon.",
+      "manage": "Beheren",
+      "off": "Uit",
+      "on": "Aan",
+      "setUp": "Instellen"
     }
+  },
+  "accountMenu": {
+    "about": "Over",
+    "account": "Account",
+    "documentation": "Documentatie",
+    "fileManagement": "Bestandsbeheer",
+    "label": "Accountmenu",
+    "logOut": "Uitloggen",
+    "projects": "Projecten",
+    "serverAdmins": "Serverbeheerders",
+    "serverApiKeys": "API-sleutels van de server",
+    "serverSettings": "Serverinstellingen",
+    "systemHealth": "Systeemstatus"
   },
   "activity": {
     "densityAxis": "Activiteitsdichtheid",
@@ -35,21 +92,250 @@
     "selected": "{{date}}, geselecteerd",
     "today": "Vandaag, {{date}}"
   },
+  "camera": {
+    "deployments": {
+      "empty": "Nog geen plaatsingen voor camera {{name}}.",
+      "loading": "Plaatsingen laden",
+      "openInCuration": "Openen in Controle",
+      "setSite": "Locatie instellen",
+      "showInImages": "Tonen in Foto's",
+      "unplaced_one": "{{count}} foto heeft nog geen locatie, gemaakt van {{from}} t/m {{to}}.",
+      "unplaced_other": "{{count}} foto's hebben nog geen locatie, gemaakt van {{from}} t/m {{to}}."
+    },
+    "field": {
+      "add": "Veld toevoegen",
+      "label": "Camera",
+      "new": "Nieuwe camera",
+      "remarks": "Opmerkingen",
+      "simExpiryDate": "Vervaldatum van de simkaart"
+    },
+    "history": {
+      "custom": "Aangepast",
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dagen",
+      "empty": "Geen statusgegevens beschikbaar voor deze periode",
+      "failed": "Kon de statusgeschiedenis niet laden",
+      "imagesSent": "Verzonden foto's",
+      "noData": "Geen gegevens",
+      "summary": "{{reports}} over {{days}}, van {{from}} t/m {{to}}",
+      "summaryDays_one": "{{count}} dag",
+      "summaryDays_other": "{{count}} dagen",
+      "summaryReports_one": "{{count}} dagrapport",
+      "summaryReports_other": "{{count}} dagrapporten",
+      "tooltip": "{{metric}}: {{value}}{{unit}}"
+    },
+    "panel": {
+      "actions": "Acties",
+      "customFields": "Eigen velden",
+      "deployments": "Plaatsingen",
+      "details": "Details",
+      "edit": "Bewerken",
+      "fieldNamePlaceholder": "bijv. type batterij",
+      "fieldValuePlaceholder": "bijv. lithium",
+      "history": "Geschiedenis",
+      "images": "Foto's",
+      "noDetails": "Geen extra details",
+      "noSite": "Nog geen locatie",
+      "noTags": "Geen tags",
+      "overview": "Overzicht",
+      "rejected": "Geweigerd",
+      "remarksPlaceholder": "bijv. er is een spin ingetrokken die de camera nu als haar huis ziet",
+      "sentToday": "Foto's verzonden vandaag",
+      "simExpiry": "{{date}} ({{status}})",
+      "tagsPlaceholder": "Bijvoorbeeld \"onbetrouwbare trigger\" of \"camouflagebehuizing\"",
+      "totalImages": "Totaal aantal foto's",
+      "updateFailed": "Kon de camera niet bijwerken, {{reason}}"
+    },
+    "reference": {
+      "alt": "Referentiefoto van de camera",
+      "altFull": "Referentiefoto van de camera, volledig formaat",
+      "deleteFailed": "Verwijderen mislukt, {{reason}}",
+      "dropHere": "Zet de foto hier neer",
+      "dropOrSelect": "Sleep een foto hierheen, of klik om te kiezen",
+      "label": "Referentiefoto",
+      "limits": "JPEG of PNG, max. 5MB",
+      "none": "Geen referentiefoto",
+      "tooLarge": "De foto moet kleiner zijn dan 5MB",
+      "uploadFailed": "Uploaden mislukt, {{reason}}",
+      "uploading": "Uploaden...",
+      "wrongType": "De foto moet JPEG of PNG zijn"
+    },
+    "rejected": {
+      "all": "Alle ({{number}})",
+      "empty": "Geen geweigerde bestanden.",
+      "help": "Bestanden die deze camera heeft gestuurd en die de server niet kon gebruiken. Ze staan niet op de kaart en tellen niet mee in de statistieken. Bestanden ouder dan 30 dagen worden verwijderd.",
+      "loading": "Geweigerde bestanden laden",
+      "manage": "Geweigerde bestanden beheren",
+      "noRecent": "Geen recente geweigerde bestanden.",
+      "older": "Oudere geweigerde bestanden ({{number}})",
+      "reasonCount": "{{reason}} ({{number}})",
+      "taken": "Gemaakt op {{when}}"
+    }
+  },
   "cameras": {
+    "add": {
+      "created": "Camera aangemaakt",
+      "creating": "Aanmaken...",
+      "description": "Een nieuwe camera in {{project}}",
+      "extraFields": "Extra velden",
+      "failed": "Kon de camera niet aanmaken, {{reason}}",
+      "fieldKey": "Naam van het veld",
+      "fieldValue": "Waarde",
+      "fromCsv": "Importeren uit CSV",
+      "idHelp": "Moet precies gelijk zijn aan het ID dat de camera stuurt, meestal het IMEI-nummer of serienummer. Gebruik voor een camera die nooit iets stuurt een eigen nummer, zoals het serienummer.",
+      "idPlaceholder": "bijv. 860946063660255",
+      "remarksPlaceholder": "bijv. bevestigd aan een eik, gericht op het noorden",
+      "simExpiryHelp": "Optioneel. Wordt gebruikt voor de maandelijkse melding over verlopende simkaarten, als die aanstaat voor dit project.",
+      "single": "Eén camera toevoegen",
+      "submit": "Camera aanmaken",
+      "title": "Camera toevoegen"
+    },
     "bulk": {
+      "addTags": "Tags toevoegen",
       "addTagsHelp": "De tags worden toegevoegd aan elke geselecteerde camera. Bestaande tags blijven staan en dubbele tags worden één tag.",
       "addTagsTitle_one": "Tags toevoegen aan {{count}} camera",
       "addTagsTitle_other": "Tags toevoegen aan {{count}} camera's",
+      "failed": "Bijwerken mislukt, {{reason}}",
+      "planService": "Onderhoud plannen",
+      "removeTags": "Tags verwijderen",
       "removeTagsHelp": "Elke tag die je hier invult, wordt van alle geselecteerde camera's verwijderd. Tags die een camera niet heeft, worden overgeslagen.",
       "removeTagsTitle_one": "Tags verwijderen van {{count}} camera",
       "removeTagsTitle_other": "Tags verwijderen van {{count}} camera's",
       "selected": "{{selected}} van {{total}} camera's geselecteerd",
+      "setNotes": "Notities instellen",
       "setNotesHelp": "Dit vervangt de notities van elke geselecteerde camera door de tekst hieronder. Laat het veld leeg om de notities te wissen.",
       "setNotesTitle_one": "Notities instellen voor {{count}} camera",
       "setNotesTitle_other": "Notities instellen voor {{count}} camera's",
+      "setSimExpiry": "Vervaldatum simkaart instellen",
       "setSimExpiryHelp": "Dit overschrijft de bestaande vervaldatum van de simkaart bij elke geselecteerde camera.",
       "setSimExpiryTitle_one": "Vervaldatum van de simkaart instellen voor {{count}} camera",
-      "setSimExpiryTitle_other": "Vervaldatum van de simkaart instellen voor {{count}} camera's"
+      "setSimExpiryTitle_other": "Vervaldatum van de simkaart instellen voor {{count}} camera's",
+      "updated_one": "{{count}} camera bijgewerkt",
+      "updated_other": "{{count}} camera's bijgewerkt"
+    },
+    "column": {
+      "battery": "Batterij",
+      "deviceId": "Camera-ID",
+      "lastImage": "Laatste foto",
+      "lastReport": "Laatste dagrapport",
+      "lastService": "Laatste onderhoud",
+      "location": "Laatste GPS-meting",
+      "notes": "Notities",
+      "rejected": "Geweigerde bestanden",
+      "sdUsed": "SD-gebruik",
+      "signal": "Signaal",
+      "simExpiry": "Vervaldatum simkaart",
+      "site": "Locatie",
+      "status": "Status",
+      "tags": "Tags",
+      "temperature": "Temperatuur",
+      "unplaced": "Zonder locatie"
+    },
+    "delete": {
+      "cameras": "Camera's",
+      "choose_one": "Kies wat er met de geselecteerde camera gebeurt.",
+      "choose_other": "Kies wat er met de geselecteerde camera's gebeurt.",
+      "classifications": "Classificaties",
+      "deleting": "Verwijderen...",
+      "detections": "Detecties",
+      "doneBody_one": "De camera en alle bijbehorende gegevens zijn definitief verwijderd.",
+      "doneBody_other": "De camera's en alle bijbehorende gegevens zijn definitief verwijderd.",
+      "doneTitle_one": "Camera verwijderd",
+      "doneTitle_other": "Camera's verwijderd",
+      "failed": "Kon de camera's niet verwijderen, {{reason}}",
+      "images": "Foto's",
+      "open": "Uit gebruik nemen of verwijderen",
+      "option_one": "De camera en alle gegevens verwijderen",
+      "option_other": "De camera's en alle gegevens verwijderen",
+      "optionHelp_one": "Alles wat de camera heeft vastgelegd verdwijnt, ook de opgeslagen fotobestanden. Dit kan niet ongedaan worden gemaakt.",
+      "optionHelp_other": "Alles wat de camera's hebben vastgelegd verdwijnt, ook de opgeslagen fotobestanden. Dit kan niet ongedaan worden gemaakt.",
+      "submit_one": "Camera verwijderen",
+      "submit_other": "Camera's verwijderen",
+      "whatToDo": "Wat wil je doen"
+    },
+    "filter": {
+      "batteryHigh": "Hoog (>70%)",
+      "batteryLow": "Laag (<30%)",
+      "batteryMedium": "Gemiddeld (30-70%)",
+      "notRejecting": "Geen geweigerde bestanden",
+      "rejecting": "Met geweigerde bestanden",
+      "sdHigh": "Hoog (>80%)",
+      "sdLow": "Laag (<50%)",
+      "sdMedium": "Gemiddeld (50-80%)",
+      "sdUsage": "SD-gebruik",
+      "searchPlaceholder": "Naam, camera-ID, tag, notities...",
+      "signalExcellent": "Uitstekend (20+)",
+      "signalFair": "Matig (10-14)",
+      "signalGood": "Goed (15-19)",
+      "signalNone": "Geen signaal (0-1)",
+      "signalPoor": "Slecht (2-9)",
+      "signalQuality": "Signaalkwaliteit",
+      "sim": "Simkaart",
+      "simExpiring": "Simkaart verloopt binnenkort",
+      "tag": "Tag",
+      "unplaced": "Foto's zonder locatie",
+      "unplacedNo": "Alle foto's hebben een locatie",
+      "unplacedYes": "Heeft foto's zonder locatie"
+    },
+    "import": {
+      "cameraId": "Camera-ID: {{id}}",
+      "description": "Upload een CSV-bestand om meerdere camera's in één keer te registreren.",
+      "dropHere": "Zet het CSV-bestand hier neer...",
+      "dropOrBrowse": "Sleep een CSV-bestand hierheen, of klik om te bladeren",
+      "extraHelp": "Extra kolommen worden opgeslagen als eigen velden. Het systeem gebruikt ze niet, maar je kunt er wel op zoeken.",
+      "extraTitle": "Voeg alle extra kolommen toe die je wilt",
+      "failed": "Kon het CSV-bestand niet importeren, {{reason}}",
+      "failedCount": "Mislukt: {{number}}",
+      "fileSize": "({{size}} KB)",
+      "idsHelp": "Een camera-ID moet precies gelijk zijn aan het ID dat de camera stuurt, meestal het IMEI-nummer of serienummer.",
+      "idsTitle": "Je hebt alleen een lijst met camera-ID's nodig",
+      "importing": "Importeren...",
+      "message": "Bericht",
+      "noFile": "Kies een CSV-bestand",
+      "noProject": "Kies eerst een project",
+      "optionalHelp": "Voeg de kolommen <code>Notes</code> of <code>SimExpiryDate</code> toe. De vervaldatum van een simkaart schrijf je als <code>YYYY-MM-DD</code>.",
+      "optionalTitle": "Voeg eventueel notities of een vervaldatum van de simkaart toe",
+      "row": "Rij",
+      "rowFailed": "Mislukt",
+      "rowSuccess": "Gelukt",
+      "submit": "Importeren",
+      "successCount": "Gelukt: {{number}}",
+      "title": "Camera's importeren uit CSV"
+    },
+    "location": {
+      "known": "Bekend"
+    },
+    "page": {
+      "caption": "Houd de status, de batterij en de verbinding van je camera's in de gaten",
+      "empty": "Nog geen camera's geregistreerd.",
+      "loading": "Camera's laden...",
+      "title": "Camera's"
+    },
+    "retire": {
+      "camerasRetired": "Camera's uit gebruik genomen",
+      "doneBody_one": "De camera blijft in het project staan als uit gebruik, met alles wat hij heeft vastgelegd. Het camera-ID is vrij om opnieuw te registreren.",
+      "doneBody_other": "De camera's blijven in het project staan als uit gebruik, met alles wat ze hebben vastgelegd. De camera-ID's zijn vrij om opnieuw te registreren.",
+      "doneTitle_one": "Camera uit gebruik genomen",
+      "doneTitle_other": "Camera's uit gebruik genomen",
+      "failed": "Kon de camera's niet uit gebruik nemen, {{reason}}",
+      "imagesKept": "Foto's bewaard",
+      "option_one": "De camera uit gebruik nemen, de gegevens bewaren",
+      "option_other": "De camera's uit gebruik nemen, de gegevens bewaren",
+      "optionHelp_one": "Voor een camera die gestolen, kwijt of kapot is, of naar een ander project gaat. De camera blijft in het project staan als uit gebruik en telt niet meer als inactief. Foto's, labels, plaatsingen, statusgegevens en onderhoudsgeschiedenis blijven bewaard. Het camera-ID is vrij om opnieuw te registreren.",
+      "optionHelp_other": "Voor camera's die gestolen, kwijt of kapot zijn, of naar een ander project gaan. De camera's blijven in het project staan als uit gebruik en tellen niet meer als inactief. Foto's, labels, plaatsingen, statusgegevens en onderhoudsgeschiedenis blijven bewaard. Het camera-ID is vrij om opnieuw te registreren.",
+      "retiring": "Uit gebruik nemen...",
+      "submit_one": "Camera uit gebruik nemen",
+      "submit_other": "Camera's uit gebruik nemen",
+      "tasksRemoved": "Open onderhoudstaken verwijderd"
+    },
+    "table": {
+      "noMatch": "Geen camera's die aan je filters voldoen.",
+      "noReports": "Deze camera stuurt geen dagrapporten",
+      "selectAll": "Alle zichtbare camera's selecteren",
+      "selectOne": "Camera {{name}} selecteren",
+      "shownOfTotal": "{{shown}} van {{total}} camera's",
+      "stale": "Camera is niet actief, dit is de laatst doorgegeven waarde",
+      "visibleColumns": "Zichtbare kolommen"
     }
   },
   "cameraStatus": {
@@ -82,6 +368,7 @@
     "clearAll": "Alles wissen",
     "clearSelection": "Selectie wissen",
     "close": "Sluiten",
+    "confirm": "Bevestigen",
     "copy": "Kopiëren naar klembord",
     "create": "Aanmaken",
     "dateRange": "{{from}} t/m {{to}}",
@@ -119,6 +406,113 @@
     "sent": "Laatst verzonden {{when}}, {{total}} in totaal.",
     "untested": "Niet getest"
   },
+  "curation": {
+    "column": {
+      "camera": "Camera",
+      "date": "Datum",
+      "filename": "Bestandsnaam",
+      "hidden": "Verborgen",
+      "site": "Locatie",
+      "thumbnail": "Foto",
+      "verified": "Gecontroleerd"
+    },
+    "delete": {
+      "allDetail": "De foto's verdwijnen overal, ook uit aantallen en statistieken.",
+      "allDone_one": "{{written}} foto definitief verwijderd",
+      "allDone_other": "{{written}} foto's definitief verwijderd",
+      "allTitle": "Foto's en gegevens verwijderen",
+      "button": "Definitief verwijderen",
+      "confirmAll_one": "{{written}} foto verwijderen",
+      "confirmAll_other": "{{written}} foto's verwijderen",
+      "confirmPhotos_one": "{{written}} foto verwijderen, gegevens bewaren",
+      "confirmPhotos_other": "{{written}} foto's verwijderen, gegevens bewaren",
+      "deleting": "Verwijderen...",
+      "failed": "Kon de foto's niet verwijderen. {{reason}}",
+      "impactDetections": "alle bijbehorende detecties en classificaties",
+      "impactFiles": "alle bestanden van uitsneden en miniaturen",
+      "impactHeading": "Dit wordt verwijderd",
+      "impactImages_one": "{{written}} foto en de bijbehorende bestanden",
+      "impactImages_other": "{{written}} foto's en de bijbehorende bestanden",
+      "impactObservations": "alle handmatige waarnemingen",
+      "impactPhotos_one": "het fotobestand en de miniatuur van {{written}} foto",
+      "impactPhotos_other": "de fotobestanden en miniaturen van {{written}} foto's",
+      "photosDetail": "Op de plek van elke foto staat dan wat erop te zien was. Detecties, waarnemingen en aantallen blijven bewaard.",
+      "photosDone_one": "{{written}} foto verwijderd, gegevens bewaard",
+      "photosDone_other": "{{written}} foto's verwijderd, gegevens bewaard",
+      "photosTitle": "Foto's verwijderen, gegevens bewaren",
+      "progress": "{{done}} van {{total}} verwijderd",
+      "title": "Foto's definitief verwijderen",
+      "warning_one": "Dit kan niet ongedaan worden gemaakt. Het gaat om {{written}} foto.",
+      "warning_other": "Dit kan niet ongedaan worden gemaakt. Het gaat om {{written}} foto's.",
+      "what": "Wat wil je verwijderen"
+    },
+    "description": "Verberg, download of verwijder foto's in dit project",
+    "download": {
+      "button": "Zip downloaden",
+      "confirm": "Downloaden",
+      "failed": "Kon de foto's niet downloaden. {{reason}}",
+      "hint": "Download een zip van de geselecteerde foto's, maximaal 20.000 per keer, met een map per locatie. Ze hebben dezelfde privacyvervaging als overal in de app.",
+      "large": "Een grote zip kan lang duren. Houd de browser open tot de download klaar is. Als de verbinding wegvalt, begint de download opnieuw.",
+      "preparing": "Voorbereiden...",
+      "size": "De zip wordt ongeveer {{size}}, met een map per locatie.",
+      "sizeUnknown": "De zip heeft een map per locatie.",
+      "started_one": "Download gestart, {{written}} foto",
+      "started_other": "Download gestart, {{written}} foto's",
+      "title_one": "{{written}} foto downloaden?",
+      "title_other": "{{written}} foto's downloaden?"
+    },
+    "emptied": {
+      "body_one": "{{names}} heeft geen camera's en geen foto's meer. De locatie ook verwijderen? Als een camera weer vanaf die plek stuurt, wordt er een nieuwe locatie aangemaakt.",
+      "body_other": "{{names}} hebben geen camera's en geen foto's meer. Deze locaties ook verwijderen? Als een camera weer vanaf die plekken stuurt, worden er nieuwe locaties aangemaakt.",
+      "confirm_one": "Locatie verwijderen",
+      "confirm_other": "{{count}} locaties verwijderen",
+      "deleted_one": "Lege locatie verwijderd",
+      "deleted_other": "{{count}} lege locaties verwijderd",
+      "failed": "Kon de locatie niet verwijderen, {{reason}}",
+      "keep": "Bewaren",
+      "oneFailed": "Kon \"{{name}}\" niet verwijderen",
+      "someFailed_one": "Kon {{count}} locatie niet verwijderen",
+      "someFailed_other": "Kon {{count}} locaties niet verwijderen",
+      "title_one": "Locatie is nu leeg",
+      "title_other": "Locaties zijn nu leeg"
+    },
+    "empty": "Geen foto's gevonden",
+    "filter": {
+      "bulkUpload": "Bulkupload",
+      "camera": "Camera",
+      "hidden": "Verborgen",
+      "oneBulkUpload": "Eén bulkupload",
+      "searchFilename": "Zoeken op bestandsnaam",
+      "visibility": "Zichtbaarheid",
+      "visible": "Zichtbaar"
+    },
+    "hide": {
+      "button": "Verbergen in analyse",
+      "done_one": "{{written}} foto verborgen in analyse",
+      "done_other": "{{written}} foto's verborgen in analyse",
+      "failed": "Kon de foto's niet verbergen. {{reason}}"
+    },
+    "page": {
+      "number": "Pagina {{page}} van {{total}}",
+      "showing_one": "{{from}}-{{to}} van {{written}} foto",
+      "showing_other": "{{from}}-{{to}} van {{written}} foto's"
+    },
+    "restore": {
+      "button": "Tonen in analyse",
+      "done_one": "{{written}} foto weer zichtbaar in analyse",
+      "done_other": "{{written}} foto's weer zichtbaar in analyse",
+      "failed": "Kon de foto's niet terugzetten. {{reason}}"
+    },
+    "selection": {
+      "matching_one": "{{written}} gevonden foto geselecteerd",
+      "matching_other": "Alle {{written}} gevonden foto's geselecteerd",
+      "page": "Alle {{number}} op deze pagina zijn geselecteerd.",
+      "selected_one": "{{written}} foto geselecteerd",
+      "selected_other": "{{written}} foto's geselecteerd",
+      "selectMatching": "Alle {{number}} selecteren die aan de filters voldoen"
+    },
+    "title": "Controle"
+  },
   "dateRange": {
     "all": "Alle datums",
     "autumn": "Herfst {{year}}",
@@ -153,6 +547,152 @@
     "rowVerified": ", {{verified}} gecontroleerd",
     "tasks_one": "{{count}} open onderhoudstaak",
     "tasks_other": "{{count}} open onderhoudstaken"
+  },
+  "deployments": {
+    "camera": {
+      "unknown": "Niet bekend"
+    },
+    "card": {
+      "details": "Details",
+      "edit": "Bewerken",
+      "photos_one": "{{shown}} foto",
+      "photos_other": "{{shown}} foto's"
+    },
+    "check": {
+      "failed": "Opslaan mislukt. {{reason}}",
+      "markedBy": "Als juist gemarkeerd door {{name}} op {{date}}",
+      "markedBySomeone": "Als juist gemarkeerd door iemand op {{date}}",
+      "question": "Is de camera echt naar {{site}} gegaan?",
+      "questionNoSite": "Is de camera echt naar een plek zonder locatie gegaan?",
+      "right": "Klopt, de camera ging daarheen",
+      "stayed": "De camera is bij {{site}} gebleven. De foto's staan daar weer.",
+      "wrong": "Klopt niet, de camera bleef bij {{site}}"
+    },
+    "column": {
+      "camera": "Camera",
+      "firstDay": "Eerste dag",
+      "lastDay": "Laatste dag",
+      "photos": "Foto's",
+      "site": "Locatie",
+      "status": "Status",
+      "trapDays": "Cameradagen"
+    },
+    "correction": {
+      "days": "{{site}}, {{from}} t/m {{to}}",
+      "daysOpen": "{{site}} vanaf {{from}}"
+    },
+    "filter": {
+      "camera": "Camera",
+      "date": "Datum",
+      "moved": "Verplaatst",
+      "movedNo": "Niet verplaatst",
+      "movedYes": "Van een andere locatie",
+      "site": "Locatie",
+      "status": "Status"
+    },
+    "form": {
+      "addTitle": "Plaatsing toevoegen",
+      "afterSaving": "Na het opslaan",
+      "daysOutside": "De dagen moeten tussen 1 januari 2000 en vandaag liggen.",
+      "daysSwapped": "De laatste dag kan niet voor de eerste dag liggen.",
+      "editTitle": "Plaatsing bewerken",
+      "failed": "Kon de plaatsing niet opslaan. {{reason}}",
+      "firstDay": "Eerste dag",
+      "firstDayHelp": "De dag waarop de camera hier is neergezet.",
+      "firstPhotoHere": "De eerste foto hier is van {{date}}.",
+      "firstPhotoNoSite": "De eerste foto zonder locatie is van {{date}}.",
+      "gone": "De plaatsing bij {{site}}, {{days}}, vervalt.",
+      "goneNoSite": "De plaatsing zonder locatie, {{days}}, vervalt.",
+      "helpAdd": "Waar camera {{name}} stond, van een eerste dag tot een laatste dag.",
+      "helpEdit": "Camera {{name}} op één locatie, van een eerste dag tot een laatste dag.",
+      "helpNoCamera": "Eén camera op één locatie, van een eerste dag tot een laatste dag.",
+      "lastDay": "Laatste dag",
+      "lastDayHelp": "Laat leeg zolang de camera er nog staat.",
+      "lastPhotoHere": "De laatste foto hier is van {{date}}.",
+      "lastPhotoNoSite": "De laatste foto zonder locatie is van {{date}}.",
+      "lostPhotos_one": "{{count}} foto heeft dan geen locatie.",
+      "lostPhotos_other": "{{count}} foto's hebben dan geen locatie.",
+      "noEffect": "Er verandert niets.",
+      "now": "Nu",
+      "previewFailed": "Kon het resultaat niet bepalen. {{reason}}",
+      "previewHelp": "Hier zie je wat er verandert als je opslaat.",
+      "previewing": "Resultaat bepalen",
+      "save": "Opslaan",
+      "saved": "Plaatsing opgeslagen",
+      "siteHelp": "Waar de camera stond. Kies de locatie uit de lijst of klik op de speld op de kaart.",
+      "unchanged": "Nog niets gewijzigd."
+    },
+    "map": {
+      "empty": "Geen locaties met coördinaten om te tonen.",
+      "move": "{{from}} naar {{to}}"
+    },
+    "page": {
+      "adminsOnly": "Plaatsingen zijn alleen voor projectbeheerders.",
+      "caption": "Elke camera op een locatie, met de periode",
+      "empty": "Nog geen plaatsingen.",
+      "loading": "Plaatsingen laden...",
+      "shown": "{{shown}} van {{total}} plaatsingen",
+      "title": "Plaatsingen"
+    },
+    "panel": {
+      "changed": "Deze plaatsing is gewijzigd. De tabel toont hoe die nu is.",
+      "movedFrom": "Verplaatst van",
+      "movedTo": "Verplaatst naar",
+      "openCuration": "Openen in Controle",
+      "title": "Plaatsing"
+    },
+    "photo": {
+      "first": "Eerste foto bij {{site}}",
+      "firstNoSite": "Eerste foto zonder locatie",
+      "last": "Laatste foto bij {{site}}",
+      "lastNoSite": "Laatste foto zonder locatie",
+      "next": "Volgende foto"
+    },
+    "setBy": {
+      "all": "Ingesteld door {{name}} op {{date}}",
+      "bothDays": "Eerste en laatste dag ingesteld door {{name}} op {{date}}",
+      "firstDay": "Eerste dag ingesteld door {{name}} op {{date}}",
+      "lastDay": "Laatste dag ingesteld door {{name}} op {{date}}",
+      "site": "Locatie ingesteld door {{name}} op {{date}}",
+      "siteFirstDay": "Locatie en eerste dag ingesteld door {{name}} op {{date}}",
+      "siteLastDay": "Locatie en laatste dag ingesteld door {{name}} op {{date}}"
+    },
+    "setOn": {
+      "all": "Ingesteld op {{date}}",
+      "bothDays": "Eerste en laatste dag ingesteld op {{date}}",
+      "firstDay": "Eerste dag ingesteld op {{date}}",
+      "lastDay": "Laatste dag ingesteld op {{date}}",
+      "site": "Locatie ingesteld op {{date}}",
+      "siteFirstDay": "Locatie en eerste dag ingesteld op {{date}}",
+      "siteLastDay": "Locatie en laatste dag ingesteld op {{date}}"
+    },
+    "site": {
+      "none": "Geen locatie"
+    },
+    "span": {
+      "toNow": "{{from}} tot nu"
+    },
+    "status": {
+      "corrected": "Gecorrigeerd",
+      "suspicious": "Verdacht",
+      "suspiciousReason": "Binnen een week terug op dezelfde locatie, vaak een GPS-fout"
+    },
+    "table": {
+      "noMatch": "Geen plaatsingen die aan je filters voldoen.",
+      "now": "nu"
+    },
+    "undo": {
+      "body": "{{days}}. De app bepaalt de locatie van deze dagen opnieuw, op basis van de GPS of een eerdere correctie. Foto's zonder GPS in deze dagen hebben geen locatie totdat die opnieuw is ingesteld.",
+      "button": "Ongedaan maken",
+      "done": "Ongedaan gemaakt",
+      "failed": "Kon dit niet ongedaan maken. {{reason}}",
+      "title": "Dit ongedaan maken?"
+    }
+  },
+  "errorBoundary": {
+    "goHome": "Naar de startpagina",
+    "text": "Er is een onverwachte fout opgetreden. De fout is vastgelegd en we gaan ernaar kijken.",
+    "title": "Er ging iets mis"
   },
   "explainer": {
     "caveats": "Kanttekeningen",
@@ -199,18 +739,276 @@
     "signalMedium": "Gemiddeld (10-15)",
     "signalPoor": "Slecht (<10)"
   },
+  "imageDetail": {
+    "adjust": {
+      "brightness": "Helderheid",
+      "contrast": "Contrast",
+      "reset": "Herstellen",
+      "title": "Helderheid: {{brightness}}%, contrast: {{contrast}}%"
+    },
+    "copy": {
+      "nothing": "Er is niets om te kopiëren. Sla eerst een controle op, of klik op Bewerken bij een gecontroleerde foto."
+    },
+    "deployment": {
+      "current": "{{number}}, {{from}} tot nu",
+      "ended": "{{number}}, {{from}} t/m {{to}}"
+    },
+    "details": {
+      "camera": "Camera",
+      "cameraModel": "Cameramodel",
+      "coordinates": "Coördinaten",
+      "deployment": "Plaatsing",
+      "file": "Bestand",
+      "hideExif": "Ruwe EXIF verbergen",
+      "light": "Licht",
+      "openCamera": "Deze camera openen",
+      "received": "Ontvangen",
+      "show": "Details tonen",
+      "showExif": "Ruwe EXIF tonen",
+      "site": "Locatie",
+      "size": "Formaat",
+      "source": "Bron",
+      "sourceBulk": "Bulkupload",
+      "sourceLive": "Live camera",
+      "status": "Status",
+      "taken": "Gemaakt"
+    },
+    "light": {
+      "day": "Dag",
+      "night": "Nacht"
+    },
+    "notes": {
+      "add": "+ Notities toevoegen",
+      "done": "Klaar",
+      "label": "Notities",
+      "placeholder": "Voeg notities over deze foto toe..."
+    },
+    "notFound": "Foto niet gevonden",
+    "predictionsShown": "AI-voorspellingen zichtbaar",
+    "share": {
+      "copied": "Link gekopieerd",
+      "failed": "Kon de link niet kopiëren"
+    },
+    "shortcut": {
+      "close": "Sluiten",
+      "copy": "Zelfde rijen als laatst opgeslagen",
+      "count": "Aantal typen",
+      "delete": "Waarneming verwijderen",
+      "empty": "Leeg + volgende",
+      "lifeStage": "Adult, subadult, juveniel",
+      "move": "Tussen waarnemingen wisselen",
+      "navigate": "Bladeren",
+      "predictions": "AI-voorspellingen aan of uit",
+      "scroll": "Scrollen",
+      "sex": "Man, vrouw",
+      "show": "Sneltoetsen tonen",
+      "species": "Soorttoetsen, zet de actieve waarneming op",
+      "undo": "Laatste controle ongedaan maken",
+      "verify": "Controleren + volgende",
+      "zoom": "Zoomen",
+      "zoomKeys": "In- en uitzoomen"
+    },
+    "status": {
+      "classified": "Klaar",
+      "classifying": "Soort bepalen",
+      "detected": "Wacht op soortbepaling",
+      "failed": "Verwerking mislukt",
+      "pending": "Wacht op verwerking",
+      "processing": "Zoeken naar dieren"
+    },
+    "tags": {
+      "label": "Tags",
+      "placeholder": "Bijvoorbeeld \"predatie\" of \"gewond dier\""
+    },
+    "toolbar": {
+      "clearFlag": "Niet meer markeren als te controleren",
+      "download": "Foto downloaden",
+      "fit": "Passend op scherm",
+      "flag": "Markeren als te controleren",
+      "hidePredictions": "AI-voorspellingen verbergen",
+      "like": "Vind ik leuk",
+      "next": "Volgende foto",
+      "openMaps": "Openen in Google Maps",
+      "previous": "Vorige foto",
+      "removeBlur": "Tonen zonder privacyvervaging",
+      "restoreBlur": "Privacyvervaging herstellen",
+      "share": "Deze foto delen",
+      "showPredictions": "AI-voorspellingen tonen",
+      "unlike": "Vind ik niet meer leuk",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen"
+    },
+    "undo": {
+      "button": "De laatste controle ongedaan maken (Ctrl+Z)",
+      "done": "Controle ongedaan gemaakt",
+      "failed": "Kon dit niet ongedaan maken, {{reason}}",
+      "nothing": "Nog niets om ongedaan te maken"
+    }
+  },
+  "images": {
+    "card": {
+      "liked": "Leuk gevonden",
+      "more": "+{{number}} meer",
+      "needsReview": "Te controleren",
+      "verified": "Gecontroleerd"
+    },
+    "description": "Bekijk en filter de foto's van je camera's",
+    "empty": {
+      "clearFilters": "Filters wissen",
+      "filtered": "Geen foto's die aan de huidige filters voldoen.",
+      "none": "Nog geen foto's geüpload."
+    },
+    "filter": {
+      "aiHas": "AI voorspelde {{species}}",
+      "allCameras": "Alle camera's",
+      "allLabels": "Alle labels",
+      "allSites": "Alle locaties",
+      "anyone": "Iedereen",
+      "anyTags": "Alle tags",
+      "cameras": "Camera's",
+      "camerasCount_one": "{{count}} camera",
+      "camerasCount_other": "{{count}} camera's",
+      "classificationChip": "Classificatie",
+      "classificationConfidence": "Classificatiezekerheid",
+      "dateRange": "Periode",
+      "detectionChip": "Detectie",
+      "detectionConfidence": "Detectiezekerheid",
+      "humanHas": "Mensen noteerden {{species}}",
+      "imageTags": "Fototags",
+      "imageTagsCount_one": "{{count}} fototag",
+      "imageTagsCount_other": "{{count}} fototags",
+      "labels": "Labels",
+      "labelsCount_one": "{{count}} label",
+      "labelsCount_other": "{{count}} labels",
+      "liked": "Leuk gevonden",
+      "likedNo": "Niet leuk gevonden",
+      "likedYes": "Leuk gevonden",
+      "noSite": "Geen locatie",
+      "review": "Controle nodig",
+      "reviewNo": "Geen controle nodig",
+      "reviewYes": "Te controleren",
+      "sites": "Locaties",
+      "sitesCount_one": "{{count}} locatie",
+      "sitesCount_other": "{{count}} locaties",
+      "siteTags": "Locatietags",
+      "siteTagsCount_one": "{{count}} tag",
+      "siteTagsCount_other": "{{count}} tags",
+      "source": "Bron",
+      "sourceBulk": "Bulkupload",
+      "sourceLive": "Live (camera)",
+      "timeOfDay": "Tijdstip",
+      "validatedBy": "Gecontroleerd door",
+      "validatorsCount_one": "{{count}} persoon",
+      "validatorsCount_other": "{{count}} personen",
+      "verification": "Controle",
+      "verifiedNo": "Niet gecontroleerd",
+      "verifiedYes": "Gecontroleerd"
+    },
+    "loadFailed": "Kon de foto niet laden",
+    "loading": "Foto's laden...",
+    "page": {
+      "next": "Volgende",
+      "previous": "Vorige",
+      "showing_one": "{{from}} - {{to}} van {{written}} foto",
+      "showing_other": "{{from}} - {{to}} van {{written}} foto's"
+    },
+    "title": "Foto's"
+  },
+  "install": {
+    "button": "App installeren",
+    "hint": {
+      "dismiss": "Installatietip sluiten",
+      "install": "Installeren",
+      "showSteps": "Stappen tonen",
+      "text": "Je kunt AddaxAI Connect als app op dit apparaat installeren."
+    },
+    "ios": {
+      "add": "Tik op Voeg toe.",
+      "addToHome": "Scrol omlaag en tik op Zet op beginscherm <plus/>.",
+      "onlySafari": "Op iPhone en iPad kan alleen Safari de app installeren. Open deze pagina eerst in Safari en volg daar deze stappen.",
+      "share": "Tik op de deelknop <share/> in Safari. Op een iPhone zit die onderaan het scherm, soms achter de knop <more/> rechtsonder. Op een iPad zit die rechtsboven."
+    },
+    "mac": {
+      "add": "Klik op Voeg toe.",
+      "addToDock": "Kies Voeg toe aan Dock.",
+      "openMenu": "Open het menu Archief in Safari."
+    },
+    "title": "Installeren als app"
+  },
   "labelsFilter": {
     "ai": "Alleen AI",
     "default": "Gecontroleerd, anders AI",
     "title": "Labels",
     "verified": "Alleen gecontroleerd"
   },
+  "lastUpdate": {
+    "none": "Nog geen updates",
+    "when": "Laatste update: {{when}}"
+  },
   "layout": {
     "missingProject": "Dit project bestaat niet, of je hebt er geen toegang toe.",
     "pageFailed": "Kon deze pagina niet laden.",
     "projectsFailed": "Kon je projecten niet laden."
   },
+  "liveFeed": {
+    "blur": {
+      "pending": "Vervaagd tot de AI de personen en voertuigen heeft gevonden. Daarna verdwijnt dit vanzelf.",
+      "rejected": "Geweigerde bestanden gaan nooit door de AI, dus ze blijven vervaagd."
+    },
+    "description": "De meest recente foto's van dit project, nieuwste eerst.",
+    "empty": "Er is nog niets binnengekomen.",
+    "field": {
+      "arrived": "Binnengekomen",
+      "camera": "Camera",
+      "captured": "Gemaakt",
+      "detail": "Detail",
+      "file": "Bestand",
+      "reason": "Reden"
+    },
+    "status": {
+      "classifying": "Wordt geclassificeerd",
+      "detected": "Gedetecteerd",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "pending": "In de wacht",
+      "processing": "Wordt verwerkt"
+    },
+    "title": "Livefeed"
+  },
   "login": {
+    "back": "Terug naar inloggen",
+    "badCredentials": "Ongeldig e-mailadres of wachtwoord",
+    "code": {
+      "help": "Geen telefoon bij de hand? Typ een van je herstelcodes.",
+      "label": "Code uit je authenticator-app",
+      "remember": "Onthoud deze browser 30 dagen",
+      "submit": "Inloggen"
+    },
+    "demo": {
+      "button": "Inloggen als demobezoeker",
+      "failed": "Inloggen op de demo is mislukt. Probeer het opnieuw.",
+      "or": "of log in met je account",
+      "subtitle": "Verken het platform met een demo-account"
+    },
+    "email": "E-mailadres",
+    "failed": "Inloggen mislukt. Probeer het opnieuw.",
+    "forgot": "Wachtwoord vergeten?",
+    "go": "Naar inloggen",
+    "notVerified": "Bevestig je e-mailadres voordat je inlogt. Kijk in je inbox.",
+    "password": "Wachtwoord",
+    "pleaseWait": "Even geduld...",
+    "recovery": {
+      "last": "Dat was je laatste herstelcode. Voor nieuwe codes zet je tweestapsverificatie uit en weer aan op de pagina Account, of vraag je een beheerder om een reset.",
+      "left_one": "Herstelcode gebruikt. Je hebt er nog {{count}} over.",
+      "left_other": "Herstelcode gebruikt. Je hebt er nog {{count}} over."
+    },
+    "return": "Terug naar inloggen",
+    "setup": {
+      "subtitle": "Tweestapsverificatie instellen"
+    },
+    "signIn": "Inloggen",
+    "signingIn": "Inloggen...",
+    "subtitle": "Log in op je account",
     "tooManyRequests": "Te veel verzoeken op dit moment. Wacht een minuut en probeer het opnieuw."
   },
   "map": {
@@ -312,7 +1110,43 @@
     "users": "Gebruikers"
   },
   "password": {
+    "change": {
+      "description": "Wijzig het wachtwoord van je account.",
+      "done": "Je wachtwoord is gewijzigd.",
+      "failed": "Kon het wachtwoord niet wijzigen",
+      "submitting": "Wijzigen...",
+      "title": "Wachtwoord wijzigen",
+      "wrongCurrent": "Huidig wachtwoord klopt niet"
+    },
+    "confirmNew": "Bevestig nieuw wachtwoord",
+    "current": "Huidig wachtwoord",
+    "forgot": {
+      "failed": "Kon de e-mail niet versturen. Probeer het opnieuw.",
+      "sending": "Versturen...",
+      "sent": "Als er een account bestaat met <email/>, is er een e-mail verstuurd met uitleg om je wachtwoord opnieuw in te stellen.",
+      "sentSubtitle": "De link verloopt over 1 uur",
+      "sentTitle": "Kijk in je e-mail",
+      "submit": "Link versturen",
+      "subtitle": "Vul je e-mailadres in om een link te krijgen waarmee je een nieuw wachtwoord instelt",
+      "title": "Wachtwoord opnieuw instellen"
+    },
     "hint": "Minstens {{min}} tekens",
+    "mismatch": "De wachtwoorden zijn niet gelijk",
+    "new": "Nieuw wachtwoord",
+    "reset": {
+      "badToken": "De link is ongeldig of verlopen. Vraag een nieuwe aan.",
+      "done": "Je wachtwoord is opnieuw ingesteld.",
+      "doneTitle": "Wachtwoord opnieuw ingesteld",
+      "failed": "Kon het wachtwoord niet opnieuw instellen. Probeer het opnieuw.",
+      "noToken": "Ongeldige link",
+      "noTokenHelp": "De link ontbreekt of is onvolledig",
+      "redirecting": "Je gaat nu naar de inlogpagina...",
+      "requestNew": "Nieuwe link aanvragen",
+      "submit": "Wachtwoord instellen",
+      "submitting": "Instellen...",
+      "subtitle": "Vul hieronder je nieuwe wachtwoord in",
+      "title": "Nieuw wachtwoord instellen"
+    },
     "tooShort": "Het wachtwoord moet minstens {{min}} tekens hebben"
   },
   "performance": {
@@ -321,12 +1155,161 @@
     "verifiedImages": "Gecontroleerde foto's",
     "weightedF1": "Gewogen gemiddelde F1"
   },
+  "projects": {
+    "add": "Project toevoegen",
+    "card": {
+      "edit": "Bewerken"
+    },
+    "create": {
+      "busy": "Aanmaken...",
+      "description": "De camera's van één gebied, met het soortmodel dat de dieren een naam geeft.",
+      "title": "Project aanmaken"
+    },
+    "delete": {
+      "busy": "Verwijderen...",
+      "description": "Dit kan niet ongedaan worden gemaakt. Het project en alle bijbehorende gegevens worden definitief verwijderd.",
+      "title": "Project verwijderen"
+    },
+    "deleted": {
+      "cameras": "Camera's",
+      "classifications": "Classificaties",
+      "description": "Het project en alle bijbehorende gegevens zijn definitief verwijderd.",
+      "detections": "Detecties",
+      "images": "Foto's",
+      "title": "Project verwijderd"
+    },
+    "edit": {
+      "currentImage": "Huidige projectfoto",
+      "description": "Wijzig de naam, beschrijving en foto van het project.",
+      "newImage": "Nieuwe foto (vervangt de huidige)",
+      "newImagePreview": "Voorbeeld van de nieuwe foto",
+      "replaceImage": "Klik om te vervangen",
+      "title": "Project bewerken"
+    },
+    "empty": "Geen projecten toegewezen. Neem contact op met een beheerder.",
+    "emptyAdmin": "Nog geen projecten. Klik hierboven op \"Project toevoegen\" om je eerste project aan te maken.",
+    "form": {
+      "description": "Beschrijving <optional>(optioneel)</optional>",
+      "descriptionPlaceholder": "Korte beschrijving van het project",
+      "dropImage": "Zet de foto hier neer",
+      "image": "Projectfoto <optional>(optioneel)</optional>",
+      "imageRules": "JPEG of PNG, max. 5MB",
+      "imageTooBig": "De foto moet kleiner zijn dan 5MB",
+      "imageType": "De foto moet JPEG of PNG zijn",
+      "name": "Projectnaam",
+      "namePlaceholder": "bijv. Wildmonitoring",
+      "nameRequired": "Een projectnaam is verplicht",
+      "pickImage": "Sleep een foto hierheen, of klik om te kiezen",
+      "preview": "Voorbeeld"
+    },
+    "labelChange": {
+      "confirm": "Opslaan en verwijderen",
+      "deleted_one": "{{count}} notificatie heeft geen ander label en wordt verwijderd",
+      "deleted_other": "{{count}} notificaties hebben geen ander label en worden verwijderd",
+      "description": "Gebruikers in dit project hebben detectiemeldingen en soortrapporten ingesteld voor labels die niet in je nieuwe lijst staan.",
+      "emailed_one": "{{count}} gebruiker krijgt een e-mail waarin staat wat er is veranderd.",
+      "emailed_other": "{{count}} gebruikers krijgen een e-mail waarin staat wat er is veranderd.",
+      "heading": "Dit wordt verwijderd",
+      "list": "{{labels}} en {{last}}",
+      "removed_one": "{{labels}} uit {{count}} notificatie",
+      "removed_other": "{{labels}} uit {{count}} notificaties",
+      "title": "Door je nieuwe lijst werken sommige notificaties niet meer"
+    },
+    "labels": {
+      "createHelp": "Een CSV met de kolommen latin en common. In de <guide>handleiding voor SpeciesNet</guide> staat hoe je die maakt.",
+      "dialogTitle": "Soortlabels ({{rows}})",
+      "dropCsv": "Zet de CSV hier neer",
+      "label": "Label",
+      "latin": "Latijn",
+      "pickCsv": "Sleep een CSV hierheen, of klik om te kiezen",
+      "removeFile": "Bestand verwijderen",
+      "required": "Soortlabels zijn verplicht",
+      "rows_one": "{{count}} rij",
+      "rows_other": "{{count}} rijen",
+      "settingsHelp": "De labels die SpeciesNet in dit project gebruikt. De AI-taxonoom in de <guide>handleiding voor SpeciesNet</guide> maakt of wijzigt de CSV samen met jou.",
+      "title": "Soortlabels",
+      "viewOrDownload": "<view>Bekijk de huidige labels ({{rows}})</view> of <download>download de CSV</download>."
+    },
+    "model": {
+      "by": "Van {{owner}}.",
+      "byAndDeveloper": "Van {{owner}}, ontwikkeld door {{developer}}.",
+      "details": "Details van het model",
+      "fixed": "Dit kan later niet worden gewijzigd.",
+      "loadedNow": "Nu geladen: {{models}}.",
+      "loading": "Modellen laden...",
+      "pick": "Kies een model",
+      "pickHelp": "Kies het model dat voor jouw regio is gemaakt.",
+      "required": "Een soortmodel is verplicht",
+      "title": "Soortmodel",
+      "zoo": "Modeloverzicht"
+    },
+    "region": {
+      "africa": "Afrika",
+      "americas": "Noord- en Zuid-Amerika",
+      "asia": "Azië",
+      "europe": "Europa",
+      "global": "Wereldwijd",
+      "oceania": "Oceanië"
+    },
+    "role": {
+      "projectAdmin": "projectbeheerder",
+      "projectViewer": "projectbekijker",
+      "serverAdmin": "serverbeheerder"
+    },
+    "selectPlaceholder": "Kies een project",
+    "setupIncomplete": "De server is nog niet volledig ingesteld. Een serverbeheerder moet eerst de tijdzone instellen bij de serverinstellingen.",
+    "subtitle": "De projecten waar je toegang toe hebt",
+    "subtitleAdmin": "Beheer projecten voor wildmonitoring",
+    "title": "Projecten"
+  },
   "ramp": {
     "heat": "Warmte",
     "rainbow": "Regenboog",
     "teal": "Blauwgroen",
     "thermal": "Thermisch",
     "viridis": "Viridis"
+  },
+  "register": {
+    "confirmPassword": "Bevestig wachtwoord",
+    "done": {
+      "subtitle": "Je kunt nu inloggen met je gegevens",
+      "title": "Account aangemaakt"
+    },
+    "emailFixed": "Dit e-mailadres komt uit je uitnodiging en kan niet worden gewijzigd",
+    "emailTaken": "Er bestaat al een account met dit e-mailadres",
+    "expired": "Deze uitnodiging is verlopen of al gebruikt.",
+    "failed": "Registreren mislukt. Probeer het opnieuw.",
+    "invalidTitle": "Ongeldige uitnodiging",
+    "invalidToken": "Deze uitnodigingslink is ongeldig. Controleer de e-mail met je uitnodiging.",
+    "invited": {
+      "project": "Je bent uitgenodigd als <role/> voor <project/>",
+      "server": "Je bent uitgenodigd als <role/>",
+      "siteCount_one": "{{count}} locatie",
+      "siteCount_other": "{{count}} locaties",
+      "sites": "Je bent uitgenodigd als <role/> voor <project/> met toegang tot {{sites}}"
+    },
+    "join": "Doe mee met {{project}}",
+    "noToken": "De link bevat geen uitnodiging. Je hebt een uitnodiging nodig om je te registreren.",
+    "submit": "Account aanmaken",
+    "submitting": "Account aanmaken...",
+    "title": "Maak je account aan",
+    "validateFailed": "Kon de uitnodiging niet controleren. Probeer het opnieuw of neem contact op met de helpdesk.",
+    "validating": {
+      "text": "Je uitnodiging wordt gecontroleerd...",
+      "title": "Uitnodiging controleren"
+    },
+    "verify": {
+      "already": "Dit e-mailadres is al bevestigd",
+      "badToken": "De bevestigingslink is ongeldig of verlopen",
+      "busy": "Je e-mailadres wordt bevestigd...",
+      "done": "Je e-mailadres is bevestigd.",
+      "doneSubtitle": "Je kunt nu inloggen op je account",
+      "doneTitle": "E-mailadres bevestigd!",
+      "failed": "Bevestigen mislukt. Probeer het opnieuw.",
+      "failedTitle": "Bevestigen mislukt",
+      "noToken": "Ongeldige bevestigingslink",
+      "title": "E-mailadres bevestigen"
+    }
   },
   "rejection": {
     "exifExtractionFailed": "Geen metadata",
@@ -399,13 +1382,135 @@
       "sdCardSwap": "SD-kaart wisselen",
       "vegetationClearing": "Begroeiing weghalen"
     },
+    "assign": {
+      "button": "Toewijzen",
+      "done_one": "{{count}} taak toegewezen",
+      "done_other": "{{count}} taken toegewezen",
+      "failed": "Kon de taken niet toewijzen. {{reason}}",
+      "help": "Alle geselecteerde taken gaan naar dezelfde persoon. Kies niemand om de toewijzing weg te halen.",
+      "nobody": "Niemand",
+      "title_one": "{{count}} taak toewijzen",
+      "title_other": "{{count}} taken toewijzen"
+    },
     "bulk": {
       "tasksSelected": "{{selected}} van {{total}} taken geselecteerd",
       "visitsSelected": "{{selected}} van {{total}} bezoeken geselecteerd"
     },
+    "cancel": {
+      "body": "Er wordt niets geregistreerd, omdat het werk niet is gedaan.",
+      "button": "Taken annuleren",
+      "confirm_one": "Taak annuleren",
+      "confirm_other": "Taken annuleren",
+      "failed": "Kon de taken niet annuleren. {{reason}}",
+      "keep_one": "Taak behouden",
+      "keep_other": "Taken behouden",
+      "title_one": "{{count}} taak annuleren?",
+      "title_other": "{{count}} taken annuleren?"
+    },
+    "column": {
+      "actions": "Werkzaamheden",
+      "assignedTo": "Toegewezen aan",
+      "camera": "Camera-ID",
+      "date": "Datum",
+      "due": "Uiterlijk",
+      "note": "Notitie",
+      "performedBy": "Uitgevoerd door",
+      "site": "Locatie"
+    },
+    "delete": {
+      "body": "De bezoeken worden uit de onderhoudsgeschiedenis verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "failed": "Kon de bezoeken niet verwijderen. {{reason}}",
+      "title_one": "{{count}} bezoek verwijderen?",
+      "title_other": "{{count}} bezoeken verwijderen?"
+    },
+    "field": {
+      "actions": "Werkzaamheden",
+      "assignedTo": "Toegewezen aan",
+      "cameras": "Camera's",
+      "date": "Datum",
+      "dueDate": "Uiterste datum",
+      "note": "Notitie",
+      "performedBy": "Uitgevoerd door",
+      "sendEmail": "E-mail sturen naar de persoon die de taak krijgt"
+    },
+    "filter": {
+      "action": "Werkzaamheden",
+      "camera": "Camera {{name}}",
+      "date": "Datum",
+      "due": "Uiterlijk",
+      "overdue": "Te laat",
+      "person": "Persoon",
+      "site": "Locatie"
+    },
+    "page": {
+      "caption": "Gepland werk aan je camera's en de bezoeken die al zijn gedaan",
+      "loadingTasks": "Taken laden...",
+      "loadingVisits": "Bezoeken laden...",
+      "noTasks": "Niets gepland.",
+      "noTasksAdmin": "Niets gepland. Gebruik Onderhoud plannen om werk toe te voegen voor het volgende veldbezoek.",
+      "noVisits": "Nog geen bezoeken geregistreerd.",
+      "tasksShown": "{{shown}} van {{total}} taken",
+      "title": "Onderhoud",
+      "visitsShown": "{{shown}} van {{total}} bezoeken"
+    },
     "plan": {
       "camerasSelected_one": "{{count}} camera geselecteerd",
-      "camerasSelected_other": "{{count}} camera's geselecteerd"
+      "camerasSelected_other": "{{count}} camera's geselecteerd",
+      "editHelp": "Wijzig wat er moet gebeuren, wanneer, of wie het doet.",
+      "editTitle": "Taak voor {{name}} bewerken",
+      "failed": "Kon de taak niet opslaan. {{reason}}",
+      "help": "Voor elke camera die je kiest, wordt één taak gemaakt. Markeer elke taak als klaar wanneer het werk gedaan is.",
+      "notePlaceholder": "Optioneel, bijv. er groeien bramen voor de lens",
+      "planned": "Onderhoud gepland",
+      "save": "Taak opslaan",
+      "saved": "Taak opgeslagen",
+      "submit": "Taak plannen",
+      "submitMany_one": "{{count}} taak plannen",
+      "submitMany_other": "{{count}} taken plannen",
+      "title": "Onderhoud plannen"
+    },
+    "summary": {
+      "history": "Onderhoudsgeschiedenis",
+      "last": "Laatste onderhoud",
+      "none": "Geen",
+      "open": "Open onderhoudstaken",
+      "openNextDue": "{{open}}, eerstvolgende uiterlijk {{date}}",
+      "openOverdue_one": "{{open}}, {{count}} te laat",
+      "openOverdue_other": "{{open}}, {{count}} te laat",
+      "show": "Tonen"
+    },
+    "tab": {
+      "done": "Klaar",
+      "open": "Open"
+    },
+    "table": {
+      "noTasksMatch": "Geen open taken die aan je filters voldoen.",
+      "noVisitsMatch": "Geen bezoeken die aan je filters voldoen.",
+      "selectAllTasks": "Alle zichtbare taken selecteren",
+      "selectAllVisits": "Alle zichtbare bezoeken selecteren",
+      "selectTask": "Taak bij {{name}} selecteren",
+      "selectVisit": "Bezoek bij {{name}} selecteren"
+    },
+    "task": {
+      "done_one": "{{count}} taak klaar",
+      "done_other": "{{count}} taken klaar",
+      "markDone": "Markeren als klaar",
+      "overdue": "Te laat",
+      "unassigned": "Nog niemand"
+    },
+    "visit": {
+      "dateInFuture": "De datum kan niet in de toekomst liggen.",
+      "doneHelp": "De taak gaat naar Klaar, met wat er echt is gedaan.",
+      "doneHelpMany": "Elke taak gaat naar Klaar, met de eigen geplande werkzaamheden en notitie.",
+      "doneTitle": "Markeren als klaar bij {{name}}",
+      "doneTitleMany_one": "{{count}} taak markeren als klaar",
+      "doneTitleMany_other": "{{count}} taken markeren als klaar",
+      "failed": "Kon het bezoek niet registreren. {{reason}}",
+      "log": "Bezoek registreren",
+      "logged": "Bezoek geregistreerd",
+      "logHelp": "Bij elke camera die je kiest, wordt één bezoek geregistreerd met dezelfde datum en werkzaamheden.",
+      "noPerformer": "Niet opgegeven",
+      "notePlaceholder": "Optioneel, bijv. lens beslagen, droogmiddel vervangen"
     }
   },
   "signal": {
@@ -695,12 +1800,116 @@
     "alreadyOn": "Tweestapsverificatie staat al aan voor dit account.",
     "badCode": "Die code klopt niet. Probeer het opnieuw.",
     "cannotSwitchOff": "Een van je projecten vereist tweestapsverificatie, dus je kunt die niet uitzetten.",
+    "checking": "Controleren...",
+    "codes": {
+      "continue": "Doorgaan",
+      "download": "Downloaden als tekstbestand",
+      "on": "Tweestapsverificatie staat aan.",
+      "save": "Bewaar deze herstelcodes op een veilige plek, bijvoorbeeld in een wachtwoordmanager. Met elke code kun je één keer inloggen als je je telefoon niet hebt. Ze worden niet opnieuw getoond.",
+      "title": "Herstelcodes"
+    },
+    "dialog": {
+      "off": "Bescherm je account met een tweede stap.",
+      "on": "Tweestapsverificatie staat aan. Je logt in met je wachtwoord en een code uit je authenticator-app."
+    },
+    "disable": {
+      "busy": "Uitzetten...",
+      "label": "Typ een code uit de app of een herstelcode om het uit te zetten",
+      "submit": "Uitzetten"
+    },
+    "file": {
+      "account": "Account: {{email}}",
+      "explanation": "Met elke code kun je één keer inloggen als je je telefoon niet hebt.",
+      "server": "Server: {{server}}",
+      "title": "Herstelcodes voor AddaxAI Connect"
+    },
     "noSetup": "Begin opnieuw met instellen.",
     "notForDemo": "Het demo-account kan geen tweestapsverificatie gebruiken.",
     "notOn": "Tweestapsverificatie staat niet aan voor dit account.",
+    "reset": {
+      "ownChoice": "Deze gebruiker kan het zelf weer aanzetten op de pagina Account.",
+      "required": "{{reason}}, dus deze gebruiker stelt het bij de volgende keer inloggen opnieuw in.",
+      "text": "Hiermee zet je tweestapsverificatie uit voor <email/>. Deze gebruiker krijgt er een e-mail over.",
+      "title": "Tweestapsverificatie resetten"
+    },
+    "setup": {
+      "install": "Installeer een authenticator-app op je telefoon",
+      "installHelp": "Bijvoorbeeld Google Authenticator of Microsoft Authenticator. Beide zijn gratis in de App Store en op Google Play.",
+      "openApp": "Openen in je authenticator-app",
+      "scan": "Scan deze QR-code met de app",
+      "sixDigits": "Typ de zes cijfers die de app toont.",
+      "submit": "Tweestapsverificatie aanzetten",
+      "typeCode": "Typ de code van zes cijfers die de app toont",
+      "typeKey": "Lukt scannen niet? Typ deze sleutel in de app."
+    },
     "setUpToContinue": "Een van je projecten vereist tweestapsverificatie. Stel die in om door te gaan.",
+    "switchedOff": "Tweestapsverificatie staat uit",
+    "switchedOn": "Tweestapsverificatie staat aan",
+    "title": "Tweestapsverificatie",
     "tooLong": "Dat duurde te lang. Log opnieuw in.",
     "tooManyCodes": "Te veel verkeerde codes. Wacht 15 minuten en probeer het opnieuw.",
     "unavailable": "Tweestapsverificatie is nu niet beschikbaar. Probeer het over een minuut opnieuw."
+  },
+  "verification": {
+    "addObservation": "Waarneming toevoegen",
+    "behavior": {
+      "aggression": "Agressie",
+      "courtship": "Balts",
+      "drinking": "Drinken",
+      "foraging": "Foerageren",
+      "grooming": "Poetsen",
+      "label": "Gedrag",
+      "marking": "Markeren",
+      "nursing": "Zogen",
+      "resting": "Rusten",
+      "traveling": "Verplaatsen",
+      "unknown": "Gedrag: onbekend",
+      "vigilance": "Waakzaamheid"
+    },
+    "decrease": "Aantal verlagen",
+    "details": "Details",
+    "edit": "Bewerken",
+    "empty": {
+      "animal": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijk dier met {{confidence}} zekerheid.",
+      "animalThreshold": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijk dier met {{confidence}} zekerheid, en de drempelwaarde is {{threshold}}.",
+      "label": "Leeg",
+      "noGuess": "Leeg vanwege de drempelwaarde voor soorten. Er is een dier gedetecteerd met {{confidence}} zekerheid, maar de voorspelde soort bleef onder de drempelwaarde.",
+      "nothing": "De detector heeft niets gevonden op deze foto, ook geen zwakke detectie.",
+      "person": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijke persoon met {{confidence}} zekerheid.",
+      "personThreshold": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijke persoon met {{confidence}} zekerheid, en de drempelwaarde is {{threshold}}.",
+      "species": "Leeg vanwege de drempelwaarde voor soorten. Er is een dier gedetecteerd met {{confidence}} zekerheid, maar de voorspelde soort ({{species}} met {{speciesConfidence}}) bleef onder de drempelwaarde.",
+      "speciesThreshold": "Leeg vanwege de drempelwaarde voor soorten. Er is een dier gedetecteerd met {{confidence}} zekerheid, maar voor de voorspelde soort ({{species}} met {{speciesConfidence}}) was {{threshold}} nodig.",
+      "vehicle": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijk voertuig met {{confidence}} zekerheid.",
+      "vehicleThreshold": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijk voertuig met {{confidence}} zekerheid, en de drempelwaarde is {{threshold}}."
+    },
+    "increase": "Aantal verhogen",
+    "lifeStage": {
+      "adult": "Adult",
+      "juvenile": "Juveniel",
+      "label": "Leeftijdsklasse",
+      "subadult": "Subadult",
+      "unknown": "Leeftijd: onbekend"
+    },
+    "noDetections": "Geen detecties",
+    "notVerified": "Nog niet gecontroleerd",
+    "remove": "Verwijderen",
+    "sameAsLast": {
+      "button": "Zelfde als vorige",
+      "hint": "Zelfde rijen als de laatst opgeslagen foto (C)",
+      "nothing": "Nog niets opgeslagen in deze sessie"
+    },
+    "saveFailed": "Kon de controle niet opslaan, {{reason}}",
+    "sex": {
+      "female": "Vrouw",
+      "label": "Geslacht",
+      "male": "Man",
+      "unknown": "Geslacht: onbekend"
+    },
+    "speciesPlaceholder": "Kies of typ...",
+    "split": "Splitsen in twee rijen",
+    "verified": "Gecontroleerd",
+    "verifiedBy": "Gecontroleerd door {{email}}",
+    "verify": "Controleren",
+    "verifying": "Controleren..."
   }
 }

@@ -14,6 +14,7 @@
  * (deleting a site, deleting imported images): Cancel takes focus, so
  * Enter closes the dialog and the destructive action needs a click.
  */
+import { t } from 'i18next';
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import {
@@ -45,8 +46,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   title,
   body,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = t('common.confirm', 'Confirm'),
+  cancelLabel = t('common.cancel', 'Cancel'),
   variant = 'default',
   isPending = false,
   focusCancel = false,
