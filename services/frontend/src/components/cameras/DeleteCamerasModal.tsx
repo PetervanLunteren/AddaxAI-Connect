@@ -10,6 +10,7 @@
  * Mirrors DeleteProjectModal so the destructive flows feel identical.
  */
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, AlertTriangle, Trash2, CheckCircle, Archive } from 'lucide-react';
 import { DeleteImpactList, impactTotals } from '../DeleteImpactList';
@@ -25,6 +26,7 @@ import { Button } from '../ui/Button';
 import { ConfirmWordField } from '../ui/ConfirmWordField';
 import { ChoiceCards, type ChoiceOption } from '../ui/ChoiceCards';
 import { camerasApi, type CameraBulkDeleteResponse } from '../../api/cameras';
+import { apiErrorMessage } from '../../api/client';
 
 interface DeleteCamerasModalProps {
   cameraIds: number[];
@@ -46,6 +48,7 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
   onDeleted,
 }) => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('retire');
   const [confirmText, setConfirmText] = useState('');
   const [result, setResult] = useState<CameraBulkDeleteResponse | null>(null);
@@ -54,8 +57,7 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
   // the success screen cannot read the kept counts from `impact` any more.
   const [keptImages, setKeptImages] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const many = cameraIds.length !== 1;
-  const noun = many ? 'cameras' : 'camera';
+  const count = cameraIds.length;
 
   // What the cameras hold. Fetched while the dialog is open so the user sees
   // real numbers before typing anything. Until it lands the button stays
@@ -91,8 +93,13 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
       queryClient.invalidateQueries({ queryKey: ['service-tasks'] });
       onDeleted?.();
     },
-    onError: (err: any) => {
-      setError(err.response?.data?.detail || err.message || `Failed to ${mode} cameras`);
+    onError: (err) => {
+      const reason = apiErrorMessage(err);
+      setError(
+        mode === 'retire'
+          ? t('cameras.retire.failed', 'Failed to retire cameras, {{reason}}', { reason })
+          : t('cameras.delete.failed', 'Failed to delete cameras, {{reason}}', { reason }),
+      );
     },
   });
 
@@ -125,19 +132,39 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
   if (result) {
     const retired = result.retired_cameras > 0;
     // From the answer, not from cameraIds: the parent emptied its selection.
-    const one = result.retired_cameras + result.deleted_cameras === 1;
+    const done = result.retired_cameras + result.deleted_cameras;
     return (
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent onClose={handleClose}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-green-600">
               <CheckCircle className="h-5 w-5" />
-              <DialogTitle>{`${one ? 'Camera' : 'Cameras'} ${retired ? 'retired' : 'deleted'}`}</DialogTitle>
+              <DialogTitle>
+                {retired
+                  ? t('cameras.retire.doneTitle', {
+                      count: done,
+                      defaultValue_one: 'Camera retired',
+                      defaultValue_other: 'Cameras retired',
+                    })
+                  : t('cameras.delete.doneTitle', {
+                      count: done,
+                      defaultValue_one: 'Camera deleted',
+                      defaultValue_other: 'Cameras deleted',
+                    })}
+              </DialogTitle>
             </div>
             <DialogDescription>
               {retired
-                ? `${one ? 'The camera stays' : 'The cameras stay'} in the project as retired, with everything ${one ? 'it' : 'they'} recorded. ${one ? 'Its Camera ID is' : 'Their Camera IDs are'} free to register again.`
-                : `${one ? 'The camera' : 'The cameras'} and all associated data have been permanently removed.`}
+                ? t('cameras.retire.doneBody', {
+                    count: done,
+                    defaultValue_one: 'The camera stays in the project as retired, with everything it recorded. Its Camera ID is free to register again.',
+                    defaultValue_other: 'The cameras stay in the project as retired, with everything they recorded. Their Camera IDs are free to register again.',
+                  })
+                : t('cameras.delete.doneBody', {
+                    count: done,
+                    defaultValue_one: 'The camera and all associated data have been permanently removed.',
+                    defaultValue_other: 'The cameras and all associated data have been permanently removed.',
+                  })}
             </DialogDescription>
           </DialogHeader>
 
@@ -145,34 +172,34 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
             {retired ? (
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Cameras retired</p>
+                  <p className="text-muted-foreground">{t('cameras.retire.camerasRetired', 'Cameras retired')}</p>
                   <p className="text-2xl font-bold">{result.retired_cameras}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Images kept</p>
+                  <p className="text-muted-foreground">{t('cameras.retire.imagesKept', 'Images kept')}</p>
                   <p className="text-2xl font-bold">{keptImages}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Open service tasks removed</p>
+                  <p className="text-muted-foreground">{t('cameras.retire.tasksRemoved', 'Open service tasks removed')}</p>
                   <p className="text-2xl font-bold">{result.deleted_tasks}</p>
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Cameras</p>
+                  <p className="text-muted-foreground">{t('cameras.delete.cameras', 'Cameras')}</p>
                   <p className="text-2xl font-bold">{result.deleted_cameras}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Images</p>
+                  <p className="text-muted-foreground">{t('cameras.delete.images', 'Images')}</p>
                   <p className="text-2xl font-bold">{result.deleted_images}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Detections</p>
+                  <p className="text-muted-foreground">{t('cameras.delete.detections', 'Detections')}</p>
                   <p className="text-2xl font-bold">{result.deleted_detections}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-md">
-                  <p className="text-muted-foreground">Classifications</p>
+                  <p className="text-muted-foreground">{t('cameras.delete.classifications', 'Classifications')}</p>
                   <p className="text-2xl font-bold">{result.deleted_classifications}</p>
                 </div>
               </div>
@@ -180,7 +207,7 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
           </div>
 
           <DialogFooter>
-            <Button onClick={handleClose}>Close</Button>
+            <Button onClick={handleClose}>{t('common.close', 'Close')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -190,17 +217,44 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
   const options: ChoiceOption<Mode>[] = [
     {
       value: 'retire',
-      title: `Retire the ${noun}, keep the data`,
-      detail:
-        `For ${many ? 'cameras that are' : 'a camera that is'} stolen, lost, broken or moving to another project. ${many ? 'They stay' : 'It stays'} in the project as retired and no longer ${many ? 'count' : 'counts'} as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.`,
+      title: t('cameras.retire.option', {
+        count,
+        defaultValue_one: 'Retire the camera, keep the data',
+        defaultValue_other: 'Retire the cameras, keep the data',
+      }),
+      detail: t('cameras.retire.optionHelp', {
+        count,
+        defaultValue_one: 'For a camera that is stolen, lost, broken or moving to another project. It stays in the project as retired and no longer counts as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.',
+        defaultValue_other: 'For cameras that are stolen, lost, broken or moving to another project. They stay in the project as retired and no longer count as inactive. Photos, labels, placements, health and service history stay. The Camera ID is free to register again.',
+      }),
     },
     {
       value: 'delete',
-      title: `Delete the ${noun} and all ${many ? 'their' : 'its'} data`,
-      detail:
-        `Everything the ${noun} recorded disappears, including the stored photo files. This cannot be undone.`,
+      title: t('cameras.delete.option', {
+        count,
+        defaultValue_one: 'Delete the camera and all its data',
+        defaultValue_other: 'Delete the cameras and all their data',
+      }),
+      detail: t('cameras.delete.optionHelp', {
+        count,
+        defaultValue_one: 'Everything the camera recorded disappears, including the stored photo files. This cannot be undone.',
+        defaultValue_other: 'Everything the cameras recorded disappears, including the stored photo files. This cannot be undone.',
+      }),
     },
   ];
+
+  // The title and the button say the same.
+  const actionLabel = mode === 'delete'
+    ? t('cameras.delete.submit', {
+        count,
+        defaultValue_one: 'Delete camera',
+        defaultValue_other: 'Delete cameras',
+      })
+    : t('cameras.retire.submit', {
+        count,
+        defaultValue_one: 'Retire camera',
+        defaultValue_other: 'Retire cameras',
+      });
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -208,17 +262,21 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
         <DialogHeader>
           <div className={`flex items-center gap-2 ${mode === 'delete' ? 'text-destructive' : ''}`}>
             {mode === 'delete' ? <AlertTriangle className="h-5 w-5" /> : <Archive className="h-5 w-5" />}
-            <DialogTitle>{mode === 'delete' ? `Delete ${noun}` : `Retire ${noun}`}</DialogTitle>
+            <DialogTitle>{actionLabel}</DialogTitle>
           </div>
           <DialogDescription>
-            Choose what happens to the selected {noun}.
+            {t('cameras.delete.choose', {
+              count,
+              defaultValue_one: 'Choose what happens to the selected camera.',
+              defaultValue_other: 'Choose what happens to the selected cameras.',
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
           <ChoiceCards
             name="camera-delete-mode"
-            ariaLabel="What to do"
+            ariaLabel={t('cameras.delete.whatToDo', 'What to do')}
             value={mode}
             onChange={switchMode}
             disabled={mutation.isPending}
@@ -253,7 +311,7 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
               onClick={handleClose}
               disabled={mutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               type="submit"
@@ -263,17 +321,12 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
               {mutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  {mode === 'delete' ? 'Deleting...' : 'Retiring...'}
-                </>
-              ) : mode === 'delete' ? (
-                <>
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete {noun}
+                  {mode === 'delete' ? t('cameras.delete.deleting', 'Deleting...') : t('cameras.retire.retiring', 'Retiring...')}
                 </>
               ) : (
                 <>
-                  <Archive className="h-4 w-4 mr-2" />
-                  Retire {noun}
+                  {mode === 'delete' ? <Trash2 className="h-4 w-4 mr-2" /> : <Archive className="h-4 w-4 mr-2" />}
+                  {actionLabel}
                 </>
               )}
             </Button>

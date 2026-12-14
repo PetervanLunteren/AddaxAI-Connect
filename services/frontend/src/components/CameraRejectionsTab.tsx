@@ -19,6 +19,7 @@
  */
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
 import { camerasApi, type CameraRejection } from '../api/cameras';
@@ -32,6 +33,7 @@ export const CameraRejectionsTab: React.FC<{
   cameraId: number;
   isServerAdmin: boolean;
 }> = ({ cameraId, isServerAdmin }) => {
+  const { t } = useTranslation();
   const [reason, setReason] = useState<string>(ALL);
   const [showOlder, setShowOlder] = useState(false);
 
@@ -44,7 +46,7 @@ export const CameraRejectionsTab: React.FC<{
     return (
       <div className="flex items-center justify-center py-10 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin mr-2" />
-        Loading rejected files
+        {t('camera.rejected.loading', 'Loading rejected files')}
       </div>
     );
   }
@@ -54,7 +56,7 @@ export const CameraRejectionsTab: React.FC<{
   if (rejections.length === 0) {
     return (
       <div className="py-10 text-center text-sm text-muted-foreground">
-        No rejected files.
+        {t('camera.rejected.empty', 'No rejected files.')}
       </div>
     );
   }
@@ -70,13 +72,12 @@ export const CameraRejectionsTab: React.FC<{
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Files this camera sent that the server could not use. They are not on the map
-        or in the statistics. Files older than 30 days are removed.
+        {t('camera.rejected.help', 'Files this camera sent that the server could not use. They are not on the map or in the statistics. Files older than 30 days are removed.')}
         {isServerAdmin && (
           <>
             {' '}
             <Link to="/server/file-management" className="text-primary hover:underline">
-              Manage rejected files
+              {t('camera.rejected.manage', 'Manage rejected files')}
             </Link>
           </>
         )}
@@ -85,11 +86,14 @@ export const CameraRejectionsTab: React.FC<{
       {reasons.length > 1 && (
         <div className="flex flex-wrap gap-2">
           <FilterChip active={reason === ALL} onClick={() => setReason(ALL)}>
-            All ({rejections.length})
+            {t('camera.rejected.all', 'All ({{number}})', { number: rejections.length })}
           </FilterChip>
           {reasons.map((r) => (
             <FilterChip key={r} active={reason === r} onClick={() => setReason(r)}>
-              {rejectionReasonLabel(r)} ({counts.get(r)})
+              {t('camera.rejected.reasonCount', '{{reason}} ({{number}})', {
+                reason: rejectionReasonLabel(r),
+                number: counts.get(r),
+              })}
             </FilterChip>
           ))}
         </div>
@@ -102,7 +106,7 @@ export const CameraRejectionsTab: React.FC<{
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No recent rejected files.</p>
+        <p className="text-sm text-muted-foreground">{t('camera.rejected.noRecent', 'No recent rejected files.')}</p>
       )}
 
       {older.length > 0 && (
@@ -113,7 +117,7 @@ export const CameraRejectionsTab: React.FC<{
             className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             {showOlder ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-            Older rejected files ({older.length})
+            {t('camera.rejected.older', 'Older rejected files ({{number}})', { number: older.length })}
           </button>
           {showOlder && (
             <ul className="mt-2 divide-y rounded-lg border">
@@ -146,37 +150,40 @@ const FilterChip: React.FC<{
   </button>
 );
 
-const RejectionRow: React.FC<{ rejection: CameraRejection }> = ({ rejection }) => (
-  <li className="flex gap-3 p-3">
-    <div className="h-16 w-24 shrink-0 overflow-hidden rounded bg-muted">
-      <AuthenticatedImage
-        src={`${rejection.image_url}?thumb=true`}
-        alt={rejection.filename}
-        className="h-full w-full object-cover"
-        fallback={
-          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-        }
-      />
-    </div>
-    <div className="min-w-0 flex-1 space-y-1 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-800">
-          {rejectionReasonLabel(rejection.reason)}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {formatDateTime(rejection.rejected_at)}
-        </span>
+const RejectionRow: React.FC<{ rejection: CameraRejection }> = ({ rejection }) => {
+  const { t } = useTranslation();
+  return (
+    <li className="flex gap-3 p-3">
+      <div className="h-16 w-24 shrink-0 overflow-hidden rounded bg-muted">
+        <AuthenticatedImage
+          src={`${rejection.image_url}?thumb=true`} // eslint-disable-line i18next/no-literal-string
+          alt={rejection.filename}
+          className="h-full w-full object-cover"
+          fallback={
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+          }
+        />
       </div>
-      <p className="truncate font-mono text-xs" title={rejection.filename}>
-        {rejection.filename}
-      </p>
-      {rejection.captured_at && (
-        <p className="text-xs text-muted-foreground">
-          Taken {formatDateTime(rejection.captured_at)}
+      <div className="min-w-0 flex-1 space-y-1 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-800">
+            {rejectionReasonLabel(rejection.reason)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {formatDateTime(rejection.rejected_at)}
+          </span>
+        </div>
+        <p className="truncate font-mono text-xs" title={rejection.filename}>
+          {rejection.filename}
         </p>
-      )}
-    </div>
-  </li>
-);
+        {rejection.captured_at && (
+          <p className="text-xs text-muted-foreground">
+            {t('camera.rejected.taken', 'Taken {{when}}', { when: formatDateTime(rejection.captured_at) })}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+};

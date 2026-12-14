@@ -5,6 +5,7 @@
  * Includes metric selector and time range selector (7/30/90 days or custom).
  */
 import React, { useState, useMemo } from 'react';
+import { t } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Line } from 'react-chartjs-2';
@@ -25,6 +26,7 @@ import { Select, SelectItem } from './ui/Select';
 import { DateRangePicker } from './ui/DateRangePicker';
 import { camerasApi } from '../api/cameras';
 import type { HealthReportPoint } from '../api/types';
+import { getSignalLabel } from '../utils/camera-colors';
 import { formatDate, formatDateShort } from '../utils/datetime';
 
 // Register Chart.js components
@@ -45,12 +47,13 @@ function denseDateRange(from: string, to: string): string[] {
   return out;
 }
 
+// The name of a band is getSignalLabel of its lowest value.
 const SIGNAL_QUALITY_BANDS = [
-  { label: 'Excellent', yMin: 20, yMax: 31, color: 'rgba(15, 96, 100, 0.10)' },
-  { label: 'Good', yMin: 15, yMax: 20, color: 'rgba(113, 183, 186, 0.10)' },
-  { label: 'Fair', yMin: 10, yMax: 15, color: 'rgba(255, 137, 69, 0.10)' },
-  { label: 'Poor', yMin: 2, yMax: 10, color: 'rgba(136, 32, 0, 0.10)' },
-  { label: 'No signal', yMin: 0, yMax: 2, color: 'rgba(136, 32, 0, 0.20)' },
+  { yMin: 20, yMax: 31, color: 'rgba(15, 96, 100, 0.10)' },
+  { yMin: 15, yMax: 20, color: 'rgba(113, 183, 186, 0.10)' },
+  { yMin: 10, yMax: 15, color: 'rgba(255, 137, 69, 0.10)' },
+  { yMin: 2, yMax: 10, color: 'rgba(136, 32, 0, 0.10)' },
+  { yMin: 0, yMax: 2, color: 'rgba(136, 32, 0, 0.20)' },
 ] as const;
 
 interface CameraHealthHistoryChartProps {
@@ -69,7 +72,7 @@ const METRIC_CONFIG: Record<Metric, {
   max?: number;
 }> = {
   battery: {
-    label: 'Battery',
+    label: t('cameras.column.battery', 'Battery'),
     field: 'battery_percent',
     color: '#0f6064',
     unit: '%',
@@ -77,7 +80,7 @@ const METRIC_CONFIG: Record<Metric, {
     max: 100,
   },
   signal: {
-    label: 'Signal quality',
+    label: t('cameras.filter.signalQuality', 'Signal quality'),
     field: 'signal_quality',
     color: '#ff8945',
     unit: ' CSQ',
@@ -85,7 +88,7 @@ const METRIC_CONFIG: Record<Metric, {
     max: 31,
   },
   sd: {
-    label: 'SD used',
+    label: t('cameras.column.sdUsed', 'SD used'),
     field: 'sd_utilization_percent',
     color: '#71b7ba',
     unit: '%',
@@ -93,14 +96,14 @@ const METRIC_CONFIG: Record<Metric, {
     max: 100,
   },
   total: {
-    label: 'Total images',
+    label: t('camera.panel.totalImages', 'Total images'),
     field: 'total_images',
     color: '#4a6741',
     unit: '',
     min: 0,
   },
   sent: {
-    label: 'Images sent',
+    label: t('camera.history.imagesSent', 'Images sent'),
     field: 'sent_images',
     color: '#882000',
     unit: '',
@@ -191,7 +194,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
   const signalAnnotations = selectedMetric === 'signal'
     ? Object.fromEntries(
         SIGNAL_QUALITY_BANDS.map((band) => [
-          band.label,
+          `signal-${band.yMin}`,
           {
             type: 'box' as const,
             yMin: band.yMin,
@@ -200,7 +203,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
             borderWidth: 0,
             label: {
               display: true,
-              content: band.label,
+              content: getSignalLabel(band.yMin),
               position: { x: 'end' as const, y: 'center' as const },
               color: '#888',
               font: { size: 10 },
@@ -224,8 +227,12 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
         callbacks: {
           label: (context) => {
             const value = context.raw as number | null;
-            if (value === null) return 'No data';
-            return `${config.label}: ${value}${config.unit}`;
+            if (value === null) return t('camera.history.noData', 'No data');
+            return t('camera.history.tooltip', '{{metric}}: {{value}}{{unit}}', {
+              metric: config.label,
+              value,
+              unit: config.unit,
+            });
           },
         },
       },
@@ -256,11 +263,11 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
           onValueChange={(v) => setSelectedMetric(v as Metric)}
           className="w-36 h-9 text-sm"
         >
-          <SelectItem value="battery">Battery</SelectItem>
-          <SelectItem value="signal">Signal</SelectItem>
-          <SelectItem value="sd">SD used</SelectItem>
-          <SelectItem value="total">Total images</SelectItem>
-          <SelectItem value="sent">Images sent</SelectItem>
+          <SelectItem value="battery">{t('cameras.column.battery', 'Battery')}</SelectItem>
+          <SelectItem value="signal">{t('cameras.column.signal', 'Signal')}</SelectItem>
+          <SelectItem value="sd">{t('cameras.column.sdUsed', 'SD used')}</SelectItem>
+          <SelectItem value="total">{t('camera.panel.totalImages', 'Total images')}</SelectItem>
+          <SelectItem value="sent">{t('camera.history.imagesSent', 'Images sent')}</SelectItem>
         </Select>
 
         <Select
@@ -268,10 +275,16 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
           onValueChange={(v) => setTimeRange(v as TimeRange)}
           className="w-28 h-9 text-sm"
         >
-          <SelectItem value="7">7 days</SelectItem>
-          <SelectItem value="30">30 days</SelectItem>
-          <SelectItem value="90">90 days</SelectItem>
-          <SelectItem value="custom">Custom</SelectItem>
+          {[7, 30, 90].map((days) => (
+            <SelectItem key={days} value={String(days)}>
+              {t('camera.history.days', {
+                count: days,
+                defaultValue_one: '{{count}} day',
+                defaultValue_other: '{{count}} days',
+              })}
+            </SelectItem>
+          ))}
+          <SelectItem value="custom">{t('camera.history.custom', 'Custom')}</SelectItem>
         </Select>
 
         {timeRange === 'custom' && (
@@ -292,17 +305,17 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
       <div className="h-64">
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
-            <p className="text-muted-foreground">Loading...</p>
+            <p className="text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
           </div>
         ) : error ? (
           <div className="flex items-center justify-center h-full">
-            <p className="text-destructive">Failed to load health history</p>
+            <p className="text-destructive">{t('camera.history.failed', 'Failed to load health history')}</p>
           </div>
         ) : data?.reports && data.reports.length > 0 ? (
           <Line data={chartData} options={chartOptions} />
         ) : (
           <div className="flex items-center justify-center h-full">
-            <p className="text-muted-foreground">No health data available for this period</p>
+            <p className="text-muted-foreground">{t('camera.history.empty', 'No health data available for this period')}</p>
           </div>
         )}
       </div>
@@ -310,8 +323,20 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
       {/* Summary stats */}
       {data?.reports && data.reports.length > 0 && dense.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          {data.reports.length} report{data.reports.length !== 1 ? 's' : ''} across {dense.length} day{dense.length !== 1 ? 's' : ''}, from{' '}
-          {formatDate(dense[0].date)} to {formatDate(dense[dense.length - 1].date)}
+          {t('camera.history.summary', '{{reports}} across {{days}}, from {{from}} to {{to}}', {
+            reports: t('camera.history.summaryReports', {
+              count: data.reports.length,
+              defaultValue_one: '{{count}} report',
+              defaultValue_other: '{{count}} reports',
+            }),
+            days: t('camera.history.summaryDays', {
+              count: dense.length,
+              defaultValue_one: '{{count}} day',
+              defaultValue_other: '{{count}} days',
+            }),
+            from: formatDate(dense[0].date),
+            to: formatDate(dense[dense.length - 1].date),
+          })}
         </p>
       )}
     </div>

@@ -5,6 +5,7 @@
  * Returns the new camera via onCreated so the caller can select it.
  */
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Loader2, XCircle } from 'lucide-react';
 import {
@@ -38,6 +39,7 @@ export const AddCameraDialog: React.FC<Props> = ({
 }) => {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const { t } = useTranslation();
   const [deviceId, setDeviceId] = useState('');
   const [notes, setNotes] = useState('');
   const [simExpiry, setSimExpiry] = useState('');
@@ -56,11 +58,13 @@ export const AddCameraDialog: React.FC<Props> = ({
     mutationFn: camerasApi.create,
     onSuccess: (camera) => {
       queryClient.invalidateQueries({ queryKey: ['cameras'] });
-      toast.success('Camera created');
+      toast.success(t('cameras.add.created', 'Camera created'));
       onCreated?.(camera);
       onClose();
     },
-    onError: (err) => toast.error(`Could not create camera, ${apiErrorMessage(err)}`),
+    onError: (err) => toast.error(
+      t('cameras.add.failed', 'Could not create camera, {{reason}}', { reason: apiErrorMessage(err) }),
+    ),
   });
 
   const handleClose = () => {
@@ -93,14 +97,14 @@ export const AddCameraDialog: React.FC<Props> = ({
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent onClose={handleClose}>
         <DialogHeader>
-          <DialogTitle>Add camera</DialogTitle>
-          <DialogDescription>A new camera in {projectName}</DialogDescription>
+          <DialogTitle>{t('cameras.add.title', 'Add camera')}</DialogTitle>
+          <DialogDescription>{t('cameras.add.description', 'A new camera in {{project}}', { project: projectName })}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4 px-1 -mx-1 max-h-[60vh] overflow-y-auto">
           <div>
             <label htmlFor="device-id" className="block text-sm font-medium mb-2">
-              Camera ID <span className="text-destructive">*</span>
+              {t('cameras.column.deviceId', 'Camera ID')} <span className="text-destructive">*</span>
             </label>
             <input
               id="device-id"
@@ -108,31 +112,30 @@ export const AddCameraDialog: React.FC<Props> = ({
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="e.g., 860946063660255"
+              placeholder={t('cameras.add.idPlaceholder', 'e.g., 860946063660255')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Must exactly match the ID the camera sends, usually the IMEI or serial number.
-              For a camera that never sends, use your own number, such as the serial number.
+              {t('cameras.add.idHelp', 'Must exactly match the ID the camera sends, usually the IMEI or serial number. For a camera that never sends, use your own number, such as the serial number.')}
             </p>
           </div>
 
           <div>
             <label htmlFor="notes" className="block text-sm font-medium mb-2">
-              Remarks
+              {t('camera.field.remarks', 'Remarks')}
             </label>
             <textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="e.g., Mounted on oak tree, facing north"
+              placeholder={t('cameras.add.remarksPlaceholder', 'e.g., Mounted on oak tree, facing north')}
               rows={3}
             />
           </div>
 
           <div>
             <label htmlFor="sim-expiry" className="block text-sm font-medium mb-2">
-              SIM expiry date
+              {t('camera.field.simExpiryDate', 'SIM expiry date')}
             </label>
             <input
               id="sim-expiry"
@@ -142,14 +145,14 @@ export const AddCameraDialog: React.FC<Props> = ({
               className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Optional. Used by the monthly SIM expiry alert if enabled for this project.
+              {t('cameras.add.simExpiryHelp', 'Optional. Used by the monthly SIM expiry alert if enabled for this project.')}
             </p>
           </div>
 
           {/* Custom key-value metadata fields */}
           {customFields.length > 0 && (
             <div>
-              <label className="block text-sm font-medium mb-2">Additional fields</label>
+              <label className="block text-sm font-medium mb-2">{t('cameras.add.extraFields', 'Additional fields')}</label>
               <div className="space-y-2">
                 {customFields.map((field, index) => (
                   <div key={index} className="flex gap-2 items-center">
@@ -162,7 +165,7 @@ export const AddCameraDialog: React.FC<Props> = ({
                         setCustomFields(updated);
                       }}
                       className="w-1/3 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="Key"
+                      placeholder={t('cameras.add.fieldKey', 'Key')}
                     />
                     <input
                       type="text"
@@ -173,7 +176,7 @@ export const AddCameraDialog: React.FC<Props> = ({
                         setCustomFields(updated);
                       }}
                       className="flex-1 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="Value"
+                      placeholder={t('cameras.add.fieldValue', 'Value')}
                     />
                     <button
                       type="button"
@@ -194,24 +197,24 @@ export const AddCameraDialog: React.FC<Props> = ({
             onClick={() => setCustomFields([...customFields, { key: '', value: '' }])}
           >
             <Plus className="h-4 w-4 mr-1" />
-            Add field
+            {t('camera.field.add', 'Add field')}
           </Button>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={handleClose} disabled={mutation.isPending}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button onClick={handleCreate} disabled={mutation.isPending || !deviceId.trim()}>
             {mutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Creating...
+                {t('cameras.add.creating', 'Creating...')}
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4 mr-2" />
-                Create camera
+                {t('cameras.add.submit', 'Create camera')}
               </>
             )}
           </Button>

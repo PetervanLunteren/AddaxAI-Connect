@@ -14,6 +14,7 @@
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDropzone } from 'react-dropzone';
 import {
@@ -40,6 +41,7 @@ import { ServiceSummaryRows } from './service/ServiceSummaryRows';
 import { TabStrip } from './ui/TabStrip';
 import { TagInput } from './TagInput';
 import { camerasApi, type UpdateCameraRequest } from '../api/cameras';
+import { apiErrorMessage } from '../api/client';
 import type { Camera } from '../api/types';
 import { formatDateTime } from '../utils/datetime';
 import { getSignalLabel } from '../utils/camera-colors';
@@ -75,6 +77,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
   const queryClient = useQueryClient();
   const toast = useToast();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -144,8 +147,8 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
       setIsEditing(false);
       onUpdate?.(updatedCamera);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to update camera: ${error.response?.data?.detail || error.message}`);
+    onError: (err) => {
+      toast.error(t('camera.panel.updateFailed', 'Failed to update camera, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -157,8 +160,8 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
       setReferenceError(null);
       onUpdate?.(updatedCamera);
     },
-    onError: (error: any) => {
-      setReferenceError(error.response?.data?.detail || error.message || 'Upload failed');
+    onError: (err) => {
+      setReferenceError(t('camera.reference.uploadFailed', 'Upload failed, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -170,8 +173,8 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
       setReferenceError(null);
       onUpdate?.(updatedCamera);
     },
-    onError: (error: any) => {
-      setReferenceError(error.response?.data?.detail || error.message || 'Delete failed');
+    onError: (err) => {
+      setReferenceError(t('camera.reference.deleteFailed', 'Delete failed, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -179,16 +182,16 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
     const file = files[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setReferenceError('Image must be less than 5MB');
+      setReferenceError(t('camera.reference.tooLarge', 'Image must be less than 5MB'));
       return;
     }
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      setReferenceError('Image must be JPEG or PNG');
+      setReferenceError(t('camera.reference.wrongType', 'Image must be JPEG or PNG'));
       return;
     }
     setReferenceError(null);
     uploadReferenceMutation.mutate(file);
-  }, [uploadReferenceMutation]);
+  }, [uploadReferenceMutation, t]);
 
   const {
     getRootProps: getReferenceRootProps,
@@ -246,7 +249,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
   const staleProps = (active: boolean) =>
     active
       ? {}
-      : { className: 'text-muted-foreground', title: 'Camera is not active, showing the last reported value' };
+      : { className: 'text-muted-foreground', title: t('cameras.table.stale', 'Camera is not active, showing the last reported value') };
 
   // Last report and location both come from the daily health report, so a
   // camera that never sent one reads "N/A" rather than "Never" / "Unknown".
@@ -256,7 +259,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
   const noReports = camera.last_report_timestamp === null;
 
   const getGoogleMapsUrl = (location: { lat: number; lon: number }) => {
-    return `https://www.google.com/maps?q=${location.lat},${location.lon}`;
+    return `https://www.google.com/maps?q=${location.lat},${location.lon}`; // eslint-disable-line i18next/no-literal-string
   };
 
   // Tab button helper
@@ -276,11 +279,11 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
             <TabStrip<TabType>
               className="-mt-2"
               tabs={[
-                { key: 'overview', label: 'Overview' },
-                { key: 'history', label: 'History' },
-                { key: 'deployments', label: 'Deployments' },
-                ...(camera.rejected_count_recent !== null ? [{ key: 'rejections' as const, label: 'Rejected' }] : []),
-                ...(canAdmin ? [{ key: 'details' as const, label: 'Details' }] : []),
+                { key: 'overview', label: t('camera.panel.overview', 'Overview') },
+                { key: 'history', label: t('camera.panel.history', 'History') },
+                { key: 'deployments', label: t('camera.panel.deployments', 'Deployments') },
+                ...(camera.rejected_count_recent !== null ? [{ key: 'rejections' as const, label: t('camera.panel.rejected', 'Rejected') }] : []),
+                ...(canAdmin ? [{ key: 'details' as const, label: t('camera.panel.details', 'Details') }] : []),
               ]}
               value={activeTab}
               onChange={setActiveTab}
@@ -289,18 +292,19 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
             {/* Overview tab: key info (read by default, Edit toggles) then a read-only health card */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
-                {/* Actions: Images for everyone, Delete for server admins.
-                    grid-cols-3 caps each button at a third of the width. */}
+                {/* Actions: Images for everyone, Retire or delete for admins.
+                    Same row as in SiteDetailSheet: equal buttons that grow
+                    with a long text and wrap onto the next line. */}
                 <div>
-                  <label className="text-xs text-muted-foreground">Actions</label>
-                  <div className="mt-1 grid grid-cols-3 gap-2">
+                  <label className="text-xs text-muted-foreground">{t('camera.panel.actions', 'Actions')}</label>
+                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem] [&>button]:whitespace-nowrap [&_svg]:shrink-0">
                     {projectId != null && (
                       <Button
                         variant="outline"
                         onClick={() => navigate(`/projects/${projectId}/images?camera_ids=${camera.id}`)}
                       >
                         <Images className="h-4 w-4 mr-2" />
-                        Images
+                        {t('camera.panel.images', 'Images')}
                       </Button>
                     )}
                     {canAdmin && onDeleteRequested && (
@@ -309,19 +313,19 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                         onClick={() => onDeleteRequested({ id: camera.id, name: camera.name })}
                       >
                         <Archive className="h-4 w-4 mr-2" />
-                        Retire or delete
+                        {t('cameras.delete.open', 'Retire or delete')}
                       </Button>
                     )}
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-xs text-muted-foreground">Remarks</label>
+                    <label className="text-xs text-muted-foreground">{t('camera.field.remarks', 'Remarks')}</label>
                     {canAdmin ? (
                       <textarea
                         value={editForm.notes || ''}
                         onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                        placeholder="e.g. a spider moved in and now treats the camera as its home"
+                        placeholder={t('camera.panel.remarksPlaceholder', 'e.g. a spider moved in and now treats the camera as its home')}
                         className="w-full px-3 py-2 border rounded-md text-sm"
                         rows={4}
                       />
@@ -330,13 +334,13 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Tags</label>
+                    <label className="text-xs text-muted-foreground">{t('cameras.column.tags', 'Tags')}</label>
                     {canAdmin ? (
                       <TagInput
                         value={editTags}
                         onChange={setEditTags}
                         suggestions={tagSuggestions ?? []}
-                        placeholder='For example "unreliable trigger" or "camouflaged casing"'
+                        placeholder={t('camera.panel.tagsPlaceholder', 'For example "unreliable trigger" or "camouflaged casing"')}
                       />
                     ) : (
                       <div className="flex flex-wrap gap-1.5 min-h-[2.5rem] px-3 py-1.5">
@@ -348,13 +352,13 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                             {tag}
                           </span>
                         )) : (
-                          <span className="text-sm text-muted-foreground">No tags</span>
+                          <span className="text-sm text-muted-foreground">{t('camera.panel.noTags', 'No tags')}</span>
                         )}
                       </div>
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">SIM expiry date</label>
+                    <label className="text-xs text-muted-foreground">{t('camera.field.simExpiryDate', 'SIM expiry date')}</label>
                     {canAdmin ? (
                       <>
                         <input
@@ -375,19 +379,22 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     ) : (
                       <p className={`text-sm mt-1 ${simExpiryClass(camera.sim_expiring)}`}>
                         {camera.sim_expiry_date
-                          ? `${camera.sim_expiry_date} (${formatSimExpiryStatus(camera.sim_expiry_date)})`
-                          : 'Not set'}
+                          ? t('camera.panel.simExpiry', '{{date}} ({{status}})', {
+                              date: camera.sim_expiry_date,
+                              status: formatSimExpiryStatus(camera.sim_expiry_date),
+                            })
+                          : t('common.notSet', 'Not set')}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Reference image</label>
+                    <label className="text-xs text-muted-foreground">{t('camera.reference.label', 'Reference image')}</label>
                     {camera.reference_thumbnail_url ? (
                       <div className="relative mt-1">
                         <div className="cursor-zoom-in" onClick={() => setLightboxOpen(true)}>
                           <AuthenticatedImage
                             src={camera.reference_thumbnail_url}
-                            alt="Camera reference"
+                            alt={t('camera.reference.alt', 'Camera reference')}
                             className="w-full h-48 object-cover rounded-md border"
                           />
                         </div>
@@ -414,17 +421,19 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                         <input {...getReferenceInputProps()} />
                         <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                         <p className="text-sm text-muted-foreground">
-                          {isReferenceDragActive ? 'Drop image here' : 'Drag and drop an image, or click to select'}
+                          {isReferenceDragActive
+                            ? t('camera.reference.dropHere', 'Drop image here')
+                            : t('camera.reference.dropOrSelect', 'Drag and drop an image, or click to select')}
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          JPEG or PNG, max 5MB
+                          {t('camera.reference.limits', 'JPEG or PNG, max 5MB')}
                         </p>
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground mt-1">No reference image</p>
+                      <p className="text-sm text-muted-foreground mt-1">{t('camera.reference.none', 'No reference image')}</p>
                     )}
                     {uploadReferenceMutation.isPending && (
-                      <p className="text-xs text-muted-foreground mt-1">Uploading...</p>
+                      <p className="text-xs text-muted-foreground mt-1">{t('camera.reference.uploading', 'Uploading...')}</p>
                     )}
                     {referenceError && (
                       <p className="text-xs text-destructive mt-1">{referenceError}</p>
@@ -439,12 +448,12 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                       {updateMutation.isPending ? (
                         <>
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Saving...
+                          {t('common.saving', 'Saving...')}
                         </>
                       ) : (
                         <>
                           <Save className="h-4 w-4 mr-2" />
-                          Save changes
+                          {t('common.saveChanges', 'Save changes')}
                         </>
                       )}
                     </Button>
@@ -462,15 +471,15 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Camera ID</span>
+                    <span className="text-muted-foreground">{t('cameras.column.deviceId', 'Camera ID')}</span>
                     <span>{camera.device_id || '-'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Status</span>
+                    <span className="text-muted-foreground">{t('cameras.column.status', 'Status')}</span>
                     <CameraStatusBadge status={camera.status} size="sm" />
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Site</span>
+                    <span className="text-muted-foreground">{t('cameras.column.site', 'Site')}</span>
                     {camera.current_site ? (
                       <Link
                         to={`/projects/${projectId}/sites?site=${camera.current_site.id}`}
@@ -482,35 +491,35 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                       // Where the gap shows: the fix, with the dates of the
                       // photos, is the callout on the Deployments tab.
                       <span>
-                        No site yet ·{' '}
+                        {t('camera.panel.noSite', 'No site yet')}{' · '}
                         <button
                           type="button"
                           onClick={() => setActiveTab('deployments')}
                           className="text-primary hover:underline"
                         >
-                          Set site
+                          {t('camera.deployments.setSite', 'Set site')}
                         </button>
                       </span>
                     ) : (
-                      <span>No site yet</span>
+                      <span>{t('camera.panel.noSite', 'No site yet')}</span>
                     )}
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Battery</span>
+                    <span className="text-muted-foreground">{t('cameras.column.battery', 'Battery')}</span>
                     <span {...staleProps(camera.status === 'active')}>
-                      {camera.battery_percentage !== null ? `${camera.battery_percentage}%` : 'N/A'}
+                      {camera.battery_percentage !== null ? `${camera.battery_percentage}%` : t('common.notAvailable', 'N/A')}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Signal</span>
+                    <span className="text-muted-foreground">{t('cameras.column.signal', 'Signal')}</span>
                     <span {...staleProps(camera.status === 'active')}>{getSignalLabel(camera.signal_quality)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">SD used</span>
+                    <span className="text-muted-foreground">{t('cameras.column.sdUsed', 'SD used')}</span>
                     <span {...staleProps(camera.status === 'active')}>
                       {camera.sd_utilization_percentage !== null
                         ? `${Math.round(camera.sd_utilization_percentage)}%`
-                        : 'N/A'}
+                        : t('common.notAvailable', 'N/A')}
                     </span>
                   </div>
                   {projectId != null && (
@@ -522,16 +531,16 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Total images</span>
-                    <span>{camera.total_images ?? 'N/A'}</span>
+                    <span className="text-muted-foreground">{t('camera.panel.totalImages', 'Total images')}</span>
+                    <span>{camera.total_images ?? t('common.notAvailable', 'N/A')}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Images sent today</span>
-                    <span>{camera.sent_images ?? 'N/A'}</span>
+                    <span className="text-muted-foreground">{t('camera.panel.sentToday', 'Images sent today')}</span>
+                    <span>{camera.sent_images ?? t('common.notAvailable', 'N/A')}</span>
                   </div>
                   {camera.rejected_count_recent !== null && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Rejected files</span>
+                      <span className="text-muted-foreground">{t('cameras.column.rejected', 'Rejected files')}</span>
                       {/* Same number as the Cameras table. Older files sit
                           behind the Rejected tab, collapsed. */}
                       {camera.rejected_count_recent > 0 ? (
@@ -548,17 +557,17 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Last report</span>
-                    <span>{noReports ? 'N/A' : formatDateTime(camera.last_report_timestamp, 'Never')}</span>
+                    <span className="text-muted-foreground">{t('cameras.column.lastReport', 'Last report')}</span>
+                    <span>{noReports ? t('common.notAvailable', 'N/A') : formatDateTime(camera.last_report_timestamp, t('common.never', 'Never'))}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Last image</span>
-                    <span>{formatDateTime(camera.last_image_timestamp, 'Never')}</span>
+                    <span className="text-muted-foreground">{t('cameras.column.lastImage', 'Last image')}</span>
+                    <span>{formatDateTime(camera.last_image_timestamp, t('common.never', 'Never'))}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Last GPS reading</span>
+                    <span className="text-muted-foreground">{t('cameras.column.location', 'Last GPS reading')}</span>
                     {noReports ? (
-                      <span>N/A</span>
+                      <span>{t('common.notAvailable', 'N/A')}</span>
                     ) : camera.location ? (
                       <span className="flex items-center gap-1">
                         {camera.location.lat.toFixed(6)}, {camera.location.lon.toFixed(6)}
@@ -572,7 +581,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                         </a>
                       </span>
                     ) : (
-                      <span>Unknown</span>
+                      <span>{t('common.unknown', 'Unknown')}</span>
                     )}
                   </div>
                 </div>
@@ -599,7 +608,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
               <div>
                 {isEditing ? (
                   <div className="space-y-3">
-                    <label className="text-xs text-muted-foreground">Custom fields</label>
+                    <label className="text-xs text-muted-foreground">{t('camera.panel.customFields', 'Custom fields')}</label>
 
                     {/* Editable metadata key-value fields */}
                     {metadataFields.length > 0 && (
@@ -615,7 +624,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                                 setMetadataFields(updated);
                               }}
                               className="w-1/3 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                              placeholder="e.g. battery type"
+                              placeholder={t('camera.panel.fieldNamePlaceholder', 'e.g. battery type')}
                             />
                             <input
                               type="text"
@@ -626,7 +635,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                                 setMetadataFields(updated);
                               }}
                               className="flex-1 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                              placeholder="e.g. lithium"
+                              placeholder={t('camera.panel.fieldValuePlaceholder', 'e.g. lithium')}
                             />
                             <button
                               type="button"
@@ -646,7 +655,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                       onClick={() => setMetadataFields([...metadataFields, { key: '', value: '' }])}
                     >
                       <Plus className="h-4 w-4 mr-1" />
-                      Add field
+                      {t('camera.field.add', 'Add field')}
                     </Button>
                   </div>
                 ) : (
@@ -660,7 +669,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-muted-foreground text-sm">No additional details</p>
+                    <p className="text-muted-foreground text-sm">{t('camera.panel.noDetails', 'No additional details')}</p>
                   )
                 )}
               </div>
@@ -678,18 +687,18 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     disabled={updateMutation.isPending}
                   >
                     <X className="h-4 w-4 mr-2" />
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </Button>
                   <Button onClick={handleSave} disabled={!hasChanges || updateMutation.isPending}>
                     {updateMutation.isPending ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Saving...
+                        {t('common.saving', 'Saving...')}
                       </>
                     ) : (
                       <>
                         <Save className="h-4 w-4 mr-2" />
-                        Save changes
+                        {t('common.saveChanges', 'Save changes')}
                       </>
                     )}
                   </Button>
@@ -697,7 +706,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
               ) : (
                 <Button onClick={() => setIsEditing(true)}>
                   <Edit className="h-4 w-4 mr-2" />
-                  Edit
+                  {t('camera.panel.edit', 'Edit')}
                 </Button>
               )}
             </SheetFooter>
@@ -716,7 +725,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
             <AuthenticatedImage
               src={camera.reference_image_url}
               previewSrc={camera.reference_thumbnail_url ?? undefined}
-              alt="Camera reference, full size"
+              alt={t('camera.reference.altFull', 'Camera reference, full size')}
               className="w-full max-h-[85vh] object-contain rounded-md"
             />
           </DialogContent>

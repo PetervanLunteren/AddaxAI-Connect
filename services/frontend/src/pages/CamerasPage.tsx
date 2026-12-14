@@ -5,8 +5,8 @@
  * Server admins can add, delete cameras and import from CSV.
  * Project admins can edit camera notes (remarks, custom fields).
  */
-import { t } from 'i18next';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ExternalLink,
@@ -47,6 +47,7 @@ import { CameraDetailSheet } from '../components/CameraDetailSheet';
 import { AddCameraDialog } from '../components/cameras/AddCameraDialog';
 import { CameraStatusBadge } from '../components/CameraStatusBadge';
 import { camerasApi, type BulkImportResponse } from '../api/cameras';
+import { apiErrorMessage } from '../api/client';
 import type { Camera } from '../api/types';
 import {
   FilterBar,
@@ -109,11 +110,13 @@ import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimesta
 import { useToast } from '../components/ui/Toaster';
 import { cameraColumnPrefs, type ColumnId } from '../components/cameras/columnDefs';
 import { formatRelative } from '../utils/datetime';
+import { formatDecimals } from '../utils/numbers';
 import { formatSimExpiryStatus, simExpiryClass } from '../utils/sim-expiry';
 import { useDropzone } from 'react-dropzone';
 import { CAMERA_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 
 export const CamerasPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const { selectedProject: currentProject, canAdminCurrentProject, isServerAdmin } = useProject();
@@ -266,8 +269,8 @@ export const CamerasPage: React.FC = () => {
       setImportResults(data);
       setCsvFile(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to import CSV: ${error.response?.data?.detail || error.message}`);
+    onError: (err) => {
+      toast.error(t('cameras.import.failed', 'Failed to import CSV, {{reason}}', { reason: apiErrorMessage(err) }));
     },
   });
 
@@ -282,10 +285,14 @@ export const CamerasPage: React.FC = () => {
     setShowBulkRemoveTags(false);
     setShowBulkSetSimExpiry(false);
     setShowBulkSetNotes(false);
-    toast.success(`Updated ${res.updated_count} camera${res.updated_count === 1 ? '' : 's'}`);
+    toast.success(t('cameras.bulk.updated', {
+      count: res.updated_count,
+      defaultValue_one: 'Updated {{count}} camera',
+      defaultValue_other: 'Updated {{count}} cameras',
+    }));
   };
-  const onBulkError = (error: any) => {
-    toast.error(`Bulk update failed: ${error.response?.data?.detail || error.message}`);
+  const onBulkError = (err: unknown) => {
+    toast.error(t('cameras.bulk.failed', 'Bulk update failed, {{reason}}', { reason: apiErrorMessage(err) }));
   };
 
   const planMutation = usePlanService(currentProject?.id ?? 0, () => {
@@ -320,11 +327,11 @@ export const CamerasPage: React.FC = () => {
 
   const handleImportCSV = () => {
     if (!csvFile) {
-      toast.error('Please select a CSV file');
+      toast.error(t('cameras.import.noFile', 'Please select a CSV file'));
       return;
     }
     if (!currentProject) {
-      toast.error('Please select a project first');
+      toast.error(t('cameras.import.noProject', 'Please select a project first'));
       return;
     }
     importMutation.mutate({ file: csvFile, projectId: currentProject.id });
@@ -378,13 +385,13 @@ export const CamerasPage: React.FC = () => {
     {
       kind: 'search',
       key: 'search',
-      label: 'Search',
-      placeholder: 'Name, device ID, tag, notes...',
+      label: t('common.search', 'Search'),
+      placeholder: t('cameras.filter.searchPlaceholder', 'Name, device ID, tag, notes...'),
     },
     {
       kind: 'select',
       key: 'status',
-      label: 'Status',
+      label: t('cameras.column.status', 'Status'),
       options: [
         { value: 'active', label: STATUS_LABELS.active },
         { value: 'inactive', label: STATUS_LABELS.inactive },
@@ -395,89 +402,89 @@ export const CamerasPage: React.FC = () => {
     {
       kind: 'select',
       key: 'tag',
-      label: 'Tag',
+      label: t('cameras.filter.tag', 'Tag'),
       primary: false,
-      options: tagOptions.map((t) => ({ value: t, label: t })),
+      options: tagOptions.map((tag) => ({ value: tag, label: tag })),
     },
     {
       kind: 'select',
       key: 'site',
-      label: 'Site',
+      label: t('cameras.column.site', 'Site'),
       options: siteOptions,
     },
     {
       kind: 'select',
       key: 'battery',
-      label: 'Battery',
+      label: t('cameras.column.battery', 'Battery'),
       options: [
-        { value: 'low', label: 'Low (<30%)' },
-        { value: 'medium', label: 'Medium (30-70%)' },
-        { value: 'high', label: 'High (>70%)' },
-        { value: 'unknown', label: 'Unknown' },
+        { value: 'low', label: t('cameras.filter.batteryLow', 'Low (<30%)') },
+        { value: 'medium', label: t('cameras.filter.batteryMedium', 'Medium (30-70%)') },
+        { value: 'high', label: t('cameras.filter.batteryHigh', 'High (>70%)') },
+        { value: 'unknown', label: t('common.unknown', 'Unknown') },
       ],
     },
     {
       kind: 'select',
       key: 'signal',
-      label: 'Signal quality',
+      label: t('cameras.filter.signalQuality', 'Signal quality'),
       primary: false,
       options: [
-        { value: 'excellent', label: 'Excellent (20+)' },
-        { value: 'good', label: 'Good (15-19)' },
-        { value: 'fair', label: 'Fair (10-14)' },
-        { value: 'poor', label: 'Poor (2-9)' },
-        { value: 'no_signal', label: 'No signal (0-1)' },
-        { value: 'unknown', label: 'Unknown' },
+        { value: 'excellent', label: t('cameras.filter.signalExcellent', 'Excellent (20+)') },
+        { value: 'good', label: t('cameras.filter.signalGood', 'Good (15-19)') },
+        { value: 'fair', label: t('cameras.filter.signalFair', 'Fair (10-14)') },
+        { value: 'poor', label: t('cameras.filter.signalPoor', 'Poor (2-9)') },
+        { value: 'no_signal', label: t('cameras.filter.signalNone', 'No signal (0-1)') },
+        { value: 'unknown', label: t('common.unknown', 'Unknown') },
       ],
     },
     {
       kind: 'select',
       key: 'sd_usage',
-      label: 'SD usage',
+      label: t('cameras.filter.sdUsage', 'SD usage'),
       primary: false,
       options: [
-        { value: 'low', label: 'Low (<50%)' },
-        { value: 'medium', label: 'Medium (50-80%)' },
-        { value: 'high', label: 'High (>80%)' },
-        { value: 'unknown', label: 'Unknown' },
+        { value: 'low', label: t('cameras.filter.sdLow', 'Low (<50%)') },
+        { value: 'medium', label: t('cameras.filter.sdMedium', 'Medium (50-80%)') },
+        { value: 'high', label: t('cameras.filter.sdHigh', 'High (>80%)') },
+        { value: 'unknown', label: t('common.unknown', 'Unknown') },
       ],
     },
     {
       kind: 'select',
       key: 'location',
-      label: 'Last GPS reading',
+      label: t('cameras.column.location', 'Last GPS reading'),
       primary: false,
       options: [
-        { value: 'known', label: 'Known' },
-        { value: 'unknown', label: 'Unknown' },
+        { value: 'known', label: t('cameras.location.known', 'Known') },
+        { value: 'unknown', label: t('common.unknown', 'Unknown') },
       ],
     },
     {
       kind: 'select',
       key: 'rejected',
-      label: 'Rejected files',
+      label: t('cameras.column.rejected', 'Rejected files'),
       primary: false,
       options: [
-        { value: 'rejecting', label: 'Rejecting files' },
-        { value: 'not_rejecting', label: 'Not rejecting' },
+        { value: 'rejecting', label: t('cameras.filter.rejecting', 'Rejecting files') },
+        { value: 'not_rejecting', label: t('cameras.filter.notRejecting', 'Not rejecting') },
       ],
     },
     {
       kind: 'select',
       key: 'unplaced',
-      label: 'Photos without site',
+      label: t('cameras.filter.unplaced', 'Photos without site'),
       primary: false,
       options: [
-        { value: 'yes', label: 'Has photos without site' },
-        { value: 'no', label: 'All photos have a site' },
+        { value: 'yes', label: t('cameras.filter.unplacedYes', 'Has photos without site') },
+        { value: 'no', label: t('cameras.filter.unplacedNo', 'All photos have a site') },
       ],
     },
     {
       kind: 'select',
       key: 'sim',
-      label: 'SIM card',
+      label: t('cameras.filter.sim', 'SIM card'),
       primary: false,
-      options: [{ value: 'expiring', label: 'SIM expiring' }],
+      options: [{ value: 'expiring', label: t('cameras.filter.simExpiring', 'SIM expiring') }],
     },
   ];
   // Site-restricted viewers see neither rejections nor photos without a site.
@@ -496,7 +503,7 @@ export const CamerasPage: React.FC = () => {
   // Colours and signal words come from utils/camera-colors.ts, shared with
   // the sites map and the site panel.
   const getGoogleMapsUrl = (location: { lat: number; lon: number }) => {
-    return `https://www.google.com/maps?q=${location.lat},${location.lon}`;
+    return `https://www.google.com/maps?q=${location.lat},${location.lon}`; // eslint-disable-line i18next/no-literal-string
   };
 
   // Filter + sort pipeline
@@ -518,9 +525,9 @@ export const CamerasPage: React.FC = () => {
           getSignalLabel(c.signal_quality),
           formatRelative(c.last_report_timestamp),
           formatRelative(c.last_image_timestamp),
-          c.location ? 'known' : 'unknown',
-          c.battery_percentage !== null ? `${c.battery_percentage}%` : 'N/A',
-          c.sd_utilization_percentage !== null ? `${Math.round(c.sd_utilization_percentage)}%` : 'N/A',
+          c.location ? t('cameras.location.known', 'Known') : t('common.unknown', 'Unknown'),
+          c.battery_percentage !== null ? `${c.battery_percentage}%` : t('common.notAvailable', 'N/A'),
+          c.sd_utilization_percentage !== null ? `${Math.round(c.sd_utilization_percentage)}%` : t('common.notAvailable', 'N/A'),
         ];
         return fields.some((f) => f && f.toLowerCase().includes(q));
       });
@@ -642,7 +649,7 @@ export const CamerasPage: React.FC = () => {
   // which reads as if the camera is still healthy. For any non-active
   // camera, grey the dot and mute the text so the value reads as stale.
   const STALE_DOT = '#9ca3af';
-  const STALE_TITLE = 'Camera is not active, showing the last reported value';
+  const STALE_TITLE = t('cameras.table.stale', 'Camera is not active, showing the last reported value');
   const renderMetricCell = (active: boolean, dotColor: string, text: string) => (
     <div className="flex items-center gap-1.5" title={active ? undefined : STALE_TITLE}>
       <span
@@ -669,8 +676,8 @@ export const CamerasPage: React.FC = () => {
     ]);
     if (camera.last_report_timestamp === null && REPORT_COLUMNS.has(id)) {
       return (
-        <span className="text-sm text-muted-foreground" title="This camera does not send daily reports">
-          N/A
+        <span className="text-sm text-muted-foreground" title={t('cameras.table.noReports', 'This camera does not send daily reports')}>
+          {t('common.notAvailable', 'N/A')}
         </span>
       );
     }
@@ -707,7 +714,7 @@ export const CamerasPage: React.FC = () => {
         return renderMetricCell(
           isActive,
           getBatteryColor(camera.battery_percentage),
-          camera.battery_percentage !== null ? `${camera.battery_percentage}%` : 'N/A',
+          camera.battery_percentage !== null ? `${camera.battery_percentage}%` : t('common.notAvailable', 'N/A'),
         );
       case 'signal':
         return renderMetricCell(
@@ -721,7 +728,7 @@ export const CamerasPage: React.FC = () => {
           getSdColor(camera.sd_utilization_percentage),
           camera.sd_utilization_percentage !== null
             ? `${Math.round(camera.sd_utilization_percentage)}%`
-            : 'N/A',
+            : t('common.notAvailable', 'N/A'),
         );
       case 'temperature':
         return (
@@ -729,7 +736,8 @@ export const CamerasPage: React.FC = () => {
             className={isActive ? 'text-sm' : 'text-sm text-muted-foreground'}
             title={isActive ? undefined : STALE_TITLE}
           >
-            {camera.temperature !== null ? `${camera.temperature} °C` : 'N/A'}
+            {/* eslint-disable-next-line i18next/no-literal-string -- a unit */}
+            {camera.temperature !== null ? `${camera.temperature} °C` : t('common.notAvailable', 'N/A')}
           </span>
         );
       case 'last_report':
@@ -788,7 +796,7 @@ export const CamerasPage: React.FC = () => {
               className="w-3 h-3 rounded-full"
               style={{ backgroundColor: camera.location ? '#0f6064' : ALERT_COLOR }}
             />
-            <span className="text-sm">{camera.location ? 'Known' : 'Unknown'}</span>
+            <span className="text-sm">{camera.location ? t('cameras.location.known', 'Known') : t('common.unknown', 'Unknown')}</span>
             {camera.location && (
               <a
                 href={getGoogleMapsUrl(camera.location)}
@@ -836,9 +844,9 @@ export const CamerasPage: React.FC = () => {
       {/* Header with title and page-level actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Cameras</h1>
+          <h1 className="text-2xl font-bold mb-0">{t('cameras.page.title', 'Cameras')}</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Monitor camera health, battery levels, and connectivity status
+            {t('cameras.page.caption', 'Monitor camera health, battery levels, and connectivity status')}
           </p>
         </div>
         <div className="flex gap-2 self-start">
@@ -847,18 +855,18 @@ export const CamerasPage: React.FC = () => {
               <DropdownMenuTrigger asChild>
                 <Button className="whitespace-nowrap">
                   <Plus className="h-4 w-4 mr-2" />
-                  Add camera
+                  {t('cameras.add.title', 'Add camera')}
                   <ChevronDown className="h-3.5 w-3.5 ml-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setShowAddDialog(true)}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Add a single camera
+                  {t('cameras.add.single', 'Add a single camera')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={openImportDialog}>
                   <Upload className="h-4 w-4 mr-2" />
-                  Import from CSV
+                  {t('cameras.add.fromCsv', 'Import from CSV')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -877,7 +885,7 @@ export const CamerasPage: React.FC = () => {
             displayControls={[
               {
                 key: 'columns',
-                label: 'Visible columns',
+                label: t('cameras.table.visibleColumns', 'Visible columns'),
                 render: () => (
                   <ColumnPicker
                     prefs={cameraColumnPrefs}
@@ -892,7 +900,10 @@ export const CamerasPage: React.FC = () => {
           />
           {isFiltered && (
             <p className="text-sm text-muted-foreground">
-              {filteredCameras.length} of {cameras.length} cameras
+              {t('cameras.table.shownOfTotal', '{{shown}} of {{total}} cameras', {
+                shown: filteredCameras.length,
+                total: cameras.length,
+              })}
             </p>
           )}
         </div>
@@ -910,22 +921,22 @@ export const CamerasPage: React.FC = () => {
           onClear={clearCameraSelection}
         >
           <Button variant="outline" size="sm" onClick={() => setShowBulkAddTags(true)}>
-            Add tags
+            {t('cameras.bulk.addTags', 'Add tags')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkRemoveTags(true)}>
-            Remove tags
+            {t('cameras.bulk.removeTags', 'Remove tags')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkSetSimExpiry(true)}>
-            Set SIM expiry
+            {t('cameras.bulk.setSimExpiry', 'Set SIM expiry')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkSetNotes(true)}>
-            Set notes
+            {t('cameras.bulk.setNotes', 'Set notes')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setPlanCameraIds(Array.from(selectedCameraIds))}>
-            Plan service
+            {t('cameras.bulk.planService', 'Plan service')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowBulkDelete(true)}>
-            Retire or delete
+            {t('cameras.delete.open', 'Retire or delete')}
           </Button>
         </BulkActionBar>
       )}
@@ -933,7 +944,7 @@ export const CamerasPage: React.FC = () => {
       {/* Camera table */}
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Loading cameras...</p>
+          <p className="text-muted-foreground">{t('cameras.page.loading', 'Loading cameras...')}</p>
         </div>
       ) : cameras && cameras.length > 0 ? (
         <Card>
@@ -951,7 +962,7 @@ export const CamerasPage: React.FC = () => {
                             visibleIds={filteredCameras.map((c) => c.id)}
                             selected={selectedCameraIds}
                             onToggle={setCameraSelection}
-                            ariaLabel="Select all visible cameras"
+                            ariaLabel={t('cameras.table.selectAll', 'Select all visible cameras')}
                           />
                         </div>
                       </TableHead>
@@ -979,7 +990,7 @@ export const CamerasPage: React.FC = () => {
                         colSpan={visibleColumnDefs.length + (canAdminCurrentProject ? 1 : 0)}
                         className="text-center py-8 text-muted-foreground"
                       >
-                        No cameras match your filters.
+                        {t('cameras.table.noMatch', 'No cameras match your filters.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -993,7 +1004,7 @@ export const CamerasPage: React.FC = () => {
                         <TableCell className="w-10 pl-12" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
-                            aria-label={`Select camera ${camera.name}`}
+                            aria-label={t('cameras.table.selectOne', 'Select camera {{name}}', { name: camera.name })}
                             checked={selectedCameraIds.has(camera.id)}
                             onChange={() => toggleCameraSelection(camera.id)}
                             className="w-4 h-4 cursor-pointer accent-primary"
@@ -1017,7 +1028,7 @@ export const CamerasPage: React.FC = () => {
         </Card>
       ) : (
         <div className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">No cameras registered yet.</p>
+          <p className="text-muted-foreground">{t('cameras.page.empty', 'No cameras registered yet.')}</p>
         </div>
       )}
 
@@ -1169,20 +1180,22 @@ export const CamerasPage: React.FC = () => {
         <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
           <DialogContent onClose={() => setShowImportDialog(false)} className="max-w-4xl">
             <DialogHeader>
-              <DialogTitle>Import cameras from CSV</DialogTitle>
+              <DialogTitle>{t('cameras.import.title', 'Import cameras from CSV')}</DialogTitle>
               <DialogDescription>
-                Upload a CSV file to register multiple cameras at once.
+                {t('cameras.import.description', 'Upload a CSV file to register multiple cameras at once.')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 pt-1 pb-4">
               {!importResults ? (
                 <>
+                  {/* The examples are what the import reads, so they are not translated */}
+                  {/* eslint-disable i18next/no-literal-string */}
                   <div className="bg-accent/50 p-4 rounded-md space-y-3">
                     <div className="grid grid-cols-[1fr,1.2fr] gap-x-4 items-start">
                       <div>
-                        <p className="text-sm font-medium">All you need is a list of camera IDs</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">A camera ID must exactly match the identifier the camera sends, usually the IMEI or serial number.</p>
+                        <p className="text-sm font-medium">{t('cameras.import.idsTitle', 'All you need is a list of camera IDs')}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{t('cameras.import.idsHelp', 'A camera ID must exactly match the identifier the camera sends, usually the IMEI or serial number.')}</p>
                       </div>
                       <pre className="text-[11px] leading-relaxed bg-background p-2 rounded overflow-x-auto">
 {`CameraID
@@ -1195,9 +1208,13 @@ export const CamerasPage: React.FC = () => {
 
                     <div className="grid grid-cols-[1fr,1.2fr] gap-x-4 items-start">
                       <div>
-                        <p className="text-sm font-medium">Optionally add notes or a SIM expiry</p>
+                        <p className="text-sm font-medium">{t('cameras.import.optionalTitle', 'Optionally add notes or a SIM expiry')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          Add <code className="bg-background px-1 rounded">Notes</code> or <code className="bg-background px-1 rounded">SimExpiryDate</code> columns. SIM expiry dates use <code className="bg-background px-1 rounded">YYYY-MM-DD</code>.
+                          <Trans
+                            i18nKey="cameras.import.optionalHelp"
+                            defaults="Add <code>Notes</code> or <code>SimExpiryDate</code> columns. SIM expiry dates use <code>YYYY-MM-DD</code>."
+                            components={{ code: <code className="bg-background px-1 rounded" /> }}
+                          />
                         </p>
                       </div>
                       <pre className="text-[11px] leading-relaxed bg-background p-2 rounded overflow-x-auto">
@@ -1211,8 +1228,8 @@ export const CamerasPage: React.FC = () => {
 
                     <div className="grid grid-cols-[1fr,1.2fr] gap-x-4 items-start">
                       <div>
-                        <p className="text-sm font-medium">Add any extra columns you like</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">Extra columns are stored as custom fields. Not used by the system but searchable.</p>
+                        <p className="text-sm font-medium">{t('cameras.import.extraTitle', 'Add any extra columns you like')}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{t('cameras.import.extraHelp', 'Extra columns are stored as custom fields. Not used by the system but searchable.')}</p>
                       </div>
                       <pre className="text-[11px] leading-relaxed bg-background p-2 rounded overflow-x-auto">
 {`CameraID,Notes,Habitat,Mounted on
@@ -1222,6 +1239,7 @@ export const CamerasPage: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* eslint-enable i18next/no-literal-string */}
                   <div
                     {...getCsvRootProps()}
                     className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
@@ -1236,14 +1254,16 @@ export const CamerasPage: React.FC = () => {
                         <Upload className="h-5 w-5 text-primary" />
                         <span className="text-sm font-medium">{csvFile.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          ({(csvFile.size / 1024).toFixed(1)} KB)
+                          {t('cameras.import.fileSize', '({{size}} KB)', { size: formatDecimals(csvFile.size / 1024, 1) })}
                         </span>
                       </div>
                     ) : (
                       <div>
                         <Upload className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                         <p className="text-sm text-muted-foreground">
-                          {isCsvDragActive ? 'Drop CSV file here...' : 'Drag and drop a CSV file here, or click to browse'}
+                          {isCsvDragActive
+                            ? t('cameras.import.dropHere', 'Drop CSV file here...')
+                            : t('cameras.import.dropOrBrowse', 'Drag and drop a CSV file here, or click to browse')}
                         </p>
                       </div>
                     )}
@@ -1254,12 +1274,12 @@ export const CamerasPage: React.FC = () => {
                   <div className="flex items-center gap-4 p-4 bg-accent/50 rounded-md">
                     <div className="flex items-center gap-2 text-green-600">
                       <CheckCircle className="h-5 w-5" />
-                      <span className="font-medium">Success: {importResults.success_count}</span>
+                      <span className="font-medium">{t('cameras.import.successCount', 'Success: {{number}}', { number: importResults.success_count })}</span>
                     </div>
                     {importResults.failed_count > 0 && (
                       <div className="flex items-center gap-2 text-destructive">
                         <XCircle className="h-5 w-5" />
-                        <span className="font-medium">Failed: {importResults.failed_count}</span>
+                        <span className="font-medium">{t('cameras.import.failedCount', 'Failed: {{number}}', { number: importResults.failed_count })}</span>
                       </div>
                     )}
                   </div>
@@ -1268,10 +1288,10 @@ export const CamerasPage: React.FC = () => {
                     <table className="w-full text-sm">
                       <thead className="sticky top-0 bg-accent border-b">
                         <tr>
-                          <th className="text-left py-2 px-3">Row</th>
-                          <th className="text-left py-2 px-3">Camera ID</th>
-                          <th className="text-left py-2 px-3">Status</th>
-                          <th className="text-left py-2 px-3">Message</th>
+                          <th className="text-left py-2 px-3">{t('cameras.import.row', 'Row')}</th>
+                          <th className="text-left py-2 px-3">{t('cameras.column.deviceId', 'Camera ID')}</th>
+                          <th className="text-left py-2 px-3">{t('cameras.column.status', 'Status')}</th>
+                          <th className="text-left py-2 px-3">{t('cameras.import.message', 'Message')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1283,17 +1303,19 @@ export const CamerasPage: React.FC = () => {
                               {result.success ? (
                                 <span className="inline-flex items-center gap-1 text-green-600">
                                   <CheckCircle className="h-4 w-4" />
-                                  Success
+                                  {t('cameras.import.rowSuccess', 'Success')}
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 text-destructive">
                                   <XCircle className="h-4 w-4" />
-                                  Failed
+                                  {t('cameras.import.rowFailed', 'Failed')}
                                 </span>
                               )}
                             </td>
                             <td className="py-2 px-3 text-muted-foreground">
-                              {result.success ? `Camera ID: ${result.camera_id}` : result.error}
+                              {result.success
+                                ? t('cameras.import.cameraId', 'Camera ID: {{id}}', { id: result.camera_id })
+                                : result.error}
                             </td>
                           </tr>
                         ))}
@@ -1306,19 +1328,19 @@ export const CamerasPage: React.FC = () => {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowImportDialog(false)}>
-                {importResults ? 'Close' : 'Cancel'}
+                {importResults ? t('common.close', 'Close') : t('common.cancel', 'Cancel')}
               </Button>
               {!importResults && (
                 <Button onClick={handleImportCSV} disabled={importMutation.isPending || !csvFile}>
                   {importMutation.isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Importing...
+                      {t('cameras.import.importing', 'Importing...')}
                     </>
                   ) : (
                     <>
                       <Upload className="h-4 w-4 mr-2" />
-                      Import
+                      {t('cameras.import.submit', 'Import')}
                     </>
                   )}
                 </Button>

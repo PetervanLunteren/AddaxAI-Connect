@@ -8,6 +8,7 @@
  * form as Edit, as Add deployment.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, MapPinPlus } from 'lucide-react';
 import { camerasApi } from '../api/cameras';
@@ -20,7 +21,7 @@ import { SetDeploymentDialog, type SetDeploymentPrefill } from './deployments/Se
 import { Button } from './ui/Button';
 import { Callout } from './ui/Callout';
 
-const LINK_CLASS = 'tap-target underline hover:text-foreground';
+const LINK_CLASS = 'tap-target underline hover:text-foreground'; // eslint-disable-line no-restricted-syntax
 
 interface Props {
   camera: Camera;
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, canEdit }) => {
+  const { t } = useTranslation();
   // Add deployment (Set site); Edit lives on the cards.
   const [adding, setAdding] = useState<SetDeploymentPrefill | null>(null);
 
@@ -41,7 +43,7 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
     return (
       <div className="flex items-center justify-center py-10 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin mr-2" />
-        Loading deployments
+        {t('camera.deployments.loading', 'Loading deployments')}
       </div>
     );
   }
@@ -64,21 +66,26 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
           variant="warning"
           action={
             <Button size="sm" variant="outline" onClick={() => add(camera.unplaced_first_day!)}>
-              Set site
+              {t('camera.deployments.setSite', 'Set site')}
             </Button>
           }
         >
-          {unplaced} {unplaced === 1 ? 'photo has' : 'photos have'} no site yet, taken
-          from {dayLabel(camera.unplaced_first_day)} to {dayLabel(camera.unplaced_last_day!)}.{' '}
+          {t('camera.deployments.unplaced', {
+            count: unplaced,
+            from: dayLabel(camera.unplaced_first_day),
+            to: dayLabel(camera.unplaced_last_day!),
+            defaultValue_one: '{{count}} photo has no site yet, taken from {{from}} to {{to}}.',
+            defaultValue_other: '{{count}} photos have no site yet, taken from {{from}} to {{to}}.',
+          })}{' '}
           {/* Photos no card shows: open them to look through (is it a test
               photo?) or to delete them, in a new tab. */}
           <span className="whitespace-nowrap">
             <a href={imagesHref(projectId, unplacedPhotos)} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-              Show in Images
+              {t('camera.deployments.showInImages', 'Show in Images')}
             </a>
             {' · '}
             <a href={curationHref(projectId, unplacedPhotos)} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-              Open in Curation
+              {t('camera.deployments.openInCuration', 'Open in Curation')}
             </a>
           </span>
         </Callout>
@@ -88,7 +95,7 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
       {canEdit && unplaced === 0 && deployments.length === 0 && (
         <Button size="sm" variant="outline" onClick={() => add(today())}>
           <MapPinPlus className="h-4 w-4 mr-2" />
-          Set site
+          {t('camera.deployments.setSite', 'Set site')}
         </Button>
       )}
 
@@ -107,7 +114,7 @@ export const CameraDeploymentHistory: React.FC<Props> = ({ camera, projectId, ca
           lon: d.longitude,
         }))}
         canEdit={canEdit}
-        emptyText={`No deployments for camera ${camera.name} yet.`}
+        emptyText={t('camera.deployments.empty', 'No deployments for camera {{name}} yet.', { name: camera.name })}
       />
 
       {adding && (

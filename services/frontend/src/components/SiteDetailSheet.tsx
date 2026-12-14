@@ -261,10 +261,11 @@ export const SiteDetailSheet: React.FC<Props> = ({
             ) : activeTab === 'overview' ? (
               <div className="space-y-6">
                 {/* Actions: Images for everyone, Upload/Merge/Delete for
-                    admins. Two per row on a phone, four on wider screens. */}
+                    admins. Equal buttons that grow with a long text and wrap onto
+                    the next line, the same row as in CameraDetailSheet. */}
                 <div>
                   <label className="text-xs text-muted-foreground">{t('sites.panel.actions', 'Actions')}</label>
-                  <div className="mt-1 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="mt-1 flex flex-wrap gap-2 [&>button]:min-w-[7.5rem] [&>button]:whitespace-nowrap [&_svg]:shrink-0">
                     {siteId != null && (
                       <Button
                         variant="outline"

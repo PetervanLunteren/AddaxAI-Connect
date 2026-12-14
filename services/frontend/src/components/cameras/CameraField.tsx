@@ -11,6 +11,7 @@
  * there is chosen at once. The form owns the chosen camera.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { camerasApi } from '../../api/cameras';
@@ -30,6 +31,7 @@ interface Props {
 
 export const CameraField: React.FC<Props> = ({ projectId, value, onChange, caption }) => {
   const { selectedProject } = useProject();
+  const { t } = useTranslation();
   const [creating, setCreating] = useState(false);
   // A failed list must not throw away the scanned folder: the field then
   // only offers "Not known".
@@ -46,7 +48,7 @@ export const CameraField: React.FC<Props> = ({ projectId, value, onChange, capti
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium" htmlFor="camera-field">Camera</label>
+      <label className="block text-sm font-medium" htmlFor="camera-field">{t('camera.field.label', 'Camera')}</label>
       <div className="flex gap-2">
         <div className="min-w-0 flex-1">
           <Select
@@ -64,7 +66,7 @@ export const CameraField: React.FC<Props> = ({ projectId, value, onChange, capti
         </div>
         <Button type="button" variant="outline" className="shrink-0" onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4 mr-1" />
-          New camera
+          {t('camera.field.new', 'New camera')}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{caption}</p>
