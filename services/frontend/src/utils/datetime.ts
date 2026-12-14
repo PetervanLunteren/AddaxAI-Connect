@@ -46,9 +46,12 @@ function parseDate(value: DateInput): Date | null {
   // Some ingestion paths surface EXIF DateTimeOriginal raw as
   // "YYYY:MM:DD HH:MM:SS"; new Date() rejects the colons in the date
   // segment, so normalise to "YYYY-MM-DDTHH:MM:SS" first.
+  // A date without a time is a day, not a moment. new Date() reads it as
+  // midnight UTC, which is the day before west of Greenwich, so give it a
+  // time to make it local.
   const normalised =
     typeof value === 'string'
-      ? value.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3')
+      ? value.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(/^\d{4}-\d{2}-\d{2}$/, '$&T00:00:00') // eslint-disable-line i18next/no-literal-string
       : value;
   const date = normalised instanceof Date ? normalised : new Date(normalised);
   return Number.isNaN(date.getTime()) ? null : date;
@@ -120,4 +123,10 @@ export function formatDateTimeSeconds(value: DateInput, fallback = '—'): strin
   const date = parseDate(value);
   if (!date) return fallback;
   return new Intl.DateTimeFormat(formatLocale(), { ...DATE_TIME_OPTIONS, second: '2-digit' }).format(date);
+}
+
+/** Today as YYYY-MM-DD where the user is, for date fields and file names.
+ * toISOString() gives the day in UTC, which differs around midnight. */
+export function localToday(): string {
+  return new Date().toLocaleDateString('sv');
 }

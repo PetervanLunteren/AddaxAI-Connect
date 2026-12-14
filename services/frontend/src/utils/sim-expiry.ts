@@ -4,18 +4,14 @@
  * (`sim_expiring` on the camera, shared/camera_status.py), the same one the
  * monthly email and To do use.
  */
+import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { t } from 'i18next';
-
 
 // Human-readable status for a SIM expiry date. Used as a caption next to
 // the date input on the slideout edit form and inside the cameras table cell.
 export function formatSimExpiryStatus(date: string | null | undefined): string {
   if (!date) return t('common.notSet', 'Not set');
-  const expiry = new Date(date);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  expiry.setHours(0, 0, 0, 0);
-  const days = Math.round((expiry.getTime() - today.getTime()) / 86400000);
+  const days = differenceInCalendarDays(parseISO(date), new Date());
   if (days < 0) {
     return t('sim.expired', { count: -days, defaultValue_one: 'Expired {{count}} day ago', defaultValue_other: 'Expired {{count}} days ago' });
   }

@@ -28,6 +28,7 @@ import { apiErrorMessage } from '../api/client';
 import { exportApi } from '../api/export';
 import { statisticsApi } from '../api/statistics';
 import { downloadBlob } from '../utils/download';
+import { localToday } from '../utils/datetime';
 
 async function extractErrorMessage(err: any): Promise<string> {
   if (err.response?.data instanceof Blob) {
@@ -173,7 +174,7 @@ export const ExportsPage: React.FC = () => {
     .toLowerCase()
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_]+/g, '-');
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
 
   const handleObservations = async (format: string) => {
     if (!projectIdNum) return;

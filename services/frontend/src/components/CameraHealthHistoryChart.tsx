@@ -7,7 +7,7 @@
 import React, { useState, useMemo } from 'react';
 import { t } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -27,7 +27,7 @@ import { DateRangePicker } from './ui/DateRangePicker';
 import { camerasApi } from '../api/cameras';
 import type { HealthReportPoint } from '../api/types';
 import { getSignalLabel } from '../utils/camera-colors';
-import { formatDate, formatDateShort } from '../utils/datetime';
+import { formatDate, formatDateShort, localToday } from '../utils/datetime';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler, annotationPlugin);
@@ -147,13 +147,11 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
     if (timeRange === 'custom') {
       if (!customStartDate) return [];
       fromDate = customStartDate;
-      toDate = customEndDate || format(new Date(), 'yyyy-MM-dd');
+      toDate = customEndDate || localToday();
     } else {
       const days = parseInt(timeRange, 10);
-      const today = new Date();
-      toDate = today.toISOString().slice(0, 10);
-      today.setUTCDate(today.getUTCDate() - days);
-      fromDate = today.toISOString().slice(0, 10);
+      toDate = localToday();
+      fromDate = format(subDays(new Date(), days), 'yyyy-MM-dd');
     }
 
     const observed = new Map<string, HealthReportPoint>();

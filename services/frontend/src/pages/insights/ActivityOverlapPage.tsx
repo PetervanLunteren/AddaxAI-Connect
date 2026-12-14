@@ -11,7 +11,6 @@
  */
 import React, { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { parseISO } from 'date-fns';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
@@ -354,7 +353,7 @@ export const ActivityOverlapPage: React.FC = () => {
                   : t('activity.caption.axisClock', 'Axis clock'),
                 data.time_axis === 'clock' && data.sun_bands_reference_date
                   && t('activity.caption.sunBands', 'Sun bands drawn for {{date}}', {
-                    date: formatDate(parseISO(data.sun_bands_reference_date)),
+                    date: formatDate(data.sun_bands_reference_date),
                   }),
               ]}
             />

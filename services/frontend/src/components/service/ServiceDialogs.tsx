@@ -29,7 +29,8 @@ import type { Camera, MaintenanceActionType } from '../../api/types';
 import type { CompleteFields, ServiceTask, TaskFields } from '../../api/service';
 import { useAuth } from '../../hooks/useAuth';
 import { useProject } from '../../contexts/ProjectContext';
-import { ACTION_LABELS, ACTION_TYPES, NOTE_MAX_LENGTH, localToday } from '../../lib/service-actions';
+import { ACTION_LABELS, ACTION_TYPES, NOTE_MAX_LENGTH } from '../../lib/service-actions';
+import { localToday } from '../../utils/datetime';
 import { Select } from '../ui/Select';
 
 const inputClass = 'w-full px-3 py-2 border rounded-md text-sm bg-background'; // eslint-disable-line i18next/no-literal-string

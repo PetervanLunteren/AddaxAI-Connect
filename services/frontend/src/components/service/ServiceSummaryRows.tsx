@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
 import { serviceApi, serviceKeys } from '../../api/service';
-import { formatServiceDate } from '../../lib/service-actions';
+import { formatDate } from '../../utils/datetime';
 
 interface ServiceSummaryRowsProps {
   projectId: number;
@@ -58,14 +58,14 @@ export const ServiceSummaryRows: React.FC<ServiceSummaryRowsProps> = ({ projectI
       defaultValue_other: '{{open}}, {{count}} overdue',
     })
     : nextDue
-      ? t('service.summary.openNextDue', '{{open}}, next due {{date}}', { open: open.length, date: formatServiceDate(nextDue) })
+      ? t('service.summary.openNextDue', '{{open}}, next due {{date}}', { open: open.length, date: formatDate(nextDue) })
       : open.length;
 
   const base = `/projects/${projectId}/service`;
 
   return (
     <>
-      <Row label={t('service.summary.last', 'Last service')}>{last ? formatServiceDate(last) : '-'}</Row>
+      <Row label={t('service.summary.last', 'Last service')}>{last ? formatDate(last) : '-'}</Row>
       <Row label={t('service.summary.open', 'Open service tasks')}>
         {open.length === 0 ? (
           t('service.summary.none', 'None')

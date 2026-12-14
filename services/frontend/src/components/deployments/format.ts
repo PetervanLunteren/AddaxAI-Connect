@@ -6,8 +6,7 @@ import { t } from 'i18next';
 import { formatDate } from '../../utils/datetime';
 import { formatDecimals } from '../../utils/numbers';
 
-// Plain day labels from YYYY-MM-DD, never shifted by the browser's timezone.
-export const dayLabel = (day: string) => formatDate(`${day}T12:00:00`); // eslint-disable-line i18next/no-literal-string
+export const dayLabel = (day: string) => formatDate(day);
 
 /** "1 Aug 2026 to 31 Aug 2026", "to now" while the camera is still there. */
 export const daySpan = (startDate: string | null, endDate: string | null) => {

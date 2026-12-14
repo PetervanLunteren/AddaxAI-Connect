@@ -8,7 +8,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { parseISO } from 'date-fns';
 import { ChevronDown, ChevronRight, Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
 import { Button } from './ui/Button';
@@ -16,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { useToast } from './ui/Toaster';
 import { apiErrorMessage } from '../api/client';
-import { formatDate } from '../utils/datetime';
+import { formatDate, localToday } from '../utils/datetime';
 import { remindersApi, type Reminder } from '../api/reminders';
 
 interface RemindersSheetProps {
@@ -113,7 +112,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                 {active.map((r) => (
                   <li key={r.id} className="p-3 flex items-start gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{formatDate(parseISO(r.send_on))}</p>
+                      <p className="text-sm font-medium">{formatDate(r.send_on)}</p>
                       <p className="text-sm mt-1 whitespace-pre-wrap break-words">{r.message}</p>
                     </div>
                     <Button
@@ -165,7 +164,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
                       return (
                         <li key={r.id} className="p-3">
                           <div className="flex items-center gap-2 flex-wrap text-xs">
-                            <span className="font-medium">{formatDate(parseISO(r.send_on))}</span>
+                            <span className="font-medium">{formatDate(r.send_on)}</span>
                             <span>·</span>
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
@@ -216,7 +215,7 @@ export const RemindersSheet: React.FC<RemindersSheetProps> = ({ open, onClose, p
         title={t('reminders.cancel.title', 'Cancel this reminder?')}
         body={
           reminderToCancel
-            ? t('reminders.cancel.body', 'The reminder for {{date}} will not be sent.', { date: formatDate(parseISO(reminderToCancel.send_on)) })
+            ? t('reminders.cancel.body', 'The reminder for {{date}} will not be sent.', { date: formatDate(reminderToCancel.send_on) })
             : ''
         }
         confirmLabel={t('reminders.sheet.cancel', 'Cancel reminder')}
@@ -243,7 +242,6 @@ const ReminderEditDialog: React.FC<ReminderEditDialogProps> = ({
   const initialMessage = mode.kind === 'edit' ? mode.reminder.message : '';
   const [date, setDate] = useState(initialDate);
   const [message, setMessage] = useState(initialMessage);
-  const todayIso = new Date().toISOString().slice(0, 10);
 
   const isEdit = mode.kind === 'edit';
   const canConfirm = !!date && message.trim().length > 0;
@@ -265,7 +263,7 @@ const ReminderEditDialog: React.FC<ReminderEditDialogProps> = ({
             <input
               type="date"
               value={date}
-              min={todayIso}
+              min={localToday()}
               onChange={(e) => setDate(e.target.value)}
               className="w-full px-3 py-2 border rounded-md text-sm"
             />

@@ -16,7 +16,6 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from 'i18next';
-import { parseISO } from 'date-fns';
 import { Filter, SlidersHorizontal, X } from 'lucide-react';
 
 import { Button } from './Button';
@@ -616,14 +615,14 @@ function buildChips(
       if (from) {
         chips.push({
           key: `${field.fromKey}:${from}`,
-          label: t('dateRange.from', 'From {{date}}', { date: formatDate(parseISO(from)) }),
+          label: t('dateRange.from', 'From {{date}}', { date: formatDate(from) }),
           onRemove: () => onChange({ [field.fromKey]: undefined }),
         });
       }
       if (to) {
         chips.push({
           key: `${field.toKey}:${to}`,
-          label: t('dateRange.to', 'To {{date}}', { date: formatDate(parseISO(to)) }),
+          label: t('dateRange.to', 'To {{date}}', { date: formatDate(to) }),
           onRemove: () => onChange({ [field.toKey]: undefined }),
         });
       }

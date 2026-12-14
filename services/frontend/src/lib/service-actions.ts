@@ -7,7 +7,6 @@
  */
 import { t } from 'i18next';
 import type { MaintenanceActionType } from '../api/types';
-import { formatDate } from '../utils/datetime';
 
 export const ACTION_LABELS: Record<MaintenanceActionType, string> = {
   battery_change: t('service.action.batteryChange', 'Battery change'),
@@ -26,15 +25,3 @@ export const ACTION_TYPES = Object.keys(ACTION_LABELS) as MaintenanceActionType[
 
 // Keep in sync with NOTE_MAX_LENGTH in services/api/routers/service.py.
 export const NOTE_MAX_LENGTH = 2000;
-
-/** Today as YYYY-MM-DD in the browser's local timezone. toISOString()
- * would be UTC and one day off in the evening east of Greenwich. */
-export function localToday(): string {
-  return new Date().toLocaleDateString('sv');
-}
-
-/** A YYYY-MM-DD date as "20 Oct 2026", without timezone shifts. */
-export function formatServiceDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return formatDate(new Date(year, month - 1, day));
-}

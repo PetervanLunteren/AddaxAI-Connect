@@ -8,7 +8,6 @@
  */
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { parseISO } from 'date-fns';
 import { t } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import { usePersistedFilterParams } from '../../lib/use-persisted-filter-params';
@@ -222,8 +221,8 @@ export const NaiveOccupancyPage: React.FC = () => {
   const captionWindow =
     meta?.window_start && meta?.window_end
       ? t('naiveOccupancy.caption.window', 'Window {{from}} to {{to}}', {
-          from: formatDate(parseISO(meta.window_start)),
-          to: formatDate(parseISO(meta.window_end)),
+          from: formatDate(meta.window_start),
+          to: formatDate(meta.window_end),
         })
       : null;
 

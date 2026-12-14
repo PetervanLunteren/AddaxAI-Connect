@@ -38,7 +38,6 @@
  */
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { statisticsApi } from '../../api/statistics';
 import { useProject } from '../../contexts/ProjectContext';
@@ -145,7 +144,7 @@ export const DashboardOverview: React.FC = () => {
           note={
             imagesThisWeek === 0 && overview?.last_image_date
               ? t('dashboard.overview.nothingThisWeek', 'Nothing this week, last image {{date}}', {
-                  date: formatDate(parseISO(overview.last_image_date)),
+                  date: formatDate(overview.last_image_date),
                 })
               : t('dashboard.overview.total', '{{total}} in total', { total: formatNumber(totalImages) })
           }

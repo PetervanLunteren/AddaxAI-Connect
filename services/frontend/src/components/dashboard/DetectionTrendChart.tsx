@@ -1,9 +1,9 @@
 /**
  * Detection Trend Chart - Shows detection counts with day/week/month granularity
  */
+import { parseISO } from 'date-fns';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { parseISO } from 'date-fns';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -98,8 +98,7 @@ function trailingMovingAverage(values: number[], window: number): (number | null
 // ISO week key, "YYYY-WNN", anchored on the Thursday of the week so it lines
 // up with calendar weeks regardless of where the input date falls.
 function getWeekKey(dateStr: string): string {
-  const d = new Date(dateStr);
-  const temp = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const temp = parseISO(dateStr); // local, new Date() would read UTC
   temp.setDate(temp.getDate() + 3 - ((temp.getDay() + 6) % 7));
   const yearStart = new Date(temp.getFullYear(), 0, 1);
   const weekNum = Math.ceil((((temp.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
@@ -260,7 +259,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   // Format raw bucket keys for display. Day keys become short dates, week
   // keys stay as "YYYY-WNN", month keys become localized "Mon YYYY".
   const formatLabel = (key: string) => {
-    if (granularity === 'day') return formatDateShort(parseISO(key));
+    if (granularity === 'day') return formatDateShort(key);
     if (granularity === 'month') {
       const [y, m] = key.split('-');
       return formatMonth(new Date(Number(y), Number(m) - 1));

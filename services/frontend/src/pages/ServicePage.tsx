@@ -43,7 +43,8 @@ import {
   type ServiceVisit,
 } from '../api/service';
 import type { MaintenanceActionType } from '../api/types';
-import { ACTION_LABELS, ACTION_TYPES, formatServiceDate } from '../lib/service-actions';
+import { ACTION_LABELS, ACTION_TYPES } from '../lib/service-actions';
+import { formatDate } from '../utils/datetime';
 import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from '../lib/filter-url';
 import { nextSort } from '../lib/table-sort';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
@@ -490,7 +491,7 @@ export const ServicePage: React.FC = () => {
                           <TableCell className="whitespace-nowrap">
                             {task.due_date ? (
                               <div className="flex flex-col items-start gap-1">
-                                <span>{formatServiceDate(task.due_date)}</span>
+                                <span>{formatDate(task.due_date)}</span>
                                 {task.overdue && <StatusPill tone="error">{t('service.task.overdue', 'Overdue')}</StatusPill>}
                               </div>
                             ) : (
@@ -558,7 +559,7 @@ export const ServicePage: React.FC = () => {
                               onToggle={() => toggle(visit.id)}
                             />
                           )}
-                          <TableCell className="whitespace-nowrap">{formatServiceDate(visit.event_date)}</TableCell>
+                          <TableCell className="whitespace-nowrap">{formatDate(visit.event_date)}</TableCell>
                           <TableCell className="font-medium">{siteLabel(visit.site_name)}</TableCell>
                           <TableCell>{visit.camera_label}</TableCell>
                           <TableCell><ActionPills actions={visit.action_types} /></TableCell>

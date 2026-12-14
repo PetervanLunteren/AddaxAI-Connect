@@ -5,7 +5,6 @@
  * honestly.
  */
 import { t } from 'i18next';
-import { parseISO } from 'date-fns';
 import type { SiteFeatureProperties } from '../../api/types';
 import type { MapMetric } from '../../utils/map-metrics';
 import { formatDate } from '../../utils/datetime';
@@ -24,7 +23,7 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
     trap_days,
     detection_count,
   } = properties;
-  const from = formatDate(first_date && parseISO(first_date));
+  const from = formatDate(first_date);
 
   return (
     <div className="p-1 min-w-[200px]">
@@ -53,7 +52,7 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
           <span className="text-gray-600">{t('map.covered', 'Covered')}</span>
           <span className="font-medium">
             {last_date
-              ? t('map.period', '{{from}} to {{to}}', { from, to: formatDate(parseISO(last_date)) })
+              ? t('map.period', '{{from}} to {{to}}', { from, to: formatDate(last_date) })
               : t('map.periodOpen', '{{from}} to now', { from })}
           </span>
         </div>
