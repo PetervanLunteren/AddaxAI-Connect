@@ -12,6 +12,7 @@
  * question: a short trip, which the server decides (short_trip on the
  * list, the same rule as the Needs attention count), that nobody answered.
  */
+import { t } from 'i18next';
 import type { Correction, DeploymentListItem } from '../../api/deployments';
 import { daysOverlap } from './format';
 
@@ -105,4 +106,4 @@ export function deploymentRows(deployments: DeploymentListItem[], corrections: C
 }
 
 /** Why a deployment is suspicious, for the pill's tooltip. */
-export const SUSPICIOUS_REASON = 'Back at the same site within a week, often a GPS error';
+export const SUSPICIOUS_REASON = t('deployments.status.suspiciousReason', 'Back at the same site within a week, often a GPS error');

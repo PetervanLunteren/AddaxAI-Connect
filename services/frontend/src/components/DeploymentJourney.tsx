@@ -16,6 +16,8 @@
  * are printed with daySpan, which never shifts a day across time zones.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { Link } from 'react-router-dom';
 import { Calendar, Camera, Images, Info, MapPin, Pencil } from 'lucide-react';
 import { cameraLabel, daySpan, siteLabel } from './deployments/format';
@@ -51,10 +53,15 @@ interface Props {
 }
 
 // Details and Edit at the top right of a card.
-const ACTION_CLASS = 'tap-target inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground';
+const ACTION_CLASS = 'tap-target inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground'; // eslint-disable-line no-restricted-syntax
 
 // "Photos", as the Deployments table and every other deployment screen say.
-const photoCount = (n: number) => `${formatNumber(n)} ${n === 1 ? 'photo' : 'photos'}`;
+const photoCount = (n: number) => t('deployments.card.photos', {
+  count: n,
+  shown: formatNumber(n),
+  defaultValue_one: '{{shown}} photo',
+  defaultValue_other: '{{shown}} photos',
+});
 
 const Row: React.FC<{ icon: React.ElementType; children: React.ReactNode; strong?: boolean }> = ({
   icon: Icon, children, strong = false,
@@ -66,6 +73,7 @@ const Row: React.FC<{ icon: React.ElementType; children: React.ReactNode; strong
 );
 
 export const DeploymentJourney: React.FC<Props> = ({ items, emptyText, onEdit, footer, dimmed = false }) => {
+  const { t } = useTranslation();
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground py-6 text-center">{emptyText}</p>;
   }
@@ -92,13 +100,13 @@ export const DeploymentJourney: React.FC<Props> = ({ items, emptyText, onEdit, f
               {it.detailsHref && (
                 <Link to={it.detailsHref} className={ACTION_CLASS}>
                   <Info className="h-3.5 w-3.5" />
-                  Details
+                  {t('deployments.card.details', 'Details')}
                 </Link>
               )}
               {onEdit && (
                 <button type="button" onClick={() => onEdit(it)} className={ACTION_CLASS}>
                   <Pencil className="h-3.5 w-3.5" />
-                  Edit
+                  {t('deployments.card.edit', 'Edit')}
                 </button>
               )}
             </div>

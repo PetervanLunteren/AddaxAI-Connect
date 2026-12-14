@@ -3,8 +3,10 @@
  * PlanServiceDialog (Service, Cameras, Sites), so the call, the cache
  * refresh and the messages are the same everywhere.
  */
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { serviceApi, serviceKeys, type TaskFields } from '../../api/service';
+import { apiErrorMessage } from '../../api/client';
 import { useToast } from '../ui/Toaster';
 
 interface PlanVariables {
@@ -15,6 +17,7 @@ interface PlanVariables {
 }
 
 export function usePlanService(projectId: number, onSuccess: () => void) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
@@ -24,10 +27,10 @@ export function usePlanService(projectId: number, onSuccess: () => void) {
         : serviceApi.planTasks(projectId, cameraIds, fields),
     onSuccess: (_data, { taskId }) => {
       queryClient.invalidateQueries({ queryKey: serviceKeys.tasks(projectId) });
-      toast.success(taskId !== undefined ? 'Task saved' : 'Service planned');
+      toast.success(taskId !== undefined ? t('service.plan.saved', 'Task saved') : t('service.plan.planned', 'Service planned'));
       onSuccess();
     },
-    onError: (error: any) =>
-      toast.error(`Could not save the task. ${error?.response?.data?.detail || error?.message}`),
+    onError: (error) =>
+      toast.error(t('service.plan.failed', 'Could not save the task. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 }

@@ -23,6 +23,8 @@
  * others see plain cards, and none of the admin lists is loaded for them.
  */
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Undo2 } from 'lucide-react';
 import { deploymentKeys, deploymentsApi, invalidateDeployments, type Correction } from '../../api/deployments';
@@ -52,30 +54,59 @@ export interface DeploymentCardData {
 
 function daysLabel(c: Correction): string {
   return c.until_date
-    ? `${c.site_name}, ${dayLabel(c.from_date)} to ${dayLabel(c.until_date)}`
-    : `${c.site_name} from ${dayLabel(c.from_date)}`;
+    ? t('deployments.correction.days', '{{site}}, {{from}} to {{to}}', {
+      site: c.site_name, from: dayLabel(c.from_date), to: dayLabel(c.until_date),
+    })
+    : t('deployments.correction.daysOpen', '{{site}} from {{from}}', {
+      site: c.site_name, from: dayLabel(c.from_date),
+    });
 }
 
-// "Site", "Last day", "Site and first day", "First and last day": what an
-// edit changed, as the start of the line on the card. All three (every
-// added deployment, or an edit that changed everything) is a deployment
-// set anew, so the line says plainly "Set by", as for older corrections
-// that did not record what they changed.
-function whatWasSet(changes: string[] | null): string {
-  if (!changes || changes.length === 0 || changes.length === 3) return '';
+// The line on the card: what an edit changed, who did it and when. All
+// three (every added deployment, or an edit that changed everything) is a
+// deployment set anew, so the line says plainly "Set by", as for older
+// corrections that did not record what they changed. Every combination is a
+// whole text, because the words change with each other in other languages.
+function setBy(c: Correction): string {
+  const name = c.created_by;
+  const date = dayLabel(c.created_at.slice(0, 10));
+  const changes = c.changes?.length === 3 ? [] : c.changes ?? [];
   const site = changes.includes('site');
   const first = changes.includes('first_day');
   const last = changes.includes('last_day');
-  const days = first && last ? 'first and last day' : first ? 'first day' : last ? 'last day' : '';
-  const text = site && days ? `site and ${days}` : site ? 'site' : days;
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function setBy(c: Correction): string {
-  const when = dayLabel(c.created_at.slice(0, 10));
-  const what = whatWasSet(c.changes);
-  const verb = what ? `${what} set` : 'Set';
-  return c.created_by ? `${verb} by ${c.created_by} on ${when}` : `${verb} on ${when}`;
+  if (site && first) {
+    return name
+      ? t('deployments.setBy.siteFirstDay', 'Site and first day set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.siteFirstDay', 'Site and first day set on {{date}}', { date });
+  }
+  if (site && last) {
+    return name
+      ? t('deployments.setBy.siteLastDay', 'Site and last day set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.siteLastDay', 'Site and last day set on {{date}}', { date });
+  }
+  if (site) {
+    return name
+      ? t('deployments.setBy.site', 'Site set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.site', 'Site set on {{date}}', { date });
+  }
+  if (first && last) {
+    return name
+      ? t('deployments.setBy.bothDays', 'First and last day set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.bothDays', 'First and last day set on {{date}}', { date });
+  }
+  if (first) {
+    return name
+      ? t('deployments.setBy.firstDay', 'First day set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.firstDay', 'First day set on {{date}}', { date });
+  }
+  if (last) {
+    return name
+      ? t('deployments.setBy.lastDay', 'Last day set by {{name}} on {{date}}', { name, date })
+      : t('deployments.setOn.lastDay', 'Last day set on {{date}}', { date });
+  }
+  return name
+    ? t('deployments.setBy.all', 'Set by {{name}} on {{date}}', { name, date })
+    : t('deployments.setOn.all', 'Set on {{date}}', { date });
 }
 
 interface Props {
@@ -91,6 +122,7 @@ interface Props {
 export const DeploymentCards: React.FC<Props> = ({
   projectId, deployments, canEdit, emptyText, inOwnPanel = false,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const [removing, setRemoving] = useState<Correction | null>(null);
@@ -119,9 +151,9 @@ export const DeploymentCards: React.FC<Props> = ({
     onSuccess: () => {
       invalidateDeployments(queryClient, projectId);
       setRemoving(null);
-      toast.success('Undone');
+      toast.success(t('deployments.undo.done', 'Undone'));
     },
-    onError: (error) => toast.error(`Could not undo this. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('deployments.undo.failed', 'Could not undo this. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const byId = new Map(deployments.map((d) => [d.id, d]));
@@ -150,7 +182,7 @@ export const DeploymentCards: React.FC<Props> = ({
                   className="tap-target inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <Undo2 className="h-3.5 w-3.5" />
-                  Undo
+                  {t('deployments.undo.button', 'Undo')}
                 </button>
               </li>
             ))}
@@ -186,17 +218,13 @@ export const DeploymentCards: React.FC<Props> = ({
         open={removing !== null}
         onClose={() => setRemoving(null)}
         onConfirm={() => removing && undo.mutate(removing)}
-        title="Undo this?"
+        title={t('deployments.undo.title', 'Undo this?')}
         body={
-          removing ? (
-            <>
-              {daysLabel(removing)}. The app works out the site of these days again,
-              from the GPS or an earlier correction. Photos without GPS in these days
-              have no site until it is set again.
-            </>
-          ) : ''
+          removing
+            ? t('deployments.undo.body', '{{days}}. The app works out the site of these days again, from the GPS or an earlier correction. Photos without GPS in these days have no site until it is set again.', { days: daysLabel(removing) })
+            : ''
         }
-        confirmLabel="Undo"
+        confirmLabel={t('deployments.undo.button', 'Undo')}
         variant="destructive"
         isPending={undo.isPending}
       />

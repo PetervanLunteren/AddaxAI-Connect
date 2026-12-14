@@ -19,6 +19,8 @@
  * order while you work, so rows do not jump; a header sorts.
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 
 import { deploymentKeys, deploymentsApi } from '../api/deployments';
@@ -53,12 +55,12 @@ const FILTER_SCHEMA: FilterSchema = {
 };
 
 const STATUS_OPTIONS = [
-  { value: 'suspicious', label: 'Suspicious' },
-  { value: 'corrected', label: 'Corrected' },
+  { value: 'suspicious', label: t('deployments.status.suspicious', 'Suspicious') },
+  { value: 'corrected', label: t('deployments.status.corrected', 'Corrected') },
 ];
 const MOVED_OPTIONS = [
-  { value: 'yes', label: 'From another site' },
-  { value: 'no', label: 'Did not move' },
+  { value: 'yes', label: t('deployments.filter.movedYes', 'From another site') },
+  { value: 'no', label: t('deployments.filter.movedNo', 'Did not move') },
 ];
 
 const statusOrder = (row: DeploymentRow) => (row.suspicious ? 0 : row.corrected ? 1 : 2);
@@ -95,6 +97,7 @@ const SiteCell: React.FC<{ name: string | null }> = ({ name }) =>
 const COLUMN_WIDTHS = [undefined, undefined, '8.5rem', '8.5rem', '6.5rem', '5.5rem', '8rem'];
 
 export const DeploymentsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject, canAdminCurrentProject: canAdmin } = useProject();
   const projectId = selectedProject?.id ?? 0;
 
@@ -135,7 +138,7 @@ export const DeploymentsPage: React.FC = () => {
   useEffect(() => {
     if (!gone) return;
     setOpened(null);
-    toast.success('This deployment changed. The table shows what it is now.');
+    toast.success(t('deployments.panel.changed', 'This deployment changed. The table shows what it is now.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gone]);
 
@@ -155,11 +158,11 @@ export const DeploymentsPage: React.FC = () => {
   }, [rows]);
 
   const fields: FilterFieldDef[] = [
-    { kind: 'select', key: 'site', label: 'Site', options: options.sites, primary: true },
-    { kind: 'select', key: 'camera', label: 'Camera', options: options.cameras, primary: true },
-    { kind: 'select', key: 'status', label: 'Status', options: STATUS_OPTIONS, primary: true },
-    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Date', primary: true },
-    { kind: 'select', key: 'moved', label: 'Moved', options: MOVED_OPTIONS, primary: false },
+    { kind: 'select', key: 'site', label: t('deployments.filter.site', 'Site'), options: options.sites, primary: true },
+    { kind: 'select', key: 'camera', label: t('deployments.filter.camera', 'Camera'), options: options.cameras, primary: true },
+    { kind: 'select', key: 'status', label: t('deployments.filter.status', 'Status'), options: STATUS_OPTIONS, primary: true },
+    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('deployments.filter.date', 'Date'), primary: true },
+    { kind: 'select', key: 'moved', label: t('deployments.filter.moved', 'Moved'), options: MOVED_OPTIONS, primary: false },
   ];
 
   const shown = useMemo(() => {
@@ -190,7 +193,7 @@ export const DeploymentsPage: React.FC = () => {
   // AppLayout shows a page only once its project is selected.
   if (!selectedProject) return null;
   if (!canAdmin) {
-    return <p className="py-8 text-center text-muted-foreground">Deployments are for project admins.</p>;
+    return <p className="py-8 text-center text-muted-foreground">{t('deployments.page.adminsOnly', 'Deployments are for project admins.')}</p>;
   }
 
   const onSort = (column: Column) => setSort((p) => nextSort(p, column));
@@ -203,8 +206,8 @@ export const DeploymentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold mb-0">Deployments</h1>
-        <p className="text-sm text-gray-600 mt-1">Every camera at a site for a period</p>
+        <h1 className="text-2xl font-bold mb-0">{t('deployments.page.title', 'Deployments')}</h1>
+        <p className="text-sm text-gray-600 mt-1">{t('deployments.page.caption', 'Every camera at a site for a period')}</p>
       </div>
 
       <div className="space-y-3">
@@ -215,14 +218,16 @@ export const DeploymentsPage: React.FC = () => {
           onClearAll={() => write({})}
         />
         {isFiltered && rows.length > 0 && (
-          <p className="text-sm text-muted-foreground">{shown.length} of {rows.length} deployments</p>
+          <p className="text-sm text-muted-foreground">
+            {t('deployments.page.shown', '{{shown}} of {{total}} deployments', { shown: shown.length, total: rows.length })}
+          </p>
         )}
       </div>
 
       {isLoading ? (
-        <p className="py-8 text-center text-muted-foreground">Loading deployments...</p>
+        <p className="py-8 text-center text-muted-foreground">{t('deployments.page.loading', 'Loading deployments...')}</p>
       ) : rows.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">No deployments yet.</p>
+        <p className="py-8 text-center text-muted-foreground">{t('deployments.page.empty', 'No deployments yet.')}</p>
       ) : (
         <Card>
           <CardContent className="p-0">
@@ -233,20 +238,20 @@ export const DeploymentsPage: React.FC = () => {
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    {header('Site', 'site')}
-                    {header('Camera', 'camera')}
-                    {header('First day', 'first')}
-                    {header('Last day', 'last')}
-                    {header('Trap-days', 'days')}
-                    {header('Photos', 'photos')}
-                    {header('Status', 'status')}
+                    {header(t('deployments.column.site', 'Site'), 'site')}
+                    {header(t('deployments.column.camera', 'Camera'), 'camera')}
+                    {header(t('deployments.column.firstDay', 'First day'), 'first')}
+                    {header(t('deployments.column.lastDay', 'Last day'), 'last')}
+                    {header(t('deployments.column.trapDays', 'Trap-days'), 'days')}
+                    {header(t('deployments.column.photos', 'Photos'), 'photos')}
+                    {header(t('deployments.column.status', 'Status'), 'status')}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                        No deployments match your filters.
+                        {t('deployments.table.noMatch', 'No deployments match your filters.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -261,7 +266,7 @@ export const DeploymentsPage: React.FC = () => {
                         <TableCell className="font-medium"><SiteCell name={d.site_name} /></TableCell>
                         <TableCell><Clip text={cameraOf(row)} /></TableCell>
                         <TableCell className="whitespace-nowrap">{d.start_date ? dayLabel(d.start_date) : '-'}</TableCell>
-                        <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : 'now'}</TableCell>
+                        <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : t('deployments.table.now', 'now')}</TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.trap_days)}</TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.image_count)}</TableCell>
                         <TableCell className="whitespace-nowrap">

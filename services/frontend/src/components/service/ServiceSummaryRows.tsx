@@ -6,6 +6,7 @@
  * filtered to this camera or site. Reads the same cached lists as the page.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 
@@ -29,6 +30,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 );
 
 export const ServiceSummaryRows: React.FC<ServiceSummaryRowsProps> = ({ projectId, by, id, lastService }) => {
+  const { t } = useTranslation();
   const matches = (row: { camera_id: number; site_id: number | null }) =>
     by === 'camera' ? row.camera_id === id : row.site_id === id;
 
@@ -45,28 +47,38 @@ export const ServiceSummaryRows: React.FC<ServiceSummaryRowsProps> = ({ projectI
   // Visits arrive newest first, so the first match is the latest.
   const last = lastService !== undefined ? lastService : (visits?.find(matches)?.event_date ?? null);
   const open = (tasks ?? []).filter(matches);
-  const overdue = open.filter((t) => t.overdue).length;
+  const overdue = open.filter((task) => task.overdue).length;
   // Tasks arrive sorted by due date, so the first dated one is the next due.
-  const nextDue = open.find((t) => t.due_date)?.due_date;
-  const detail = overdue > 0 ? `${overdue} overdue` : nextDue ? `next due ${formatServiceDate(nextDue)}` : null;
+  const nextDue = open.find((task) => task.due_date)?.due_date;
+  const openText = overdue > 0
+    ? t('service.summary.openOverdue', {
+      count: overdue,
+      open: open.length,
+      defaultValue_one: '{{open}}, {{count}} overdue',
+      defaultValue_other: '{{open}}, {{count}} overdue',
+    })
+    : nextDue
+      ? t('service.summary.openNextDue', '{{open}}, next due {{date}}', { open: open.length, date: formatServiceDate(nextDue) })
+      : open.length;
 
   const base = `/projects/${projectId}/service`;
 
   return (
     <>
-      <Row label="Last service">{last ? formatServiceDate(last) : '-'}</Row>
-      <Row label="Open service tasks">
+      <Row label={t('service.summary.last', 'Last service')}>{last ? formatServiceDate(last) : '-'}</Row>
+      <Row label={t('service.summary.open', 'Open service tasks')}>
         {open.length === 0 ? (
-          'None'
+          t('service.summary.none', 'None')
         ) : (
           <Link to={`${base}?${by}=${id}`} className="text-primary hover:underline">
-            {detail ? `${open.length}, ${detail}` : open.length}
+            {openText}
           </Link>
         )}
       </Row>
-      <Row label="Service history">
+      <Row label={t('service.summary.history', 'Service history')}>
+        {/* eslint-disable-next-line i18next/no-literal-string */}
         <Link to={`${base}?tab=done&${by}=${id}`} className="text-primary hover:underline">
-          Show
+          {t('service.summary.show', 'Show')}
         </Link>
       </Row>
     </>

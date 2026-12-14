@@ -10,8 +10,8 @@
  * done. The camera and site slide-outs only
  * link here.
  */
-import { t } from 'i18next';
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus, ClipboardCheck } from 'lucide-react';
 
@@ -28,9 +28,11 @@ import { FilterBar, type FilterFieldDef, type FilterValue } from '../components/
 import { useToast } from '../components/ui/Toaster';
 import { AssignTasksDialog, LogVisitDialog, PlanServiceDialog, sharedAssignee } from '../components/service/ServiceDialogs';
 import { usePlanService } from '../components/service/usePlanService';
+import { siteLabel } from '../components/deployments/format';
 import { useBulkSelection } from '../hooks/useBulkSelection';
 import { useProject } from '../contexts/ProjectContext';
 import { useAuth } from '../hooks/useAuth';
+import { apiErrorMessage } from '../api/client';
 import { sitesApi } from '../api/sites';
 import { camerasApi } from '../api/cameras';
 import {
@@ -64,8 +66,6 @@ const FILTER_SCHEMA: FilterSchema = {
 
 const asString = (v: FilterValue): string => (typeof v === 'string' ? v : '');
 
-const errorText = (error: any) => error?.response?.data?.detail || error?.message;
-
 /** Sort by one value with empty values last, like the cameras table. No
  * column keeps the server order: overdue first for tasks, newest first for visits. */
 function sortRows<T>(rows: T[], direction: 'asc' | 'desc', value: ((row: T) => string | null) | null): T[] {
@@ -79,11 +79,11 @@ function sortRows<T>(rows: T[], direction: 'asc' | 'desc', value: ((row: T) => s
   });
 }
 
-const TASK_SORT: Record<TaskColumn, (t: ServiceTask) => string | null> = {
-  site: (t) => t.site_name,
-  camera: (t) => t.camera_label,
-  due: (t) => t.due_date,
-  assignee: (t) => t.assigned_to_email,
+const TASK_SORT: Record<TaskColumn, (task: ServiceTask) => string | null> = {
+  site: (task) => task.site_name,
+  camera: (task) => task.camera_label,
+  due: (task) => task.due_date,
+  assignee: (task) => task.assigned_to_email,
 };
 
 const VISIT_SORT: Record<VisitColumn, (v: ServiceVisit) => string | null> = {
@@ -120,6 +120,7 @@ const RowCheckbox: React.FC<{ label: string; checked: boolean; onToggle: () => v
 );
 
 export const ServicePage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject, canAdminCurrentProject: canAdmin } = useProject();
   const { user } = useAuth();
   // Someone who is not an admin may mark their own tasks done, the one
@@ -181,9 +182,7 @@ export const ServicePage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['cameras'] });
     }
   };
-  const onError = (what: string) => (error: any) => toast.error(`Could not ${what}. ${errorText(error)}`);
   const selectedIds = Array.from(selected);
-  const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s`);
 
   const planMutation = usePlanService(projectId, () => {
     setPlanOpen(false);
@@ -193,16 +192,22 @@ export const ServicePage: React.FC = () => {
   const logMutation = useMutation({
     mutationFn: ({ cameraIds, fields }: { cameraIds: number[]; fields: CompleteFields }) =>
       doneTasks
-        ? serviceApi.completeTasks(projectId, doneTasks.map((t) => t.id), fields)
+        ? serviceApi.completeTasks(projectId, doneTasks.map((task) => task.id), fields)
         : serviceApi.logVisits(projectId, cameraIds, { ...fields, action_types: fields.action_types ?? [] }),
     onSuccess: () => {
       refresh({ tasks: !!doneTasks, visits: true });
-      toast.success(doneTasks ? `${plural(doneTasks.length, 'task')} done` : 'Visit logged');
+      toast.success(doneTasks
+        ? t('service.task.done', {
+          count: doneTasks.length,
+          defaultValue_one: '{{count}} task done',
+          defaultValue_other: '{{count}} tasks done',
+        })
+        : t('service.visit.logged', 'Visit logged'));
       setLogOpen(false);
       setDoneTasks(null);
       clear();
     },
-    onError: onError('log the visit'),
+    onError: (error) => toast.error(t('service.visit.failed', 'Could not log the visit. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const assignMutation = useMutation({
@@ -210,11 +215,15 @@ export const ServicePage: React.FC = () => {
       serviceApi.assignTasks(projectId, selectedIds, assignee, notify),
     onSuccess: () => {
       refresh({ tasks: true });
-      toast.success(`${plural(selectedIds.length, 'task')} assigned`);
+      toast.success(t('service.assign.done', {
+        count: selectedIds.length,
+        defaultValue_one: '{{count}} task assigned',
+        defaultValue_other: '{{count}} tasks assigned',
+      }));
       setAssignOpen(false);
       clear();
     },
-    onError: onError('assign the tasks'),
+    onError: (error) => toast.error(t('service.assign.failed', 'Could not assign the tasks. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const cancelMutation = useMutation({
@@ -224,7 +233,7 @@ export const ServicePage: React.FC = () => {
       setConfirmCancel(false);
       clear();
     },
-    onError: onError('cancel the tasks'),
+    onError: (error) => toast.error(t('service.cancel.failed', 'Could not cancel the tasks. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const deleteMutation = useMutation({
@@ -234,7 +243,7 @@ export const ServicePage: React.FC = () => {
       setConfirmDelete(false);
       clear();
     },
-    onError: onError('delete the visits'),
+    onError: (error) => toast.error(t('service.delete.failed', 'Could not delete the visits. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   // Sites and cameras come from their own lists (shared with the Sites and
@@ -262,8 +271,8 @@ export const ServicePage: React.FC = () => {
 
   const personOptions = useMemo(() => {
     const people = new Map<number, string>();
-    (tasks ?? []).forEach((t) => {
-      if (t.assigned_to_user_id !== null && t.assigned_to_email) people.set(t.assigned_to_user_id, t.assigned_to_email);
+    (tasks ?? []).forEach((task) => {
+      if (task.assigned_to_user_id !== null && task.assigned_to_email) people.set(task.assigned_to_user_id, task.assigned_to_email);
     });
     (visits ?? []).forEach((v) => {
       if (v.performed_by_user_id !== null && v.performed_by_email) people.set(v.performed_by_user_id, v.performed_by_email);
@@ -280,20 +289,20 @@ export const ServicePage: React.FC = () => {
 
   // Shared fields first, then the one that only applies to this tab.
   const fields: FilterFieldDef[] = [
-    { kind: 'select', key: 'site', label: 'Site', options: siteOptions, primary: true },
-    { kind: 'select', key: 'person', label: 'Person', options: personOptions, primary: true },
+    { kind: 'select', key: 'site', label: t('service.filter.site', 'Site'), options: siteOptions, primary: true },
+    { kind: 'select', key: 'person', label: t('service.filter.person', 'Person'), options: personOptions, primary: true },
     {
       kind: 'select',
       key: 'action',
-      label: 'Action',
+      label: t('service.filter.action', 'Action'),
       options: ACTION_TYPES.map((a) => ({ value: a, label: ACTION_LABELS[a] })),
       primary: true,
     },
     tab === 'open'
-      ? { kind: 'select', key: 'due', label: 'Due', options: [{ value: 'overdue', label: 'Overdue' }], primary: true }
-      : { kind: 'date-range', fromKey: 'from', toKey: 'to', label: 'Date', primary: true },
+      ? { kind: 'select', key: 'due', label: t('service.filter.due', 'Due'), options: [{ value: 'overdue', label: t('service.filter.overdue', 'Overdue') }], primary: true }
+      : { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('service.filter.date', 'Date'), primary: true },
     // Set by the links in the camera slide-out.
-    { kind: 'chip', key: 'camera', chipLabel: (id) => `Camera ${cameraLabel.get(id) ?? id}` },
+    { kind: 'chip', key: 'camera', chipLabel: (id) => t('service.filter.camera', 'Camera {{name}}', { name: cameraLabel.get(id) ?? id }) },
   ];
 
   const matchesShared = (row: ServiceTask | ServiceVisit, personId: number | null) =>
@@ -303,7 +312,7 @@ export const ServicePage: React.FC = () => {
     (!f.action || row.action_types.includes(f.action as MaintenanceActionType));
 
   const shownTasks = sortRows(
-    (tasks ?? []).filter((t) => matchesShared(t, t.assigned_to_user_id) && (f.due !== 'overdue' || t.overdue)),
+    (tasks ?? []).filter((task) => matchesShared(task, task.assigned_to_user_id) && (f.due !== 'overdue' || task.overdue)),
     taskSort.direction,
     taskSort.column ? TASK_SORT[taskSort.column] : null,
   );
@@ -321,7 +330,6 @@ export const ServicePage: React.FC = () => {
   const rows = tab === 'open' ? (tasks ?? []) : (visits ?? []);
   const shown = tab === 'open' ? shownTasks : shownVisits;
   const loading = tab === 'open' ? tasksLoading : visitsLoading;
-  const noun = tab === 'open' ? 'tasks' : 'visits';
   const tabFilterKeys = ['site', 'person', 'action', 'camera', ...(tab === 'open' ? ['due'] : ['from', 'to'])];
   const isFiltered = tabFilterKeys.some((key) => f[key]);
 
@@ -332,18 +340,18 @@ export const ServicePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Service</h1>
-          <p className="text-sm text-gray-600 mt-1">Planned work on your cameras and the visits already done</p>
+          <h1 className="text-2xl font-bold mb-0">{t('service.page.title', 'Service')}</h1>
+          <p className="text-sm text-gray-600 mt-1">{t('service.page.caption', 'Planned work on your cameras and the visits already done')}</p>
         </div>
         {canAdmin && (
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setLogOpen(true)} className="whitespace-nowrap">
               <ClipboardCheck className="h-4 w-4 mr-2" />
-              Log visit
+              {t('service.visit.log', 'Log visit')}
             </Button>
             <Button onClick={() => setPlanOpen(true)} className="whitespace-nowrap">
               <CalendarPlus className="h-4 w-4 mr-2" />
-              Plan service
+              {t('service.plan.title', 'Plan service')}
             </Button>
           </div>
         )}
@@ -361,15 +369,17 @@ export const ServicePage: React.FC = () => {
         />
         {isFiltered && rows.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            {shown.length} of {rows.length} {noun}
+            {tab === 'open'
+              ? t('service.page.tasksShown', '{{shown}} of {{total}} tasks', { shown: shown.length, total: rows.length })
+              : t('service.page.visitsShown', '{{shown}} of {{total}} visits', { shown: shown.length, total: rows.length })}
           </p>
         )}
       </div>
 
       <TabStrip<Tab>
         tabs={[
-          { key: 'open', label: 'Open', count: tasks?.length },
-          { key: 'done', label: 'Done' },
+          { key: 'open', label: t('service.tab.open', 'Open'), count: tasks?.length },
+          { key: 'done', label: t('service.tab.done', 'Done') },
         ]}
         value={tab}
         onChange={(key) => writeParams(filterValues, key)}
@@ -387,34 +397,36 @@ export const ServicePage: React.FC = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setDoneTasks((tasks ?? []).filter((t) => selected.has(t.id)))}
+                onClick={() => setDoneTasks((tasks ?? []).filter((task) => selected.has(task.id)))}
               >
-                Mark done
+                {t('service.task.markDone', 'Mark done')}
               </Button>
               <Button variant="outline" size="sm" onClick={() => setAssignOpen(true)}>
-                Assign
+                {t('service.assign.button', 'Assign')}
               </Button>
               <Button variant="destructive" size="sm" onClick={() => setConfirmCancel(true)}>
-                Cancel tasks
+                {t('service.cancel.button', 'Cancel tasks')}
               </Button>
             </>
           ) : (
             <Button variant="destructive" size="sm" onClick={() => setConfirmDelete(true)}>
-              Delete
+              {t('common.delete', 'Delete')}
             </Button>
           )}
         </BulkActionBar>
       )}
 
       {loading ? (
-        <p className="py-8 text-center text-muted-foreground">Loading {noun}...</p>
+        <p className="py-8 text-center text-muted-foreground">
+          {tab === 'open' ? t('service.page.loadingTasks', 'Loading tasks...') : t('service.page.loadingVisits', 'Loading visits...')}
+        </p>
       ) : rows.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">
           {tab === 'done'
-            ? 'No visits logged yet.'
+            ? t('service.page.noVisits', 'No visits logged yet.')
             : canAdmin
-              ? 'Nothing planned. Use Plan service to add work for the next field trip.'
-              : 'Nothing planned.'}
+              ? t('service.page.noTasksAdmin', 'Nothing planned. Use Plan service to add work for the next field trip.')
+              : t('service.page.noTasks', 'Nothing planned.')}
         </p>
       ) : (
         <Card>
@@ -428,34 +440,34 @@ export const ServicePage: React.FC = () => {
                         {canAdmin && (
                           <TableHead className="w-10">
                             <SelectAllCheckbox
-                              visibleIds={shownTasks.map((t) => t.id)}
+                              visibleIds={shownTasks.map((task) => task.id)}
                               selected={selected}
                               onToggle={setMany}
-                              ariaLabel="Select all visible tasks"
+                              ariaLabel={t('service.table.selectAllTasks', 'Select all visible tasks')}
                             />
                           </TableHead>
                         )}
                         <TableHead>
-                          <SortableHeader label="Site" column="site" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.site', 'Site')} column="site" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
                         </TableHead>
                         <TableHead>
-                          <SortableHeader label="Camera ID" column="camera" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.camera', 'Camera ID')} column="camera" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
                         </TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>{t('service.column.actions', 'Actions')}</TableHead>
                         <TableHead>
-                          <SortableHeader label="Due" column="due" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.due', 'Due')} column="due" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
                         </TableHead>
                         <TableHead>
-                          <SortableHeader label="Assigned to" column="assignee" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.assignedTo', 'Assigned to')} column="assignee" sort={taskSort} onSort={(c) => setTaskSort((p) => nextSort(p, c))} />
                         </TableHead>
-                        <TableHead>Note</TableHead>
+                        <TableHead>{t('service.column.note', 'Note')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {shownTasks.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={canAdmin ? 7 : 6} className="text-center py-8 text-muted-foreground">
-                            No open tasks match your filters.
+                            {t('service.table.noTasksMatch', 'No open tasks match your filters.')}
                           </TableCell>
                         </TableRow>
                       )}
@@ -467,19 +479,19 @@ export const ServicePage: React.FC = () => {
                         >
                           {canAdmin && (
                             <RowCheckbox
-                              label={`Select task at ${task.site_name ?? task.camera_label}`}
+                              label={t('service.table.selectTask', 'Select task at {{name}}', { name: task.site_name ?? task.camera_label })}
                               checked={selected.has(task.id)}
                               onToggle={() => toggle(task.id)}
                             />
                           )}
-                          <TableCell className="font-medium">{task.site_name ?? 'No site'}</TableCell>
+                          <TableCell className="font-medium">{siteLabel(task.site_name)}</TableCell>
                           <TableCell>{task.camera_label}</TableCell>
                           <TableCell><ActionPills actions={task.action_types} /></TableCell>
                           <TableCell className="whitespace-nowrap">
                             {task.due_date ? (
                               <div className="flex flex-col items-start gap-1">
                                 <span>{formatServiceDate(task.due_date)}</span>
-                                {task.overdue && <StatusPill tone="error">Overdue</StatusPill>}
+                                {task.overdue && <StatusPill tone="error">{t('service.task.overdue', 'Overdue')}</StatusPill>}
                               </div>
                             ) : (
                               <span className="text-muted-foreground">-</span>
@@ -488,10 +500,10 @@ export const ServicePage: React.FC = () => {
                           <TableCell className="text-sm">
                             {isMine(task) ? (
                               <Button variant="outline" size="sm" onClick={() => setDoneTasks([task])}>
-                                Mark done
+                                {t('service.task.markDone', 'Mark done')}
                               </Button>
                             ) : (
-                              task.assigned_to_email ?? <span className="text-muted-foreground">Nobody yet</span>
+                              task.assigned_to_email ?? <span className="text-muted-foreground">{t('service.task.unassigned', 'Nobody yet')}</span>
                             )}
                           </TableCell>
                           <TableCell><NoteCell note={task.note} /></TableCell>
@@ -509,31 +521,31 @@ export const ServicePage: React.FC = () => {
                               visibleIds={shownVisits.map((v) => v.id)}
                               selected={selected}
                               onToggle={setMany}
-                              ariaLabel="Select all visible visits"
+                              ariaLabel={t('service.table.selectAllVisits', 'Select all visible visits')}
                             />
                           </TableHead>
                         )}
                         <TableHead>
-                          <SortableHeader label="Date" column="date" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.date', 'Date')} column="date" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
                         </TableHead>
                         <TableHead>
-                          <SortableHeader label="Site" column="site" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.site', 'Site')} column="site" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
                         </TableHead>
                         <TableHead>
-                          <SortableHeader label="Camera ID" column="camera" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.camera', 'Camera ID')} column="camera" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
                         </TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>{t('service.column.actions', 'Actions')}</TableHead>
                         <TableHead>
-                          <SortableHeader label="Performed by" column="performer" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
+                          <SortableHeader label={t('service.column.performedBy', 'Performed by')} column="performer" sort={visitSort} onSort={(c) => setVisitSort((p) => nextSort(p, c))} />
                         </TableHead>
-                        <TableHead>Note</TableHead>
+                        <TableHead>{t('service.column.note', 'Note')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {shownVisits.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={canAdmin ? 7 : 6} className="text-center py-8 text-muted-foreground">
-                            No visits match your filters.
+                            {t('service.table.noVisitsMatch', 'No visits match your filters.')}
                           </TableCell>
                         </TableRow>
                       )}
@@ -541,13 +553,13 @@ export const ServicePage: React.FC = () => {
                         <TableRow key={visit.id}>
                           {canAdmin && (
                             <RowCheckbox
-                              label={`Select visit at ${visit.site_name ?? visit.camera_label}`}
+                              label={t('service.table.selectVisit', 'Select visit at {{name}}', { name: visit.site_name ?? visit.camera_label })}
                               checked={selected.has(visit.id)}
                               onToggle={() => toggle(visit.id)}
                             />
                           )}
                           <TableCell className="whitespace-nowrap">{formatServiceDate(visit.event_date)}</TableCell>
-                          <TableCell className="font-medium">{visit.site_name ?? 'No site'}</TableCell>
+                          <TableCell className="font-medium">{siteLabel(visit.site_name)}</TableCell>
                           <TableCell>{visit.camera_label}</TableCell>
                           <TableCell><ActionPills actions={visit.action_types} /></TableCell>
                           <TableCell className="text-sm">
@@ -596,7 +608,7 @@ export const ServicePage: React.FC = () => {
             onClose={() => setAssignOpen(false)}
             projectId={projectId}
             count={selected.size}
-            initialAssignee={sharedAssignee((tasks ?? []).filter((t) => selected.has(t.id)))}
+            initialAssignee={sharedAssignee((tasks ?? []).filter((task) => selected.has(task.id)))}
             isPending={assignMutation.isPending}
             onConfirm={(assignee, notify) => assignMutation.mutate({ assignee, notify })}
           />
@@ -604,10 +616,22 @@ export const ServicePage: React.FC = () => {
             open={confirmCancel}
             onClose={() => setConfirmCancel(false)}
             onConfirm={() => cancelMutation.mutate()}
-            title={`Cancel ${plural(selected.size, 'task')}?`}
-            body="Nothing is logged, because the work was not done."
-            confirmLabel={selected.size === 1 ? 'Cancel task' : 'Cancel tasks'}
-            cancelLabel={selected.size === 1 ? 'Keep task' : 'Keep tasks'}
+            title={t('service.cancel.title', {
+              count: selected.size,
+              defaultValue_one: 'Cancel {{count}} task?',
+              defaultValue_other: 'Cancel {{count}} tasks?',
+            })}
+            body={t('service.cancel.body', 'Nothing is logged, because the work was not done.')}
+            confirmLabel={t('service.cancel.confirm', {
+              count: selected.size,
+              defaultValue_one: 'Cancel task',
+              defaultValue_other: 'Cancel tasks',
+            })}
+            cancelLabel={t('service.cancel.keep', {
+              count: selected.size,
+              defaultValue_one: 'Keep task',
+              defaultValue_other: 'Keep tasks',
+            })}
             variant="destructive"
             isPending={cancelMutation.isPending}
             focusCancel
@@ -616,9 +640,13 @@ export const ServicePage: React.FC = () => {
             open={confirmDelete}
             onClose={() => setConfirmDelete(false)}
             onConfirm={() => deleteMutation.mutate()}
-            title={`Delete ${plural(selected.size, 'visit')}?`}
-            body="The visits are removed from the service history. This cannot be undone."
-            confirmLabel="Delete"
+            title={t('service.delete.title', {
+              count: selected.size,
+              defaultValue_one: 'Delete {{count}} visit?',
+              defaultValue_other: 'Delete {{count}} visits?',
+            })}
+            body={t('service.delete.body', 'The visits are removed from the service history. This cannot be undone.')}
+            confirmLabel={t('common.delete', 'Delete')}
             variant="destructive"
             isPending={deleteMutation.isPending}
             focusCancel

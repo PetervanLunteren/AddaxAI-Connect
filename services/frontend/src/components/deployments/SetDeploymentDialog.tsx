@@ -28,6 +28,7 @@
  * what a card cannot: photos left without a site, a deployment that goes.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { deploymentKeys, deploymentsApi, invalidateDeployments } from '../../api/deployments';
@@ -35,7 +36,7 @@ import { camerasApi, type CameraDeployment } from '../../api/cameras';
 import { apiErrorMessage } from '../../api/client';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { DeploymentJourney, type JourneyItem } from '../DeploymentJourney';
-import { dayLabel, daySpan, daysOverlap, placeName, today } from './format';
+import { dayLabel, daySpan, daysOverlap, today } from './format';
 import { SiteField } from '../sites/SiteField';
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/Dialog';
@@ -63,7 +64,7 @@ interface Props {
   onClose: () => void;
 }
 
-const inputClass = 'w-full px-3 py-2 border rounded-md text-sm';
+const inputClass = 'w-full px-3 py-2 border rounded-md text-sm'; // eslint-disable-line i18next/no-literal-string
 
 // Days a person can set, the same bounds as the server (check_days in
 // utils/deployment_edits.py): no day after today. The server takes today in
@@ -93,6 +94,7 @@ const shareDays = (a: CameraDeployment, b: CameraDeployment) =>
 export const SetDeploymentDialog: React.FC<Props> = ({
   projectId, cameraId, cameraName, prefill, unplacedDays, onClose,
 }) => {
+  const { t } = useTranslation();
   const editing = prefill.deploymentId !== null;
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -109,9 +111,14 @@ export const SetDeploymentDialog: React.FC<Props> = ({
   // The photos the hints under the days talk about: those of the deployment
   // being edited ("here"), or, when adding one, the camera's photos without
   // a site, which is what Add deployment is for.
-  const photosWhere = editing ? 'here' : 'without a site';
   const firstPhotoDay = editing ? editedCard?.first_photo_day : unplacedDays?.first;
   const lastPhotoDay = editing ? editedCard?.last_photo_day : unplacedDays?.last;
+  const firstPhotoHint = firstPhotoDay && (editing
+    ? t('deployments.form.firstPhotoHere', 'The first photo here is from {{date}}.', { date: dayLabel(firstPhotoDay) })
+    : t('deployments.form.firstPhotoNoSite', 'The first photo without a site is from {{date}}.', { date: dayLabel(firstPhotoDay) }));
+  const lastPhotoHint = lastPhotoDay && (editing
+    ? t('deployments.form.lastPhotoHere', 'The last photo here is from {{date}}.', { date: dayLabel(lastPhotoDay) })
+    : t('deployments.form.lastPhotoNoSite', 'The last photo without a site is from {{date}}.', { date: dayLabel(lastPhotoDay) }));
 
   const save = useMutation({
     mutationFn: (site: number) =>
@@ -124,10 +131,10 @@ export const SetDeploymentDialog: React.FC<Props> = ({
       }),
     onSuccess: () => {
       invalidateDeployments(queryClient, projectId);
-      toast.success('Deployment saved');
+      toast.success(t('deployments.form.saved', 'Deployment saved'));
       onClose();
     },
-    onError: (error) => toast.error(`Could not save the deployment. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('deployments.form.failed', 'Could not save the deployment. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
   const until = untilDate || null;
@@ -175,13 +182,13 @@ export const SetDeploymentDialog: React.FC<Props> = ({
       <Dialog open onOpenChange={(o) => !o && onClose()}>
         <DialogContent onClose={onClose} className="max-w-2xl lg:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit deployment' : 'Add deployment'}</DialogTitle>
+            <DialogTitle>{editing ? t('deployments.form.editTitle', 'Edit deployment') : t('deployments.form.addTitle', 'Add deployment')}</DialogTitle>
             <DialogDescription>
               {cameraName === null
-                ? 'One camera at one site, from a first day to a last day.'
+                ? t('deployments.form.helpNoCamera', 'One camera at one site, from a first day to a last day.')
                 : editing
-                  ? `Camera ${cameraName} at one site, from a first day to a last day.`
-                  : `Where camera ${cameraName} stood, from a first day to a last day.`}
+                  ? t('deployments.form.helpEdit', 'Camera {{name}} at one site, from a first day to a last day.', { name: cameraName })
+                  : t('deployments.form.helpAdd', 'Where camera {{name}} stood, from a first day to a last day.', { name: cameraName })}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -200,13 +207,13 @@ export const SetDeploymentDialog: React.FC<Props> = ({
                   projectId={projectId}
                   value={siteId}
                   onChange={setSiteId}
-                  caption="Where the camera stood. Pick it from the list or click its pin on the map."
+                  caption={t('deployments.form.siteHelp', 'Where the camera stood. Pick it from the list or click its pin on the map.')}
                   fitIds={[prefill.siteId]}
                   newSiteAt={{ lat: prefill.lat, lon: prefill.lon }}
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium" htmlFor="set-deployment-from">First day</label>
+                    <label className="block text-sm font-medium" htmlFor="set-deployment-from">{t('deployments.form.firstDay', 'First day')}</label>
                     <input
                       id="set-deployment-from"
                       type="date"
@@ -218,12 +225,12 @@ export const SetDeploymentDialog: React.FC<Props> = ({
                       className={inputClass}
                     />
                     <p className="text-xs text-muted-foreground">
-                      The day the camera was put here.
-                      {firstPhotoDay && ` The first photo ${photosWhere} is from ${dayLabel(firstPhotoDay)}.`}
+                      {t('deployments.form.firstDayHelp', 'The day the camera was put here.')}
+                      {firstPhotoHint && ` ${firstPhotoHint}`}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium" htmlFor="set-deployment-until">Last day</label>
+                    <label className="block text-sm font-medium" htmlFor="set-deployment-until">{t('deployments.form.lastDay', 'Last day')}</label>
                     <input
                       id="set-deployment-until"
                       type="date"
@@ -234,8 +241,8 @@ export const SetDeploymentDialog: React.FC<Props> = ({
                       className={inputClass}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Leave empty while it is still there.
-                      {lastPhotoDay && ` The last photo ${photosWhere} is from ${dayLabel(lastPhotoDay)}.`}
+                      {t('deployments.form.lastDayHelp', 'Leave empty while it is still there.')}
+                      {lastPhotoHint && ` ${lastPhotoHint}`}
                     </p>
                   </div>
                 </div>
@@ -243,13 +250,13 @@ export const SetDeploymentDialog: React.FC<Props> = ({
               <div className="space-y-4 rounded-md bg-muted/50 p-3 self-start">
                 {editing && editedCard && (
                   <div className="space-y-2">
-                    <p className="text-sm font-medium">Now</p>
+                    <p className="text-sm font-medium">{t('deployments.form.now', 'Now')}</p>
                     <DeploymentJourney items={[card(cameraName)(editedCard)]} emptyText="" />
                   </div>
                 )}
                 {showPreview && (
                   <div className="space-y-2">
-                    <p className="text-sm font-medium">After saving</p>
+                    <p className="text-sm font-medium">{t('deployments.form.afterSaving', 'After saving')}</p>
                     {changed.length > 0 && (
                       <DeploymentJourney
                         items={changed.map(card(cameraName))}
@@ -259,21 +266,27 @@ export const SetDeploymentDialog: React.FC<Props> = ({
                     )}
                     {lostPhotos > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        {lostPhotos} {lostPhotos === 1 ? 'photo has' : 'photos have'} no site then.
+                        {t('deployments.form.lostPhotos', {
+                          count: lostPhotos,
+                          defaultValue_one: '{{count}} photo has no site then.',
+                          defaultValue_other: '{{count}} photos have no site then.',
+                        })}
                       </p>
                     )}
                     {gone.map((d) => (
                       <p key={d.id} className="text-xs text-muted-foreground">
-                        The deployment at {placeName(d.site_name)}, {daySpan(d.start_date, d.end_date)}, goes.
+                        {d.site_name
+                          ? t('deployments.form.gone', 'The deployment at {{site}}, {{days}}, goes.', { site: d.site_name, days: daySpan(d.start_date, d.end_date) })
+                          : t('deployments.form.goneNoSite', 'The deployment at no site, {{days}}, goes.', { days: daySpan(d.start_date, d.end_date) })}
                       </p>
                     ))}
                     {changed.length === 0 && lostPhotos <= 0 && gone.length === 0 && (
-                      <p className="text-sm text-muted-foreground">Nothing changes.</p>
+                      <p className="text-sm text-muted-foreground">{t('deployments.form.noEffect', 'Nothing changes.')}</p>
                     )}
                   </div>
                 )}
                 {!(editing && editedCard) && !showPreview && (
-                  <p className="text-sm text-muted-foreground">What Save does shows here.</p>
+                  <p className="text-sm text-muted-foreground">{t('deployments.form.previewHelp', 'What Save does shows here.')}</p>
                 )}
               </div>
             </div>
@@ -283,23 +296,23 @@ export const SetDeploymentDialog: React.FC<Props> = ({
                 cards above scroll with the form. */}
             <div className="sticky -bottom-6 -mx-6 -mb-6 space-y-3 border-t bg-background px-6 py-4">
               {untilBeforeFrom ? (
-                <p className="text-sm text-destructive">The last day cannot be before the first day.</p>
+                <p className="text-sm text-destructive">{t('deployments.form.daysSwapped', 'The last day cannot be before the first day.')}</p>
               ) : fromDate !== '' && !daysSettable ? (
-                <p className="text-sm text-destructive">Days must lie between 1 January 2000 and today.</p>
+                <p className="text-sm text-destructive">{t('deployments.form.daysOutside', 'Days must lie between 1 January 2000 and today.')}</p>
               ) : unchanged ? (
-                <p className="text-sm text-muted-foreground">Nothing changed yet.</p>
+                <p className="text-sm text-muted-foreground">{t('deployments.form.unchanged', 'Nothing changed yet.')}</p>
               ) : preview.isError ? (
-                <p className="text-sm text-destructive">Could not work out the result. {apiErrorMessage(preview.error)}</p>
+                <p className="text-sm text-destructive">{t('deployments.form.previewFailed', 'Could not work out the result. {{reason}}', { reason: apiErrorMessage(preview.error) })}</p>
               ) : canSave && (preview.isFetching || !showPreview) ? (
-                <p className="text-sm text-muted-foreground">Working out the result</p>
+                <p className="text-sm text-muted-foreground">{t('deployments.form.previewing', 'Working out the result')}</p>
               ) : null}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
-                  Cancel
+                  {t('common.cancel', 'Cancel')}
                 </Button>
                 <Button type="submit" disabled={!canSave}>
                   {save.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Save
+                  {t('deployments.form.save', 'Save')}
                 </Button>
               </DialogFooter>
             </div>

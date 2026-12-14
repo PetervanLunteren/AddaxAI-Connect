@@ -14,6 +14,7 @@
  * mounts a new map per deployment.
  */
 import { Fragment, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, Marker, Polyline, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { BaseLayersControl, MapAttribution, MAP_MAX_ZOOM } from '../map/BaseLayersControl';
@@ -83,6 +84,7 @@ function arrowHead(bearing: number, color: string): L.DivIcon {
   const key = `${Math.round(bearing)}-${color}`;
   let icon = headCache.get(key);
   if (!icon) {
+    /* eslint-disable i18next/no-literal-string -- markup without text */
     icon = L.divIcon({
       className: '',
       html: `<div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
@@ -90,6 +92,7 @@ function arrowHead(bearing: number, color: string): L.DivIcon {
       iconSize: [14, 14],
       iconAnchor: [7, 7],
     });
+    /* eslint-enable i18next/no-literal-string */
     headCache.set(key, icon);
   }
   return icon;
@@ -116,6 +119,7 @@ function FollowSize() {
 }
 
 export function DeploymentsMap({ sites, activeSiteIds, arrows, height }: Props) {
+  const { t } = useTranslation();
   const placed = useMemo(() => sites.filter((s) => s.latitude != null && s.longitude != null), [sites]);
   // Fit to the move, else to the sites in it, else to every site.
   const fitPoints = useMemo<[number, number][]>(() => {
@@ -127,7 +131,7 @@ export function DeploymentsMap({ sites, activeSiteIds, arrows, height }: Props) 
   if (placed.length === 0) {
     return (
       <div className="flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200" style={{ height }}>
-        <p className="text-sm text-muted-foreground">No sites with a location to show.</p>
+        <p className="text-sm text-muted-foreground">{t('deployments.map.empty', 'No sites with a location to show.')}</p>
       </div>
     );
   }

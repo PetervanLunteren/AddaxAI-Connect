@@ -23,6 +23,7 @@
  * Nobody has to answer anything; a person fixes a deployment with Edit.
  */
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CardSim, Check, ListChecks, Loader2, Undo2, X } from 'lucide-react';
 import {
@@ -40,7 +41,7 @@ import type { SitePin } from '../sites/SiteMarkersLayer';
 import { DeploymentCards } from './DeploymentCards';
 import { DeploymentStatus } from './DeploymentStatus';
 import { DeploymentsMap, type MapArrow } from './DeploymentsMap';
-import { dayLabel, metresLabel, placeName, siteLabel } from './format';
+import { dayLabel, metresLabel, siteLabel } from './format';
 import { SUSPICIOUS_REASON, type DeploymentRow } from './rows';
 
 interface Props {
@@ -56,6 +57,7 @@ const moveLabel = (site: DeploymentListItem, day: string | null, distanceM: numb
     .filter(Boolean).join(' · ');
 
 export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClose }) => {
+  const { t } = useTranslation();
   const d = row.deployment;
   const { previous, next } = row;
   const photos: PhotoSet = { cameraId: d.camera_id, firstDay: d.start_date, lastDay: d.end_date };
@@ -70,11 +72,14 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
       const from = a && at(a);
       const to = b && at(b);
       return from && to
-        ? [{ key: `${a.id}-${b.id}`, from, to, label: `${placeName(a.site_name)} to ${placeName(b.site_name)}` }]
+        ? [{
+          key: `${a.id}-${b.id}`, from, to,
+          label: t('deployments.map.move', '{{from}} to {{to}}', { from: siteLabel(a.site_name), to: siteLabel(b.site_name) }),
+        }]
         : [];
     };
     return [...arrow(previous, d), ...arrow(d, next)];
-  }, [d, previous, next, sites]);
+  }, [d, previous, next, sites, t]);
   const active = useMemo(
     () => new Set([d, previous, next].map((x) => x?.site_id).filter((id): id is number => id != null)),
     [d, previous, next],
@@ -86,7 +91,7 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 pr-8">
             <CardSim className="h-5 w-5" />
-            Deployment
+            {t('deployments.panel.title', 'Deployment')}
             <DeploymentStatus row={row} />
           </SheetTitle>
         </SheetHeader>
@@ -125,10 +130,10 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
               arrows={arrows}
               height={280}
             />
-            <DetailRow label="Moved from">
+            <DetailRow label={t('deployments.panel.movedFrom', 'Moved from')}>
               {previous && moveLabel(previous, d.start_date, row.distanceM)}
             </DetailRow>
-            <DetailRow label="Moved to">
+            <DetailRow label={t('deployments.panel.movedTo', 'Moved to')}>
               {next && moveLabel(next, next.start_date, row.nextDistanceM)}
             </DetailRow>
           </div>
@@ -140,7 +145,7 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
           <div className="grid grid-cols-2 gap-2">
             <a href={curationHref(projectId, photos)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline' })}>
               <ListChecks className="h-4 w-4 mr-2" />
-              Open in Curation
+              {t('deployments.panel.openCuration', 'Open in Curation')}
             </a>
           </div>
         </SheetBody>
@@ -156,33 +161,38 @@ export const DeploymentSheet: React.FC<Props> = ({ projectId, row, sites, onClos
 const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () => void }> = ({
   projectId, row, onClose,
 }) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const d = row.deployment;
-  const oldSite = placeName(row.previous?.site_name);
+  // A short trip always has a site before it (SHORT_TRIP_SQL on the server).
+  const oldSite = siteLabel(row.previous?.site_name);
   const refresh = () => invalidateDeployments(queryClient, projectId);
 
   const right = useMutation({
     mutationFn: (checked: boolean) => deploymentsApi.setChecked(projectId, d.id, checked),
     onSuccess: refresh,
-    onError: (error) => toast.error(`Could not save. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('deployments.check.failed', 'Could not save. {{reason}}', { reason: apiErrorMessage(error) })),
   });
   const wrong = useMutation({
     mutationFn: () => deploymentsApi.notMoved(projectId, d.id),
     onSuccess: () => {
-      toast.success(`The camera stayed at ${oldSite}. Its photos are back there.`);
+      toast.success(t('deployments.check.stayed', 'The camera stayed at {{site}}. Its photos are back there.', { site: oldSite }));
       onClose();
       refresh();
     },
-    onError: (error) => toast.error(`Could not save. ${apiErrorMessage(error)}`),
+    onError: (error) => toast.error(t('deployments.check.failed', 'Could not save. {{reason}}', { reason: apiErrorMessage(error) })),
   });
   const busy = right.isPending || wrong.isPending;
 
   if (d.checked_at) {
+    const date = dayLabel(d.checked_at.slice(0, 10));
     return (
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="min-w-0 break-words">
-          Marked right by {d.checked_by ?? 'someone'} on {dayLabel(d.checked_at.slice(0, 10))}
+          {d.checked_by
+            ? t('deployments.check.markedBy', 'Marked right by {{name}} on {{date}}', { name: d.checked_by, date })
+            : t('deployments.check.markedBySomeone', 'Marked right by someone on {{date}}', { date })}
         </span>
         <button
           type="button"
@@ -191,7 +201,7 @@ const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () =
           className="tap-target inline-flex shrink-0 items-center gap-1 hover:text-foreground"
         >
           <Undo2 className="h-3.5 w-3.5" />
-          Undo
+          {t('deployments.undo.button', 'Undo')}
         </button>
       </div>
     );
@@ -199,14 +209,18 @@ const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () =
   return (
     <div className="rounded-lg border p-4 space-y-3 text-sm">
       <p className="text-xs text-muted-foreground">{SUSPICIOUS_REASON}</p>
-      <p className="font-medium">Did the camera really go to {placeName(d.site_name)}?</p>
+      <p className="font-medium">
+        {d.site_name
+          ? t('deployments.check.question', 'Did the camera really go to {{site}}?', { site: d.site_name })
+          : t('deployments.check.questionNoSite', 'Did the camera really go to no site?')}
+      </p>
       <Button className="w-full" onClick={() => right.mutate(true)} disabled={busy}>
         {right.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
-        Right, it went there
+        {t('deployments.check.right', 'Right, it went there')}
       </Button>
       <Button variant="outline" className="w-full" onClick={() => wrong.mutate()} disabled={busy}>
         {wrong.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <X className="h-4 w-4 mr-2" />}
-        Wrong, it stayed at {oldSite}
+        {t('deployments.check.wrong', 'Wrong, it stayed at {{site}}', { site: oldSite })}
       </Button>
     </div>
   );
@@ -218,6 +232,7 @@ const ShortTrip: React.FC<{ projectId: number; row: DeploymentRow; onClose: () =
  * did not move.
  */
 const Photos: React.FC<{ projectId: number; row: DeploymentRow }> = ({ projectId, row }) => {
+  const { t } = useTranslation();
   const d = row.deployment;
   const p = row.previous;
   const firstCount = p ? 1 : 2;
@@ -230,15 +245,21 @@ const Photos: React.FC<{ projectId: number; row: DeploymentRow }> = ({ projectId
     queryKey: deploymentKeys.photos(projectId, d, 'first', firstCount),
     queryFn: () => deploymentsApi.photos(projectId, d.id, 'first', firstCount),
   });
+  const lastLabel = p?.site_name
+    ? t('deployments.photo.last', 'Last photo at {{site}}', { site: p.site_name })
+    : t('deployments.photo.lastNoSite', 'Last photo at no site');
+  const firstLabel = d.site_name
+    ? t('deployments.photo.first', 'First photo at {{site}}', { site: d.site_name })
+    : t('deployments.photo.firstNoSite', 'First photo at no site');
   return (
     <div className="grid grid-cols-2 gap-2">
-      {p && <Photo projectId={projectId} photo={before?.[0]} label={`Last photo at ${placeName(p.site_name)}`} />}
+      {p && <Photo projectId={projectId} photo={before?.[0]} label={lastLabel} />}
       {(after ?? []).map((photo, i) => (
         <Photo
           key={photo.uuid}
           projectId={projectId}
           photo={photo}
-          label={i === 0 ? `First photo at ${placeName(d.site_name)}` : 'Next photo'}
+          label={i === 0 ? firstLabel : t('deployments.photo.next', 'Next photo')}
         />
       ))}
     </div>
