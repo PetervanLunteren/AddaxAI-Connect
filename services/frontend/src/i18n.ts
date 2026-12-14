@@ -39,7 +39,11 @@ const FAKE_LANGUAGE_KEY = 'fake-language';
 const fakeLanguage: PostProcessorModule = {
   type: 'postProcessor',
   name: FAKE_LANGUAGE_KEY,
-  process: (text: string) => `[${text}${'~'.repeat(Math.ceil(text.length * 0.4))}]`,
+  // A space now and then, so a paragraph can still break over lines
+  process: (text: string) => {
+    const extra = '~'.repeat(Math.ceil(text.length * 0.4)).replace(/~{8}(?=~)/g, '$& ');
+    return `[${text}${extra}]`;
+  },
 };
 
 const fakeLanguageOn = (): boolean =>

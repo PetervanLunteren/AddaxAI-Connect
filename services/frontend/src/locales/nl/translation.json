@@ -64,9 +64,124 @@
     "systemHealth": "Systeemstatus"
   },
   "activity": {
+    "caption": {
+      "axisClock": "As in kloktijd",
+      "axisSun": "As in zonnetijd (verankerd volgens Vazquez 2019)",
+      "sunBands": "Dag en nacht getekend voor {{date}}",
+      "timezone": "Tijdzone {{timezone}}"
+    },
     "densityAxis": "Activiteitsdichtheid",
+    "diel": {
+      "cathemeral": "Cathemeraal",
+      "crepuscular": "Schemeractief",
+      "diurnal": "Dagactief",
+      "nocturnal": "Nachtactief"
+    },
+    "filter": {
+      "clock": "Kloktijd",
+      "optionalB": "Tweede soort, optioneel",
+      "pickA": "Kies soort A",
+      "speciesA": "Soort A",
+      "speciesB": "Soort B",
+      "sun": "Zonnetijd",
+      "timeAxis": "Tijdas"
+    },
     "hourAxis": "Uur van de dag (tijd van de server)",
-    "overlap": "Overlap"
+    "how": {
+      "diel": "Elke soort krijgt het label dagactief, nachtactief, schemeractief of cathemeraal volgens Bennie et al. 2014. Dat is de fase met het grootste deel van de dichtheid als dat deel minstens 70% is, en anders cathemeraal.",
+      "smoothing": "De curves maken de ruwe detectietijden vloeiend met een circulaire kernel, zodat uren die naast elkaar liggen elkaar beïnvloeden. Bij Δ hoort een 95%-betrouwbaarheidsinterval uit een kleine bootstrap. Je ziet Δ₄ als beide soorten minstens 50 detecties hebben, en anders Δ₁.",
+      "sun": "Zonnetijd koppelt elke detectie aan de zonsopkomst en zonsondergang van die datum (Vazquez et al. 2019), zodat je activiteit uit verschillende seizoenen goed kunt vergelijken. Zonder cameralocatie wordt de kloktijd gebruikt."
+    },
+    "overlap": "Overlap",
+    "page": {
+      "loading": "Activiteitscurves en bootstrapinterval van de overlap berekenen",
+      "pick": "Kies hierboven een soort om de grafiek te laden.",
+      "subtitle": "Circulaire KDE van detectietijden, met Von Mises-kernel. Δ loopt van 0 (geen overlap) tot 1 (identiek).",
+      "subtitleEmpty": "Kies een soort om activiteitspatronen over de dag te vergelijken",
+      "title": "Activiteitsoverlap"
+    },
+    "result": {
+      "interval_one": "95%-BI [{{low}}, {{high}}] uit {{count}} bootstrapherhaling, min. n = {{n}}",
+      "interval_other": "95%-BI [{{low}}, {{high}}] uit {{count}} bootstrapherhalingen, min. n = {{n}}",
+      "overlap": "Overlap Δ {{estimator}} = {{value}}",
+      "species_one": "n = {{shown}} detectie, {{diel}}",
+      "species_other": "n = {{shown}} detecties, {{diel}}"
+    },
+    "sample": {
+      "small": "Kleine steekproef, Δ₁ wordt gebruikt",
+      "tooFew": "Te weinig detecties, trek hier niet te snel conclusies uit",
+      "unreliable": "Δ₄ kan onbetrouwbaar zijn onder n=75"
+    },
+    "what": {
+      "curves": "Elke curve is een vloeiend beeld van wanneer een soort actief is in de 24 uur van een dag, gemaakt uit de detectietijden. Bij twee soorten is het gekleurde gebied ertussen de overlapcoëfficiënt Δ. Die loopt van 0 (nooit tegelijk actief) tot 1 (identieke patronen)."
+    }
+  },
+  "apiKeys": {
+    "create": {
+      "button": "Sleutel aanmaken",
+      "expiresAfter": "Verloopt na",
+      "expiryHint": "Een verlopen sleutel werkt niet meer. Twee weken van tevoren zie je een waarschuwing bij Aandacht nodig.",
+      "failed": "De sleutel is niet aangemaakt. {{reason}}",
+      "namePlaceholder": "Het platform dat de sleutel krijgt",
+      "project": "Met de sleutel krijgt een ander platform toegang tot dit project.",
+      "server": "Met de sleutel krijgt een ander platform toegang tot deze server.",
+      "serverWarning": "Een serversleutel werkt in elk project op deze server, ook in projecten die later worden toegevoegd.",
+      "title": "API-sleutel aanmaken"
+    },
+    "created": {
+      "copy": "Kopieer deze sleutel nu en zet hem in het andere platform. Hij wordt niet opnieuw getoond.",
+      "docs": "Hoe je de API gebruikt",
+      "done": "Klaar",
+      "title": "Kopieer de sleutel voor <name/>",
+      "usage": "Het andere platform stuurt de sleutel mee met elk verzoek."
+    },
+    "expiry": {
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dagen",
+      "never": "Nooit",
+      "none": "Verloopt niet",
+      "year": "1 jaar"
+    },
+    "page": {
+      "description": "De sleutels waarmee een ander platform dit project kan gebruiken. Elke sleutel heeft eigen rechten en een eigen einddatum.",
+      "title": "API-sleutels"
+    },
+    "permission": {
+      "addCameras": "Camera's toevoegen",
+      "addCamerasDetail": "Nieuwe camera's registreren. De sleutel kan geen camera wijzigen of verwijderen.",
+      "readCameras": "Cameragegevens lezen",
+      "readCamerasDetail": "De camera's lezen met hun status, batterij, SD-kaart, vervaldatum van de simkaart, tags en eigen velden.",
+      "readLocations": "Cameraposities lezen",
+      "readLocationsDetail": "Ook lezen waar elke camera staat, met de naam van de locatie en de coördinaten."
+    },
+    "revoke": {
+      "body": "Alles wat deze sleutel gebruikt, werkt meteen niet meer, en de sleutel verdwijnt uit deze lijst. Dit kan niet ongedaan worden gemaakt.",
+      "button": "Intrekken",
+      "done": "{{name}} ingetrokken",
+      "failed": "De sleutel is niet ingetrokken. {{reason}}",
+      "keep": "Behouden",
+      "title": "{{name}} intrekken?"
+    },
+    "server": {
+      "description": "Deze sleutels werken in elk project op deze server. Een sleutel voor één project maak je in dat project aan, onder Koppelingen.",
+      "title": "API-sleutels van de server"
+    },
+    "status": {
+      "active": "Actief",
+      "expired": "Verlopen",
+      "expiring": "Verloopt binnenkort"
+    },
+    "table": {
+      "actions": "Acties",
+      "created": "Aangemaakt",
+      "createdBy": "Aangemaakt door",
+      "empty": "Nog geen API-sleutels.",
+      "expires": "Verloopt",
+      "lastUsed": "Laatst gebruikt",
+      "permissions": "Rechten",
+      "serverKey": "Wordt beheerd door een serverbeheerder",
+      "status": "Status"
+    }
   },
   "bulk": {
     "addTags": "Tags toevoegen",
@@ -82,9 +197,188 @@
     "setHabitat": "Habitat instellen"
   },
   "bulkUpload": {
+    "blocked": {
+      "continue": "Doorgaan",
+      "text": "{{folder}} kon niet starten. {{reason}} De uploads erna wachten tot je op Doorgaan klikt."
+    },
+    "column": {
+      "firstPhoto": "Eerste foto",
+      "id": "ID",
+      "lastPhoto": "Laatste foto",
+      "photos": "Foto's",
+      "site": "Locatie",
+      "status": "Status",
+      "uploaded": "Geüpload"
+    },
+    "deletePhotos": {
+      "body": "Dit verwijdert de foto's die met deze upload zijn toegevoegd definitief, met hun detecties en opgeslagen bestanden. De upload blijft in de lijst staan.",
+      "done_one": "{{shown}} foto verwijderd",
+      "done_other": "{{shown}} foto's verwijderd",
+      "failed": "Verwijderen mislukt, {{reason}}",
+      "title": "Geïmporteerde foto's verwijderen?"
+    },
     "filesFailed_one": "{{written}} bestand is niet geüpload. Controleer de verbinding en hervat de upload.",
     "filesFailed_other": "{{written}} bestanden zijn niet geüpload. Controleer de verbinding en hervat de upload.",
-    "startFailed": "Kon de verwerking niet starten, {{reason}}"
+    "filter": {
+      "photoDates": "Datums van de foto's",
+      "site": "Locatie",
+      "status": "Status"
+    },
+    "finished": {
+      "done": "Upload {{number}} is klaar",
+      "failed": "Upload {{number}} is mislukt",
+      "title": "Bulkupload afgerond"
+    },
+    "modal": {
+      "captionPick": "Eén camera en één locatie per upload. Maximaal {{max}} foto's per upload.",
+      "captionReview": "Controleer de gegevens en start de upload.",
+      "captionScan": "De datum en cameragegevens van elke foto worden gelezen.",
+      "queued": "Toegevoegd aan de wachtrij",
+      "started": "{{folder}}, verwerking gestart",
+      "titlePick": "Nieuwe bulkupload",
+      "titleReview": "Upload nakijken",
+      "titleScan": "Map scannen",
+      "wrongFolder": "Deze map hoort niet bij de upload die je hervat. Kies de oorspronkelijke map, of annuleer en begin een nieuwe upload."
+    },
+    "page": {
+      "caption": "Upload foto's van SD-kaarten en volg de analyse",
+      "title": "Bulkupload",
+      "upload": "Bulkupload"
+    },
+    "panel": {
+      "actions": "Acties",
+      "by": "Door",
+      "camera": "Camera",
+      "chosenSite": "Gekozen bij het uploaden",
+      "clockCorrection": "Klokcorrectie",
+      "curation": "Bekijken in Controle",
+      "deletePhotos": "Foto's verwijderen",
+      "folder": "Map",
+      "log": "Logboek",
+      "logFailed": "Kon het logboek niet downloaden, {{reason}}",
+      "pausedHint": "Hervat de upload om de rest van de map te versturen.",
+      "progress": "Voortgang",
+      "remove": "Verwijderen",
+      "result": "Resultaat",
+      "resume": "Hervatten",
+      "stop": "Stoppen",
+      "title": "Upload {{number}}"
+    },
+    "pick": {
+      "cancelResume": "Niet hervatten",
+      "drop": "Zet de map van de SD-kaart hier neer, of klik om te kiezen.",
+      "dropOriginal": "Zet de oorspronkelijke map van de SD-kaart hier neer, of klik om te kiezen.",
+      "noPhotos": "Geen JPEG-foto's gevonden in de map",
+      "reading": "Map lezen",
+      "resuming": "Upload {{number}} wordt hervat. Kies de map <folder/> opnieuw om door te gaan.",
+      "tooLarge": "{{name}} is groter dan de limiet van {{max}} MB per bestand",
+      "tooMany": "De map heeft {{shown}} foto's, het maximum is {{max}}. Splits de map in kleinere delen.",
+      "unfinished_one": "Onvoltooide upload",
+      "unfinished_other": "Onvoltooide uploads",
+      "unfinishedCamera_one": "<folder/><muted>, {{shown}} foto, voor <camera/></muted>",
+      "unfinishedCamera_other": "<folder/><muted>, {{shown}} foto's, voor <camera/></muted>",
+      "unfinishedFolder_one": "<folder/><muted>, {{shown}} foto</muted>",
+      "unfinishedFolder_other": "<folder/><muted>, {{shown}} foto's</muted>"
+    },
+    "result": {
+      "alreadyInProject": "Al in het project",
+      "analysed": "Geanalyseerd",
+      "analysedInProject": "Geanalyseerde foto's in het project",
+      "newPhotos": "Nieuwe foto's",
+      "noDate": "Overgeslagen, geen datum",
+      "noLocation": "Overgeslagen, geen coördinaten",
+      "notJpeg": "Overgeslagen, geen JPEG-foto",
+      "otherReason": "Overgeslagen om een andere reden",
+      "skipped": "Overgeslagen",
+      "tooLarge": "Overgeslagen, te groot",
+      "unknownCamera": "Overgeslagen, onbekende camera",
+      "unreadable": "Overgeslagen, onleesbaar"
+    },
+    "review": {
+      "alreadyInProject_one": "<bold>{{shown}}</bold> al in het project",
+      "alreadyInProject_other": "<bold>{{shown}}</bold> al in het project",
+      "back": "Terug",
+      "cameraAdded": "Deze camera wordt aan dit project toegevoegd.",
+      "cameraCaption": "Optioneel. Alleen camera's zonder live signaal staan in de lijst.",
+      "cameraCheckFailed": "Kon niet nagaan van welke camera deze foto's komen.",
+      "changeCorrection": "Correctie wijzigen",
+      "checkingCamera": "Nagaan van welke camera deze foto's komen",
+      "dateRange": "Periode, {{range}}.",
+      "dateRangeCorrected": "Periode, {{range}}, gecorrigeerd met {{offset}}.",
+      "detectedCamera": "Gevonden camera-ID <camera/>.",
+      "duplicateCheckFailed": "Kon niet nagaan welke foto's al in het project staan.",
+      "followsCamera": "Deze foto's volgen deze camera, niet de locatie waar je vandaan kwam.",
+      "inFolder_one": "<bold>{{shown}}</bold> foto in de map",
+      "inFolder_other": "<bold>{{shown}}</bold> foto's in de map",
+      "inFolders_one": "<bold>{{shown}}</bold> foto in {{folders}} mappen",
+      "inFolders_other": "<bold>{{shown}}</bold> foto's in {{folders}} mappen",
+      "keepOpen": "<bold>Houd dit tabblad open tijdens het uploaden.</bold> Zodra de analyse begint, kun je het sluiten.",
+      "multipleCameras": "<bold>Deze map bevat foto's van meer dan één camera.</bold> Bulkupload verwerkt één camera per map. Splits de foto's per camera en upload elke set apart.",
+      "noDates": "<bold>Geen van deze foto's heeft een datum, dus er is niets om te uploaden.</bold> De datum komt van de camera, die hem in elke foto schrijft. Kopieer de map rechtstreeks van de SD-kaart, want de datum kan verdwijnen als je foto's via een chatapp, een clouddienst of een fotobewerker verstuurt. Helpt dat niet, <issues>open dan een issue op GitHub</issues> met een paar foto's.",
+      "noLocation_one": "{{shown}} foto heeft geen coördinaten. Die krijgt de locatie waar de camera op die dag stond. Is die er niet, stel de locatie dan achteraf in bij de camera.",
+      "noLocation_other": "{{shown}} foto's hebben geen coördinaten. Die krijgen de locatie waar de camera op die dagen stond. Is die er niet, stel de locatie dan achteraf in bij de camera.",
+      "nothingToUpload": "Uit deze map kunnen geen foto's worden geüpload",
+      "pickSite": "Kies een locatie voordat je uploadt",
+      "ready_one": "<bold>{{shown}}</bold> klaar om te verwerken",
+      "ready_other": "<bold>{{shown}}</bold> klaar om te verwerken",
+      "siteCaption": "De plek waar ze zijn gemaakt. Alle foto's in één upload moeten van één locatie en één camera komen.",
+      "thumbnails": "Kijk even of je de juiste map hebt gekozen.",
+      "undated_one": "{{shown}} foto heeft geen datum en wordt niet geüpload.",
+      "undated_other": "{{shown}} foto's hebben geen datum en worden niet geüpload.",
+      "unreadable_one": "<bold>{{shown}} foto kan niet worden geopend en wordt niet geüpload.</bold> Kopieer de map naar deze computer en kies die kopie. De browser kan geen bestanden lezen die alleen online staan in OneDrive, iCloud of Google Drive, of die op een netwerkschijf staan.",
+      "unreadable_other": "<bold>{{shown}} foto's kunnen niet worden geopend en worden niet geüpload.</bold> Kopieer de map naar deze computer en kies die kopie. De browser kan geen bestanden lezen die alleen online staan in OneDrive, iCloud of Google Drive, of die op een netwerkschijf staan.",
+      "upload_one": "{{shown}} foto uploaden",
+      "upload_other": "{{shown}} foto's uploaden",
+      "wrongDates": "Kloppen de datums niet? Corrigeer de cameraklok"
+    },
+    "scan": {
+      "progress": "EXIF lezen, {{done}} van {{total}} klaar.",
+      "starting": "Starten..."
+    },
+    "site": {
+      "deleted": "Verwijderde locatie"
+    },
+    "startFailed": "Kon de verwerking niet starten, {{reason}}",
+    "status": {
+      "active": "Bezig",
+      "ahead_one": "nog {{count}} upload ervoor",
+      "ahead_other": "nog {{count}} uploads ervoor",
+      "analysing": "Analyseren {{percent}} %",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "filesFailed_one": "{{shown}} mislukt",
+      "filesFailed_other": "{{shown}} mislukt",
+      "notStarted": "Kon niet starten",
+      "paused": "Gepauzeerd",
+      "stopped": "Gestopt",
+      "uploading": "Uploaden {{percent}} %",
+      "waitingAnalysis": "Wacht op analyse",
+      "waitingUpload": "Wacht op uploaden"
+    },
+    "stop": {
+      "alsoDelete_one": "Verwijder ook de {{shown}} foto die al is geïmporteerd",
+      "alsoDelete_other": "Verwijder ook de {{shown}} foto's die al zijn geïmporteerd",
+      "body": "Foto's die al zijn geanalyseerd, blijven in het project. De overige foto's worden overgeslagen.",
+      "done": "Upload gestopt",
+      "failed": "Stoppen mislukt, {{reason}}",
+      "title": "Deze upload stoppen?"
+    },
+    "table": {
+      "empty": "Nog geen uploads.",
+      "loading": "Uploads laden...",
+      "noMatch": "Geen uploads die aan je filters voldoen.",
+      "shownOfTotal": "{{shown}} van {{total}} uploads"
+    },
+    "timeLeft": {
+      "fewHours": "Nog een paar uur",
+      "fewMinutes": "Nog een paar minuten",
+      "halfHour": "Nog ongeveer een half uur",
+      "hour": "Nog ongeveer een uur",
+      "severalHours": "Nog meerdere uren",
+      "tenMinutes": "Nog ongeveer 10 minuten",
+      "twentyMinutes": "Nog ongeveer 20 minuten",
+      "underMinute": "Nog minder dan een minuut"
+    }
   },
   "calendar": {
     "next": "Naar de volgende maand",
@@ -170,6 +464,55 @@
       "older": "Oudere geweigerde bestanden ({{number}})",
       "reasonCount": "{{reason}} ({{number}})",
       "taken": "Gemaakt op {{when}}"
+    }
+  },
+  "cameraAlerts": {
+    "condition": {
+      "batteryLow": "Batterij onder",
+      "rejections": "Geweigerde bestanden, minstens",
+      "sdFull": "SD-kaart boven",
+      "silent": "Stil voor langer dan"
+    },
+    "delete": {
+      "body": "De regel \"{{rule}}\" geeft geen meldingen meer.",
+      "title": "Deze meldingsregel verwijderen?"
+    },
+    "dialog": {
+      "addDescription": "De regel wordt één keer per dag nagekeken en geeft één melding per incident.",
+      "addTitle": "Meldingsregel toevoegen",
+      "allCamerasHint": "Laat leeg om alle camera's van het project in de gaten te houden.",
+      "condition": "Voorwaarde",
+      "editDescription": "Als je wijzigt wat de regel meet, gaat hij weer aan. Bij de volgende controle kan hij dan opnieuw een melding geven.",
+      "editTitle": "Meldingsregel bewerken"
+    },
+    "rule": {
+      "batteryLow": "Batterij onder {{percent}}%",
+      "rejections_one": "Geweigerde bestanden, minstens {{count}} bestand in de afgelopen dag",
+      "rejections_other": "Geweigerde bestanden, minstens {{count}} bestanden in de afgelopen dag",
+      "sdFull": "SD-kaart boven {{percent}}%",
+      "silent_one": "Langer dan {{count}} dag stil",
+      "silent_other": "Langer dan {{count}} dagen stil"
+    },
+    "sheet": {
+      "description": "Krijg een bericht als een camera aandacht nodig heeft. De regels worden één keer per dag nagekeken, geven één melding per incident en gaan weer aan zodra de camera hersteld is. Alleen jij krijgt je meldingen. Regels voor batterij en SD-kaart werken alleen bij camera's die elke dag een dagrapport sturen. De regel voor stille camera's telt elk teken van leven dat de server bereikt, dagrapporten en livefoto's.",
+      "empty": "Nog geen meldingsregels.",
+      "firing_one": "{{count}} actieve melding",
+      "firing_other": "{{count}} actieve meldingen",
+      "title": "Meldingen over cameraproblemen"
+    },
+    "toast": {
+      "created": "Meldingsregel aangemaakt",
+      "createFailed": "Kon de meldingsregel niet aanmaken, {{reason}}",
+      "deleted": "Meldingsregel verwijderd",
+      "deleteFailed": "Kon de meldingsregel niet verwijderen, {{reason}}",
+      "updated": "Meldingsregel bijgewerkt",
+      "updateFailed": "Kon de meldingsregel niet bijwerken, {{reason}}"
+    },
+    "unit": {
+      "days_one": "dag",
+      "days_other": "dagen",
+      "files_one": "bestand in de afgelopen dag",
+      "files_other": "bestanden in de afgelopen dag"
     }
   },
   "cameras": {
@@ -347,6 +690,21 @@
   "clockOffset": {
     "days_one": "{{count}} dag",
     "days_other": "{{count}} dagen",
+    "dialog": {
+      "apply": "Toepassen",
+      "cameraDate": "Datum van de camera",
+      "clear": "Correctie wissen",
+      "commonFixes": "Veelvoorkomende correcties",
+      "description": "Een cameraklok die verkeerd staat, wijkt bij elke foto evenveel af. Scroll op de foto om in te zoomen en lees de datum die erop gedrukt staat. Is die anders dan de datum van de camera, stel dan voor één foto de juiste datum in, blader door een paar andere foto's om het te controleren en pas het toe. Foto's die al in het project staan, houden hun oude datum. Verwijder die dus eerst als ze ook gecorrigeerd moeten worden.",
+      "next": "Volgende foto",
+      "noDates": "Geen van deze foto's heeft een datum om te corrigeren.",
+      "position": "{{current}} van {{total}}",
+      "previous": "Vorige foto",
+      "shiftedBy": "Alle datums verschuiven met",
+      "title": "De cameraklok corrigeren",
+      "tooFar": "Meer dan 30 jaar. Controleer het jaar dat je hebt getypt.",
+      "trueDate": "Wat de datum echt is"
+    },
     "hours_one": "{{count}} uur",
     "hours_other": "{{count}} uur",
     "minutes_one": "{{count}} minuut",
@@ -396,14 +754,52 @@
     "unknown": "Onbekend",
     "unknownError": "Onbekende fout"
   },
+  "confusionMatrix": {
+    "cell": {
+      "ofColumn": "{{subjects}} ({{pct}} van de kolom)",
+      "ofRow": "{{subjects}} ({{pct}} van de rij)",
+      "open": "Klik om de foto's te openen op de pagina Foto's.",
+      "subjects_one": "{{count}} onderwerp",
+      "subjects_other": "{{count}} onderwerpen"
+    },
+    "explainer": {
+      "how": "De celkleur loopt per rij van licht (laag) naar donker blauwgroen (hoog), zodat de meest voorspelde klasse voor elke werkelijke klasse opvalt. Klik op een cel die niet nul is om de foto's erachter te openen. Eén foto kan meerdere onderwerpen bevatten, dus die lijst kan korter zijn dan het getal in de cel. Cellen met <em>leeg</em>, <em>persoon</em> of <em>voertuig</em> tonen fouten in de detectie, niet in de classificatie. Als de lijst met klassen is ingekort, komen de kleinere klassen samen in een rij en kolom <em>overig</em>, zodat de totalen blijven kloppen.",
+      "what": "Elk onderwerp op een gecontroleerde foto telt mee in één cel. De rij is wat een persoon heeft genoteerd, de kolom is wat de AI voor datzelfde onderwerp voorspelde. Een foto met een persoon naast een auto bevat twee onderwerpen, dus die telt mee in twee cellen en beide kunnen goed zijn. Op de diagonaal zijn mens en AI het eens. Buiten de diagonaal noemde de AI de verkeerde klasse. De kolom <em>leeg</em> betekent dat de AI niets vond waar een persoon wel iets noteerde. De rij <em>leeg</em> betekent dat de AI iets vond dat niemand heeft genoteerd."
+    },
+    "mode": {
+      "counts": "Aantallen",
+      "label": "Celwaarden",
+      "precision": "Precisie (kolom-%)",
+      "recall": "Recall (rij-%)"
+    },
+    "open": "Klik op een cel die niet nul is om de foto's erachter te openen",
+    "predicted": "Voorspeld",
+    "subtitle": "Wat mensen noteerden naast wat de AI voorspelde, per onderwerp",
+    "title": "Verwarringsmatrix",
+    "true": "Werkelijk"
+  },
   "connection": {
     "confirmed": "Laatst bevestigd {{when}}.",
     "connected": "Verbonden",
     "error": "Fout",
     "failed": "Laatste poging mislukt.",
     "failedOn": "Laatste poging mislukt op {{when}}.",
+    "form": {
+      "chooseOne": "Maak een keuze",
+      "connect": "Verbinden",
+      "disconnect": "Verbinding verbreken",
+      "replaceKey": "Sleutel vervangen",
+      "save": "Opslaan"
+    },
     "never": "nooit",
     "sent": "Laatst verzonden {{when}}, {{total}} in totaal.",
+    "test": {
+      "failed": "Test mislukt.",
+      "guide": "Handleiding voor instellen en problemen oplossen",
+      "passed": "Test geslaagd.",
+      "send": "Testevent versturen",
+      "title": "Een testevent versturen"
+    },
     "untested": "Niet getest"
   },
   "curation": {
@@ -512,6 +908,131 @@
       "selectMatching": "Alle {{number}} selecteren die aan de filters voldoen"
     },
     "title": "Controle"
+  },
+  "dashboard": {
+    "activity": {
+      "clock": "Activiteitsklok per uur",
+      "day": "Dag",
+      "detections_one": "{{count}} detectie",
+      "detections_other": "{{count}} detecties",
+      "night": "Nacht",
+      "none": "Geen activiteitsgegevens beschikbaar",
+      "open": "Vergelijken in Inzichten",
+      "openHint": "Open de activiteitsoverlap met deze filters",
+      "pattern": "24-uurspatroon",
+      "patternTotal_one": "24-uurspatroon, {{total}} detectie in totaal",
+      "patternTotal_other": "24-uurspatroon, {{total}} detecties in totaal",
+      "title": "Activiteitspatroon",
+      "twilight": "Schemering"
+    },
+    "bestPhotos": {
+      "all": "De duidelijkste dierenfoto's in deze selectie",
+      "detection": "Detectie",
+      "none": "Nog geen foto's in deze selectie",
+      "species": "De duidelijkste foto's van deze soort",
+      "title": "Beste foto's"
+    },
+    "demographics": {
+      "ageClass": "Leeftijdsklasse",
+      "from": "Uit gecontroleerde waarnemingen",
+      "fromCount_one": "Uit {{total}} gecontroleerde waarneming",
+      "fromCount_other": "Uit {{total}} gecontroleerde waarnemingen",
+      "none": "Nog geen gecontroleerde waarnemingen in deze selectie.",
+      "other": "Overig",
+      "title": "Geslacht, leeftijdsklasse en gedrag"
+    },
+    "lastDetection": {
+      "animal": "Dier",
+      "loading": "Nieuwste foto zoeken",
+      "none": "Nog geen foto's van dieren",
+      "noneHint": "Zodra een camera een dier detecteert, verschijnt de foto hier",
+      "title": "Laatste detectie"
+    },
+    "map": {
+      "all": "Donkere locaties hebben meer detecties per 100 cameradagen",
+      "none": "Geen locaties met coördinaten in deze selectie",
+      "open": "Volledige kaart openen",
+      "openHint": "Open de volledige kaart met deze filters",
+      "species": "Donkere locaties hebben meer detecties van deze soort per 100 cameradagen",
+      "title": "Detectiekaart"
+    },
+    "overview": {
+      "detectionShare": "{{share}}% van alle foto's, {{empty}}% leeg",
+      "nothingThisWeek": "Niets deze week, laatste foto {{date}}",
+      "thisWeek": "Foto's deze week",
+      "total": "{{total}} in totaal",
+      "verified": "Gecontroleerd",
+      "verifiedOf_one": "{{verified}} van {{total}} foto",
+      "verifiedOf_other": "{{verified}} van {{total}} foto's",
+      "withDetections": "Foto's met detecties"
+    },
+    "page": {
+      "explore": "Verkennen",
+      "exploreCaption": "Eén soort tegelijk, over een periode die je kiest.",
+      "overview": "Overzicht",
+      "overviewCaption": "De stand van het project, over alle soorten.",
+      "title": "Dashboard"
+    },
+    "species": {
+      "abundance": "Abundantie",
+      "acrossEvents_one": "in {{shown}} onafhankelijke waarneming, {{mean}} per waarneming",
+      "acrossEvents_other": "in {{shown}} onafhankelijke waarnemingen, {{mean}} per waarneming",
+      "eventsAxis": "Onafhankelijke waarnemingen",
+      "eventsCaption": "Aparte bezoeken, dus vijf dieren samen tellen als één.",
+      "eventsShare_one": "{{shown}} onafhankelijke waarneming, {{share}}% van alle waarnemingen",
+      "eventsShare_other": "{{shown}} onafhankelijke waarnemingen, {{share}}% van alle waarnemingen",
+      "frequency": "Frequentie",
+      "individuals_one": "{{shown}} individu",
+      "individuals_other": "{{shown}} individuen",
+      "individualsAxis": "Individuen",
+      "individualsCaption": "Geziene individuen, dus vijf dieren samen tellen als vijf.",
+      "individualsPerEvent_one": "{{shown}} individu, {{mean}} per waarneming",
+      "individualsPerEvent_other": "{{shown}} individuen, {{mean}} per waarneming",
+      "individualsShare_one": "{{shown}} individu, {{share}}% van alle getelde dieren",
+      "individualsShare_other": "{{shown}} individuen, {{share}}% van alle getelde dieren",
+      "none": "Nog geen dieren gedetecteerd in deze selectie",
+      "title": "Gedetecteerde soorten",
+      "top": "Top {{shown}} van {{total}}."
+    },
+    "tiles": {
+      "detections": "Totaal aantal detecties",
+      "detectionsNote": "Elke detectie in deze selectie",
+      "events": "Onafhankelijke waarnemingen",
+      "eventsNote": "Dezelfde soort op één plek, na meer dan {{minutes}} min begint een nieuwe waarneming",
+      "groupSize": "Gemiddelde groepsgrootte",
+      "individuals_one": "{{shown}} individu geteld",
+      "individuals_other": "{{shown}} individuen geteld",
+      "noGrouping": "Niet gegroepeerd, elke foto is een eigen waarneming",
+      "sites": "Actieve locaties",
+      "sitesNote": "Locaties met een geplaatste camera in deze periode",
+      "vsPreviousWeek": "{{change}}% vergeleken met vorige week"
+    },
+    "trend": {
+      "averageDays_one": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} dag",
+      "averageDays_other": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} dagen",
+      "averageMonths_one": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} maand",
+      "averageMonths_other": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} maanden",
+      "averageWeeks_one": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} week",
+      "averageWeeks_other": "Gemiddeld {{rate}} detecties per 100 cameradagen over {{count}} weken",
+      "byDay": "Per dag",
+      "byMonth": "Per maand",
+      "byWeek": "Per week",
+      "fourWeekAvg": "gem. over 4 weken",
+      "none": "Geen detectiegegevens beschikbaar",
+      "open": "Trend openen",
+      "openHint": "Open de trend met deze filters",
+      "rate": "Detecties per 100 cameradagen",
+      "sevenDayAvg": "gem. over 7 dagen",
+      "title": "Detectietrend",
+      "twelveMonthAvg": "gem. over 12 maanden",
+      "value": "{{value}} per 100 cameradagen"
+    },
+    "verification": {
+      "allImages": "Alle foto's",
+      "none": "Geen gegevens",
+      "sorted": "Gesorteerd op aantal foto's, meeste eerst",
+      "title": "Voortgang van de controle"
+    }
   },
   "dateRange": {
     "all": "Alle datums",
@@ -689,6 +1210,101 @@
       "title": "Dit ongedaan maken?"
     }
   },
+  "detectionAlerts": {
+    "conditions": {
+      "absent": "Aantal dagen afwezig",
+      "absentHint": "Geef alleen een melding als het label minstens zoveel dagen nergens in het project is gedetecteerd. Handig voor zeldzame bezoekers die na lange tijd terugkomen.",
+      "cooldown": "Wachttijd in minuten",
+      "cooldownHint": "Binnen dit aantal minuten komt er geen nieuwe melding voor hetzelfde label op dezelfde locatie. Zo wordt een dier dat lang blijft eten één bericht.",
+      "groupSize": "Minimale groepsgrootte",
+      "groupSizeHint": "Geef alleen een melding als er minstens zoveel individuen van het label op de foto staan.",
+      "off": "Uit",
+      "title": "Voorwaarden"
+    },
+    "delete": {
+      "body": "De regel voor {{species}} ({{summary}}) geeft geen meldingen meer.",
+      "title": "Deze detectieregel verwijderen?"
+    },
+    "dialog": {
+      "addDescription": "Je krijgt een bericht elke keer dat een gekozen label wordt gedetecteerd.",
+      "addTitle": "Detectieregel toevoegen",
+      "editDescription": "Als je wijzigt waar de regel op let, begint ook de wachttijd opnieuw.",
+      "editTitle": "Detectieregel bewerken"
+    },
+    "hours": {
+      "any": "Elk tijdstip",
+      "hint": "In de tijd van de cameraklok. De periode loopt door na middernacht, dus {{from}} tot {{to}} is de hele nacht.",
+      "hour": "{{hour}}u",
+      "incomplete": "Stel beide uren in, of zet beide op elk tijdstip.",
+      "same": "Kies twee verschillende uren, of zet beide op elk tijdstip.",
+      "title": "Tijdstip",
+      "to": "tot"
+    },
+    "sheet": {
+      "description": "Krijg meteen een e-mail of Telegram-bericht met een foto als een van je gekozen labels wordt gedetecteerd. Je kunt elke regel beperken op locatie, tijdstip of groepsgrootte, rustiger maken met een wachttijd, of alleen laten gelden voor soorten die na lange tijd terugkomen. Alleen jij krijgt je meldingen.",
+      "empty": "Nog geen detectieregels.",
+      "title": "Directe detectiemeldingen"
+    },
+    "species": {
+      "all": "Alle soorten",
+      "emptyMeansAll": "Laat leeg voor alle soorten.",
+      "pick": "Kies soorten",
+      "required": "Kies minstens één soort."
+    },
+    "summary": {
+      "absent_one": "{{count}}+ dagen afwezig",
+      "absent_other": "{{count}}+ dagen afwezig",
+      "cooldown": "{{minutes}} min wachttijd",
+      "groupSize": "{{size}} of meer",
+      "hours": "{{from}} tot {{to}}"
+    },
+    "toast": {
+      "created": "Detectieregel aangemaakt",
+      "createFailed": "Kon de detectieregel niet aanmaken, {{reason}}",
+      "deleted": "Detectieregel verwijderd",
+      "deleteFailed": "Kon de detectieregel niet verwijderen, {{reason}}",
+      "updated": "Detectieregel bijgewerkt",
+      "updateFailed": "Kon de detectieregel niet bijwerken, {{reason}}"
+    }
+  },
+  "documents": {
+    "column": {
+      "actions": "Acties",
+      "date": "Datum",
+      "description": "Beschrijving",
+      "filename": "Bestandsnaam",
+      "size": "Grootte",
+      "uploadedBy": "Geüpload door"
+    },
+    "delete": {
+      "deleting": "Verwijderen...",
+      "description": "Weet je zeker dat je \"{{name}}\" wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "title": "Document verwijderen"
+    },
+    "empty": {
+      "hint": "Klik op \"Document uploaden\" om bestanden aan dit project toe te voegen",
+      "title": "Nog geen documenten geüpload"
+    },
+    "page": {
+      "caption": "Projectbestanden zoals vergunningen, veldnotities en configuratiebestanden",
+      "title": "Documenten",
+      "upload": "Document uploaden"
+    },
+    "table": {
+      "download": "Downloaden"
+    },
+    "upload": {
+      "description": "Upload een bestand naar dit project. Maximale grootte: 10 MB.",
+      "descriptionExample": "bijv. Onderzoeksvergunning 2026",
+      "descriptionLabel": "Beschrijving (optioneel)",
+      "drop": "Sleep een bestand hierheen, of klik om te bladeren",
+      "failed": "Uploaden mislukt, {{reason}}",
+      "submit": "Uploaden",
+      "title": "Document uploaden",
+      "tooLarge": "Het bestand is te groot. De maximale grootte is 10 MB.",
+      "uploading": "Uploaden..."
+    }
+  },
   "errorBoundary": {
     "goHome": "Naar de startpagina",
     "text": "Er is een onverwachte fout opgetreden. De fout is vastgelegd en we gaan ernaar kijken.",
@@ -701,6 +1317,140 @@
     "settings": "Projectinstellingen",
     "title": "Over deze weergave",
     "what": "Wat je ziet"
+  },
+  "exports": {
+    "cameras": {
+      "description": "Lijst van camera's met ID, laatst bekende status en eventuele eigen velden (één rij per camera).",
+      "title": "Camera's"
+    },
+    "camtrapDp": {
+      "description": "Camera Trap Data Package om te delen met GBIF en biodiversiteitsplatforms.",
+      "metadata": "Alleen metadata",
+      "thumbnails": "Metadata en miniaturen"
+    },
+    "detectionHistory": {
+      "description": "Matrix van aan- en afwezigheid per locatie en tijdvak, voor bezettingsanalyse in R met <code>unmarked</code> of <code>camtrapR</code>.",
+      "noImages": "Geen foto's beschikbaar om een detectiegeschiedenis te maken",
+      "title": "Detectiegeschiedenis (R)"
+    },
+    "download": {
+      "button": "Downloaden",
+      "preparing": "Export voorbereiden..."
+    },
+    "failed": {
+      "title": "Export mislukt",
+      "tryAgain": "Export mislukt. Probeer het opnieuw."
+    },
+    "noSite": {
+      "confirm": "Toch downloaden",
+      "title": "Sommige foto's worden weggelaten"
+    },
+    "observations": {
+      "description": "Spreadsheet met waarnemingen van soorten (één rij per soort per foto).",
+      "title": "Waarnemingen"
+    },
+    "page": {
+      "caption": "Exporteer je projectgegevens in standaardformaten",
+      "title": "Exports"
+    },
+    "service": {
+      "description": "Logboek van onderhoud in het veld, met de datum, de werkzaamheden, wie het heeft gedaan en notities (één rij per bezoek).",
+      "title": "Onderhoudsbezoeken"
+    },
+    "spatial": {
+      "description": "Geografische puntgegevens voor GIS-programma's (QGIS, ArcGIS).",
+      "title": "Ruimtelijke gegevens"
+    }
+  },
+  "fileManagement": {
+    "ago": {
+      "days": "{{number}} d geleden",
+      "hours": "{{number}} u geleden",
+      "minutes": "{{number}} min geleden",
+      "seconds": "{{number}} s geleden"
+    },
+    "delete": {
+      "busy": "Verwijderen...",
+      "confirm_one": "Weet je zeker dat je {{count}} bestand definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "confirm_other": "Weet je zeker dat je {{count}} bestanden definitief wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "done_one": "{{count}} bestand verwijderd",
+      "done_other": "{{count}} bestanden verwijderd",
+      "doneWithErrors_one": "{{count}} bestand verwijderd, met fouten: {{errors}}",
+      "doneWithErrors_other": "{{count}} bestanden verwijderd, met fouten: {{errors}}",
+      "failed": "Kon de bestanden niet verwijderen, {{reason}}",
+      "title": "Geweigerde bestanden verwijderen"
+    },
+    "deleteFile": {
+      "confirm": "Weet je zeker dat je <file/> wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "failed": "Kon het bestand niet verwijderen, {{reason}}",
+      "title": "Bestand verwijderen"
+    },
+    "description": "Upload bestanden en volg de verwerking",
+    "details": {
+      "error": "Details van de fout",
+      "exif": "EXIF-metadata aanwezig",
+      "help": "Informatie over waarom dit bestand is geweigerd",
+      "path": "Bestandspad",
+      "reason": "Reden van weigering",
+      "size": "Bestandsgrootte",
+      "title": "Details van het geweigerde bestand"
+    },
+    "field": {
+      "filename": "Bestandsnaam",
+      "reason": "Reden",
+      "rejectedAt": "Geweigerd op",
+      "size": "Grootte"
+    },
+    "rejected": {
+      "empty": "Geen geweigerde bestanden",
+      "failed": "Kon de geweigerde bestanden niet laden",
+      "help": "Bestanden die bij binnenkomst zijn geweigerd. Geweigerde bestanden ouder dan 30 dagen worden elke dag om middernacht UTC automatisch verwijderd.",
+      "reasons": "Redenen van weigering",
+      "selected": "Geselecteerd",
+      "selectedCount_one": "{{count}} bestand geselecteerd",
+      "selectedCount_other": "{{count}} bestanden geselecteerd",
+      "title": "Geweigerde bestanden",
+      "total": "Totaal geweigerd",
+      "waiting_one": "{{count}} bestand wacht in de uploadmap.",
+      "waiting_other": "{{count}} bestanden wachten in de uploadmap."
+    },
+    "reprocess": {
+      "action": "Opnieuw verwerken",
+      "busy": "Opnieuw verwerken...",
+      "confirm_one": "{{count}} bestand terugzetten in de uploadmap om het opnieuw te verwerken? De verwerking begint daarna vanzelf.",
+      "confirm_other": "{{count}} bestanden terugzetten in de uploadmap om ze opnieuw te verwerken? De verwerking begint daarna vanzelf.",
+      "done_one": "{{count}} bestand opnieuw verwerkt",
+      "done_other": "{{count}} bestanden opnieuw verwerkt",
+      "doneWithErrors_one": "{{count}} bestand opnieuw verwerkt, met fouten: {{errors}}",
+      "doneWithErrors_other": "{{count}} bestanden opnieuw verwerkt, met fouten: {{errors}}",
+      "failed": "Kon de bestanden niet opnieuw verwerken, {{reason}}",
+      "title": "Geweigerde bestanden opnieuw verwerken"
+    },
+    "title": "Bestandsbeheer",
+    "tree": {
+      "empty": "De uploadmap is leeg",
+      "files_one": "{{count}} bestand",
+      "files_other": "{{count}} bestanden",
+      "folders_one": "{{count}} map",
+      "folders_other": "{{count}} mappen",
+      "help": "Bestanden en mappen die nu in de uploadmap staan, zonder geweigerde bestanden.",
+      "title": "Uploadmap",
+      "total": "{{files}}, {{size}} in totaal",
+      "totalWithFolders": "{{files}}, {{folders}}, {{size}} in totaal"
+    },
+    "upload": {
+      "drop": "Zet bestanden hier neer, of klik om te kiezen",
+      "dropActive": "Zet de bestanden hier neer...",
+      "failed": "Mislukt",
+      "file": "Bestand",
+      "help": "Upload fotobestanden (.jpg) en tekstbestanden met dagrapporten (.txt) rechtstreeks naar de FTPS-map voor binnenkomende bestanden.",
+      "message": "Bericht",
+      "pending": "In de wacht...",
+      "status": "Status",
+      "success": "Gelukt",
+      "title": "Bestanden uploaden",
+      "uploading": "Uploaden..."
+    }
   },
   "filters": {
     "all": "Alle",
@@ -720,15 +1470,65 @@
     "eventsAxis": "Waarnemingen",
     "eventShare_one": "{{count}} waarneming ({{pct}}%)",
     "eventShare_other": "{{count}} waarnemingen ({{pct}}%)",
+    "how": {
+      "events": "Opeenvolgende foto's van dezelfde soort op dezelfde plek binnen het onafhankelijkheidsinterval van het project worden gegroepeerd tot één waarneming. De groepsgrootte van een waarneming is de MaxN, het hoogste aantal individuen op één foto van die waarneming (O'Brien et al. 2003). Dit is de gebruikelijke aanpak bij cameravallen, en de andere statistieken groeperen op dezelfde manier.",
+      "labels": "Standaard telt elke foto mee. Bij een gecontroleerde foto telt het aantal dat een persoon heeft ingevuld, bij een niet gecontroleerde foto telt elk detectiekader als één. Met het filter Labels onder Meer kies je <em>Alleen gecontroleerd</em>, dan vallen de niet gecontroleerde foto's weg, of <em>Alleen AI</em>, dan telt elk detectiekader als één op elke foto, ook op gecontroleerde foto's."
+    },
     "individuals": "Individuen per waarneming",
     "lowSample_one": "Slechts {{count}} waarneming, trek hier niet te snel conclusies uit",
     "lowSample_other": "Slechts {{count}} waarnemingen, trek hier niet te snel conclusies uit",
     "max": "max.",
     "mean": "gemiddeld",
     "min": "min.",
+    "page": {
+      "charts": "Grafieken",
+      "combined": "Alles in één grafiek",
+      "excluded": "Persoon, voertuig en leeg tellen niet mee",
+      "loading": "Detecties groeperen tot onafhankelijke waarnemingen",
+      "none": "Geen waarnemingen in deze selectie.",
+      "pick": "Kies hierboven een of meer soorten om de grafieken te laden.",
+      "pickSpecies": "Kies soorten",
+      "separate": "Eén per soort",
+      "subtitle": "Hoeveel individuen samen worden gezien, per soort",
+      "title": "Groepsgrootte",
+      "verifiedOnly": "Alleen gecontroleerde foto's tellen mee, dus controleer er eerst een paar."
+    },
     "shareAxis": "Aandeel van de waarnemingen van die soort (%)",
     "size": "Groepsgrootte {{size}}",
-    "speciesShare": "{{name}}: {{pct}}% ({{events}} van {{total}} waarnemingen)"
+    "speciesShare": "{{name}}: {{pct}}% ({{events}} van {{total}} waarnemingen)",
+    "what": {
+      "bars": "Per soort zie je hoeveel individuen samen zijn gezien. De balken tonen hoe vaak elke groepsgrootte voorkwam. De regel boven elke grafiek geeft het gemiddelde, de kleinste en grootste groep, en op hoeveel onafhankelijke waarnemingen de cijfers zijn gebaseerd."
+    }
+  },
+  "health": {
+    "check": {
+      "busy": "Status van de diensten ophalen...",
+      "failed": "Kon de status van de diensten niet ophalen",
+      "unknownError": "Er is een onbekende fout opgetreden"
+    },
+    "description": "Houd de status van alle systeemdiensten in de gaten",
+    "service": {
+      "classification": "Classificatiedienst",
+      "detection": "Detectiedienst",
+      "earthranger": "Dienst voor EarthRanger-notificaties",
+      "email": "Dienst voor e-mailnotificaties",
+      "frontend": "Frontend",
+      "ingestion": "Dienst voor binnenkomende bestanden",
+      "notifications": "Notificatiedienst",
+      "sensingclues": "Dienst voor Sensing Clues-notificaties",
+      "telegram": "Dienst voor Telegram-notificaties",
+      "wildlifenl": "Dienst voor WildlifeNL-notificaties"
+    },
+    "services": "Systeemdiensten",
+    "status": {
+      "healthy": "Werkt",
+      "unhealthy": "Werkt niet"
+    },
+    "summary": {
+      "all": "Alle diensten werken ({{healthy}}/{{total}})",
+      "some": "{{healthy}} van {{total}} diensten werken"
+    },
+    "title": "Systeemstatus"
   },
   "healthLegend": {
     "batteryGood": "Goed (>70%)",
@@ -914,6 +1714,40 @@
     },
     "title": "Foto's"
   },
+  "insights": {
+    "caption": {
+      "interval": "Onafhankelijkheidsinterval {{minutes}} min",
+      "noInterval": "Geen onafhankelijkheidsinterval, elke foto telt als eigen waarneming"
+    },
+    "filter": {
+      "allSpecies": "Alle soorten",
+      "showTop": "Toon top",
+      "species": "Soorten",
+      "speciesCount_one": "{{count}} soort",
+      "speciesCount_other": "{{count}} soorten",
+      "viewMode": "Weergave"
+    }
+  },
+  "insightsMap": {
+    "display": {
+      "clusters": "Clusters",
+      "colours": "Kleuren",
+      "hexbins": "Zeshoeken",
+      "metric": "Maat",
+      "points": "Stippen"
+    },
+    "explainer": {
+      "how": "Abundantie is het aantal detecties in de periode gedeeld door de cameradagen, opgeteld over de plaatsingen van de locatie. Meer camera's of een langere periode geven dus meer inspanning, en de detectiegraad blijft vergelijkbaar. Soortenrijkdom en Shannon-diversiteit tellen alleen diersoorten, nooit personen of voertuigen, en zijn waargenomen waarden zonder correctie. Op een locatie die langer loopt, worden meestal meer soorten gezien, dus kijk bij soortenrijkdom ook naar de cameradagen ernaast. Zeshoeken en clusters voegen hun locaties samen voordat de waarde wordt berekend, dus soortenrijkdom is het aantal verschillende soorten in de hele cel. Lopende plaatsingen tellen tot en met vandaag. Detecties onder de drempelwaarde van het project vallen weg, en een gecontroleerde foto gaat altijd voor op de AI. De kleuren passen zich aan de cellen aan die nu in beeld zijn, het is geen vaste schaal over projecten heen.",
+      "what": "Eén gekleurde cel per locatie, op de plek van de locatie. Een locatie voegt al haar plaatsingen samen, dus een plek met meerdere plaatsingen (verplaatst, of meer dan één camera) is één stip en geen stapel. De maat bepaalt wat de kleur betekent. Abundantie is de detectiegraad per 100 cameradagen. Soortenrijkdom is het aantal waargenomen diersoorten, en als je soorten hebt gekozen telt het alleen binnen die keuze. Inspanning is het aantal cameradagen. Shannon-diversiteit vat samen hoeveel soorten er zijn en hoe gelijk de detecties over die soorten zijn verdeeld. Er zijn drie weergaven. Stippen tonen elke locatie apart, zeshoeken voegen locaties dicht bij elkaar samen in een raster, en clusters groeperen locaties dicht bij elkaar in één cirkel met de samengevoegde waarde. Plaatsingen zonder locatie staan niet op de kaart, en foto's zonder locatie ook niet (een camera zonder GPS, tot de locatie is ingesteld). De regel onder de kaart zegt hoeveel het er zijn."
+    },
+    "subtitle": {
+      "abundance": "Detectiegraad per locatie, gecorrigeerd voor cameradagen",
+      "effort": "Inspanning in cameradagen per locatie",
+      "richness": "Waargenomen soorten per locatie",
+      "shannon": "Shannon-diversiteit per locatie"
+    },
+    "title": "Kaart"
+  },
   "install": {
     "button": "App installeren",
     "hint": {
@@ -934,6 +1768,101 @@
       "openMenu": "Open het menu Archief in Safari."
     },
     "title": "Installeren als app"
+  },
+  "integrations": {
+    "account": {
+      "back": "Terug",
+      "change": "Verbinding wijzigen",
+      "changeTitle": "De verbinding wijzigen",
+      "notConnected": "Er is geen account verbonden, dus er wordt niets verstuurd. De regels hieronder blijven zoals ze zijn en werken weer zodra er een account is verbonden."
+    },
+    "disconnect": {
+      "failed": "Kon de verbinding niet verbreken. {{reason}}",
+      "keep": "Behouden"
+    },
+    "earthranger": {
+      "about": "EarthRanger is een gratis platform voor het beheer van beschermde gebieden, gebruikt door honderden parken en reservaten wereldwijd. Het geeft rangerteams één live kaart van hun gebied, met gevolgde dieren, patrouilles, voertuigen en gemelde incidenten. Zo zien ze wat er gebeurt en kunnen ze beslissen waar ze in actie komen.",
+      "aboutProject": "Met deze koppeling wordt het project een van de bronnen van die meldingen. Als een regel op deze pagina afgaat, verschijnt de melding binnen enkele seconden na binnenkomst van de foto op de rangerkaart, als een event met de foto met kaders, op de plek van de camera. Rangers handelen het daar af zoals elk ander incident, en alle gegevens van de foto blijven hier in AddaxAI Connect.",
+      "connectTitle": "EarthRanger verbinden",
+      "disconnectBody": "De API-sleutel wordt gewist en er worden geen events meer verstuurd. De regels blijven staan en werken weer zodra er een sleutel is opgeslagen.",
+      "disconnected": "Verbinding met EarthRanger verbroken",
+      "disconnectTitle": "Verbinding met EarthRanger verbreken?",
+      "empty": "Stel dit in op het <portal>Gundi-portaal</portal> en plak daarna de API-sleutel van de verbinding hier. De <guide>handleiding</guide> legt het stap voor stap uit, ook welke eventtypes je EarthRanger-site nodig heeft.",
+      "keyHint": "Sleutel eindigt op {{hint}}.",
+      "keyLabel": "Gundi API-sleutel",
+      "logo": "EarthRanger, een product van Ai2",
+      "modalHelp": "Open je verbinding in het <portal>Gundi-portaal</portal>, ga naar het onderdeel met de API-sleutel en plak die hier.",
+      "noActiveRules": "De sleutel is opgeslagen, maar er zijn geen actieve regels, dus er wordt nog niets verstuurd. Voeg hieronder een regel toe voor detecties, camera's of diefstalbewaking om events te versturen.",
+      "notConnected": "Er is geen API-sleutel opgeslagen, dus er wordt niets verstuurd. De regels hieronder blijven zoals ze zijn en werken weer zodra er een sleutel is opgeslagen.",
+      "replaceTitle": "De Gundi API-sleutel vervangen",
+      "saved": "API-sleutel opgeslagen. Verstuur een testevent om de verbinding te controleren.",
+      "saveFailed": "Kon de sleutel niet opslaan, {{reason}}",
+      "saveKey": "Sleutel opslaan",
+      "subtitle": "Stuur detecties en camerameldingen naar een EarthRanger-site, als events op de rangerkaart.",
+      "testExplanation": "Dit plaatst een echt event op je EarthRanger-kaart, met de titel \"{{title}}\", om te controleren of je sleutel en route werken. Handel het daarna af op de rangerkaart.",
+      "testPassed": "Test geslaagd. Het event staat binnen een minuut op je EarthRanger-kaart.",
+      "untested": "Nog niet getest. Verstuur een testevent om de sleutel en de route te controleren."
+    },
+    "page": {
+      "connection": "Verbinding",
+      "documentation": "Documentatie",
+      "manageCamera": "Cameraregels beheren",
+      "manageTheft": "Regels voor diefstalbewaking beheren"
+    },
+    "sensingclues": {
+      "about": "Sensing Clues is een technologieplatform voor natuurbescherming, van een stichting zonder winstoogmerk. Met de veldapp Cluey leggen rangers en onderzoekers waarnemingen vast in gedeelde groepen, zodat een team op één kaart ziet wat iedereen heeft vastgelegd. Groepen en hun leden beheer je in Central, de webapp.",
+      "aboutProject": "Met deze koppeling wordt het project een van die groepsleden. Als een regel op deze pagina afgaat, komt de melding binnen enkele seconden na binnenkomst van de foto in je groep, als een waarneming met de foto met kaders, op de plek van de camera. Het team handelt die af in Cluey zoals elke andere waarneming, en alle gegevens van de foto blijven hier in AddaxAI Connect.",
+      "accountHint": "{{group}} als {{username}}.",
+      "chooseGroup": "Kies een groep",
+      "connected": "Verbonden. Verstuur een testwaarneming om er een in je groep te zien binnenkomen.",
+      "connectTitle": "Sensing Clues verbinden",
+      "disconnectBody": "Het account en de groep worden gewist en er worden geen waarnemingen meer verstuurd. De regels blijven staan en werken weer zodra er een account is verbonden.",
+      "disconnected": "Verbinding met Sensing Clues verbroken",
+      "disconnectTitle": "Verbinding met Sensing Clues verbreken?",
+      "empty": "Maak een groep in Cluey of <central>Central</central> en verbind daarna een Sensing Clues-account dat lid is van die groep. De <guide>handleiding</guide> legt het stap voor stap uit.",
+      "group": "Groep",
+      "groupHint": "Iedereen in deze groep ziet de waarnemingen.",
+      "groupNumber": "Groep {{id}}",
+      "logIn": "Inloggen",
+      "noActiveRules": "Het account is verbonden, maar er zijn geen actieve regels, dus er wordt nog niets verstuurd. Voeg hieronder een regel toe voor detecties, camera's of diefstalbewaking om waarnemingen te versturen.",
+      "noGroups": "Dit account is nog geen lid van een groep. Nodig het in Central uit voor een groep en log daarna opnieuw in.",
+      "password": "Wachtwoord",
+      "passwordHint": "Wordt op deze server bewaard, zodat die voor je kan versturen.",
+      "step1": "Stap 1 van 2. Log in met het Sensing Clues-account dat voor dit project waarnemingen verstuurt. Een apart account voor AddaxAI Connect is veiliger dan je eigen login.",
+      "step2": "Stap 2 van 2. Ingelogd als {{username}}. Kies de groep waar deze waarnemingen naartoe gaan.",
+      "subtitle": "Stuur detecties en camerameldingen naar een Sensing Clues-groep, als waarnemingen in de Cluey-app.",
+      "testExplanation": "Dit plaatst een echte waarneming in je Sensing Clues-groep, met de titel \"{{title}}\", zodat je ziet hoe een echte melding binnenkomt. De waarneming blijft in de groep staan zoals elke andere.",
+      "testPassed": "Test geslaagd. De waarneming staat binnen een minuut in je Cluey-groep.",
+      "testSend": "Testwaarneming versturen",
+      "testTitle": "Een testwaarneming versturen",
+      "untested": "Nog niet gecontroleerd. Verstuur een testwaarneming om er een in je groep te zien binnenkomen.",
+      "username": "Gebruikersnaam",
+      "usernamePlaceholder": "je Sensing Clues-account"
+    },
+    "wildlifenl": {
+      "about": "WildlifeNL is een Nederlands onderzoeksprogramma over hoe mensen en wilde dieren het landschap delen. Het platform verzamelt waarnemingen uit veel bronnen. De apps tonen die op een kaart en kunnen mensen waarschuwen als er een dier is gezien in een gebied dat ze volgen.",
+      "aboutProject": "Met deze koppeling wordt het project een van die bronnen. Als een regel op deze pagina afgaat, krijgt WildlifeNL één detectie met de soort, de tijd, de locatie van de camera en de zekerheid, gemarkeerd als AI-voorspelling van het model van het project. De foto wordt niet verstuurd, die blijft hier in AddaxAI Connect. WildlifeNL deelt wat het ontvangt als open data, dus verstuur alleen wat het project mag delen.",
+      "accountHint": "Account {{username}}.",
+      "code": "Inlogcode",
+      "codeHint": "De login wordt op deze server bewaard, zodat die voor je kan versturen.",
+      "connected": "Verbonden. Voeg hieronder een detectieregel toe om detecties te versturen.",
+      "connectTitle": "WildlifeNL verbinden",
+      "disconnectBody": "De login wordt gewist en er worden geen detecties meer verstuurd. De regels blijven staan en werken weer zodra er een account is verbonden.",
+      "disconnected": "Verbinding met WildlifeNL verbroken",
+      "disconnectTitle": "Verbinding met WildlifeNL verbreken?",
+      "email": "E-mailadres",
+      "empty": "Vraag het team van WildlifeNL om je e-mailadres toestemming te geven om detecties te versturen, en maak daarna hier verbinding met dat adres. De <guide>handleiding</guide> legt het stap voor stap uit.",
+      "noActiveRules": "Het account is verbonden, maar er zijn geen actieve regels, dus er wordt nog niets verstuurd. Voeg hieronder een detectieregel toe om detecties te versturen.",
+      "sendCode": "Code versturen",
+      "step1": "Stap 1 van 2. Vul het e-mailadres in dat van het team van WildlifeNL toestemming heeft gekregen om detecties te versturen. WildlifeNL mailt er een inlogcode naartoe.",
+      "step2": "Stap 2 van 2. WildlifeNL heeft een inlogcode gestuurd naar {{email}}. Vul die in om verbinding te maken.",
+      "subtitle": "Stuur detecties van dieren naar WildlifeNL, zonder de foto.",
+      "testExplanation": "Dit vraagt aan WildlifeNL of de login nog geldig is en of het account detecties mag versturen. Er wordt niets verstuurd.",
+      "testPassed": "De verbinding werkt. WildlifeNL accepteert de login en het account mag detecties versturen.",
+      "testSend": "Verbinding controleren",
+      "testTitle": "De verbinding controleren",
+      "untested": "Nog niet gecontroleerd. Controleer de verbinding om te zien of WildlifeNL de login accepteert en of het account detecties mag versturen."
+    }
   },
   "labelsFilter": {
     "ai": "Alleen AI",
@@ -1030,7 +1959,9 @@
     "sitesShown_one": "{{count}} locatie zichtbaar",
     "sitesShown_other": "{{count}} locaties zichtbaar",
     "thisArea": "Dit gebied",
-    "trapDays": "Cameradagen"
+    "trapDays": "Cameradagen",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen"
   },
   "mapLayer": {
     "light": "Licht",
@@ -1078,6 +2009,31 @@
       "title": "Locaties selecteren op de kaart"
     }
   },
+  "naiveOccupancy": {
+    "axis": "Aandeel actieve locaties waar de soort is gedetecteerd",
+    "caption": {
+      "sites_one": "{{count}} actieve locatie",
+      "sites_other": "{{count}} actieve locaties",
+      "window": "Periode {{from}} t/m {{to}}"
+    },
+    "how": {
+      "corrected": "De ruit is per soort een bezettingsmodel voor één seizoen volgens MacKenzie 2002, met een constante detectiekans en tijdvakken van 7 dagen. De horizontale streep is het 95%-Wald-betrouwbaarheidsinterval van de gecorrigeerde waarde. Er wordt niets getekend als er minder dan drie locaties actief zijn, als de soort op alle locaties of op geen enkele is gedetecteerd, of als het model geen betrouwbaarheidsinterval kan bepalen. Wil je schattingen met covariaten die geschikt zijn voor publicatie, download dan het CSV-bestand met de detectiegeschiedenis op de pagina Exports en gebruik <code>unmarked</code> of <code>camtrapR</code> in R.",
+      "naive": "Een locatie telt als actief als een van haar plaatsingen overlapt met de periode, al is het maar één dag. Detecties van personen en voertuigen tellen niet mee. Bij gecontroleerde foto's gaat de controle voor op het label van de AI. \"Naïef\" betekent dat de balk de ruwe aanwezigheid toont, zonder correctie voor de kans dat een soort er wel was maar is gemist."
+    },
+    "noSites": "Geen actieve locaties in deze periode",
+    "noSpecies": "Geen soorten gedetecteerd in deze periode",
+    "subtitle": "Aandeel van de cameralocaties waar elke soort is gedetecteerd",
+    "title": "Naïeve bezetting",
+    "tooltip": {
+      "corrected": "Gecorrigeerd {{pct}}%",
+      "correctedInterval": "Gecorrigeerd {{pct}}% (95%-BI {{low}}% tot {{high}}%)",
+      "detected_one": "Gedetecteerd op {{detected}} van {{count}} actieve locatie ({{pct}}%)",
+      "detected_other": "Gedetecteerd op {{detected}} van {{count}} actieve locaties ({{pct}}%)"
+    },
+    "what": {
+      "bars": "Per soort zie je het aandeel van de cameralocaties waar die minstens één keer is gedetecteerd in de periode. De balken staan op volgorde van meest naar minst gedetecteerd. Bij elke balk staat op hoeveel van de locaties de soort is gedetecteerd, zodat kleine steekproeven opvallen. Een donkere ruit met een horizontale streep toont de bezetting na correctie door het model, met het 95%-betrouwbaarheidsinterval, als er genoeg gegevens zijn voor een stabiel model."
+    }
+  },
   "nav": {
     "activityOverlap": "Activiteitsoverlap",
     "adminTools": "Beheer",
@@ -1108,6 +2064,97 @@
     "timeline": "Tijdlijn",
     "trend": "Trend",
     "users": "Gebruikers"
+  },
+  "notifications": {
+    "camera": {
+      "description": "Krijg een e-mail of Telegram-bericht als de batterij van een camera onder een drempelwaarde komt, de SD-kaart volraakt of de camera te lang stil is. Je krijgt één melding per incident, en de regel gaat weer aan zodra de camera hersteld is. Alleen jij krijgt je meldingen.",
+      "manage": "Meldingsregels beheren"
+    },
+    "detection": {
+      "description": "Krijg meteen een e-mail of Telegram-bericht met een foto, elke keer dat een gekozen label wordt gedetecteerd. Je kunt regels beperken op locatie, tijdstip of groepsgrootte, en rustiger maken met een wachttijd. Alleen jij krijgt je meldingen.",
+      "manage": "Detectieregels beheren"
+    },
+    "excessive": {
+      "description": "Krijg een e-mail als een camera op één dag meer foto's maakt dan de drempelwaarde. Meestal is er dan een probleem, zoals bewegend gras of direct zonlicht dat de sensor steeds laat afgaan.",
+      "perDay_one": "{{count}} foto per dag",
+      "perDay_other": "{{count}} foto's per dag",
+      "title": "Meldingen bij te veel foto's"
+    },
+    "inactivity": {
+      "description": "Krijg een e-mail als dit project 48 uur lang geen enkele foto ontvangt. Meestal is er dan iets mis met de server of het netwerk.",
+      "title": "Melding bij inactief project"
+    },
+    "option": {
+      "disabled": "Uitgeschakeld",
+      "enabled": "Ingeschakeld"
+    },
+    "page": {
+      "description": "Stel meldingen in voor gedetecteerde soorten en gebeurtenissen in het systeem. Deze instellingen gelden alleen voor jouw account.",
+      "save": "Voorkeuren opslaan",
+      "title": "Notificaties"
+    },
+    "reminders": {
+      "description": "Plan een eenmalige e-mail aan jezelf voor later. Handig voor de einddatum van een project, het opruimen na een seizoen of het vervangen van apparatuur. Alleen jij krijgt de e-mail.",
+      "manage": "Herinneringen beheren"
+    },
+    "rule": {
+      "add": "Regel toevoegen",
+      "allSitesHint": "Laat leeg om alle locaties van het project in de gaten te houden.",
+      "create": "Regel aanmaken",
+      "delete": "Regel verwijderen",
+      "edit": "Regel bewerken",
+      "keep": "Behouden",
+      "notifyVia": "Melding via",
+      "pause": "Regel pauzeren",
+      "resume": "Regel hervatten",
+      "telegramNeedsLink": "Voor meldingen via Telegram moet je een Telegram-account koppelen, zie de pagina Notificaties.",
+      "telegramOnly": "Er is geen Telegram-account gekoppeld, dus deze regel kan je nooit bereiken. Koppel Telegram op de pagina Notificaties, of voeg e-mail toe."
+    },
+    "simExpiry": {
+      "description": "Krijg op de eerste van elke maand een e-mail met de camera's in dit project waarvan de simkaart binnen twee maanden verloopt of al is verlopen. De e-mail komt elke maand terug tot de datum is bijgewerkt.",
+      "title": "Melding over verlopende simkaarten"
+    },
+    "species": {
+      "description": "Krijg elke week, elke maand of elk kwartaal een e-mail met de cijfers van gekozen soorten. Elk rapport heeft een tabel per locatie met aantallen, cameradagen en detecties per 100 cameradagen. Alleen jij krijgt je rapporten.",
+      "manage": "Soortrapporten beheren"
+    },
+    "telegram": {
+      "contactAdmin": "Contact met beheerder",
+      "empty": "Koppel je Telegram-account, zodat meldingsregels je meteen Telegram-berichten met foto's kunnen sturen.",
+      "link": "Telegram koppelen",
+      "linkAgain": "Opnieuw koppelen",
+      "linked": "Gekoppeld",
+      "linkedDetail": "Meldingsregels kunnen je Telegram-berichten met foto's sturen. Krijg je geen berichten meer sinds je een nieuwe telefoon hebt? Koppel dan opnieuw.",
+      "linkFailed": "Kon geen link maken, {{reason}}",
+      "modalTitle": "Telegram koppelen aan {{project}}",
+      "modalTitleThis": "Telegram koppelen aan dit project",
+      "notAvailable": "Telegram-berichten zijn nog niet beschikbaar. Er is nog geen Telegram-bot ingesteld voor deze server. Vraag je serverbeheerder om dat te doen.",
+      "open": "Openen in Telegram",
+      "or": "of",
+      "prepareFailed": "Kon geen nieuwe link maken. Sluit dit venster en probeer het opnieuw.",
+      "serverSettings": "Serverinstellingen",
+      "stepScan": "Scan de QR-code hierboven met je telefoon, of klik op de knop hierboven om Telegram te openen",
+      "stepStart": "Druk op Start als Telegram daarom vraagt",
+      "title": "Telegram-account",
+      "unlink": "Ontkoppelen",
+      "unlinkFailed": "Kon Telegram niet ontkoppelen, {{reason}}",
+      "waiting": "Wachten op Telegram. Dit venster sluit zodra de koppeling is gemaakt."
+    },
+    "theft": {
+      "description": "Een experimentele poging om diefstal van of geknoei met camera's op te merken. Als een persoon ongewoon dicht bij een camera komt, krijg je meteen een melding. Als een camera langer stil is dan zijn eigen normale ritme, krijg je binnen uren of dagen een melding. Echte diefstal kan worden gemist en er kan vals alarm komen. Alleen jij krijgt je meldingen.",
+      "manage": "Diefstalbewaking beheren"
+    },
+    "toast": {
+      "updated": "Voorkeuren voor notificaties bijgewerkt",
+      "updateFailed": "Kon de voorkeuren niet bijwerken, {{reason}}"
+    },
+    "updates": {
+      "daily": "Dagelijks",
+      "description": "Krijg op vaste momenten een e-mail met een samenvatting van je project, met het aantal nieuwe foto's, de gedetecteerde soorten en de activiteit van de camera's sinds het vorige rapport.",
+      "monthly": "Maandelijks (op de eerste)",
+      "title": "Projectupdates",
+      "weekly": "Wekelijks (elke maandag)"
+    }
   },
   "password": {
     "change": {
@@ -1150,10 +2197,62 @@
     "tooShort": "Het wachtwoord moet minstens {{min}} tekens hebben"
   },
   "performance": {
+    "caption": {
+      "basedOn_one": "Gebaseerd op {{subjects}} onderwerp op {{images}} gecontroleerde foto's",
+      "basedOn_other": "Gebaseerd op {{subjects}} onderwerpen op {{images}} gecontroleerde foto's",
+      "basedOnOneImage_one": "Gebaseerd op {{subjects}} onderwerp op 1 gecontroleerde foto",
+      "basedOnOneImage_other": "Gebaseerd op {{subjects}} onderwerpen op 1 gecontroleerde foto",
+      "folded_one": "{{count}} samengevoegd in \"overig\"",
+      "folded_other": "{{count}} samengevoegd in \"overig\"",
+      "open": "Klik op een klasse om de foto's erachter te openen",
+      "shown_one": "{{count}} klasse zichtbaar",
+      "shown_other": "{{count}} klassen zichtbaar"
+    },
+    "filter": {
+      "allClasses": "Alle klassen",
+      "classes_one": "{{count}} klasse",
+      "classes_other": "{{count}} klassen"
+    },
+    "how": {
+      "scores": "De kleur van de F1-cel loopt van rood (laag) via licht blauwgroen naar donker blauwgroen (hoog), zodat sterke en zwakke klassen opvallen. Klik op een rij om de gecontroleerde foto's erachter te openen. De categorieën van de detector (<em>leeg</em>, <em>persoon</em>, <em>voertuig</em>) staan cursief en tellen niet mee in het macrogemiddelde en het gewogen gemiddelde, omdat het geen voorspellingen van het soortmodel zijn. De groep <em>overig</em> telt zelf ook niet mee in de gemiddelden, maar elke klasse daarin wel. Met het filter Labels kies je welke klassen je ziet. Een gekozen klasse houdt al haar gemiste en onterechte detecties, dus de scores veranderen niet. Is er een bekend verschil, zoals zelf getypte soorten die de AI niet kan kennen, zet dan de labels aan beide kanten uit om die onderwerpen buiten de scores te houden. De tabel per locatie telt altijd alle labels mee."
+    },
     "macroF1": "Macrogemiddelde F1",
+    "other": "Overig",
+    "page": {
+      "failed": "Kon de prestatiegegevens niet laden",
+      "none": "Geen gecontroleerde foto's die aan de filters voldoen",
+      "noneHint": "Controleer een paar foto's op de pagina Foto's of maak de filters hierboven ruimer.",
+      "subtitle": "Precisie, recall en F1 per klasse, over de onderwerpen op gecontroleerde foto's",
+      "title": "Prestaties"
+    },
+    "sites": {
+      "few": "Wees voorzichtig met locaties met weinig gecontroleerde foto's, want bij een handvol foto's springt elk percentage heen en weer",
+      "help": "Juist herkend is het aandeel onderwerpen waarbij de AI hetzelfde zei als de persoon die de foto controleerde. Aandeel leeg is het aandeel gecontroleerde foto's waarop die persoon niets heeft genoteerd.",
+      "open": "Klik op een locatie om de gecontroleerde foto's te openen",
+      "title": "Prestaties per locatie"
+    },
     "subjectsMatched": "Juist herkend",
+    "table": {
+      "class": "Klasse",
+      "detectorHint": "Categorie van de detector, geen klasse van het soortmodel. Telt niet mee in het macrogemiddelde en het gewogen gemiddelde.",
+      "emptyRate": "Aandeel leeg",
+      "macro": "Macrogemiddelde",
+      "none": "Nog niet genoeg gegevens.",
+      "noSite": "Foto's waarvan de plek niet bepaald kon worden",
+      "open": "Klik om gecontroleerde foto's van {{name}} te openen",
+      "otherHint": "Groep van klassen buiten de limiet van Toon top. In de gemiddelden telt elk van deze klassen apart mee.",
+      "precision": "Precisie",
+      "recall": "Recall",
+      "site": "Locatie",
+      "subjects": "Onderwerpen",
+      "support": "Support",
+      "weighted": "Gewogen gemiddelde"
+    },
     "verifiedImages": "Gecontroleerde foto's",
-    "weightedF1": "Gewogen gemiddelde F1"
+    "weightedF1": "Gewogen gemiddelde F1",
+    "what": {
+      "classes": "Eén rij per klasse. Support is het aantal gecontroleerde onderwerpen dat een persoon als deze klasse heeft genoteerd. Precisie is het aandeel van de onderwerpen met deze voorspelling dat echt deze klasse was. Recall is het aandeel van de onderwerpen van deze klasse dat de AI heeft gevonden. F1 combineert precisie en recall in één score. Omdat onderwerpen worden geteld en geen hele foto's, is een foto met een persoon naast een auto op beide goed, en niet op één fout."
+    }
   },
   "projects": {
     "add": "Project toevoegen",
@@ -1262,6 +2361,138 @@
     "subtitleAdmin": "Beheer projecten voor wildmonitoring",
     "title": "Projecten"
   },
+  "projectSettings": {
+    "classification": {
+      "help": "Verberg voorspelde soorten onder deze zekerheid. Gebruik de <overrides>drempelwaarden per soort</overrides> om soorten met veel fouten te filteren.",
+      "helpWithOverrides": "Verberg voorspelde soorten onder deze zekerheid. Gebruik de <overrides>drempelwaarden per soort ({{number}} ingesteld)</overrides> om soorten met veel fouten te filteren.",
+      "title": "Drempelwaarde voor classificatiezekerheid"
+    },
+    "deletePhotos": {
+      "confirm": "Vanaf nu verwijderen",
+      "text": "Elke nieuwe foto waar er een op staat, wordt binnen een minuut na binnenkomst vervangen door een lege plek die zegt wat erop te zien was. De gegevens en de aantallen blijven bewaard. Dit kan niet ongedaan worden gemaakt.",
+      "titleBoth": "Foto's van personen en voertuigen vanaf nu verwijderen",
+      "titlePeople": "Foto's van personen vanaf nu verwijderen",
+      "titleVehicles": "Foto's van voertuigen vanaf nu verwijderen"
+    },
+    "description": "Stel instellingen en voorkeuren in voor het hele project",
+    "detection": {
+      "help": "Verberg detecties onder deze zekerheid. Geldt alleen voor foto's die niet zijn gecontroleerd.",
+      "title": "Drempelwaarde voor detectiezekerheid"
+    },
+    "effect": {
+      "detections": "Detecties",
+      "detectionsHelp": "Alle detecties boven de drempelwaarde",
+      "events": "Onafhankelijke waarnemingen",
+      "eventsHelp": "Aparte waarnemingen na het groeperen met het onafhankelijkheidsinterval",
+      "hideBreakdown_one": "Details verbergen ({{count}} soort veranderd)",
+      "hideBreakdown_other": "Details verbergen ({{count}} soorten veranderd)",
+      "observations": "Getelde individuen",
+      "observationsHelp": "Hoogste aantal individuen per waarneming, opgeteld over de waarnemingen",
+      "showBreakdown_one": "Details tonen ({{count}} soort veranderd)",
+      "showBreakdown_other": "Details tonen ({{count}} soorten veranderd)",
+      "title": "Effect op de statistieken",
+      "unchanged_one": "{{count}} andere soort onveranderd",
+      "unchanged_other": "{{count}} andere soorten onveranderd"
+    },
+    "form": {
+      "reset": "Wijzigingen ongedaan maken",
+      "restoreDefaults": "Standaardwaarden herstellen"
+    },
+    "interval": {
+      "disabled": "Uitgeschakeld",
+      "help": "Opeenvolgende detecties van dezelfde soort bij dezelfde camera binnen deze tijd worden samengevoegd tot één onafhankelijke waarneming. Het aantal per waarneming is de MaxN, het hoogste aantal individuen op één foto van die waarneming. Zo worden dieren niet dubbel geteld over meerdere foto's. Dit geldt ook met terugwerkende kracht voor alle statistieken.",
+      "minutes_one": "{{count}} minuut",
+      "minutes_other": "{{count}} minuten",
+      "title": "Onafhankelijkheidsinterval"
+    },
+    "mergedSites": {
+      "help": "Samengevoegde locaties tellen als één plek voor het onafhankelijkheidsinterval. Camera's op dezelfde locatie tellen al als één plek, dus gebruik dit alleen om verschillende locaties samen te voegen, zoals de twee uiteinden van een faunapassage.",
+      "manage": "Samengevoegde locaties beheren",
+      "title": "Samengevoegde locaties"
+    },
+    "model": {
+      "details": "Details van het model",
+      "help": "Het AI-model dat de dieren in dit project een naam geeft. Het is gekozen toen het project werd aangemaakt en kan niet worden gewijzigd. Maak voor een ander model een nieuw project aan.",
+      "title": "Soortmodel"
+    },
+    "privacy": {
+      "blur": "Vervagen",
+      "delete": "Verwijderen",
+      "help": "Vervagen maakt personen en voertuigen onherkenbaar, overal waar foto's te zien zijn. Verwijderen haalt de foto bij binnenkomst weg en bewaart alleen de gegevens. Dat kan niet ongedaan worden gemaakt. Oudere foto's blijven staan, die verwijder je in Controle.",
+      "keep": "Bewaren",
+      "people": "Personen",
+      "title": "Privacy",
+      "vehicles": "Voertuigen"
+    },
+    "saved": {
+      "seeEffect": "Effect bekijken",
+      "text": "Instellingen opgeslagen!"
+    },
+    "speciesFilter": {
+      "help": "Standaard zijn alle soorten geselecteerd. Haal de soorten weg die niet in je gebied voorkomen, dan wordt de classificatie nauwkeuriger. Dit geldt alleen voor nieuwe foto's, foto's die al zijn geclassificeerd veranderen niet.",
+      "placeholder": "Kies soorten...",
+      "title": "Soorten filteren"
+    },
+    "speciesNames": {
+      "help": "De taal van de soortnamen voor iedereen in dit project, op elk scherm en in meldingen, rapporten en exports. Origineel toont de namen waarmee het model is getraind. Je kunt dit altijd wijzigen.",
+      "original": "Origineel",
+      "title": "Soortnamen"
+    },
+    "title": "Instellingen",
+    "twoFactor": {
+      "help": "Iedereen die dit project kan openen, moet naast het wachtwoord inloggen met een code uit een authenticator-app. Dat geldt ook voor serverbeheerders. Wie het nog niet heeft ingesteld, doet dat bij de volgende keer inloggen.",
+      "title": "Tweestapsverificatie verplichten"
+    }
+  },
+  "projectUsers": {
+    "add": {
+      "button": "Gebruiker toevoegen",
+      "failed": "Kon de gebruiker niet toevoegen, {{reason}}",
+      "help": "Vul het e-mailadres van een gebruiker in en kies een rol.",
+      "title": "Gebruiker toevoegen aan project"
+    },
+    "column": {
+      "actions": "Acties",
+      "added": "Toegevoegd",
+      "email": "E-mail",
+      "registered": "Geregistreerd",
+      "role": "Rol",
+      "twoFactor": "Tweestapsverificatie"
+    },
+    "description": "Beheer de toegang en rechten van gebruikers",
+    "empty": "Nog geen gebruikers in dit project.",
+    "invitation": {
+      "cancel": "Uitnodiging intrekken",
+      "cancelFailed": "Kon de uitnodiging niet intrekken, {{reason}}",
+      "confirm": "Weet je zeker dat je de uitnodiging voor {{email}} wilt intrekken?"
+    },
+    "registered": {
+      "invited": "Uitgenodigd",
+      "yes": "Ja"
+    },
+    "remove": {
+      "action": "Uit project verwijderen",
+      "confirm": "Weet je zeker dat je {{email}} uit dit project wilt verwijderen? Deze gebruiker verliest dan alle toegang tot de projectgegevens.",
+      "failed": "Kon de gebruiker niet verwijderen, {{reason}}",
+      "submit": "Gebruiker verwijderen",
+      "title": "Gebruiker uit project verwijderen"
+    },
+    "role": {
+      "change": "Rol wijzigen",
+      "failed": "Kon de rol niet wijzigen, {{reason}}",
+      "help": "Wijzig de rol van {{email}} in dit project",
+      "restricted": "projectbekijker (beperkt)",
+      "submit": "Rol wijzigen",
+      "title": "Rol van gebruiker wijzigen"
+    },
+    "sites": {
+      "help": "Laat leeg voor toegang tot alle locaties. Als je locaties kiest, ziet de projectbekijker alleen gegevens van die locaties.",
+      "label": "Beperken tot locaties",
+      "only": "Ziet alleen {{sites}}",
+      "unknown": "Locatie {{id}}"
+    },
+    "title": "Gebruikers"
+  },
   "ramp": {
     "heat": "Warmte",
     "rainbow": "Regenboog",
@@ -1326,6 +2557,43 @@
     "unsupportedFileType": "Bestandstype niet ondersteund",
     "validationFailed": "Ongeldig bestand"
   },
+  "reminders": {
+    "cancel": {
+      "body": "De herinnering voor {{date}} wordt niet verstuurd.",
+      "keep": "Behouden",
+      "title": "Deze herinnering annuleren?"
+    },
+    "dialog": {
+      "addDescription": "Kies een datum in de toekomst en schrijf het bericht dat je aan jezelf wilt sturen. De e-mail komt op die datum in je inbox en wordt niet herhaald.",
+      "addTitle": "Geplande herinnering toevoegen",
+      "create": "Herinnering plannen",
+      "date": "Datum",
+      "editDescription": "Pas de datum of het bericht aan. De herinnering wordt op de nieuwe datum verstuurd.",
+      "message": "Bericht",
+      "placeholder": "bijv. Het broedseizoen begint bijna, vergeet niet de camera's op tijd weg te halen."
+    },
+    "history": {
+      "cancelled": "Geannuleerd",
+      "sent": "Verzonden",
+      "title": "Geschiedenis ({{total}})"
+    },
+    "sheet": {
+      "add": "Herinnering toevoegen",
+      "cancel": "Herinnering annuleren",
+      "description": "Plan een eenmalige e-mail aan jezelf voor later. De e-mail komt op die datum en wordt niet herhaald. Handig voor de einddatum van een project, het opruimen na een seizoen of het vervangen van apparatuur.",
+      "edit": "Herinnering bewerken",
+      "empty": "Geen geplande herinneringen.",
+      "title": "Geplande herinneringen"
+    },
+    "toast": {
+      "cancelFailed": "Kon de herinnering niet annuleren, {{reason}}",
+      "cancelled": "Herinnering geannuleerd",
+      "created": "Herinnering gepland",
+      "createFailed": "Kon de herinnering niet plannen, {{reason}}",
+      "updated": "Herinnering bijgewerkt",
+      "updateFailed": "Kon de herinnering niet bijwerken, {{reason}}"
+    }
+  },
   "rules": {
     "earthranger": {
       "cameraDescription": "Elke camera die aandacht nodig heeft, plaatst één event bij zijn locatie op de rangerkaart, één keer per incident. De regels worden één keer per dag nagekeken en gaan weer aan zodra de camera hersteld is. Deze regels horen bij het project en elke beheerder kan ze wijzigen.",
@@ -1370,6 +2638,108 @@
     "selected": "{{selected}} geselecteerd",
     "selectedOf": "{{selected}} van {{total}} geselecteerd",
     "typePlaceholder": "Kies of typ..."
+  },
+  "server": {
+    "refresh": "Vernieuwen"
+  },
+  "serverAdmins": {
+    "add": {
+      "failed": "Kon de serverbeheerder niet toevoegen, {{reason}}",
+      "help": "Vul een e-mailadres in om een serverbeheerder toe te voegen. Een bestaande gebruiker wordt meteen serverbeheerder. Een nieuwe gebruiker krijgt een uitnodiging.",
+      "title": "Serverbeheerder toevoegen"
+    },
+    "description": "Serverbeheerders hebben toegang tot alle projecten en kunnen gebruikers beheren.",
+    "empty": "Geen serverbeheerders gevonden.",
+    "invitation": {
+      "text": "Weet je zeker dat je de uitnodiging voor <email/> wilt intrekken? Met deze uitnodiging kan deze persoon zich dan niet meer registreren als serverbeheerder.",
+      "title": "Uitnodiging intrekken?"
+    },
+    "remove": {
+      "action": "Serverbeheerder verwijderen",
+      "failed": "Kon de serverbeheerder niet verwijderen, {{reason}}",
+      "submit": "Verwijderen",
+      "text": "Weet je zeker dat je <email/> wilt verwijderen als serverbeheerder? Deze persoon wordt een gewone gebruiker en blijft lid van de huidige projecten.",
+      "title": "Serverbeheerder verwijderen?"
+    },
+    "title": "Serverbeheerders"
+  },
+  "serverSettings": {
+    "alerts": {
+      "saved": "Meldingen opgeslagen"
+    },
+    "backup": {
+      "help": "Stuur serverbeheerders een e-mail als de dagelijkse automatische back-up mislukt of niet draait. Doet niets op servers waar de automatische back-up uitstaat.",
+      "title": "Meldingen bij mislukte back-up"
+    },
+    "bot": {
+      "configure": "Bot instellen",
+      "configured": "Telegram-bot ingesteld",
+      "configureFailed": "Kon Telegram niet instellen, {{reason}}",
+      "configuring": "Instellen...",
+      "remove": "Bot verwijderen",
+      "removed": "Telegram-bot verwijderd",
+      "removeFailed": "Kon Telegram niet verwijderen, {{reason}}",
+      "removing": "Verwijderen...",
+      "title": "Telegram-bot instellen",
+      "token": "Bot-token",
+      "tokenHelp": "Het token dat je van @BotFather krijgt. Gebruik de naam en gebruikersnaam voor de bot die hierboven staan.",
+      "tokenMissing": "Vul het bot-token in"
+    },
+    "coldTier": {
+      "help": "Stuur serverbeheerders een e-mail als de bewaking van de externe opslag de opslag niet kan bereiken, vastloopt of stopt. Doet niets op servers waar de externe opslag uitstaat.",
+      "title": "Meldingen bij problemen met externe opslag"
+    },
+    "description": "Stel de tijdzone en notificaties in voor de hele server",
+    "picture": {
+      "clickOpen": "Klik op <box>Open</box> naast het berichtveld",
+      "download": "Logo downloaden",
+      "logo": "Download het <box>logo<download/></box>",
+      "openBot": "Open <bot/> in Telegram",
+      "select": "Kies je bot, dan Edit info en dan Set New Photo",
+      "title": "Een profielfoto toevoegen"
+    },
+    "removeBot": {
+      "submit": "Verwijderen",
+      "text": "Hiermee zet je alle Telegram-notificaties uit voor elk project op deze server.",
+      "title": "Telegram-instellingen verwijderen"
+    },
+    "security": {
+      "help": "Stuur serverbeheerders een e-mail als de dagelijkse beveiligingscontrole een probleem vindt, bijvoorbeeld als de firewall uitstaat, de bescherming tegen brute-force-aanvallen niet draait of inloggen met een wachtwoord via SSH aanstaat. Ook als de controle zelf niet meer draait, komt er een e-mail.",
+      "title": "Meldingen van de beveiligingscontrole"
+    },
+    "steps": {
+      "account": "Zorg dat je een Telegram-account hebt en dat de app op je telefoon staat",
+      "command": "Stuur het commando <command/>",
+      "copyToken": "Kopieer het bot-token (ziet eruit als: <example/>)",
+      "goTo": "Ga naar: <site/>",
+      "link": "Volg de stappen om Telegram aan je telefoon te koppelen",
+      "name": "Noem je bot <name/>",
+      "search": "Zoek naar <bot/>",
+      "title": "Volg deze stappen om je Telegram-bot te maken:",
+      "username": "Kies de gebruikersnaam <username/>"
+    },
+    "telegram": {
+      "active": "Bot <bot/> is actief. Gebruikers koppelen hun eigen chat in de projectinstellingen. <picture>Een profielfoto toevoegen</picture>.",
+      "help": "Stuur meldingen naar Telegram. Eén bot per server. Gebruikers koppelen hun eigen chat in de projectinstellingen.",
+      "title": "Telegram-notificaties"
+    },
+    "test": {
+      "chatId": "Chat-ID",
+      "chatIdHelp": "Het chat-ID uit het antwoord van de bot op het commando /start",
+      "chatIdMissing": "Vul een chat-ID in",
+      "failed": "Kon het testbericht niet versturen, {{reason}}",
+      "message": "Dit is een testbericht van AddaxAI Connect!",
+      "note": "<b>Let op:</b> de ontvanger moet eerst een gesprek met de bot zijn begonnen door /start te sturen",
+      "sending": "Versturen...",
+      "sent": "Testbericht verstuurd",
+      "title": "Testbericht versturen"
+    },
+    "timezone": {
+      "help": "De tijdzone waarop de camera's bij het plaatsen zijn ingesteld. Dit staat los van de plek van de server en van de browser. Kies een optie \"UTC±X vast\" als de camera's op een vast tijdsverschil zonder zomertijd lopen, of een plaatsnaam voor een regionale tijdzone met zomertijd. Wordt gebruikt voor activiteitsgrafieken en voor de tijden in exports.",
+      "saved": "Tijdzone opgeslagen",
+      "title": "Tijdzone van de cameraklok"
+    },
+    "title": "Serverinstellingen"
   },
   "service": {
     "action": {
@@ -1646,11 +3016,19 @@
       "title": "Locatie samenvoegen"
     },
     "noSite": {
+      "inExport_one": "{{shown}} foto heeft nog geen locatie en zit niet in deze export.",
+      "inExport_other": "{{shown}} foto's hebben nog geen locatie en zitten niet in deze export.",
+      "inOccupancy_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in deze bezettingscijfers.",
+      "inOccupancy_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in deze bezettingscijfers.",
+      "inRates_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in deze detectiegraden.",
+      "inRates_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in deze detectiegraden.",
+      "inTrapDayRate_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in dit aantal per 100 cameradagen.",
+      "inTrapDayRate_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in dit aantal per 100 cameradagen.",
       "link": "Locatie instellen",
-      "notOnMapMany": "staan niet op deze kaart",
-      "notOnMapOne": "staat niet op deze kaart",
-      "sentence_one": "{{shown}} foto heeft nog geen locatie en {{consequence}}.",
-      "sentence_other": "{{shown}} foto's hebben nog geen locatie en {{consequence}}."
+      "onMap_one": "{{shown}} foto heeft nog geen locatie en staat niet op deze kaart.",
+      "onMap_other": "{{shown}} foto's hebben nog geen locatie en staan niet op deze kaart.",
+      "onTimeline_one": "{{shown}} foto heeft nog geen locatie en staat niet op deze tijdlijn.",
+      "onTimeline_other": "{{shown}} foto's hebben nog geen locatie en staan niet op deze tijdlijn."
     },
     "page": {
       "caption": "Plekken in het veld die plaatsingen van camera's groeperen",
@@ -1708,6 +3086,55 @@
       "table": "Tabel"
     }
   },
+  "speciesReports": {
+    "delete": {
+      "body": "Het rapport voor {{species}} wordt niet meer verstuurd.",
+      "keep": "Behouden",
+      "title": "Dit soortrapport verwijderen?"
+    },
+    "dialog": {
+      "addTitle": "Soortrapport toevoegen",
+      "create": "Rapport aanmaken",
+      "description": "Eén e-mail per periode met de cijfers van de soorten die je kiest.",
+      "editTitle": "Soortrapport bewerken",
+      "labelsHint": "Kies minstens één label. Meerdere labels komen samen in één e-mail.",
+      "rhythm": "Hoe vaak",
+      "selectLabels": "Kies labels"
+    },
+    "frequency": {
+      "monthly": "Maandelijks",
+      "quarterly": "Elk kwartaal",
+      "weekly": "Wekelijks"
+    },
+    "hint": {
+      "monthly": "Wordt op de eerste van de maand verstuurd en gaat over de vorige maand",
+      "quarterly": "Wordt op 1 januari, april, juli en oktober verstuurd en gaat over het vorige kwartaal",
+      "weekly": "Wordt elke maandag verstuurd en gaat over de vorige week"
+    },
+    "sheet": {
+      "add": "Rapport toevoegen",
+      "delete": "Rapport verwijderen",
+      "description": "Krijg aan het einde van elke week, elke maand of elk kwartaal een e-mail met de cijfers van de soorten die je kiest. Het rapport toont het totaal met het verschil met de vorige periode, en een tabel per locatie met aantallen, cameradagen en detecties per 100 cameradagen. Alleen jij krijgt je rapporten.",
+      "edit": "Rapport bewerken",
+      "empty": "Nog geen soortrapporten.",
+      "pause": "Rapport pauzeren",
+      "resume": "Rapport hervatten",
+      "title": "Soortrapporten"
+    },
+    "summary": {
+      "monthly": "Maandelijks, over de vorige maand",
+      "quarterly": "Elk kwartaal, over het vorige kwartaal",
+      "weekly": "Wekelijks, over de vorige week"
+    },
+    "toast": {
+      "created": "Soortrapport aangemaakt",
+      "createFailed": "Kon het soortrapport niet aanmaken, {{reason}}",
+      "deleted": "Soortrapport verwijderd",
+      "deleteFailed": "Kon het soortrapport niet verwijderen, {{reason}}",
+      "updated": "Soortrapport bijgewerkt",
+      "updateFailed": "Kon het soortrapport niet bijwerken, {{reason}}"
+    }
+  },
   "sun": {
     "dawn": "ochtendschemering",
     "day": "dag",
@@ -1724,15 +3151,137 @@
     "renameEverywhere": "Overal hernoemen",
     "renameTag": "\"{{tag}}\" overal hernoemen"
   },
+  "theftWatch": {
+    "delete": {
+      "high": "De regel met hoge gevoeligheid geeft geen meldingen meer.",
+      "low": "De regel met lage gevoeligheid geeft geen meldingen meer.",
+      "medium": "De regel met gemiddelde gevoeligheid geeft geen meldingen meer.",
+      "title": "Deze regel voor diefstalbewaking verwijderen?"
+    },
+    "dialog": {
+      "addDescription": "Meldingen over personen komen meteen, meldingen over stille camera's binnen uren of dagen, afhankelijk van de camera.",
+      "addTitle": "Regel voor diefstalbewaking toevoegen",
+      "editDescription": "Als je de gevoeligheid of de locaties wijzigt, gaat de regel weer aan. Bij de volgende controle kan hij dan opnieuw een melding geven.",
+      "editTitle": "Regel voor diefstalbewaking bewerken",
+      "high": "Hoog (meer meldingen, eerder gewaarschuwd)",
+      "low": "Laag (minder meldingen, alleen sterke uitschieters)",
+      "medium": "Gemiddeld (in balans)",
+      "sensitivity": "Gevoeligheid",
+      "sensitivityHint": "Een hogere gevoeligheid reageert eerder, maar geeft vaker vals alarm."
+    },
+    "sensitivity": {
+      "high": "Hoge gevoeligheid",
+      "low": "Lage gevoeligheid",
+      "medium": "Gemiddelde gevoeligheid"
+    },
+    "sheet": {
+      "beta": "bèta",
+      "description": "Je camera's worden op twee manieren bewaakt. Als een persoon ongewoon dicht bij een camera komt, krijg je meteen een melding. Waar vaak mensen langskomen, telt alleen een persoon die veel dichterbij is dan normaal, en waar zelden mensen komen, telt elke persoon. Als een camera langer stil is dan zijn eigen normale ritme, krijg je binnen uren of dagen een melding. Een nieuwe of verplaatste camera leert eerst 14 dagen zijn normale patroon voordat de meldingen beginnen. Deze functie is in bèta. Echte diefstal kan worden gemist en er kan vals alarm komen. Alleen jij krijgt je meldingen.",
+      "empty": "Nog geen regels voor diefstalbewaking.",
+      "title": "Diefstalbewaking"
+    },
+    "toast": {
+      "created": "Regel voor diefstalbewaking aangemaakt",
+      "createFailed": "Kon de regel niet aanmaken, {{reason}}",
+      "deleted": "Regel voor diefstalbewaking verwijderd",
+      "deleteFailed": "Kon de regel niet verwijderen, {{reason}}",
+      "updated": "Regel voor diefstalbewaking bijgewerkt",
+      "updateFailed": "Kon de regel niet bijwerken, {{reason}}"
+    }
+  },
+  "thresholds": {
+    "chart": {
+      "at": "Drempelwaarde {{value}}",
+      "axis": "Drempelwaarde",
+      "best": "Beste",
+      "f1": "F1",
+      "none": "geen",
+      "now": "Nu",
+      "precision": "Precisie",
+      "recall": "Recall"
+    },
+    "check": {
+      "button": "Vergelijken met gecontroleerde foto's",
+      "examples_one": "{{count}} gecontroleerd voorbeeld",
+      "examples_other": "{{count}} gecontroleerde voorbeelden",
+      "explanation": "Precisie is hoe vaak de AI gelijk heeft als die ja zegt. Recall is hoeveel van de echte gevallen de AI vindt. F1 is de balans tussen die twee. Gebaseerd op {{examples}} op {{images}}, dus het is zo goed als de foto's die mensen hebben gecontroleerd.",
+      "failed": "Kon de vergelijking niet berekenen. Probeer het later opnieuw.",
+      "images_one": "{{count}} gecontroleerde foto",
+      "images_other": "{{count}} gecontroleerde foto's",
+      "use": "{{value}} gebruiken",
+      "useSuggestion": "Suggestie gebruiken"
+    },
+    "default": {
+      "none": "Nog geen gecontroleerde soorten die de standaardwaarde gebruiken, dus er is geen suggestie.",
+      "text": "Hoe goed de AI bij elke drempelwaarde de soorten herkent die de standaardwaarde gebruiken, op de foto's die mensen hebben gecontroleerd. Algemene soorten wegen hier het zwaarst, dus bekijk een zeldzame soort op de eigen rij.",
+      "title": "De standaarddrempelwaarde voor classificatie nagaan"
+    },
+    "detection": {
+      "none": "Nog geen dieren, personen of voertuigen op de gecontroleerde foto's.",
+      "text": "Hoe goed de AI bij elke drempelwaarde een dier, persoon of voertuig opmerkt, ongeacht de soort, op de foto's die mensen hebben gecontroleerd.",
+      "title": "De drempelwaarde voor detectie nagaan"
+    },
+    "oneSpecies": {
+      "none": "Nog geen gecontroleerde foto's met {{species}}, dus er is geen suggestie.",
+      "text": "Hoe goed de AI bij elke drempelwaarde {{species}} herkent, op de foto's die mensen hebben gecontroleerd.",
+      "title": "De drempelwaarde voor {{species}} nagaan"
+    },
+    "species": {
+      "done": "Klaar",
+      "empty": "Nog geen soorten beschikbaar. Voeg waarnemingen toe of stel het soortenfilter van het project in.",
+      "help": "Wijk voor aparte soorten af van de standaarddrempelwaarde ({{threshold}}). Soorten die niet zijn aangevinkt, gebruiken de standaardwaarde.",
+      "title": "Drempelwaarden voor classificatie per soort"
+    },
+    "verdict": {
+      "alreadyBest": "De huidige instelling van {{current}} geeft al de beste balans.",
+      "noImages": "Nog geen gecontroleerde foto's. Controleer eerst een paar foto's en probeer het dan opnieuw.",
+      "noneRight": "De AI heeft er bij geen enkele drempelwaarde één goed, dus geen enkele instelling helpt.",
+      "suggestion": "Beste balans bij {{suggested}}. Staat nu op {{current}}.",
+      "tooFew_one": "Slechts {{count}} gecontroleerd voorbeeld, er zijn er minstens {{minimum}} nodig voor een suggestie.",
+      "tooFew_other": "Slechts {{count}} gecontroleerde voorbeelden, er zijn er minstens {{minimum}} nodig voor een suggestie."
+    }
+  },
   "timeline": {
+    "caption": {
+      "busiestDay_one": "drukste dag {{count}} locatie",
+      "busiestDay_other": "drukste dag {{count}} locaties",
+      "days_one": "{{shown}} dag met foto's",
+      "days_other": "{{shown}} dagen met foto's",
+      "sites_one": "{{count}} locatie",
+      "sites_other": "{{count}} locaties",
+      "zoom": "Sleep om in te zoomen"
+    },
     "daysWithSignal_one": "{{count}} dag met signaal",
     "daysWithSignal_other": "{{count}} dagen met signaal",
+    "display": {
+      "bars": "Balken",
+      "compact": "Compact",
+      "daysWithImages": "Dagen met foto's",
+      "density": "Rijhoogte",
+      "heatmap": "Heatmap",
+      "lastImage": "Laatste foto",
+      "normal": "Normaal",
+      "siteName": "Naam van de locatie",
+      "sortRows": "Rijen sorteren"
+    },
+    "how": {
+      "days": "Een dag is gevuld als een camera op de locatie die dag minstens één foto of één dagrapport stuurde. Een dag zonder allebei blijft leeg, dus een gat betekent dat de locatie stil was. De statusstip volgt de regel van de pagina Camera's (groen als een camera op de locatie zich in de afgelopen week heeft gemeld). Dunne streepjes geven de dag aan waarop een nieuwe plaatsing begon. In de heatmap worden de dagcellen weekcellen zodra de zichtbare periode langer is dan een jaar."
+    },
     "images_one": "{{written}} foto",
     "images_other": "{{written}} foto's",
     "newDeployment": "Nieuwe plaatsing begonnen op {{date}}",
     "ofTotal": "{{active}} van {{total}}",
+    "page": {
+      "imagesPerDay": "Foto's per dag",
+      "none": "Geen activiteit op locaties die aan de huidige filters voldoet.",
+      "subtitle": "Activiteit per locatie door de tijd, met een strook die toont hoeveel locaties elke dag foto's stuurden",
+      "title": "Tijdlijn"
+    },
     "sitesActive": "Actieve locaties",
-    "title": "Tijdlijn"
+    "title": "Tijdlijn",
+    "what": {
+      "rows": "Eén rij per locatie. Een dag is gevuld als een camera op de locatie die dag een teken van leven gaf, met een foto of een dagrapport. Een dag zonder allebei is een gat. De strook eronder telt hoeveel locaties per dag een teken van leven gaven. De heatmap vervangt de balken door één cel per dag, met een kleur voor hoeveel foto's er die dag binnenkwamen."
+    }
   },
   "timezone": {
     "fixed": "{{offset}} (vast, geen zomertijd)",
@@ -1785,16 +3334,44 @@
   },
   "trend": {
     "axis": "Detecties per 100 cameradagen",
+    "how": {
+      "dashboard": "Het gemiddelde van de detectiegraden per locatie verschilt van de ene detectiegraad op het dashboard als locaties niet even lang hebben gelopen. Hier weegt elke locatie even zwaar.",
+      "interval": "Daarna volgen het gemiddelde en de standaardafwijking over de n locaties, en het 95%-betrouwbaarheidsinterval = gemiddelde ± t × SD / √n, met t uit de Student-verdeling met n − 1 vrijheidsgraden. Dit is de methode van de Nieuw-Zeelandse vangstindex voor cameravallen (Sweetapple & Hickling 2024). De ondergrens stopt bij nul. Met weinig locaties is het interval breed en grof, dus kijk ook naar het aantal locaties ernaast.",
+      "periods": "Een locatie telt mee in een week of maand als die op minstens 80% van de dagen actief was, zodat een camera die halverwege begon of stopte de periode niet vertekent. Een periode zonder zo'n locatie is een gat en geen nul. Dat geldt ook voor een week of maand die door de gekozen periode wordt afgekapt. Foto's zonder locatie tellen niet mee.",
+      "rate": "Per locatie is de detectiegraad = detecties / cameradagen × 100. Een detectie telt individuen, de grootste groep die in elke onafhankelijke waarneming is gezien. Een cameradag is één dag dat een camera op de locatie stond, dus twee camera's op één locatie zijn twee cameradagen per dag. Een locatie met cameradagen en zonder detecties heeft een detectiegraad van nul. Samengevoegde locaties tellen als één locatie."
+    },
     "interval": "95%-interval {{low}} tot {{high}}",
+    "lines": {
+      "charts": "Eén grafiek per soort",
+      "label": "Lijnen",
+      "species": "Per soort",
+      "summed": "Opgeteld"
+    },
     "meanRate": "Gemiddelde detectiegraad",
     "noEffort": "Geen locatie met camera-inspanning in deze selectie.",
     "noFullMonth": "In deze selectie was geen enkele locatie 80% van een maand actief.",
     "noFullWeek": "In deze selectie was geen enkele locatie 80% van een week actief.",
     "oneMonth": "Deze periode is één maand, te kort om een trend te tekenen.",
     "oneWeek": "Deze periode is één week, te kort om een trend te tekenen.",
+    "page": {
+      "loading": "De detectiegraad van elke locatie berekenen",
+      "pick": "Kies één tot vier soorten om voor elke soort een lijn te tekenen, of zet Lijnen op Opgeteld.",
+      "subtitle": "Detectiegraad door de tijd, met de onzekerheid",
+      "title": "Trend"
+    },
+    "period": {
+      "label": "Periode",
+      "month": "Per maand",
+      "week": "Per week"
+    },
     "rate": "{{name}} {{rate}} per 100 cameradagen",
     "sites_one": "{{count}} locatie",
-    "sites_other": "{{count}} locaties"
+    "sites_other": "{{count}} locaties",
+    "what": {
+      "index": "De detectiegraad is een index van hoe vaak dieren langs de camera's komen, geen telling van de dieren. De index kan de dichtheid goed volgen (Rovero & Marshall 2009), maar stijgt en daalt ook met hoe actief dieren zijn, bijvoorbeeld tussen seizoenen.",
+      "lines": "Met Lijnen kies je wat een lijn is. <em>Opgeteld</em> tekent één lijn voor alle soorten in het filter samen. <em>Per soort</em> tekent een lijn voor elk van maximaal vier soorten. <em>Eén grafiek per soort</em> geeft elke soort een eigen grafiek en schaal, handig voor een zeldzame soort naast een algemene.",
+      "rate": "Elke locatie krijgt een eigen detectiegraad. Een lijn is het gemiddelde daarvan per week of maand, en de band eromheen toont hoe zeker dat gemiddelde is. Met meer locaties, of locaties die op elkaar lijken, is de band smaller. Beweeg over een punt voor de datums, het 95%-betrouwbaarheidsinterval en het aantal locaties erachter."
+    }
   },
   "twoFactor": {
     "alreadyOn": "Tweestapsverificatie staat al aan voor dit account.",
@@ -1828,7 +3405,8 @@
     "notOn": "Tweestapsverificatie staat niet aan voor dit account.",
     "reset": {
       "ownChoice": "Deze gebruiker kan het zelf weer aanzetten op de pagina Account.",
-      "required": "{{reason}}, dus deze gebruiker stelt het bij de volgende keer inloggen opnieuw in.",
+      "requiredByProject": "Dit project vereist tweestapsverificatie voor alle gebruikers, dus deze gebruiker stelt het bij de volgende keer inloggen opnieuw in.",
+      "requiredByServer": "Een project op deze server vereist tweestapsverificatie, en serverbeheerders kunnen elk project openen. Deze gebruiker stelt het dus bij de volgende keer inloggen opnieuw in.",
       "text": "Hiermee zet je tweestapsverificatie uit voor <email/>. Deze gebruiker krijgt er een e-mail over.",
       "title": "Tweestapsverificatie resetten"
     },

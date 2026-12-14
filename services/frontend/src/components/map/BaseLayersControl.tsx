@@ -14,6 +14,7 @@
  * fall back to the Street raster tiles.
  */
 import { t } from 'i18next';
+import L from 'leaflet';
 import { lazy, Suspense } from 'react';
 import { AttributionControl, LayersControl, TileLayer, useMapEvents } from 'react-leaflet';
 
@@ -71,6 +72,12 @@ const LAYERS = [
   { key: 'satellite', name: t('mapLayer.satellite', 'Satellite') },
   { key: 'osm', name: t('mapLayer.street', 'Street') },
 ];
+
+// The zoom buttons Leaflet puts on every map
+L.Control.Zoom.mergeOptions({
+  zoomInTitle: t('map.zoomIn', 'Zoom in'),
+  zoomOutTitle: t('map.zoomOut', 'Zoom out'),
+});
 
 let hasWebGL2: boolean | null = null;
 

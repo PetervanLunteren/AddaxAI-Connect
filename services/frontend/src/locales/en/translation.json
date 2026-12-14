@@ -64,9 +64,124 @@
     "systemHealth": "System health"
   },
   "activity": {
+    "caption": {
+      "axisClock": "Axis clock",
+      "axisSun": "Axis sun (Vazquez 2019 anchored)",
+      "sunBands": "Sun bands drawn for {{date}}",
+      "timezone": "Timezone {{timezone}}"
+    },
     "densityAxis": "Activity density",
+    "diel": {
+      "cathemeral": "Cathemeral",
+      "crepuscular": "Crepuscular",
+      "diurnal": "Diurnal",
+      "nocturnal": "Nocturnal"
+    },
+    "filter": {
+      "clock": "Clock",
+      "optionalB": "Optional second species",
+      "pickA": "Pick species A",
+      "speciesA": "Species A",
+      "speciesB": "Species B",
+      "sun": "Sun",
+      "timeAxis": "Time axis"
+    },
     "hourAxis": "Hour of day (server local)",
-    "overlap": "Overlap"
+    "how": {
+      "diel": "Each species is labelled diurnal, nocturnal, crepuscular, or cathemeral following Bennie et al. 2014: dominant phase when its share of the density is at least 70%, otherwise cathemeral.",
+      "smoothing": "The curves smooth the raw detection times with a circular kernel so neighbouring hours contribute to each other. Δ comes with a 95% confidence interval from a small bootstrap. Δ₄ is reported when both species have at least 50 detections, Δ₁ below that.",
+      "sun": "Sun mode anchors each detection to its date's sunrise and sunset (Vazquez et al. 2019) so activity collected across seasons shares a common reference frame. It falls back to clock time when no camera location is set."
+    },
+    "overlap": "Overlap",
+    "page": {
+      "loading": "Fitting activity curves and bootstrap overlap CI",
+      "pick": "Pick a species above to load the chart.",
+      "subtitle": "Circular KDE of detection times, von Mises smoothing. Δ ranges 0 (disjoint) to 1 (identical).",
+      "subtitleEmpty": "Pick a species to compare diel activity patterns",
+      "title": "Activity overlap"
+    },
+    "result": {
+      "interval_one": "95% CI [{{low}}, {{high}}] from {{count}} bootstrap rep, min n = {{n}}",
+      "interval_other": "95% CI [{{low}}, {{high}}] from {{count}} bootstrap reps, min n = {{n}}",
+      "overlap": "Overlap Δ {{estimator}} = {{value}}",
+      "species_one": "n = {{shown}} detection, {{diel}}",
+      "species_other": "n = {{shown}} detections, {{diel}}"
+    },
+    "sample": {
+      "small": "Small sample, using Δ₁",
+      "tooFew": "Too few detections, interpret with caution",
+      "unreliable": "Δ₄ may be unreliable below n=75"
+    },
+    "what": {
+      "curves": "Each curve is a smoothed picture of when a species is active across the 24-hour day, built from its detection times. When two species are shown, the shaded region between them is the overlap coefficient Δ, which goes from 0 (never active at the same time) to 1 (identical patterns)."
+    }
+  },
+  "apiKeys": {
+    "create": {
+      "button": "Create key",
+      "expiresAfter": "Expires after",
+      "expiryHint": "A key that ends stops working. Needs attention warns two weeks before.",
+      "failed": "The key was not created. {{reason}}",
+      "namePlaceholder": "The platform that gets the key",
+      "project": "Another platform reaches this project with the key.",
+      "server": "Another platform reaches this server with the key.",
+      "serverWarning": "A server key works in every project on this server, also in projects that are added later.",
+      "title": "Create API key"
+    },
+    "created": {
+      "copy": "Copy this key now and put it in the other platform. It is not shown again.",
+      "docs": "How to use the API",
+      "done": "Done",
+      "title": "Copy the key for <name/>",
+      "usage": "The other platform sends the key with every request."
+    },
+    "expiry": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "never": "Never",
+      "none": "No expiry",
+      "year": "1 year"
+    },
+    "page": {
+      "description": "The keys another platform can use in this project. Each key has its own permissions and end date.",
+      "title": "API keys"
+    },
+    "permission": {
+      "addCameras": "Add cameras",
+      "addCamerasDetail": "Register new cameras. The key cannot change or remove a camera.",
+      "readCameras": "Read camera details",
+      "readCamerasDetail": "Read the cameras with their status, battery, SD card, SIM expiry, tags and custom fields.",
+      "readLocations": "Read camera locations",
+      "readLocationsDetail": "Also read where each camera stands, with the site name and the coordinates."
+    },
+    "revoke": {
+      "body": "Anything that uses this key stops working at once, and the key leaves this list. This cannot be undone.",
+      "button": "Revoke",
+      "done": "{{name}} revoked",
+      "failed": "The key was not revoked. {{reason}}",
+      "keep": "Keep it",
+      "title": "Revoke {{name}}?"
+    },
+    "server": {
+      "description": "These keys work in every project on this server. A key for one project is made in that project, under Integrations.",
+      "title": "Server API keys"
+    },
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "expiring": "Expires soon"
+    },
+    "table": {
+      "actions": "Actions",
+      "created": "Created",
+      "createdBy": "Created by",
+      "empty": "No API keys yet.",
+      "expires": "Expires",
+      "lastUsed": "Last used",
+      "permissions": "Permissions",
+      "serverKey": "Managed by a server admin",
+      "status": "Status"
+    }
   },
   "bulk": {
     "addTags": "Add tags",
@@ -82,9 +197,188 @@
     "setHabitat": "Set habitat"
   },
   "bulkUpload": {
+    "blocked": {
+      "continue": "Continue",
+      "text": "{{folder}} could not start. {{reason}} The uploads after it wait until you click Continue."
+    },
+    "column": {
+      "firstPhoto": "First photo",
+      "id": "ID",
+      "lastPhoto": "Last photo",
+      "photos": "Photos",
+      "site": "Site",
+      "status": "Status",
+      "uploaded": "Uploaded"
+    },
+    "deletePhotos": {
+      "body": "This permanently deletes the photos this upload added, with their detections and stored files. The upload stays in the list.",
+      "done_one": "Deleted {{shown}} photo",
+      "done_other": "Deleted {{shown}} photos",
+      "failed": "Delete failed, {{reason}}",
+      "title": "Delete imported photos?"
+    },
     "filesFailed_one": "{{written}} file did not upload. Check the connection and resume the upload.",
     "filesFailed_other": "{{written}} files did not upload. Check the connection and resume the upload.",
-    "startFailed": "Failed to start processing, {{reason}}"
+    "filter": {
+      "photoDates": "Photo dates",
+      "site": "Site",
+      "status": "Status"
+    },
+    "finished": {
+      "done": "Upload {{number}} is done",
+      "failed": "Upload {{number}} failed",
+      "title": "Bulk upload finished"
+    },
+    "modal": {
+      "captionPick": "One camera and one site per upload. Up to {{max}} photos per upload.",
+      "captionReview": "Check the details and start uploading.",
+      "captionScan": "Reading the date and camera details from every photo.",
+      "queued": "Added to the upload line",
+      "started": "{{folder}}, processing started",
+      "titlePick": "New bulk upload",
+      "titleReview": "Review upload",
+      "titleScan": "Scanning folder",
+      "wrongFolder": "This folder does not match the upload you are resuming. Pick the original folder, or cancel and start a new upload."
+    },
+    "page": {
+      "caption": "Upload photos from SD cards and follow their analysis",
+      "title": "Bulk upload",
+      "upload": "Bulk upload"
+    },
+    "panel": {
+      "actions": "Actions",
+      "by": "By",
+      "camera": "Camera",
+      "chosenSite": "Chosen at upload",
+      "clockCorrection": "Clock correction",
+      "curation": "Review in curation",
+      "deletePhotos": "Delete photos",
+      "folder": "Folder",
+      "log": "Log",
+      "logFailed": "Log download failed, {{reason}}",
+      "pausedHint": "Resume to send the rest of the folder.",
+      "progress": "Progress",
+      "remove": "Remove",
+      "result": "Result",
+      "resume": "Resume",
+      "stop": "Stop",
+      "title": "Upload {{number}}"
+    },
+    "pick": {
+      "cancelResume": "Cancel resume",
+      "drop": "Drop the SD-card folder here, or click to pick.",
+      "dropOriginal": "Drop the original SD-card folder here, or click to pick.",
+      "noPhotos": "No JPEG photos found in the folder",
+      "reading": "Reading folder",
+      "resuming": "Resuming upload {{number}}. Pick the folder <folder/> again to continue.",
+      "tooLarge": "{{name}} is larger than the {{max}} MB per-file cap",
+      "tooMany": "Folder has {{shown}} images, the cap is {{max}}. Split into smaller batches.",
+      "unfinished_one": "Unfinished upload",
+      "unfinished_other": "Unfinished uploads",
+      "unfinishedCamera_one": "<folder/><muted>, {{shown}} photo, for <camera/></muted>",
+      "unfinishedCamera_other": "<folder/><muted>, {{shown}} photos, for <camera/></muted>",
+      "unfinishedFolder_one": "<folder/><muted>, {{shown}} photo</muted>",
+      "unfinishedFolder_other": "<folder/><muted>, {{shown}} photos</muted>"
+    },
+    "result": {
+      "alreadyInProject": "Already in the project",
+      "analysed": "Analysed",
+      "analysedInProject": "Analysed photos in the project",
+      "newPhotos": "New photos",
+      "noDate": "Skipped without date",
+      "noLocation": "Skipped without location",
+      "notJpeg": "Skipped as not a JPEG photo",
+      "otherReason": "Skipped for another reason",
+      "skipped": "Skipped",
+      "tooLarge": "Skipped as too large",
+      "unknownCamera": "Skipped from an unknown camera",
+      "unreadable": "Skipped as unreadable"
+    },
+    "review": {
+      "alreadyInProject_one": "<bold>{{shown}}</bold> already in the project",
+      "alreadyInProject_other": "<bold>{{shown}}</bold> already in the project",
+      "back": "Back",
+      "cameraAdded": "This camera will be added to this project.",
+      "cameraCaption": "Optional. Only cameras with no live signal are listed.",
+      "cameraCheckFailed": "Could not check which camera these photos came from.",
+      "changeCorrection": "Change the correction",
+      "checkingCamera": "Checking which camera these photos came from",
+      "dateRange": "Date range, {{range}}.",
+      "dateRangeCorrected": "Date range, {{range}}, corrected by {{offset}}.",
+      "detectedCamera": "Detected camera ID <camera/>.",
+      "duplicateCheckFailed": "Could not check which photos are already in the project.",
+      "followsCamera": "These photos follow this camera, not the site you came from.",
+      "inFolder_one": "<bold>{{shown}}</bold> photo in the folder",
+      "inFolder_other": "<bold>{{shown}}</bold> photos in the folder",
+      "inFolders_one": "<bold>{{shown}}</bold> photo in {{folders}} folders",
+      "inFolders_other": "<bold>{{shown}}</bold> photos in {{folders}} folders",
+      "keepOpen": "<bold>Keep this tab open during the upload.</bold> Once the analysis starts, you can close it.",
+      "multipleCameras": "<bold>This folder holds more than one camera.</bold> Bulk upload handles one camera per folder. Split the photos per camera and upload each set separately.",
+      "noDates": "<bold>None of these photos has a date, so there is nothing to upload.</bold> The date comes from the camera, which writes it into each photo. Copy the folder straight from the SD card, because sending photos through a chat app, a cloud service or a photo editor can remove it. If that does not help, <issues>open an issue on GitHub</issues> with a few photos.",
+      "noLocation_one": "{{shown}} photo has no location. It gets the site the camera has on that day. If it has none, set the site on the camera afterwards.",
+      "noLocation_other": "{{shown}} photos have no location. They get the site the camera has on those days. If it has none, set the site on the camera afterwards.",
+      "nothingToUpload": "No photos can be uploaded from this folder",
+      "pickSite": "Pick a site before uploading",
+      "ready_one": "<bold>{{shown}}</bold> ready to process",
+      "ready_other": "<bold>{{shown}}</bold> ready to process",
+      "siteCaption": "The place they were taken. All photos in one upload must be from a single site and a single camera.",
+      "thumbnails": "Quick check you picked the right folder.",
+      "undated_one": "{{shown}} photo has no date and will not be uploaded.",
+      "undated_other": "{{shown}} photos have no date and will not be uploaded.",
+      "unreadable_one": "<bold>{{shown}} photo cannot be opened and will not be uploaded.</bold> Copy the folder to this computer and pick that copy. The browser cannot read files that are only online in OneDrive, iCloud or Google Drive, or that are on a network drive.",
+      "unreadable_other": "<bold>{{shown}} photos cannot be opened and will not be uploaded.</bold> Copy the folder to this computer and pick that copy. The browser cannot read files that are only online in OneDrive, iCloud or Google Drive, or that are on a network drive.",
+      "upload_one": "Upload {{shown}} photo",
+      "upload_other": "Upload {{shown}} photos",
+      "wrongDates": "Wrong dates? Correct the camera clock"
+    },
+    "scan": {
+      "progress": "Reading EXIF, {{done}} of {{total}} done.",
+      "starting": "Starting..."
+    },
+    "site": {
+      "deleted": "Deleted site"
+    },
+    "startFailed": "Failed to start processing, {{reason}}",
+    "status": {
+      "active": "Active",
+      "ahead_one": "{{count}} upload ahead",
+      "ahead_other": "{{count}} uploads ahead",
+      "analysing": "Analysing {{percent}} %",
+      "done": "Done",
+      "failed": "Failed",
+      "filesFailed_one": "{{shown}} failed",
+      "filesFailed_other": "{{shown}} failed",
+      "notStarted": "Could not start",
+      "paused": "Paused",
+      "stopped": "Stopped",
+      "uploading": "Uploading {{percent}} %",
+      "waitingAnalysis": "Waiting for analysis",
+      "waitingUpload": "Waiting to upload"
+    },
+    "stop": {
+      "alsoDelete_one": "Also delete the {{shown}} photo already imported",
+      "alsoDelete_other": "Also delete the {{shown}} photos already imported",
+      "body": "Photos already analysed stay in the project. The remaining photos are skipped.",
+      "done": "Upload stopped",
+      "failed": "Stop failed, {{reason}}",
+      "title": "Stop this upload?"
+    },
+    "table": {
+      "empty": "No uploads yet.",
+      "loading": "Loading uploads...",
+      "noMatch": "No uploads match your filters.",
+      "shownOfTotal": "{{shown}} of {{total}} uploads"
+    },
+    "timeLeft": {
+      "fewHours": "A few hours left",
+      "fewMinutes": "A few minutes left",
+      "halfHour": "About half an hour left",
+      "hour": "About an hour left",
+      "severalHours": "Several hours left",
+      "tenMinutes": "About 10 minutes left",
+      "twentyMinutes": "About 20 minutes left",
+      "underMinute": "Less than a minute left"
+    }
   },
   "calendar": {
     "next": "Go to the next month",
@@ -170,6 +464,55 @@
       "older": "Older rejected files ({{number}})",
       "reasonCount": "{{reason}} ({{number}})",
       "taken": "Taken {{when}}"
+    }
+  },
+  "cameraAlerts": {
+    "condition": {
+      "batteryLow": "Battery below",
+      "rejections": "Rejecting files, at least",
+      "sdFull": "SD card above",
+      "silent": "Silent for more than"
+    },
+    "delete": {
+      "body": "The rule \"{{rule}}\" will stop alerting.",
+      "title": "Delete this alert rule?"
+    },
+    "dialog": {
+      "addDescription": "The rule is checked once a day and alerts you once per incident.",
+      "addTitle": "Add an alert rule",
+      "allCamerasHint": "Leave empty to watch all cameras of the project.",
+      "condition": "Condition",
+      "editDescription": "Changing what the rule measures re-arms it, so it can alert again on the next check.",
+      "editTitle": "Edit alert rule"
+    },
+    "rule": {
+      "batteryLow": "Battery below {{percent}}%",
+      "rejections_one": "Rejecting files, at least {{count}} file in the last day",
+      "rejections_other": "Rejecting files, at least {{count}} files in the last day",
+      "sdFull": "SD card above {{percent}}%",
+      "silent_one": "Silent for more than {{count}} day",
+      "silent_other": "Silent for more than {{count}} days"
+    },
+    "sheet": {
+      "description": "Get a message when a camera needs attention. Rules are checked once a day, alert once per incident, and re-arm when the camera recovers. Only you receive your alerts. Battery and SD rules need cameras that send daily health reports; the silent rule counts any sign of life reaching the server, reports or live images.",
+      "empty": "No alert rules yet.",
+      "firing_one": "{{count}} firing",
+      "firing_other": "{{count}} firing",
+      "title": "Camera condition alerts"
+    },
+    "toast": {
+      "created": "Alert rule created",
+      "createFailed": "Failed to create alert rule, {{reason}}",
+      "deleted": "Alert rule deleted",
+      "deleteFailed": "Failed to delete alert rule, {{reason}}",
+      "updated": "Alert rule updated",
+      "updateFailed": "Failed to update alert rule, {{reason}}"
+    },
+    "unit": {
+      "days_one": "day",
+      "days_other": "days",
+      "files_one": "file in the last day",
+      "files_other": "files in the last day"
     }
   },
   "cameras": {
@@ -347,6 +690,21 @@
   "clockOffset": {
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
+    "dialog": {
+      "apply": "Apply",
+      "cameraDate": "Date from the camera",
+      "clear": "Clear the correction",
+      "commonFixes": "Common fixes",
+      "description": "A wrong camera clock is off by the same amount on every photo. Scroll on the photo to zoom in and read its printed date stamp. If it differs from the camera date, set the right date for one photo, browse a few more to check, then apply. Photos already in the project keep their old date, so delete those first if they need correcting too.",
+      "next": "Next photo",
+      "noDates": "None of these photos has a date to correct.",
+      "position": "{{current}} of {{total}}",
+      "previous": "Previous photo",
+      "shiftedBy": "All dates will be shifted by",
+      "title": "Correct the camera clock",
+      "tooFar": "More than 30 years. Check the year you typed.",
+      "trueDate": "What the date really is"
+    },
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours",
     "minutes_one": "{{count}} minute",
@@ -396,14 +754,52 @@
     "unknown": "Unknown",
     "unknownError": "Unknown error"
   },
+  "confusionMatrix": {
+    "cell": {
+      "ofColumn": "{{subjects}} ({{pct}} of column)",
+      "ofRow": "{{subjects}} ({{pct}} of row)",
+      "open": "Click to open the images in the Images tab.",
+      "subjects_one": "{{count}} subject",
+      "subjects_other": "{{count}} subjects"
+    },
+    "explainer": {
+      "how": "Cell colour scales per row from pale teal (low) to dark teal (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up.",
+      "what": "Every subject in a verified image contributes one cell. The row is what a person recorded, the column is what the AI predicted for that same subject. An image with a person next to a car holds two subjects, so it adds two cells and both can be right. The diagonal is agreements. Off the diagonal the AI named the wrong class. The <em>empty</em> column means the AI found nothing where a person recorded something, and the <em>empty</em> row means the AI found something nobody recorded."
+    },
+    "mode": {
+      "counts": "Counts",
+      "label": "Cell values",
+      "precision": "Precision (column %)",
+      "recall": "Recall (row %)"
+    },
+    "open": "Click any non-zero cell to open the images behind it",
+    "predicted": "Predicted",
+    "subtitle": "What people recorded against what the AI predicted, subject by subject",
+    "title": "Confusion matrix",
+    "true": "True"
+  },
   "connection": {
     "confirmed": "Last confirmed {{when}}.",
     "connected": "Connected",
     "error": "Error",
     "failed": "Last attempt failed.",
     "failedOn": "Last attempt failed on {{when}}.",
+    "form": {
+      "chooseOne": "Choose one",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "replaceKey": "Replace key",
+      "save": "Save"
+    },
     "never": "never",
     "sent": "Last sent {{when}}, {{total}} in total.",
+    "test": {
+      "failed": "Test failed.",
+      "guide": "Setup and troubleshooting guide",
+      "passed": "Test passed.",
+      "send": "Send test event",
+      "title": "Send a test event"
+    },
     "untested": "Untested"
   },
   "curation": {
@@ -512,6 +908,131 @@
       "selectMatching": "Select all {{number}} matching the filters"
     },
     "title": "Curation"
+  },
+  "dashboard": {
+    "activity": {
+      "clock": "Hourly activity clock",
+      "day": "Day",
+      "detections_one": "{{count}} detection",
+      "detections_other": "{{count}} detections",
+      "night": "Night",
+      "none": "No activity data available",
+      "open": "Compare in insights",
+      "openHint": "Open the activity overlap with these filters",
+      "pattern": "24-hour pattern",
+      "patternTotal_one": "24-hour pattern, {{total}} total detection",
+      "patternTotal_other": "24-hour pattern, {{total}} total detections",
+      "title": "Activity pattern",
+      "twilight": "Dawn/Dusk"
+    },
+    "bestPhotos": {
+      "all": "Clearest animal photos in this selection",
+      "detection": "Detection",
+      "none": "No photos match this selection yet",
+      "species": "Clearest photos of this species",
+      "title": "Best photographs"
+    },
+    "demographics": {
+      "ageClass": "Age class",
+      "from": "From verified observations",
+      "fromCount_one": "From {{total}} verified observation",
+      "fromCount_other": "From {{total}} verified observations",
+      "none": "No verified observations yet for this selection.",
+      "other": "Other",
+      "title": "Sex, age class and behaviour"
+    },
+    "lastDetection": {
+      "animal": "Animal",
+      "loading": "Looking for the newest photo",
+      "none": "No wildlife photos yet",
+      "noneHint": "Once a camera detects an animal its picture appears here",
+      "title": "Last detection"
+    },
+    "map": {
+      "all": "Darker sites have more detections per 100 trap-days",
+      "none": "No sites with a location in this selection",
+      "open": "Open the full map",
+      "openHint": "Open the full map with these filters",
+      "species": "Darker sites have more detections of this species per 100 trap-days",
+      "title": "Detection map"
+    },
+    "overview": {
+      "detectionShare": "{{share}}% of all images, {{empty}}% empty",
+      "nothingThisWeek": "Nothing this week, last image {{date}}",
+      "thisWeek": "Images this week",
+      "total": "{{total}} in total",
+      "verified": "Verified",
+      "verifiedOf_one": "{{verified}} of {{total}} image",
+      "verifiedOf_other": "{{verified}} of {{total}} images",
+      "withDetections": "Images with detections"
+    },
+    "page": {
+      "explore": "Explore",
+      "exploreCaption": "One species at a time, over a date range you choose.",
+      "overview": "Overview",
+      "overviewCaption": "The state of the project, across all species.",
+      "title": "Dashboard"
+    },
+    "species": {
+      "abundance": "Abundance",
+      "acrossEvents_one": "across {{shown}} independent event, {{mean}} per event",
+      "acrossEvents_other": "across {{shown}} independent events, {{mean}} per event",
+      "eventsAxis": "Independent events",
+      "eventsCaption": "Separate visits, so five animals together count as one.",
+      "eventsShare_one": "{{shown}} independent event, {{share}}% of all events",
+      "eventsShare_other": "{{shown}} independent events, {{share}}% of all events",
+      "frequency": "Frequency",
+      "individuals_one": "{{shown}} individual",
+      "individuals_other": "{{shown}} individuals",
+      "individualsAxis": "Individuals",
+      "individualsCaption": "Individuals seen, so five animals together count as five.",
+      "individualsPerEvent_one": "{{shown}} individual, {{mean}} per event",
+      "individualsPerEvent_other": "{{shown}} individuals, {{mean}} per event",
+      "individualsShare_one": "{{shown}} individual, {{share}}% of all animals counted",
+      "individualsShare_other": "{{shown}} individuals, {{share}}% of all animals counted",
+      "none": "No animals detected yet in this selection",
+      "title": "Species detected",
+      "top": "Top {{shown}} of {{total}}."
+    },
+    "tiles": {
+      "detections": "Total detections",
+      "detectionsNote": "Every detection in this selection",
+      "events": "Independent events",
+      "eventsNote": "Same species at one place, a gap over {{minutes}} min starts a new event",
+      "groupSize": "Mean group size",
+      "individuals_one": "{{shown}} individual counted",
+      "individuals_other": "{{shown}} individuals counted",
+      "noGrouping": "No grouping, every image is its own event",
+      "sites": "Active sites",
+      "sitesNote": "Sites with a camera deployed in this range",
+      "vsPreviousWeek": "{{change}}% vs previous week"
+    },
+    "trend": {
+      "averageDays_one": "Average {{rate}} detections per 100 trap-days across {{count}} day",
+      "averageDays_other": "Average {{rate}} detections per 100 trap-days across {{count}} days",
+      "averageMonths_one": "Average {{rate}} detections per 100 trap-days across {{count}} month",
+      "averageMonths_other": "Average {{rate}} detections per 100 trap-days across {{count}} months",
+      "averageWeeks_one": "Average {{rate}} detections per 100 trap-days across {{count}} week",
+      "averageWeeks_other": "Average {{rate}} detections per 100 trap-days across {{count}} weeks",
+      "byDay": "By day",
+      "byMonth": "By month",
+      "byWeek": "By week",
+      "fourWeekAvg": "4-week avg",
+      "none": "No detection data available",
+      "open": "Open trend",
+      "openHint": "Open the trend with these filters",
+      "rate": "Detections per 100 trap-days",
+      "sevenDayAvg": "7-day avg",
+      "title": "Detection trend",
+      "twelveMonthAvg": "12-month avg",
+      "value": "{{value}} per 100 trap-days"
+    },
+    "verification": {
+      "allImages": "All images",
+      "none": "No data",
+      "sorted": "Sorted by most images first",
+      "title": "Verification progress"
+    }
   },
   "dateRange": {
     "all": "All dates",
@@ -689,6 +1210,101 @@
       "title": "Undo this?"
     }
   },
+  "detectionAlerts": {
+    "conditions": {
+      "absent": "Absent for days",
+      "absentHint": "Alert only when the label was not detected anywhere in the project for at least this many days. Useful for rare visitors that return after a long absence.",
+      "cooldown": "Cooldown in minutes",
+      "cooldownHint": "No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message.",
+      "groupSize": "Minimum group size",
+      "groupSizeHint": "Alert only when the image shows at least this many individuals of the label.",
+      "off": "Off",
+      "title": "Conditions"
+    },
+    "delete": {
+      "body": "The rule for {{species}} ({{summary}}) will stop alerting.",
+      "title": "Delete this detection rule?"
+    },
+    "dialog": {
+      "addDescription": "You get a message each time a selected label is detected.",
+      "addTitle": "Add a detection rule",
+      "editDescription": "Changing what the rule matches also restarts its cooldown.",
+      "editTitle": "Edit detection rule"
+    },
+    "hours": {
+      "any": "Any time",
+      "hint": "Camera clock time. The window wraps past midnight, so {{from}} to {{to}} covers the night.",
+      "hour": "{{hour}}h",
+      "incomplete": "Set both hours, or both to any time.",
+      "same": "Pick two different hours, or set both to any time.",
+      "title": "Time of day",
+      "to": "to"
+    },
+    "sheet": {
+      "description": "Get an instant email or Telegram message with a photo when one of your selected labels is detected. Each rule can be narrowed by site, time of day, or group size, quieted with a cooldown, or limited to species that return after a long absence. Only you receive your alerts.",
+      "empty": "No detection rules yet.",
+      "title": "Real-time detection alerts"
+    },
+    "species": {
+      "all": "All species",
+      "emptyMeansAll": "Leave empty for all species.",
+      "pick": "Pick species",
+      "required": "Pick at least one species."
+    },
+    "summary": {
+      "absent_one": "absent {{count}}+ days",
+      "absent_other": "absent {{count}}+ days",
+      "cooldown": "{{minutes}} min cooldown",
+      "groupSize": "{{size}} or more",
+      "hours": "{{from}} to {{to}}"
+    },
+    "toast": {
+      "created": "Detection rule created",
+      "createFailed": "Failed to create detection rule, {{reason}}",
+      "deleted": "Detection rule deleted",
+      "deleteFailed": "Failed to delete detection rule, {{reason}}",
+      "updated": "Detection rule updated",
+      "updateFailed": "Failed to update detection rule, {{reason}}"
+    }
+  },
+  "documents": {
+    "column": {
+      "actions": "Actions",
+      "date": "Date",
+      "description": "Description",
+      "filename": "Filename",
+      "size": "Size",
+      "uploadedBy": "Uploaded by"
+    },
+    "delete": {
+      "deleting": "Deleting...",
+      "description": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+      "title": "Delete document"
+    },
+    "empty": {
+      "hint": "Click \"Upload document\" to add files to this project",
+      "title": "No documents uploaded yet"
+    },
+    "page": {
+      "caption": "Project files such as permits, field notes, and configuration files",
+      "title": "Documents",
+      "upload": "Upload document"
+    },
+    "table": {
+      "download": "Download"
+    },
+    "upload": {
+      "description": "Upload a file to this project. Maximum size: 10 MB.",
+      "descriptionExample": "e.g., Research permit 2026",
+      "descriptionLabel": "Description (optional)",
+      "drop": "Drag & drop a file here, or click to browse",
+      "failed": "Upload failed, {{reason}}",
+      "submit": "Upload",
+      "title": "Upload document",
+      "tooLarge": "File too large. Maximum size is 10 MB.",
+      "uploading": "Uploading..."
+    }
+  },
   "errorBoundary": {
     "goHome": "Go home",
     "text": "An unexpected error occurred. The error has been logged and we'll look into it.",
@@ -701,6 +1317,140 @@
     "settings": "Project settings",
     "title": "About this view",
     "what": "What it shows"
+  },
+  "exports": {
+    "cameras": {
+      "description": "Cameras list with identity, last health snapshot, and any custom fields (one row per camera).",
+      "title": "Cameras"
+    },
+    "camtrapDp": {
+      "description": "Camera Trap Data Package for sharing with GBIF and biodiversity platforms.",
+      "metadata": "Metadata only",
+      "thumbnails": "Metadata and thumbnails"
+    },
+    "detectionHistory": {
+      "description": "Site by occasion presence/absence matrix for occupancy analysis in R with <code>unmarked</code> or <code>camtrapR</code>.",
+      "noImages": "No images available to build a detection history",
+      "title": "Detection history (R)"
+    },
+    "download": {
+      "button": "Download",
+      "preparing": "Preparing export..."
+    },
+    "failed": {
+      "title": "Export failed",
+      "tryAgain": "Export failed. Please try again."
+    },
+    "noSite": {
+      "confirm": "Download anyway",
+      "title": "Some photos are left out"
+    },
+    "observations": {
+      "description": "Species observations spreadsheet (one row per species per image).",
+      "title": "Observations"
+    },
+    "page": {
+      "caption": "Export your project data in standardized formats",
+      "title": "Exports"
+    },
+    "service": {
+      "description": "Field service log with the date, actions, who serviced the camera, and notes (one row per visit).",
+      "title": "Service visits"
+    },
+    "spatial": {
+      "description": "Geographic point data for GIS tools (QGIS, ArcGIS).",
+      "title": "Spatial"
+    }
+  },
+  "fileManagement": {
+    "ago": {
+      "days": "{{number}}d ago",
+      "hours": "{{number}}h ago",
+      "minutes": "{{number}}m ago",
+      "seconds": "{{number}}s ago"
+    },
+    "delete": {
+      "busy": "Deleting...",
+      "confirm_one": "Are you sure you want to permanently delete {{count}} file? This action cannot be undone.",
+      "confirm_other": "Are you sure you want to permanently delete {{count}} files? This action cannot be undone.",
+      "done_one": "Deleted {{count}} file",
+      "done_other": "Deleted {{count}} files",
+      "doneWithErrors_one": "Deleted {{count}} file with errors: {{errors}}",
+      "doneWithErrors_other": "Deleted {{count}} files with errors: {{errors}}",
+      "failed": "Failed to delete files, {{reason}}",
+      "title": "Delete rejected files"
+    },
+    "deleteFile": {
+      "confirm": "Are you sure you want to delete <file/>? This cannot be undone.",
+      "failed": "Failed to delete file, {{reason}}",
+      "title": "Delete file"
+    },
+    "description": "Upload and monitor files for processing",
+    "details": {
+      "error": "Error details",
+      "exif": "EXIF metadata present",
+      "help": "Information about why this file was rejected",
+      "path": "File path",
+      "reason": "Rejection reason",
+      "size": "File size",
+      "title": "Rejected file details"
+    },
+    "field": {
+      "filename": "Filename",
+      "reason": "Reason",
+      "rejectedAt": "Rejected at",
+      "size": "Size"
+    },
+    "rejected": {
+      "empty": "No rejected files",
+      "failed": "Failed to load rejected files",
+      "help": "Files rejected by the ingestion pipeline. Rejected files older than 30 days are automatically deleted daily at midnight UTC.",
+      "reasons": "Rejection reasons",
+      "selected": "Selected",
+      "selectedCount_one": "{{count}} file selected",
+      "selectedCount_other": "{{count}} files selected",
+      "title": "Rejected files",
+      "total": "Total rejected",
+      "waiting_one": "{{count}} file waiting in the uploads folder.",
+      "waiting_other": "{{count}} files waiting in the uploads folder."
+    },
+    "reprocess": {
+      "action": "Reprocess",
+      "busy": "Reprocessing...",
+      "confirm_one": "Move {{count}} file back to the uploads directory for reprocessing? Files will be automatically picked up by the ingestion pipeline.",
+      "confirm_other": "Move {{count}} files back to the uploads directory for reprocessing? Files will be automatically picked up by the ingestion pipeline.",
+      "done_one": "Reprocessed {{count}} file",
+      "done_other": "Reprocessed {{count}} files",
+      "doneWithErrors_one": "Reprocessed {{count}} file with errors: {{errors}}",
+      "doneWithErrors_other": "Reprocessed {{count}} files with errors: {{errors}}",
+      "failed": "Failed to reprocess files, {{reason}}",
+      "title": "Reprocess rejected files"
+    },
+    "title": "File management",
+    "tree": {
+      "empty": "Upload directory is empty",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "folders_one": "{{count}} folder",
+      "folders_other": "{{count}} folders",
+      "help": "Files and folders currently in the upload directory. Excludes rejected files.",
+      "title": "Upload directory",
+      "total": "{{files}}, {{size}} total",
+      "totalWithFolders": "{{files}}, {{folders}}, {{size}} total"
+    },
+    "upload": {
+      "drop": "Drop files here, or click to select",
+      "dropActive": "Drop files here...",
+      "failed": "Failed",
+      "file": "File",
+      "help": "Upload image files (.jpg) and daily report text files (.txt) directly to the FTPS ingestion folder.",
+      "message": "Message",
+      "pending": "Pending...",
+      "status": "Status",
+      "success": "Success",
+      "title": "Upload files",
+      "uploading": "Uploading..."
+    }
   },
   "filters": {
     "all": "All",
@@ -720,15 +1470,65 @@
     "eventsAxis": "Events",
     "eventShare_one": "{{count}} event ({{pct}}%)",
     "eventShare_other": "{{count}} events ({{pct}}%)",
+    "how": {
+      "events": "Repeat photos of the same species at the same place within the project's independence interval are grouped into one event. The group size of an event is its MaxN, the most individuals visible in any single image of that event (O'Brien et al. 2003). This is the standard camera trap approach and the same event grouping the other statistics use.",
+      "labels": "By default every image counts. A verified image uses the number a person entered, an unverified image counts one per detection box. The Labels filter under More switches to <em>Verified only</em>, which drops the unverified images, or <em>AI only</em>, which counts one per detection box on every image, verified ones included."
+    },
     "individuals": "Individuals per event",
     "lowSample_one": "Only {{count}} event, interpret with caution",
     "lowSample_other": "Only {{count}} events, interpret with caution",
     "max": "max",
     "mean": "mean",
     "min": "min",
+    "page": {
+      "charts": "Charts",
+      "combined": "All in one chart",
+      "excluded": "Person, vehicle and empty are excluded",
+      "loading": "Grouping detections into independent events",
+      "none": "No events for this selection.",
+      "pick": "Pick one or more species above to load the charts.",
+      "pickSpecies": "Pick species",
+      "separate": "One per species",
+      "subtitle": "How many individuals are seen together, per species",
+      "title": "Group size",
+      "verifiedOnly": "Only verified images are counted, so try verifying some first."
+    },
     "shareAxis": "Share of that species events (%)",
     "size": "Group size {{size}}",
-    "speciesShare": "{{name}}: {{pct}}% ({{events}} of {{total}} events)"
+    "speciesShare": "{{name}}: {{pct}}% ({{events}} of {{total}} events)",
+    "what": {
+      "bars": "For each species, how many individuals were seen together. The bars show how often each group size occurred, and the row above each chart gives the mean, the smallest and largest group, and how many independent events the numbers rest on."
+    }
+  },
+  "health": {
+    "check": {
+      "busy": "Checking service health...",
+      "failed": "Failed to check service health",
+      "unknownError": "Unknown error occurred"
+    },
+    "description": "Monitor the status of all system services",
+    "service": {
+      "classification": "Classification worker",
+      "detection": "Detection worker",
+      "earthranger": "EarthRanger notifications worker",
+      "email": "Email notifications worker",
+      "frontend": "Frontend",
+      "ingestion": "Ingestion worker",
+      "notifications": "Notifications worker",
+      "sensingclues": "Sensing Clues notifications worker",
+      "telegram": "Telegram notifications worker",
+      "wildlifenl": "WildlifeNL notifications worker"
+    },
+    "services": "System services",
+    "status": {
+      "healthy": "Healthy",
+      "unhealthy": "Unhealthy"
+    },
+    "summary": {
+      "all": "All services are healthy ({{healthy}}/{{total}})",
+      "some": "{{healthy}} of {{total}} services are healthy"
+    },
+    "title": "System health"
   },
   "healthLegend": {
     "batteryGood": "Good (>70%)",
@@ -914,6 +1714,40 @@
     },
     "title": "Images"
   },
+  "insights": {
+    "caption": {
+      "interval": "Independence interval {{minutes}} min",
+      "noInterval": "No independence interval, every image counts as its own event"
+    },
+    "filter": {
+      "allSpecies": "All species",
+      "showTop": "Show top",
+      "species": "Species",
+      "speciesCount_one": "{{count}} species",
+      "speciesCount_other": "{{count}} species",
+      "viewMode": "View mode"
+    }
+  },
+  "insightsMap": {
+    "display": {
+      "clusters": "Clusters",
+      "colours": "Colours",
+      "hexbins": "Hexbins",
+      "metric": "Metric",
+      "points": "Points"
+    },
+    "explainer": {
+      "how": "Abundance is the detections in the window divided by the trap-days, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap-days shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.",
+      "what": "One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap-days. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap-days. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many."
+    },
+    "subtitle": {
+      "abundance": "Detection rate per site, corrected for trap-days",
+      "effort": "Trap-days of effort per site",
+      "richness": "Species observed per site",
+      "shannon": "Shannon diversity per site"
+    },
+    "title": "Map"
+  },
   "install": {
     "button": "Install app",
     "hint": {
@@ -934,6 +1768,101 @@
       "openMenu": "Open the File menu in Safari."
     },
     "title": "Install as an app"
+  },
+  "integrations": {
+    "account": {
+      "back": "Back",
+      "change": "Change connection",
+      "changeTitle": "Change the connection",
+      "notConnected": "No account is connected, so nothing is sent. The rules below stay as they are and start working again when one is connected."
+    },
+    "disconnect": {
+      "failed": "Could not disconnect. {{reason}}",
+      "keep": "Keep it"
+    },
+    "earthranger": {
+      "about": "EarthRanger is a free operations platform for protected areas, used by hundreds of parks and reserves worldwide. It gives ranger teams one live map of their area, with tracked animals, patrols, vehicles, and reported incidents, so they can see what is happening and decide where to act.",
+      "aboutProject": "This integration makes the project one of those report sources. When a rule on this page fires, the alert lands on the ranger map as an event with the annotated photo, placed at the camera's location, within seconds of the image arriving. Rangers handle it there like any other incident, while the full image record stays here in AddaxAI Connect.",
+      "connectTitle": "Connect EarthRanger",
+      "disconnectBody": "The API key is forgotten and no more events are sent. The rules stay and start working again when a key is saved.",
+      "disconnected": "EarthRanger disconnected",
+      "disconnectTitle": "Disconnect EarthRanger?",
+      "empty": "Set this up in the <portal>Gundi portal</portal>, then paste the connection's API key here. The <guide>setup guide</guide> walks you through it, including the EarthRanger event types your site needs.",
+      "keyHint": "Key ending {{hint}}.",
+      "keyLabel": "Gundi API key",
+      "logo": "EarthRanger, a product of Ai2",
+      "modalHelp": "Open your connection in the <portal>Gundi portal</portal>, then its API key section, and paste it here.",
+      "noActiveRules": "The key is saved, but no rules are active, so nothing is sent yet. Add a detection, camera or theft watch rule below to start posting events.",
+      "notConnected": "No API key is saved, so nothing is sent. The rules below stay as they are and start working again when a key is saved.",
+      "replaceTitle": "Replace the Gundi API key",
+      "saved": "API key saved. Send a test event to check the connection.",
+      "saveFailed": "Could not save the key, {{reason}}",
+      "saveKey": "Save key",
+      "subtitle": "Send detections and camera alerts to an EarthRanger site as events on the ranger map.",
+      "testExplanation": "This posts a real event to your EarthRanger map, titled \"{{title}}\", to check that your key and route work. Resolve it on the ranger map afterwards.",
+      "testPassed": "Test passed. The event should appear on your EarthRanger map within a minute.",
+      "untested": "Not tested yet. Send a test event to check the key and the route."
+    },
+    "page": {
+      "connection": "Connection",
+      "documentation": "Documentation",
+      "manageCamera": "Manage camera rules",
+      "manageTheft": "Manage theft watch rules"
+    },
+    "sensingclues": {
+      "about": "Sensing Clues is a conservation technology platform from a non-profit foundation. Its field app Cluey lets rangers and researchers record observations into shared groups, so a team sees on one map what everyone recorded. Groups and their members are managed in Central, the web app.",
+      "aboutProject": "This integration makes the project one of those group members. When a rule on this page fires, the alert lands in your group as an observation with the annotated photo, placed at the camera's location, within seconds of the image arriving. The team handles it in Cluey like any other observation, while the full image record stays here in AddaxAI Connect.",
+      "accountHint": "{{group}} as {{username}}.",
+      "chooseGroup": "Choose a group",
+      "connected": "Connected. Send a test observation to see one arrive in your group.",
+      "connectTitle": "Connect Sensing Clues",
+      "disconnectBody": "The account and the group are forgotten and no more observations are sent. The rules stay and start working again when an account is connected.",
+      "disconnected": "Sensing Clues disconnected",
+      "disconnectTitle": "Disconnect Sensing Clues?",
+      "empty": "Make a group in Cluey or <central>Central</central>, then connect a Sensing Clues account that is a member of that group. The <guide>setup guide</guide> walks you through it.",
+      "group": "Group",
+      "groupHint": "Everyone in this group sees the observations.",
+      "groupNumber": "Group {{id}}",
+      "logIn": "Log in",
+      "noActiveRules": "The account is connected, but no rules are active, so nothing is sent yet. Add a detection, camera or theft watch rule below to start posting observations.",
+      "noGroups": "This account is not a member of any group yet. Invite it into a group in Central, then log in again.",
+      "password": "Password",
+      "passwordHint": "Kept on this server so it can post for you.",
+      "step1": "Step 1 of 2. Sign in with the Sensing Clues account that posts for this project. A separate account for AddaxAI Connect is safer than your own login.",
+      "step2": "Step 2 of 2. Signed in as {{username}}. Pick the group these observations go to.",
+      "subtitle": "Send detections and camera alerts to a Sensing Clues group as observations in the Cluey app.",
+      "testExplanation": "This posts a real observation to your Sensing Clues group, titled \"{{title}}\", so you can see one arrive the way a real alert will. It stays in the group like any other observation.",
+      "testPassed": "Test passed. The observation should appear in your Cluey group within a minute.",
+      "testSend": "Send test observation",
+      "testTitle": "Send a test observation",
+      "untested": "Not checked yet. Send a test observation to see one land in your group.",
+      "username": "Username",
+      "usernamePlaceholder": "your Sensing Clues account"
+    },
+    "wildlifenl": {
+      "about": "WildlifeNL is a Dutch research programme on how people and wild animals share the landscape. Its platform collects sightings from many sources, and its apps show them on a map and can warn people when an animal is seen in an area they follow.",
+      "aboutProject": "This integration makes the project one of those sources. When a rule on this page fires, WildlifeNL receives one detection with the species, the time, the camera's location and the confidence, marked as an AI prediction of the project's model. The photo is not sent, it stays here in AddaxAI Connect. WildlifeNL shares what it receives as open data, so only send what the project may share.",
+      "accountHint": "Account {{username}}.",
+      "code": "Login code",
+      "codeHint": "The login is kept on this server so it can send for you.",
+      "connected": "Connected. Add a detection rule below to start sending detections.",
+      "connectTitle": "Connect WildlifeNL",
+      "disconnectBody": "The login is forgotten and no more detections are sent. The rules stay and start working again when an account is connected.",
+      "disconnected": "WildlifeNL disconnected",
+      "disconnectTitle": "Disconnect WildlifeNL?",
+      "email": "Email address",
+      "empty": "Ask the WildlifeNL team to give your email address permission to send detections, then connect with that address here. The <guide>setup guide</guide> walks you through it.",
+      "noActiveRules": "The account is connected, but no rules are active, so nothing is sent yet. Add a detection rule below to start sending detections.",
+      "sendCode": "Send code",
+      "step1": "Step 1 of 2. Fill in the email address the WildlifeNL team gave permission to send detections. WildlifeNL emails a login code to it.",
+      "step2": "Step 2 of 2. WildlifeNL sent a login code to {{email}}. Fill it in to connect.",
+      "subtitle": "Send animal detections to WildlifeNL, without the photo.",
+      "testExplanation": "This asks WildlifeNL whether it still accepts the login and whether the account may send detections. Nothing is sent.",
+      "testPassed": "Connection works. WildlifeNL accepts the login and the account may send detections.",
+      "testSend": "Check connection",
+      "testTitle": "Check the connection",
+      "untested": "Not checked yet. Check the connection to see that WildlifeNL accepts the login and that the account may send detections."
+    }
   },
   "labelsFilter": {
     "ai": "AI only",
@@ -1030,7 +1959,9 @@
     "sitesShown_one": "{{count}} site shown",
     "sitesShown_other": "{{count}} sites shown",
     "thisArea": "This area",
-    "trapDays": "Trap-days"
+    "trapDays": "Trap-days",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "mapLayer": {
     "light": "Light",
@@ -1078,6 +2009,31 @@
       "title": "Select sites on the map"
     }
   },
+  "naiveOccupancy": {
+    "axis": "Proportion of active sites where species detected",
+    "caption": {
+      "sites_one": "{{count}} active site",
+      "sites_other": "{{count}} active sites",
+      "window": "Window {{from}} to {{to}}"
+    },
+    "how": {
+      "corrected": "The diamond is a single-season MacKenzie 2002 occupancy fit per species with constant detection probability and 7-day occasions. The whisker is the 95% Wald confidence interval on the corrected value. Nothing is drawn when fewer than three sites are active, when every or no site detected the species, or when the model cannot pin down a confidence interval. For publication-grade estimates with covariates, download the detection-history CSV from the Exports page and run <code>unmarked</code> or <code>camtrapR</code> in R.",
+      "naive": "A camera counts as an active site if any of its deployment periods overlaps the window, even by a single day. Person and vehicle detections are excluded. Verified images override the AI label for the same image. \"Naive\" means the bar shows raw presence and does not correct for the chance that a species was there but missed."
+    },
+    "noSites": "No active sites in this window",
+    "noSpecies": "No species detected in this window",
+    "subtitle": "Share of camera sites where each species was detected",
+    "title": "Naive occupancy",
+    "tooltip": {
+      "corrected": "Corrected {{pct}}%",
+      "correctedInterval": "Corrected {{pct}}% (95% CI {{low}}% to {{high}}%)",
+      "detected_one": "Detected at {{detected}} of {{count}} active site ({{pct}}%)",
+      "detected_other": "Detected at {{detected}} of {{count}} active sites ({{pct}}%)"
+    },
+    "what": {
+      "bars": "For each species, the share of camera sites where it was detected at least once in the window. Bars are ranked from most-detected to least and labelled with the raw \"detected at X of Y sites\" count so small samples are easy to spot. A darker diamond with a horizontal whisker marks the model-corrected occupancy and its 95% confidence range when the data supports a stable fit."
+    }
+  },
   "nav": {
     "activityOverlap": "Activity overlap",
     "adminTools": "Admin tools",
@@ -1108,6 +2064,97 @@
     "timeline": "Timeline",
     "trend": "Trend",
     "users": "Users"
+  },
+  "notifications": {
+    "camera": {
+      "description": "Get an email or Telegram message when a camera's battery drops below a threshold, its SD card fills up, or it goes silent for too long. Alerts fire once per incident and re-arm when the camera recovers. Only you receive your alerts.",
+      "manage": "Manage alert rules"
+    },
+    "detection": {
+      "description": "Get an instant email or Telegram message with a photo each time a selected label is detected. Rules can be narrowed by site, time of day, or group size, and quieted with a cooldown. Only you receive your alerts.",
+      "manage": "Manage detection rules"
+    },
+    "excessive": {
+      "description": "Receive an email alert when a camera exceeds a daily image threshold. This usually indicates a problem like waving grass or direct sunlight triggering the sensor repeatedly.",
+      "perDay_one": "{{count}} image per day",
+      "perDay_other": "{{count}} images per day",
+      "title": "Excessive image alerts"
+    },
+    "inactivity": {
+      "description": "Receive an email if this project receives zero images in 48 hours. This usually means something is wrong with the server or network.",
+      "title": "Project inactivity alert"
+    },
+    "option": {
+      "disabled": "Disabled",
+      "enabled": "Enabled"
+    },
+    "page": {
+      "description": "Configure alerts for species detections and system events. These settings apply to your account only.",
+      "save": "Save preferences",
+      "title": "Notifications"
+    },
+    "reminders": {
+      "description": "Schedule a one-shot email to your future self. Useful for project end dates, seasonal cleanup deadlines, hardware swaps. The email lands only with you.",
+      "manage": "Manage reminders"
+    },
+    "rule": {
+      "add": "Add rule",
+      "allSitesHint": "Leave empty to watch all sites of the project.",
+      "create": "Create rule",
+      "delete": "Delete rule",
+      "edit": "Edit rule",
+      "keep": "Keep it",
+      "notifyVia": "Notify via",
+      "pause": "Pause rule",
+      "resume": "Resume rule",
+      "telegramNeedsLink": "Telegram alerts need a linked Telegram account, see the notifications page.",
+      "telegramOnly": "No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email."
+    },
+    "simExpiry": {
+      "description": "Receive an email on the 1st of every month listing cameras in this project whose SIM card expires within the next two months or has already expired. The email keeps coming every month until the date is updated.",
+      "title": "SIM expiry alert"
+    },
+    "species": {
+      "description": "Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.",
+      "manage": "Manage species reports"
+    },
+    "telegram": {
+      "contactAdmin": "Contact admin",
+      "empty": "Link your Telegram account so alert rules can send you instant Telegram messages with photos.",
+      "link": "Link Telegram",
+      "linkAgain": "Link again",
+      "linked": "Linked",
+      "linkedDetail": "Alert rules can send you Telegram messages with photos. Messages stopped after a new phone? Link again.",
+      "linkFailed": "Failed to generate link, {{reason}}",
+      "modalTitle": "Link Telegram to {{project}}",
+      "modalTitleThis": "Link Telegram to this project",
+      "notAvailable": "Telegram messages are not available yet. A Telegram bot has not been set up for this server. Ask your server admin to set it up.",
+      "open": "Open in Telegram",
+      "or": "or",
+      "prepareFailed": "Could not prepare a new link. Close this and try again.",
+      "serverSettings": "Server settings",
+      "stepScan": "Scan the QR code above with your phone, or click the button above to open Telegram",
+      "stepStart": "Press Start in Telegram when it asks",
+      "title": "Telegram account",
+      "unlink": "Unlink",
+      "unlinkFailed": "Failed to unlink Telegram, {{reason}}",
+      "waiting": "Waiting for Telegram. This window closes once the link is made."
+    },
+    "theft": {
+      "description": "An experimental attempt to notice camera theft or tampering. A person unusually close to a camera sends an instant alert, and a camera that stays silent longer than its own normal rhythm sends an alert within hours or days. It can miss real thefts and it can raise false alarms. Only you receive your alerts.",
+      "manage": "Manage theft watch"
+    },
+    "toast": {
+      "updated": "Notification preferences updated",
+      "updateFailed": "Failed to update preferences, {{reason}}"
+    },
+    "updates": {
+      "daily": "Daily",
+      "description": "Receive a scheduled email with a summary of your project, including the number of new images, species detected, and camera activity since the last report.",
+      "monthly": "Monthly (on the 1st)",
+      "title": "Project updates",
+      "weekly": "Weekly (every Monday)"
+    }
   },
   "password": {
     "change": {
@@ -1150,10 +2197,62 @@
     "tooShort": "Password must be at least {{min}} characters"
   },
   "performance": {
+    "caption": {
+      "basedOn_one": "Based on {{subjects}} subject in {{images}} verified images",
+      "basedOn_other": "Based on {{subjects}} subjects in {{images}} verified images",
+      "basedOnOneImage_one": "Based on {{subjects}} subject in 1 verified image",
+      "basedOnOneImage_other": "Based on {{subjects}} subjects in 1 verified image",
+      "folded_one": "{{count}} folded into \"other\"",
+      "folded_other": "{{count}} folded into \"other\"",
+      "open": "Click a class to open the underlying images",
+      "shown_one": "{{count}} class shown",
+      "shown_other": "{{count}} classes shown"
+    },
+    "filter": {
+      "allClasses": "All classes",
+      "classes_one": "{{count}} class",
+      "classes_other": "{{count}} classes"
+    },
+    "how": {
+      "scores": "The F1 cell uses a diverging palette from red (low) through mid teal to dark teal (high) so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
+    },
     "macroF1": "Macro avg F1",
+    "other": "Other",
+    "page": {
+      "failed": "Unable to load performance data",
+      "none": "No verified images match the filters",
+      "noneHint": "Verify some images on the Images page or widen the filters above.",
+      "subtitle": "Per-class precision, recall, and F1 across the subjects in verified images",
+      "title": "Performance"
+    },
+    "sites": {
+      "few": "Judge sites with few verified images carefully, a handful of images makes any rate jump around",
+      "help": "Subjects matched is the share of subjects where the AI agreed with the validator. Empty rate is the share of verified images where the validator recorded nothing.",
+      "open": "Click a site to open its verified images",
+      "title": "Performance by site"
+    },
     "subjectsMatched": "Subjects matched",
+    "table": {
+      "class": "Class",
+      "detectorHint": "Detector category, not a classifier class. Excluded from macro / weighted averages.",
+      "emptyRate": "Empty rate",
+      "macro": "Macro avg",
+      "none": "Not enough data yet.",
+      "noSite": "Images whose place could not be resolved",
+      "open": "Click to open verified images of {{name}}",
+      "otherHint": "Bucket of classes outside the Show-top limit. The averages count each of these classes on its own.",
+      "precision": "Precision",
+      "recall": "Recall",
+      "site": "Site",
+      "subjects": "Subjects",
+      "support": "Support",
+      "weighted": "Weighted avg"
+    },
     "verifiedImages": "Verified images",
-    "weightedF1": "Weighted avg F1"
+    "weightedF1": "Weighted avg F1",
+    "what": {
+      "classes": "One row per class. Support counts the verified subjects a person recorded as this class. Precision is the share of subjects predicted as this class that really were this class. Recall is the share of subjects of this class that the AI caught. F1 combines precision and recall into a single balanced score. Counting subjects rather than whole images means an image with a person next to a car is right on both, not wrong on one."
+    }
   },
   "projects": {
     "add": "Add project",
@@ -1262,6 +2361,138 @@
     "subtitleAdmin": "Manage wildlife monitoring projects",
     "title": "Projects"
   },
+  "projectSettings": {
+    "classification": {
+      "help": "Hide species predictions below this confidence. Use the <overrides>per-species overrides</overrides> to filter noisy species.",
+      "helpWithOverrides": "Hide species predictions below this confidence. Use the <overrides>per-species overrides ({{number}} set)</overrides> to filter noisy species.",
+      "title": "Classification confidence threshold"
+    },
+    "deletePhotos": {
+      "confirm": "Delete from now on",
+      "text": "Every new photo that shows one is replaced by a placeholder within a minute of arrival. The record and its counts stay. This cannot be undone.",
+      "titleBoth": "Delete photos of people and vehicles from now on",
+      "titlePeople": "Delete photos of people from now on",
+      "titleVehicles": "Delete photos of vehicles from now on"
+    },
+    "description": "Configure project-wide settings and preferences",
+    "detection": {
+      "help": "Hide detections below this confidence score. Only affects unverified images.",
+      "title": "Detection confidence threshold"
+    },
+    "effect": {
+      "detections": "Detections",
+      "detectionsHelp": "All detections above confidence threshold",
+      "events": "Independent events",
+      "eventsHelp": "Distinct events after independence grouping",
+      "hideBreakdown_one": "Hide breakdown ({{count}} species changed)",
+      "hideBreakdown_other": "Hide breakdown ({{count}} species changed)",
+      "observations": "Independent observations",
+      "observationsHelp": "Maximum individuals per event, summed across events",
+      "showBreakdown_one": "Show breakdown ({{count}} species changed)",
+      "showBreakdown_other": "Show breakdown ({{count}} species changed)",
+      "title": "Effect on statistics",
+      "unchanged_one": "{{count}} other species unchanged",
+      "unchanged_other": "{{count}} other species unchanged"
+    },
+    "form": {
+      "reset": "Reset changes",
+      "restoreDefaults": "Restore defaults"
+    },
+    "interval": {
+      "disabled": "Disabled",
+      "help": "Consecutive detections of the same species at the same camera within this window are merged into one independent event. The count for each event is based on MaxN, the peak number of individuals visible in a single image within that event. This prevents double-counting across frames. Affects all statistics retroactively.",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "title": "Independence interval"
+    },
+    "mergedSites": {
+      "help": "Merged sites are treated as one place for the independence interval. Cameras at the same site already count as one place, so use this only to merge distinct sites, like both ends of a wildlife crossing.",
+      "manage": "Manage merged sites",
+      "title": "Merged sites"
+    },
+    "model": {
+      "details": "Model details",
+      "help": "The AI model that names the animals in this project. It was picked when the project was created and cannot be changed. For another model, create a new project.",
+      "title": "Species model"
+    },
+    "privacy": {
+      "blur": "Blur",
+      "delete": "Delete",
+      "help": "Blur hides people and vehicles everywhere images appear. Delete removes the photo on arrival and keeps only the record. Cannot be undone. Older images stay, remove them in Curation.",
+      "keep": "Keep",
+      "people": "People",
+      "title": "Privacy",
+      "vehicles": "Vehicles"
+    },
+    "saved": {
+      "seeEffect": "See effect",
+      "text": "Settings saved!"
+    },
+    "speciesFilter": {
+      "help": "All species are selected by default. Remove the ones that do not occur in your area to make classification more accurate. This applies to new images only, already classified images are not affected.",
+      "placeholder": "Select species...",
+      "title": "Species filtering"
+    },
+    "speciesNames": {
+      "help": "The language of the species names for everyone in this project, on every screen, in alerts, reports and exports. Original shows the names the model was trained with. You can change this at any time.",
+      "original": "Original",
+      "title": "Species names"
+    },
+    "title": "Settings",
+    "twoFactor": {
+      "help": "Everyone who can open this project must log in with a code from an authenticator app, next to their password. That includes server admins. Who has not set it up yet does so at their next login.",
+      "title": "Require two-factor login"
+    }
+  },
+  "projectUsers": {
+    "add": {
+      "button": "Add user",
+      "failed": "Failed to add user, {{reason}}",
+      "help": "Enter a user's email and assign them a role.",
+      "title": "Add user to project"
+    },
+    "column": {
+      "actions": "Actions",
+      "added": "Added",
+      "email": "Email",
+      "registered": "Registered",
+      "role": "Role",
+      "twoFactor": "Two-factor"
+    },
+    "description": "Manage user access and permissions",
+    "empty": "No users in this project yet.",
+    "invitation": {
+      "cancel": "Cancel invitation",
+      "cancelFailed": "Failed to cancel invitation, {{reason}}",
+      "confirm": "Are you sure you want to cancel the invitation for {{email}}?"
+    },
+    "registered": {
+      "invited": "Invited",
+      "yes": "Yes"
+    },
+    "remove": {
+      "action": "Remove from project",
+      "confirm": "Are you sure you want to remove {{email}} from this project? They will lose all access to project data.",
+      "failed": "Failed to remove user, {{reason}}",
+      "submit": "Remove user",
+      "title": "Remove user from project"
+    },
+    "role": {
+      "change": "Change role",
+      "failed": "Failed to update role, {{reason}}",
+      "help": "Change {{email}}'s role in this project",
+      "restricted": "project viewer (restricted)",
+      "submit": "Update role",
+      "title": "Update user role"
+    },
+    "sites": {
+      "help": "Leave empty for access to all sites. With a selection, the viewer only sees data from those sites.",
+      "label": "Restrict to sites",
+      "only": "Only sees {{sites}}",
+      "unknown": "Site {{id}}"
+    },
+    "title": "Users"
+  },
   "ramp": {
     "heat": "Heat",
     "rainbow": "Rainbow",
@@ -1326,6 +2557,43 @@
     "unsupportedFileType": "Unsupported file",
     "validationFailed": "Invalid file"
   },
+  "reminders": {
+    "cancel": {
+      "body": "The reminder for {{date}} will not be sent.",
+      "keep": "Keep it",
+      "title": "Cancel this reminder?"
+    },
+    "dialog": {
+      "addDescription": "Pick a future date and write the message you want to send yourself. The email arrives in your inbox on that date and does not repeat.",
+      "addTitle": "Add a scheduled reminder",
+      "create": "Schedule reminder",
+      "date": "Date",
+      "editDescription": "Adjust the date or message. The reminder will fire on the new date.",
+      "message": "Message",
+      "placeholder": "e.g., The breeding season is about to start, do not forget to remove the cameras before it is too late."
+    },
+    "history": {
+      "cancelled": "Cancelled",
+      "sent": "Sent",
+      "title": "History ({{total}})"
+    },
+    "sheet": {
+      "add": "Add reminder",
+      "cancel": "Cancel reminder",
+      "description": "Schedule a one-shot email to your future self. The email arrives on that date and does not repeat. Useful for project end dates, seasonal cleanup deadlines, hardware swaps.",
+      "edit": "Edit reminder",
+      "empty": "No scheduled reminders.",
+      "title": "Scheduled reminders"
+    },
+    "toast": {
+      "cancelFailed": "Failed to cancel reminder, {{reason}}",
+      "cancelled": "Reminder cancelled",
+      "created": "Reminder scheduled",
+      "createFailed": "Failed to schedule reminder, {{reason}}",
+      "updated": "Reminder updated",
+      "updateFailed": "Failed to update reminder, {{reason}}"
+    }
+  },
   "rules": {
     "earthranger": {
       "cameraDescription": "Each camera that needs attention posts one event at its site on the ranger map, once per incident. Rules are checked once a day and re-arm when the camera recovers. These rules belong to the project and any admin can change them.",
@@ -1370,6 +2638,108 @@
     "selected": "{{selected}} selected",
     "selectedOf": "{{selected}} of {{total}} selected",
     "typePlaceholder": "Select or type..."
+  },
+  "server": {
+    "refresh": "Refresh"
+  },
+  "serverAdmins": {
+    "add": {
+      "failed": "Failed to add server admin, {{reason}}",
+      "help": "Enter an email address to add a server admin. If the user already exists, they'll be promoted. If they're new, an invitation will be sent.",
+      "title": "Add server admin"
+    },
+    "description": "Server admins have access to all projects and can manage users.",
+    "empty": "No server administrators found.",
+    "invitation": {
+      "text": "Are you sure you want to cancel the invitation for <email/>? They will no longer be able to register as a server admin using this invitation.",
+      "title": "Cancel invitation?"
+    },
+    "remove": {
+      "action": "Remove server admin",
+      "failed": "Failed to remove server admin, {{reason}}",
+      "submit": "Remove",
+      "text": "Are you sure you want to remove <email/> as a server admin? They will be demoted to a regular user but will keep their existing project memberships.",
+      "title": "Remove server admin?"
+    },
+    "title": "Server admins"
+  },
+  "serverSettings": {
+    "alerts": {
+      "saved": "Alerts saved"
+    },
+    "backup": {
+      "help": "Email server admins when the daily automated backup fails or does not run. Does nothing on servers where automated backup is disabled.",
+      "title": "Backup failure alerts"
+    },
+    "bot": {
+      "configure": "Configure bot",
+      "configured": "Telegram bot configured",
+      "configureFailed": "Failed to configure Telegram, {{reason}}",
+      "configuring": "Configuring...",
+      "remove": "Remove bot",
+      "removed": "Telegram bot removed",
+      "removeFailed": "Failed to remove Telegram, {{reason}}",
+      "removing": "Removing...",
+      "title": "Configure Telegram bot",
+      "token": "Bot token",
+      "tokenHelp": "The token provided by @BotFather. Use the bot name and username shown above.",
+      "tokenMissing": "Please enter the bot token"
+    },
+    "coldTier": {
+      "help": "Email server admins when the cold-tier watchdog cannot reach the remote bucket, crashes, or stops ticking. Does nothing on servers where the cold tier is disabled.",
+      "title": "Cold-tier failure alerts"
+    },
+    "description": "Configure server-wide settings for timezone and notifications",
+    "picture": {
+      "clickOpen": "Click <box>Open</box> next to the message input",
+      "download": "Download logo",
+      "logo": "Download the <box>logo<download/></box>",
+      "openBot": "Open <bot/> in Telegram",
+      "select": "Select your bot, then Edit info, then Set New Photo",
+      "title": "Add a profile picture"
+    },
+    "removeBot": {
+      "submit": "Remove",
+      "text": "This disables all Telegram notifications for every project on this server.",
+      "title": "Remove Telegram configuration"
+    },
+    "security": {
+      "help": "Email server admins when the daily security check finds a problem, for example the firewall switched off, brute-force protection not running, or password login enabled on SSH. Also emails when the check itself stops running.",
+      "title": "Security check alerts"
+    },
+    "steps": {
+      "account": "Make sure you have a Telegram account on your phone and the app installed",
+      "command": "Send the command <command/>",
+      "copyToken": "Copy the bot token (looks like: <example/>)",
+      "goTo": "Go to: <site/>",
+      "link": "Follow the steps to link Telegram to your phone",
+      "name": "Name your bot <name/>",
+      "search": "Search for <bot/>",
+      "title": "Follow these steps to create your Telegram bot:",
+      "username": "Choose username <username/>"
+    },
+    "telegram": {
+      "active": "Bot <bot/> is active. Users link their own chat from project settings. <picture>Add a profile picture</picture>.",
+      "help": "Send alerts to Telegram. One bot per server. Users link their own chat from project settings.",
+      "title": "Telegram notifications"
+    },
+    "test": {
+      "chatId": "Chat ID",
+      "chatIdHelp": "The chat ID obtained from the bot's /start command response",
+      "chatIdMissing": "Please enter a chat ID",
+      "failed": "Failed to send test message, {{reason}}",
+      "message": "This is a test message from AddaxAI Connect!",
+      "note": "<b>Note:</b> The recipient must have started a conversation with the bot by sending /start",
+      "sending": "Sending...",
+      "sent": "Test message sent",
+      "title": "Send test message"
+    },
+    "timezone": {
+      "help": "Whatever timezone the cameras were set to when installed. Independent of the server location and the browser. Pick a \"UTC±X fixed\" option if the cameras run on a fixed offset without daylight saving, or a city name for a regional zone that follows daylight saving. Used for activity charts and export timestamps.",
+      "saved": "Timezone saved",
+      "title": "Camera clock timezone"
+    },
+    "title": "Server settings"
   },
   "service": {
     "action": {
@@ -1646,11 +3016,19 @@
       "title": "Merge site"
     },
     "noSite": {
+      "inExport_one": "{{shown}} photo has no site yet and is left out of this export.",
+      "inExport_other": "{{shown}} photos have no site yet and are left out of this export.",
+      "inOccupancy_one": "{{shown}} photo has no site yet and is not in these occupancy figures.",
+      "inOccupancy_other": "{{shown}} photos have no site yet and are not in these occupancy figures.",
+      "inRates_one": "{{shown}} photo has no site yet and is not in these rates.",
+      "inRates_other": "{{shown}} photos have no site yet and are not in these rates.",
+      "inTrapDayRate_one": "{{shown}} photo has no site yet and is not in this rate per 100 trap-days.",
+      "inTrapDayRate_other": "{{shown}} photos have no site yet and are not in this rate per 100 trap-days.",
       "link": "Set their site",
-      "notOnMapMany": "are not on this map",
-      "notOnMapOne": "is not on this map",
-      "sentence_one": "{{shown}} photo has no site yet and {{consequence}}.",
-      "sentence_other": "{{shown}} photos have no site yet and {{consequence}}."
+      "onMap_one": "{{shown}} photo has no site yet and is not on this map.",
+      "onMap_other": "{{shown}} photos have no site yet and are not on this map.",
+      "onTimeline_one": "{{shown}} photo has no site yet and is not on this timeline.",
+      "onTimeline_other": "{{shown}} photos have no site yet and are not on this timeline."
     },
     "page": {
       "caption": "Physical places that group camera deployments",
@@ -1708,6 +3086,55 @@
       "table": "Table"
     }
   },
+  "speciesReports": {
+    "delete": {
+      "body": "The report for {{species}} will stop arriving.",
+      "keep": "Keep it",
+      "title": "Delete this species report?"
+    },
+    "dialog": {
+      "addTitle": "Add a species report",
+      "create": "Create report",
+      "description": "One email per period with the numbers for your selected species.",
+      "editTitle": "Edit species report",
+      "labelsHint": "At least one label is required. Several labels share one email.",
+      "rhythm": "Rhythm",
+      "selectLabels": "Select labels"
+    },
+    "frequency": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "weekly": "Weekly"
+    },
+    "hint": {
+      "monthly": "Sent on the first of the month, covering the previous month",
+      "quarterly": "Sent on 1 January, April, July, and October, covering the previous quarter",
+      "weekly": "Sent every Monday, covering the previous week"
+    },
+    "sheet": {
+      "add": "Add report",
+      "delete": "Delete report",
+      "description": "Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.",
+      "edit": "Edit report",
+      "empty": "No species reports yet.",
+      "pause": "Pause report",
+      "resume": "Resume report",
+      "title": "Species reports"
+    },
+    "summary": {
+      "monthly": "Monthly, covering the previous month",
+      "quarterly": "Quarterly, covering the previous quarter",
+      "weekly": "Weekly, covering the previous week"
+    },
+    "toast": {
+      "created": "Species report created",
+      "createFailed": "Failed to create species report, {{reason}}",
+      "deleted": "Species report deleted",
+      "deleteFailed": "Failed to delete species report, {{reason}}",
+      "updated": "Species report updated",
+      "updateFailed": "Failed to update species report, {{reason}}"
+    }
+  },
   "sun": {
     "dawn": "dawn",
     "day": "day",
@@ -1724,15 +3151,137 @@
     "renameEverywhere": "Rename everywhere",
     "renameTag": "Rename \"{{tag}}\" everywhere"
   },
+  "theftWatch": {
+    "delete": {
+      "high": "The high sensitivity rule will stop alerting.",
+      "low": "The low sensitivity rule will stop alerting.",
+      "medium": "The medium sensitivity rule will stop alerting.",
+      "title": "Delete this theft watch rule?"
+    },
+    "dialog": {
+      "addDescription": "Person alerts arrive right away, silence alerts within hours or days depending on each camera.",
+      "addTitle": "Add a theft watch rule",
+      "editDescription": "Changing the sensitivity or the sites re-arms the rule, so it can alert again on the next check.",
+      "editTitle": "Edit theft watch rule",
+      "high": "High (more alerts, earlier warnings)",
+      "low": "Low (fewer alerts, only strong outliers)",
+      "medium": "Medium (balanced)",
+      "sensitivity": "Sensitivity",
+      "sensitivityHint": "Higher sensitivity reacts sooner but raises more false alarms."
+    },
+    "sensitivity": {
+      "high": "High sensitivity",
+      "low": "Low sensitivity",
+      "medium": "Medium sensitivity"
+    },
+    "sheet": {
+      "beta": "beta",
+      "description": "Two triggers watch your cameras. A person unusually close to a camera alerts you right away. Where people pass often, only a much closer person than usual counts, and where people are rare, any person counts. A camera that stays silent longer than its own normal rhythm alerts you within hours or days. A new or moved camera first learns its normal pattern for 14 days before alerts start. This feature is in beta. It can miss real thefts and it can raise false alarms. Only you receive your alerts.",
+      "empty": "No theft watch rules yet.",
+      "title": "Theft watch"
+    },
+    "toast": {
+      "created": "Theft watch rule created",
+      "createFailed": "Failed to create rule, {{reason}}",
+      "deleted": "Theft watch rule deleted",
+      "deleteFailed": "Failed to delete rule, {{reason}}",
+      "updated": "Theft watch rule updated",
+      "updateFailed": "Failed to update rule, {{reason}}"
+    }
+  },
+  "thresholds": {
+    "chart": {
+      "at": "Threshold {{value}}",
+      "axis": "Threshold",
+      "best": "Best",
+      "f1": "F1",
+      "none": "none",
+      "now": "Now",
+      "precision": "Precision",
+      "recall": "Recall"
+    },
+    "check": {
+      "button": "Check against verified images",
+      "examples_one": "{{count}} verified example",
+      "examples_other": "{{count}} verified examples",
+      "explanation": "Precision is how often the AI is right when it says yes. Recall is how many of the real ones it finds. F1 balances the two. Based on {{examples}} in {{images}}, so it is only as good as the images people chose to verify.",
+      "failed": "Could not compute the check. Try again later.",
+      "images_one": "{{count}} verified image",
+      "images_other": "{{count}} verified images",
+      "use": "Use {{value}}",
+      "useSuggestion": "Use suggestion"
+    },
+    "default": {
+      "none": "No verified species that use the default yet, so there is nothing to suggest.",
+      "text": "How well the AI names the species that use the default at each threshold, on the images people verified. Common species weigh most here, so check a rare species on its own row.",
+      "title": "Check the default classification threshold"
+    },
+    "detection": {
+      "none": "No animals, people or vehicles in the verified images yet.",
+      "text": "How well the AI notices an animal, person or vehicle at each threshold, whatever the species, on the images people verified.",
+      "title": "Check the detection threshold"
+    },
+    "oneSpecies": {
+      "none": "No verified {{species}} yet, so there is nothing to suggest.",
+      "text": "How well the AI names {{species}} at each threshold, on the images people verified.",
+      "title": "Check the threshold for {{species}}"
+    },
+    "species": {
+      "done": "Done",
+      "empty": "No species available yet. Add observations or set the project's species filter.",
+      "help": "Override the default threshold ({{threshold}}) for individual species. Unchecked species use the default.",
+      "title": "Per-species classification thresholds"
+    },
+    "verdict": {
+      "alreadyBest": "The current setting of {{current}} already gives the best balance.",
+      "noImages": "No verified images yet. Verify some images first, then check again.",
+      "noneRight": "The AI gets none of these right at any threshold, so no setting helps.",
+      "suggestion": "Best balance at {{suggested}}. Now set to {{current}}.",
+      "tooFew_one": "Only {{count}} verified example, at least {{minimum}} are needed for a suggestion.",
+      "tooFew_other": "Only {{count}} verified examples, at least {{minimum}} are needed for a suggestion."
+    }
+  },
   "timeline": {
+    "caption": {
+      "busiestDay_one": "busiest day {{count}} site",
+      "busiestDay_other": "busiest day {{count}} sites",
+      "days_one": "{{shown}} day with images",
+      "days_other": "{{shown}} days with images",
+      "sites_one": "{{count}} site",
+      "sites_other": "{{count}} sites",
+      "zoom": "Drag to zoom in"
+    },
     "daysWithSignal_one": "{{count}} day with signal",
     "daysWithSignal_other": "{{count}} days with signal",
+    "display": {
+      "bars": "Bars",
+      "compact": "Compact",
+      "daysWithImages": "Days with images",
+      "density": "Row density",
+      "heatmap": "Heatmap",
+      "lastImage": "Last image",
+      "normal": "Normal",
+      "siteName": "Site name",
+      "sortRows": "Sort rows"
+    },
+    "how": {
+      "days": "A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (green if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year."
+    },
     "images_one": "{{written}} image",
     "images_other": "{{written}} images",
     "newDeployment": "New deployment started on {{date}}",
     "ofTotal": "{{active}} of {{total}}",
+    "page": {
+      "imagesPerDay": "Images per day",
+      "none": "No site activity matches the current filters.",
+      "subtitle": "Per-site activity over time, with a strip showing how many sites delivered images each day",
+      "title": "Timeline"
+    },
     "sitesActive": "Sites active",
-    "title": "Timeline"
+    "title": "Timeline",
+    "what": {
+      "rows": "One row per site. A day shows fill when a camera at the site gave any sign of life that day, either an image or a daily health report. A day with neither shows as a gap. The strip below counts how many sites gave a sign of life on each day. Heatmap mode replaces the bars with one cell per day, coloured by how many images arrived that day."
+    }
   },
   "timezone": {
     "fixed": "{{offset}} (fixed, no daylight saving)",
@@ -1785,16 +3334,44 @@
   },
   "trend": {
     "axis": "Detections per 100 trap-days",
+    "how": {
+      "dashboard": "The average of the site rates differs from the single rate on the dashboard when sites ran for different lengths of time. Here every site weighs the same.",
+      "interval": "Then the mean and standard deviation across the n sites, and the 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. With few sites the interval is wide and rough, so read the number of sites next to it.",
+      "periods": "A site counts in a week or month when it was active on at least 80% of its days, so a camera that started or stopped partway does not distort the period. A period without such a site is a gap, not a zero, and so is a week or month the date range cuts short. Photos without a site are left out.",
+      "rate": "Per site, rate = detections / trap-days × 100. A detection counts individuals, the largest group seen in each independent event. A trap-day is one day a camera stood at the site, so two cameras at one site are two trap-days a day. A site with trap-days and no detections is a rate of zero. Sites in a merged group count as one site."
+    },
     "interval": "95% interval {{low}} to {{high}}",
+    "lines": {
+      "charts": "One chart per species",
+      "label": "Lines",
+      "species": "Per species",
+      "summed": "Summed"
+    },
     "meanRate": "Mean rate",
     "noEffort": "No site with camera effort in this selection.",
     "noFullMonth": "No site was active for 80% of any month in this selection.",
     "noFullWeek": "No site was active for 80% of any week in this selection.",
     "oneMonth": "This date range is a single month, too short to draw a trend.",
     "oneWeek": "This date range is a single week, too short to draw a trend.",
+    "page": {
+      "loading": "Working out the rate of every site",
+      "pick": "Pick one to four species to draw a line for each, or set Lines to Summed.",
+      "subtitle": "Detection rate over time, with its uncertainty",
+      "title": "Trend"
+    },
+    "period": {
+      "label": "Period",
+      "month": "Monthly",
+      "week": "Weekly"
+    },
     "rate": "{{name}} {{rate}} per 100 trap-days",
     "sites_one": "{{count}} site",
-    "sites_other": "{{count}} sites"
+    "sites_other": "{{count}} sites",
+    "what": {
+      "index": "The rate is an index of how often animals pass the cameras, not a count of them. It can track density closely (Rovero & Marshall 2009), but it also rises and falls with how active animals are, for example between seasons.",
+      "lines": "Lines chooses what a line is. <em>Summed</em> draws one line for every species in the filter together. <em>Per species</em> draws a line for each of up to four species. <em>One chart per species</em> gives each its own chart and scale, for a rare species next to a common one.",
+      "rate": "Each site gets its own detection rate. A line is the average of those site rates per week or month, and the band around it shows how sure that average is. With more sites, or sites that agree, the band is narrower. Hover a point for its dates, its 95% confidence interval and the number of sites behind it."
+    }
   },
   "twoFactor": {
     "alreadyOn": "Two-factor login is already on for this account.",
@@ -1828,7 +3405,8 @@
     "notOn": "Two-factor login is not on for this account.",
     "reset": {
       "ownChoice": "They can switch it on again themselves, on their Account page.",
-      "required": "{{reason}}, so they set it up again at their next login.",
+      "requiredByProject": "This project requires two-factor login for all users, so they set it up again at their next login.",
+      "requiredByServer": "A project on this server requires two-factor login, and server admins can open every project, so they set it up again at their next login.",
       "text": "This switches two-factor login off for <email/>. They get an email about it.",
       "title": "Reset two-factor login"
     },

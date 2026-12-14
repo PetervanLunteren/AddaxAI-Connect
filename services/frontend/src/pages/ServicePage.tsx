@@ -344,7 +344,7 @@ export const ServicePage: React.FC = () => {
           <p className="text-sm text-gray-600 mt-1">{t('service.page.caption', 'Planned work on your cameras and the visits already done')}</p>
         </div>
         {canAdmin && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setLogOpen(true)} className="whitespace-nowrap">
               <ClipboardCheck className="h-4 w-4 mr-2" />
               {t('service.visit.log', 'Log visit')}
