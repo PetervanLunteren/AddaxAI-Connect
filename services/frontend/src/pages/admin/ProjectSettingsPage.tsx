@@ -5,6 +5,8 @@
  * Includes detection confidence threshold and species filtering.
  */
 import React, { useState, useEffect, useRef } from 'react';
+import { t } from 'i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Save, Check, X, ChevronDown, ChevronUp, RotateCcw, Undo2, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '../../components/ui/Card';
@@ -33,7 +35,7 @@ import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
 import { formatLocale } from '../../utils/locale';
-import { formatNumber } from '../../utils/numbers';
+import { formatDecimals, formatNumber } from '../../utils/numbers';
 
 // The species names setting: the model's own class names, or a language the
 // model has (label_languages of the project). The browser knows what a
@@ -42,12 +44,15 @@ const ORIGINAL_NAMES = 'original';
 const LANGUAGE_NAMES = new Intl.DisplayNames(formatLocale(), { type: 'language' });
 
 const INDEPENDENCE_INTERVAL_OPTIONS = [
-  { value: 0, label: 'Disabled' },
-  { value: 2, label: '2 minutes' },
-  { value: 5, label: '5 minutes' },
-  { value: 15, label: '15 minutes' },
-  { value: 30, label: '30 minutes' },
-  { value: 60, label: '60 minutes' },
+  { value: 0, label: t('projectSettings.interval.disabled', 'Disabled') },
+  ...[2, 5, 15, 30, 60].map((minutes) => ({
+    value: minutes,
+    label: t('projectSettings.interval.minutes', {
+      count: minutes,
+      defaultValue_one: '{{count}} minute',
+      defaultValue_other: '{{count}} minutes',
+    }),
+  })),
 ];
 
 // What happens with a detected person or vehicle. Stored as two booleans
@@ -62,9 +67,9 @@ function privacyChoice(blur: boolean | undefined, remove: boolean | undefined): 
 }
 
 const PRIVACY_OPTIONS: { value: PrivacyChoice; label: string }[] = [
-  { value: 'keep', label: 'Keep' },
-  { value: 'blur', label: 'Blur' },
-  { value: 'delete', label: 'Delete' },
+  { value: 'keep', label: t('projectSettings.privacy.keep', 'Keep') },
+  { value: 'blur', label: t('projectSettings.privacy.blur', 'Blur') },
+  { value: 'delete', label: t('projectSettings.privacy.delete', 'Delete') },
 ];
 
 // Three buttons, one selected. Same teal as the toggles elsewhere on the page.
@@ -106,6 +111,7 @@ interface ModalData {
 const NO_GROUPS: SiteGroup[] = [];
 
 export const ProjectSettingsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { selectedProject: currentProject, refreshProjects } = useProject();
   const queryClient = useQueryClient();
 
@@ -278,10 +284,10 @@ export const ProjectSettingsPage: React.FC = () => {
   const currentStored = currentProject.included_species || [];
   const currentSpeciesValues =
     !isSpeciesNet && currentStored.length === 0
-      ? '__all__'
+      ? '__all__' // eslint-disable-line i18next/no-literal-string
       : [...currentStored].sort().join(',');
   const selectedSpeciesValues = selectedIsAll
-    ? '__all__'
+    ? '__all__' // eslint-disable-line i18next/no-literal-string
     : includedSpecies.map(s => s.value as string).sort().join(',');
   const hasSpeciesChanges = currentSpeciesValues !== selectedSpeciesValues;
   const hasPrivacyChanges =
@@ -289,10 +295,13 @@ export const ProjectSettingsPage: React.FC = () => {
     vehiclesPrivacy !== privacyChoice(currentProject.blur_vehicles, currentProject.delete_vehicles);
   // Categories that move to Delete with this save. Irreversible for every
   // photo from then on, so the Save button asks first.
-  const newlyDeleting = [
-    peoplePrivacy === 'delete' && !currentProject.delete_people ? 'people' : null,
-    vehiclesPrivacy === 'delete' && !currentProject.delete_vehicles ? 'vehicles' : null,
-  ].filter((c): c is string => c !== null);
+  const newlyDeletingPeople = peoplePrivacy === 'delete' && !currentProject.delete_people;
+  const newlyDeletingVehicles = vehiclesPrivacy === 'delete' && !currentProject.delete_vehicles;
+  const deleteConfirmTitle = newlyDeletingPeople && newlyDeletingVehicles
+    ? t('projectSettings.deletePhotos.titleBoth', 'Delete photos of people and vehicles from now on')
+    : newlyDeletingPeople
+      ? t('projectSettings.deletePhotos.titlePeople', 'Delete photos of people from now on')
+      : t('projectSettings.deletePhotos.titleVehicles', 'Delete photos of vehicles from now on');
   const hasIntervalChanges = independenceInterval !== (currentProject.independence_interval_minutes ?? 30);
   const hasTwoFactorChanges = requireTwoFactor !== currentProject.require_two_factor;
   const hasLanguageChanges = labelLanguage !== currentProject.label_language;
@@ -494,7 +503,7 @@ export const ProjectSettingsPage: React.FC = () => {
         setSaveStatus('idle');
         setShowToast(false);
       }, 5000);
-    } catch (err: any) {
+    } catch (err) {
       const impact = labelChangeImpact(err);
       if (impact) {
         // Not an error: the server waits for a confirm
@@ -502,7 +511,7 @@ export const ProjectSettingsPage: React.FC = () => {
         setSaveStatus('idle');
         return;
       }
-      setError(apiErrorMessage(err) || 'Failed to save settings');
+      setError(apiErrorMessage(err));
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
@@ -544,19 +553,48 @@ export const ProjectSettingsPage: React.FC = () => {
 
   const isSaving = saveStatus === 'saving';
 
+  // A button, not a link: it opens a modal, no navigation. Its text is in the
+  // sentence around it.
+  const overridesButton = (
+    <button
+      type="button"
+      onClick={() => setShowClassificationOverridesModal(true)}
+      disabled={isSaving}
+      className={captionLinkClass}
+    />
+  );
+
   // Save asks first when a category newly moves to Delete.
   const requestSave = () => {
-    if (newlyDeleting.length > 0) {
+    if (newlyDeletingPeople || newlyDeletingVehicles) {
       setShowDeleteConfirm(true);
     } else {
       void handleSave();
     }
   };
 
+  // The two lines under each number in the effect modal
+  const breakdownLabel = (shown: boolean, count: number) => shown
+    ? t('projectSettings.effect.hideBreakdown', {
+        count,
+        defaultValue_one: 'Hide breakdown ({{count}} species changed)',
+        defaultValue_other: 'Hide breakdown ({{count}} species changed)',
+      })
+    : t('projectSettings.effect.showBreakdown', {
+        count,
+        defaultValue_one: 'Show breakdown ({{count}} species changed)',
+        defaultValue_other: 'Show breakdown ({{count}} species changed)',
+      });
+  const unchangedLabel = (count: number) => t('projectSettings.effect.unchanged', {
+    count,
+    defaultValue_one: '{{count}} other species unchanged',
+    defaultValue_other: '{{count}} other species unchanged',
+  });
+
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">Settings</h1>
-      <p className="text-sm text-gray-600 mt-1 mb-6">Configure project-wide settings and preferences</p>
+      <h1 className="text-2xl font-bold mb-0">{t('projectSettings.title', 'Settings')}</h1>
+      <p className="text-sm text-gray-600 mt-1 mb-6">{t('projectSettings.description', 'Configure project-wide settings and preferences')}</p>
 
       {error && (
         <Callout variant="error" className="mb-4">{error}</Callout>
@@ -567,9 +605,9 @@ export const ProjectSettingsPage: React.FC = () => {
           {/* The model, picked at creation and locked */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
-              <label className="text-sm font-medium block">Species model</label>
+              <label className="text-sm font-medium block">{t('projectSettings.model.title', 'Species model')}</label>
               <p className="text-sm text-muted-foreground mt-1">
-                The AI model that names the animals in this project. It was picked when the project was created and cannot be changed. For another model, create a new project.
+                {t('projectSettings.model.help', 'The AI model that names the animals in this project. It was picked when the project was created and cannot be changed. For another model, create a new project.')}
               </p>
             </div>
             <div className="flex-1 flex items-center gap-2">
@@ -584,7 +622,7 @@ export const ProjectSettingsPage: React.FC = () => {
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: 'outline', className: 'gap-1.5' })}
                 >
-                  Model details
+                  {t('projectSettings.model.details', 'Model details')}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
@@ -597,10 +635,10 @@ export const ProjectSettingsPage: React.FC = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
               <label className="text-sm font-medium block">
-                Detection confidence threshold
+                {t('projectSettings.detection.title', 'Detection confidence threshold')}
               </label>
               <p className="text-sm text-muted-foreground mt-1">
-                Hide detections below this confidence score. Only affects unverified images.
+                {t('projectSettings.detection.help', 'Hide detections below this confidence score. Only affects unverified images.')}
               </p>
             </div>
             <div className="flex-1 flex items-center gap-3">
@@ -618,7 +656,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving}
               />
               <span className="text-sm font-medium w-12 text-right">
-                {(threshold * 100).toFixed(0)}%
+                {formatDecimals(threshold * 100, 0)}%
               </span>
               <ThresholdCheckButton
                 onClick={() => setShowDetectionCheck(true)}
@@ -641,21 +679,23 @@ export const ProjectSettingsPage: React.FC = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
               <label className="text-sm font-medium block">
-                Classification confidence threshold
+                {t('projectSettings.classification.title', 'Classification confidence threshold')}
               </label>
               <p className="text-sm text-muted-foreground mt-1">
-                Hide species predictions below this confidence. Use the{' '}
-                {/* A button, not a link: it opens a modal, no navigation. */}
-                <button
-                  type="button"
-                  onClick={() => setShowClassificationOverridesModal(true)}
-                  disabled={isSaving}
-                  className={captionLinkClass}
-                >
-                  per-species overrides
-                  {overrideCount > 0 && ` (${overrideCount} set)`}
-                </button>{' '}
-                to filter noisy species.
+                {overrideCount > 0 ? (
+                  <Trans
+                    i18nKey="projectSettings.classification.helpWithOverrides"
+                    defaults="Hide species predictions below this confidence. Use the <overrides>per-species overrides ({{number}} set)</overrides> to filter noisy species."
+                    values={{ number: overrideCount }}
+                    components={{ overrides: overridesButton }}
+                  />
+                ) : (
+                  <Trans
+                    i18nKey="projectSettings.classification.help"
+                    defaults="Hide species predictions below this confidence. Use the <overrides>per-species overrides</overrides> to filter noisy species."
+                    components={{ overrides: overridesButton }}
+                  />
+                )}
               </p>
             </div>
             <div className="flex-1 flex items-center gap-3">
@@ -673,7 +713,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving}
               />
               <span className="text-sm font-medium w-12 text-right">
-                {(classificationDefault * 100).toFixed(0)}%
+                {formatDecimals(classificationDefault * 100, 0)}%
               </span>
               <ThresholdCheckButton
                 onClick={() => setShowDefaultCheck(true)}
@@ -711,10 +751,10 @@ export const ProjectSettingsPage: React.FC = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
                 <div className="w-full sm:w-1/2 sm:shrink-0">
                   <label className="text-sm font-medium block">
-                    Species filtering
+                    {t('projectSettings.speciesFilter.title', 'Species filtering')}
                   </label>
                   <p className="text-sm text-muted-foreground mt-1">
-                    All species are selected by default. Remove the ones that do not occur in your area to make classification more accurate. This applies to new images only, already classified images are not affected.
+                    {t('projectSettings.speciesFilter.help', 'All species are selected by default. Remove the ones that do not occur in your area to make classification more accurate. This applies to new images only, already classified images are not affected.')}
                   </p>
                 </div>
                 <div className="flex-1">
@@ -722,7 +762,7 @@ export const ProjectSettingsPage: React.FC = () => {
                     options={speciesOptions}
                     value={includedSpecies}
                     onChange={setIncludedSpecies}
-                    placeholder="Select species..."
+                    placeholder={t('projectSettings.speciesFilter.placeholder', 'Select species...')}
                   />
                 </div>
               </div>
@@ -733,9 +773,9 @@ export const ProjectSettingsPage: React.FC = () => {
             <>
               <SettingRowDivider />
               <SettingRow
-                title="Species names"
+                title={t('projectSettings.speciesNames.title', 'Species names')}
                 titleFor="label-language"
-                description="The language of the species names for everyone in this project, on every screen, in alerts, reports and exports. Original shows the names the model was trained with. You can change this at any time."
+                description={t('projectSettings.speciesNames.help', 'The language of the species names for everyone in this project, on every screen, in alerts, reports and exports. Original shows the names the model was trained with. You can change this at any time.')}
               >
                 <Select
                   id="label-language"
@@ -743,7 +783,7 @@ export const ProjectSettingsPage: React.FC = () => {
                   onChange={(e) => setLabelLanguage(e.target.value)}
                   disabled={isSaving}
                 >
-                  <option value={ORIGINAL_NAMES}>Original</option>
+                  <option value={ORIGINAL_NAMES}>{t('projectSettings.speciesNames.original', 'Original')}</option>
                   {currentProject.label_languages.map((code) => (
                     <option key={code} value={code}>
                       {LANGUAGE_NAMES.of(code)}
@@ -760,30 +800,30 @@ export const ProjectSettingsPage: React.FC = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
               <label className="text-sm font-medium block">
-                Privacy
+                {t('projectSettings.privacy.title', 'Privacy')}
               </label>
               <p className="text-sm text-muted-foreground mt-1">
-                Blur hides people and vehicles everywhere images appear. Delete removes the photo on arrival and keeps only the record. Cannot be undone. Older images stay, remove them in Curation.
+                {t('projectSettings.privacy.help', 'Blur hides people and vehicles everywhere images appear. Delete removes the photo on arrival and keeps only the record. Cannot be undone. Older images stay, remove them in Curation.')}
               </p>
             </div>
             {/* Same label-above-control shape as the filter bars */}
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-muted-foreground">People</label>
+                <label className="block text-xs font-medium text-muted-foreground">{t('projectSettings.privacy.people', 'People')}</label>
                 <PrivacySegmented
                   value={peoplePrivacy}
                   onChange={setPeoplePrivacy}
                   disabled={isSaving}
-                  ariaLabel="People"
+                  ariaLabel={t('projectSettings.privacy.people', 'People')}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-muted-foreground">Vehicles</label>
+                <label className="block text-xs font-medium text-muted-foreground">{t('projectSettings.privacy.vehicles', 'Vehicles')}</label>
                 <PrivacySegmented
                   value={vehiclesPrivacy}
                   onChange={setVehiclesPrivacy}
                   disabled={isSaving}
-                  ariaLabel="Vehicles"
+                  ariaLabel={t('projectSettings.privacy.vehicles', 'Vehicles')}
                 />
               </div>
             </div>
@@ -796,10 +836,10 @@ export const ProjectSettingsPage: React.FC = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
               <label className="text-sm font-medium block">
-                Independence interval
+                {t('projectSettings.interval.title', 'Independence interval')}
               </label>
               <p className="text-sm text-muted-foreground mt-1">
-                Consecutive detections of the same species at the same camera within this window are merged into one independent event. The count for each event is based on MaxN, the peak number of individuals visible in a single image within that event. This prevents double-counting across frames. Affects all statistics retroactively.
+                {t('projectSettings.interval.help', 'Consecutive detections of the same species at the same camera within this window are merged into one independent event. The count for each event is based on MaxN, the peak number of individuals visible in a single image within that event. This prevents double-counting across frames. Affects all statistics retroactively.')}
               </p>
             </div>
             <div className="flex-1">
@@ -824,10 +864,10 @@ export const ProjectSettingsPage: React.FC = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
                 <div className="w-full sm:w-1/2 sm:shrink-0">
                   <label className="text-sm font-medium block">
-                    Merged sites
+                    {t('projectSettings.mergedSites.title', 'Merged sites')}
                   </label>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Merged sites are treated as one place for the independence interval. Cameras at the same site already count as one place, so use this only to merge distinct sites, like both ends of a wildlife crossing.
+                    {t('projectSettings.mergedSites.help', 'Merged sites are treated as one place for the independence interval. Cameras at the same site already count as one place, so use this only to merge distinct sites, like both ends of a wildlife crossing.')}
                   </p>
                 </div>
                 <div className="flex-1">
@@ -838,7 +878,7 @@ export const ProjectSettingsPage: React.FC = () => {
                     onClick={() => setShowSiteGroups(true)}
                     disabled={isSaving}
                   >
-                    Manage merged sites
+                    {t('projectSettings.mergedSites.manage', 'Manage merged sites')}
                     {pendingGroups.length > 0 && (
                       <span className="ml-2 inline-flex items-center justify-center min-w-[1.5rem] px-1.5 h-5 text-xs font-medium rounded-full bg-primary/10 text-primary">
                         {pendingGroups.length}
@@ -853,9 +893,9 @@ export const ProjectSettingsPage: React.FC = () => {
           <SettingRowDivider />
 
           <SettingRow
-            title="Require two-factor login"
+            title={t('projectSettings.twoFactor.title', 'Require two-factor login')}
             titleFor="require-two-factor"
-            description="Everyone who can open this project must log in with a code from an authenticator app, next to their password. That includes server admins. Who has not set it up yet does so at their next login."
+            description={t('projectSettings.twoFactor.help', 'Everyone who can open this project must log in with a code from an authenticator app, next to their password. That includes server admins. Who has not set it up yet does so at their next login.')}
           >
             <Switch
               id="require-two-factor"
@@ -875,7 +915,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving}
               >
                 <RotateCcw className="h-4 w-4 mr-2" />
-                Restore defaults
+                {t('projectSettings.form.restoreDefaults', 'Restore defaults')}
               </Button>
               <Button
                 variant="outline"
@@ -884,7 +924,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving || !hasUnsavedChanges}
               >
                 <Undo2 className="h-4 w-4 mr-2" />
-                Reset changes
+                {t('projectSettings.form.reset', 'Reset changes')}
               </Button>
             </div>
             <Button
@@ -895,12 +935,12 @@ export const ProjectSettingsPage: React.FC = () => {
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Saving...
+                  {t('common.saving', 'Saving...')}
                 </>
               ) : (
                 <>
                   <Save className="h-4 w-4 mr-2" />
-                  Save changes
+                  {t('common.saveChanges', 'Save changes')}
                 </>
               )}
             </Button>
@@ -917,7 +957,7 @@ export const ProjectSettingsPage: React.FC = () => {
         >
           <Check className="h-4 w-4 text-[#0f6064] flex-shrink-0" />
           <span className="text-sm">
-            Settings saved!
+            {t('projectSettings.saved.text', 'Settings saved!')}
             {modalData && (
               <>
                 {' '}
@@ -926,7 +966,7 @@ export const ProjectSettingsPage: React.FC = () => {
                   onClick={() => { setShowChangesModal(true); setShowToast(false); setShowThresholdBreakdown(false); setShowIndependenceBreakdown(false); }}
                   className="text-[#0f6064] hover:underline font-medium"
                 >
-                  See effect
+                  {t('projectSettings.saved.seeEffect', 'See effect')}
                 </button>
               </>
             )}
@@ -957,9 +997,9 @@ export const ProjectSettingsPage: React.FC = () => {
           setShowDeleteConfirm(false);
           void handleSave();
         }}
-        title={`Delete photos of ${newlyDeleting.join(' and ')} from now on`}
-        body="Every new photo that shows one is replaced by a placeholder within a minute of arrival. The record and its counts stay. This cannot be undone."
-        confirmLabel="Delete from now on"
+        title={deleteConfirmTitle}
+        body={t('projectSettings.deletePhotos.text', 'Every new photo that shows one is replaced by a placeholder within a minute of arrival. The record and its counts stay. This cannot be undone.')}
+        confirmLabel={t('projectSettings.deletePhotos.confirm', 'Delete from now on')}
         variant="destructive"
         focusCancel
       />
@@ -989,7 +1029,7 @@ export const ProjectSettingsPage: React.FC = () => {
       <Dialog open={showChangesModal} onOpenChange={setShowChangesModal}>
         <DialogContent onClose={() => setShowChangesModal(false)}>
           <DialogHeader>
-            <DialogTitle>Effect on statistics</DialogTitle>
+            <DialogTitle>{t('projectSettings.effect.title', 'Effect on statistics')}</DialogTitle>
           </DialogHeader>
 
           {modalData && (
@@ -998,8 +1038,8 @@ export const ProjectSettingsPage: React.FC = () => {
               {/* Detections card */}
               <Card>
                 <CardContent className="pt-4 pb-4">
-                  <p className="text-sm font-medium">Detections</p>
-                  <p className="text-xs text-muted-foreground">All detections above confidence threshold</p>
+                  <p className="text-sm font-medium">{t('projectSettings.effect.detections', 'Detections')}</p>
+                  <p className="text-xs text-muted-foreground">{t('projectSettings.effect.detectionsHelp', 'All detections above confidence threshold')}</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.observations.before.total)}</code>
                     {' '}&rarr;{' '}
@@ -1021,7 +1061,7 @@ export const ProjectSettingsPage: React.FC = () => {
                           className="flex items-center gap-1 text-xs text-muted-foreground hover:underline"
                         >
                           {showThresholdBreakdown ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                          {showThresholdBreakdown ? 'Hide' : 'Show'} breakdown ({changed.length} species changed)
+                          {breakdownLabel(showThresholdBreakdown, changed.length)}
                         </button>
                         {showThresholdBreakdown && (
                           <div className="mt-2 space-y-1 max-h-48 overflow-y-auto">
@@ -1039,7 +1079,7 @@ export const ProjectSettingsPage: React.FC = () => {
                             })}
                             {unchangedCount > 0 && (
                               <p className="text-xs text-muted-foreground italic pt-1">
-                                {unchangedCount} other species unchanged
+                                {unchangedLabel(unchangedCount)}
                               </p>
                             )}
                           </div>
@@ -1053,8 +1093,8 @@ export const ProjectSettingsPage: React.FC = () => {
               {/* Independent observations card */}
               <Card>
                 <CardContent className="pt-4 pb-4">
-                  <p className="text-sm font-medium">Independent observations</p>
-                  <p className="text-xs text-muted-foreground">Maximum individuals per event, summed across events</p>
+                  <p className="text-sm font-medium">{t('projectSettings.effect.observations', 'Independent observations')}</p>
+                  <p className="text-xs text-muted-foreground">{t('projectSettings.effect.observationsHelp', 'Maximum individuals per event, summed across events')}</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.before.independent_total)}</code>
                     {' '}&rarr;{' '}
@@ -1076,7 +1116,7 @@ export const ProjectSettingsPage: React.FC = () => {
                           className="flex items-center gap-1 text-xs text-muted-foreground hover:underline"
                         >
                           {showIndependenceBreakdown ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                          {showIndependenceBreakdown ? 'Hide' : 'Show'} breakdown ({changed.length} species changed)
+                          {breakdownLabel(showIndependenceBreakdown, changed.length)}
                         </button>
                         {showIndependenceBreakdown && (
                           <div className="mt-2 space-y-1 max-h-48 overflow-y-auto">
@@ -1094,7 +1134,7 @@ export const ProjectSettingsPage: React.FC = () => {
                             })}
                             {unchangedCount > 0 && (
                               <p className="text-xs text-muted-foreground italic pt-1">
-                                {unchangedCount} other species unchanged
+                                {unchangedLabel(unchangedCount)}
                               </p>
                             )}
                           </div>
@@ -1108,8 +1148,8 @@ export const ProjectSettingsPage: React.FC = () => {
               {/* Independent events card */}
               <Card>
                 <CardContent className="pt-4 pb-4">
-                  <p className="text-sm font-medium">Independent events</p>
-                  <p className="text-xs text-muted-foreground">Distinct events after independence grouping</p>
+                  <p className="text-sm font-medium">{t('projectSettings.effect.events', 'Independent events')}</p>
+                  <p className="text-xs text-muted-foreground">{t('projectSettings.effect.eventsHelp', 'Distinct events after independence grouping')}</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     <code className="bg-muted px-1.5 py-0.5 rounded text-xs">{formatNumber(modalData.events.before.independent_event_total)}</code>
                     {' '}&rarr;{' '}
@@ -1131,7 +1171,7 @@ export const ProjectSettingsPage: React.FC = () => {
                           className="flex items-center gap-1 text-xs text-muted-foreground hover:underline"
                         >
                           {showEventBreakdown ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                          {showEventBreakdown ? 'Hide' : 'Show'} breakdown ({changed.length} species changed)
+                          {breakdownLabel(showEventBreakdown, changed.length)}
                         </button>
                         {showEventBreakdown && (
                           <div className="mt-2 space-y-1 max-h-48 overflow-y-auto">
@@ -1149,7 +1189,7 @@ export const ProjectSettingsPage: React.FC = () => {
                             })}
                             {unchangedCount > 0 && (
                               <p className="text-xs text-muted-foreground italic pt-1">
-                                {unchangedCount} other species unchanged
+                                {unchangedLabel(unchangedCount)}
                               </p>
                             )}
                           </div>

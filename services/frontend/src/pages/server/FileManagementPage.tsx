@@ -4,6 +4,7 @@
  * Upload files to FTPS and manage rejected files in one place
  */
 import React, { useState, useMemo, useCallback } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useDropzone } from 'react-dropzone';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -32,6 +33,7 @@ import { useToast } from '../../components/ui/Toaster';
 import { ServerPageLayout } from '../../components/layout/ServerPageLayout';
 import { formatDateTime } from '../../utils/datetime';
 import { rejectionReasonLabel } from '../../utils/rejectionReason';
+import { apiErrorMessage } from '../../api/client';
 import { uploadFile } from '../../api/devtools';
 import {
   getRejectedFiles,
@@ -66,17 +68,18 @@ function UploadTreeNode({
   depth: number;
   onDelete: (path: string, name: string) => void;
 }) {
+  const { t } = useTranslation();
   const paddingLeft = depth * 20;
 
   const formatRelativeTime = (unixTimestamp: number): string => {
     const seconds = Math.floor(Date.now() / 1000 - unixTimestamp);
-    if (seconds < 60) return `${seconds}s ago`;
+    if (seconds < 60) return t('fileManagement.ago.seconds', '{{number}}s ago', { number: seconds });
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes}m ago`;
+    if (minutes < 60) return t('fileManagement.ago.minutes', '{{number}}m ago', { number: minutes });
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}h ago`;
+    if (hours < 24) return t('fileManagement.ago.hours', '{{number}}h ago', { number: hours });
     const days = Math.floor(hours / 24);
-    return `${days}d ago`;
+    return t('fileManagement.ago.days', '{{number}}d ago', { number: days });
   };
 
   if (node.type === 'directory') {
@@ -103,7 +106,7 @@ function UploadTreeNode({
         <button
           onClick={() => onDelete(node.path, node.name)}
           className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-          title="Delete file"
+          title={t('fileManagement.deleteFile.title', 'Delete file')}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -114,6 +117,7 @@ function UploadTreeNode({
 
 
 export const FileManagementPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -153,11 +157,11 @@ export const FileManagementPage: React.FC = () => {
             idx === i ? { ...status, status: 'success' as const, message: result.message } : status
           )
         );
-      } catch (error: any) {
+      } catch (error) {
         setFileStatuses(prev =>
           prev.map((status, idx) =>
             idx === i
-              ? { ...status, status: 'error' as const, message: error.response?.data?.detail || 'Upload failed' }
+              ? { ...status, status: 'error' as const, message: apiErrorMessage(error) }
               : status
           )
         );
@@ -215,8 +219,8 @@ export const FileManagementPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['uploads-tree'] });
       setDeleteFilePath(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to delete file: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('fileManagement.deleteFile.failed', 'Failed to delete file, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -235,13 +239,22 @@ export const FileManagementPage: React.FC = () => {
       setSelectedFiles(new Set());
       setShowDeleteConfirm(false);
       if (result.errors.length > 0) {
-        toast.error(`Deleted ${result.success_count} files with errors: ${result.errors.join(', ')}`);
+        toast.error(t('fileManagement.delete.doneWithErrors', {
+          count: result.success_count,
+          errors: result.errors.join(', '),
+          defaultValue_one: 'Deleted {{count}} file with errors: {{errors}}',
+          defaultValue_other: 'Deleted {{count}} files with errors: {{errors}}',
+        }));
       } else {
-        toast.success(`Deleted ${result.success_count} files`);
+        toast.success(t('fileManagement.delete.done', {
+          count: result.success_count,
+          defaultValue_one: 'Deleted {{count}} file',
+          defaultValue_other: 'Deleted {{count}} files',
+        }));
       }
     },
-    onError: (error: any) => {
-      toast.error(`Failed to delete files: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('fileManagement.delete.failed', 'Failed to delete files, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -252,13 +265,22 @@ export const FileManagementPage: React.FC = () => {
       setSelectedFiles(new Set());
       setShowReprocessConfirm(false);
       if (result.errors.length > 0) {
-        toast.error(`Reprocessed ${result.success_count} files with errors: ${result.errors.join(', ')}`);
+        toast.error(t('fileManagement.reprocess.doneWithErrors', {
+          count: result.success_count,
+          errors: result.errors.join(', '),
+          defaultValue_one: 'Reprocessed {{count}} file with errors: {{errors}}',
+          defaultValue_other: 'Reprocessed {{count}} files with errors: {{errors}}',
+        }));
       } else {
-        toast.success(`Reprocessed ${result.success_count} files`);
+        toast.success(t('fileManagement.reprocess.done', {
+          count: result.success_count,
+          defaultValue_one: 'Reprocessed {{count}} file',
+          defaultValue_other: 'Reprocessed {{count}} files',
+        }));
       }
     },
-    onError: (error: any) => {
-      toast.error(`Failed to reprocess files: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('fileManagement.reprocess.failed', 'Failed to reprocess files, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -295,7 +317,7 @@ export const FileManagementPage: React.FC = () => {
   };
 
   const handleRowClick = (file: RejectedFile, event: React.MouseEvent) => {
-    if ((event.target as HTMLElement).closest('input[type="checkbox"]')) {
+    if ((event.target as HTMLElement).closest('input[type="checkbox"]')) { // eslint-disable-line i18next/no-literal-string
       return;
     }
     setSelectedFile(file);
@@ -328,18 +350,23 @@ export const FileManagementPage: React.FC = () => {
     reprocessMutation.mutate(Array.from(selectedFiles));
   };
 
+  const treeFiles = (count: number) => t('fileManagement.tree.files', {
+    count,
+    defaultValue_one: '{{count}} file',
+    defaultValue_other: '{{count}} files',
+  });
+
   return (
     <ServerPageLayout
-      title="File management"
-      description="Upload and monitor files for processing"
+      title={t('fileManagement.title', 'File management')}
+      description={t('fileManagement.description', 'Upload and monitor files for processing')}
     >
       {/* Card 1: Upload files */}
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Upload files</CardTitle>
+          <CardTitle>{t('fileManagement.upload.title', 'Upload files')}</CardTitle>
           <CardDescription>
-            Upload image files (.jpg) and daily report text files (.txt) directly to the FTPS
-            ingestion folder.
+            {t('fileManagement.upload.help', 'Upload image files (.jpg) and daily report text files (.txt) directly to the FTPS ingestion folder.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -358,7 +385,9 @@ export const FileManagementPage: React.FC = () => {
                 <FileText className="h-6 w-6 text-muted-foreground" />
               </div>
               <p className="text-sm font-medium">
-                {isDragActive ? 'Drop files here...' : 'Drop files here, or click to select'}
+                {isDragActive
+                  ? t('fileManagement.upload.dropActive', 'Drop files here...')
+                  : t('fileManagement.upload.drop', 'Drop files here, or click to select')}
               </p>
             </div>
           </div>
@@ -369,9 +398,9 @@ export const FileManagementPage: React.FC = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b">
-                    <th className="text-left py-2 px-2">File</th>
-                    <th className="text-left py-2 px-2">Status</th>
-                    <th className="text-left py-2 px-2 hidden sm:table-cell">Message</th>
+                    <th className="text-left py-2 px-2">{t('fileManagement.upload.file', 'File')}</th>
+                    <th className="text-left py-2 px-2">{t('fileManagement.upload.status', 'Status')}</th>
+                    <th className="text-left py-2 px-2 hidden sm:table-cell">{t('fileManagement.upload.message', 'Message')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -380,24 +409,24 @@ export const FileManagementPage: React.FC = () => {
                       <td className="py-2 px-2 font-medium break-all">{fileStatus.filename}</td>
                       <td className="py-2 px-2">
                         {fileStatus.status === 'pending' && (
-                          <span className="text-muted-foreground">Pending...</span>
+                          <span className="text-muted-foreground">{t('fileManagement.upload.pending', 'Pending...')}</span>
                         )}
                         {fileStatus.status === 'uploading' && (
                           <div className="flex items-center space-x-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Uploading...</span>
+                            <span>{t('fileManagement.upload.uploading', 'Uploading...')}</span>
                           </div>
                         )}
                         {fileStatus.status === 'success' && (
                           <div className="flex items-center space-x-2 text-green-600">
                             <CheckCircle2 className="h-4 w-4" />
-                            <span>Success</span>
+                            <span>{t('fileManagement.upload.success', 'Success')}</span>
                           </div>
                         )}
                         {fileStatus.status === 'error' && (
                           <div className="flex items-center space-x-2 text-red-600">
                             <XCircle className="h-4 w-4" />
-                            <span>Failed</span>
+                            <span>{t('fileManagement.upload.failed', 'Failed')}</span>
                           </div>
                         )}
                       </td>
@@ -418,15 +447,18 @@ export const FileManagementPage: React.FC = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="space-y-2">
-              <CardTitle>Rejected files</CardTitle>
+              <CardTitle>{t('fileManagement.rejected.title', 'Rejected files')}</CardTitle>
               <CardDescription>
-                Files rejected by the ingestion pipeline. Rejected files older than 30 days are
-                automatically deleted daily at midnight UTC.
+                {t('fileManagement.rejected.help', 'Files rejected by the ingestion pipeline. Rejected files older than 30 days are automatically deleted daily at midnight UTC.')}
                 {uploadFilesData && uploadFilesData.total_count > 0 && (
                   <>
                     {' '}
                     <span className="font-medium text-amber-600">
-                      {uploadFilesData.total_count} file{uploadFilesData.total_count !== 1 ? 's' : ''} waiting in the uploads folder.
+                      {t('fileManagement.rejected.waiting', {
+                        count: uploadFilesData.total_count,
+                        defaultValue_one: '{{count}} file waiting in the uploads folder.',
+                        defaultValue_other: '{{count}} files waiting in the uploads folder.',
+                      })}
                     </span>
                   </>
                 )}
@@ -434,7 +466,7 @@ export const FileManagementPage: React.FC = () => {
             </div>
             <Button onClick={() => { refetchFiles(); refetchUploads(); }} variant="outline" size="sm">
               <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
+              {t('server.refresh', 'Refresh')}
             </Button>
           </div>
         </CardHeader>
@@ -446,12 +478,12 @@ export const FileManagementPage: React.FC = () => {
               </div>
             ) : !rejectedFilesData ? (
               <div className="py-6 text-center">
-                <p className="text-muted-foreground">Failed to load rejected files</p>
+                <p className="text-muted-foreground">{t('fileManagement.rejected.failed', 'Failed to load rejected files')}</p>
               </div>
             ) : rejectedFilesData.total_count === 0 ? (
               <div className="py-6 text-center">
                 <CheckCircle2 className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-muted-foreground">No rejected files</p>
+                <p className="text-muted-foreground">{t('fileManagement.rejected.empty', 'No rejected files')}</p>
               </div>
             ) : (
               <>
@@ -460,18 +492,18 @@ export const FileManagementPage: React.FC = () => {
                   <div className="border rounded-lg p-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-muted-foreground">Total rejected</p>
+                        <p className="text-sm text-muted-foreground">{t('fileManagement.rejected.total', 'Total rejected')}</p>
                         <p className="text-2xl font-bold">{rejectedFilesData.total_count}</p>
                       </div>
                       <AlertTriangle className="h-8 w-8 text-orange-500" />
                     </div>
                   </div>
                   <div className="border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground">Rejection reasons</p>
+                    <p className="text-sm text-muted-foreground">{t('fileManagement.rejected.reasons', 'Rejection reasons')}</p>
                     <p className="text-2xl font-bold">{Object.keys(rejectedFilesData.by_reason).length}</p>
                   </div>
                   <div className="border rounded-lg p-4">
-                    <p className="text-sm text-muted-foreground">Selected</p>
+                    <p className="text-sm text-muted-foreground">{t('fileManagement.rejected.selected', 'Selected')}</p>
                     <p className="text-2xl font-bold">{selectedFiles.size}</p>
                   </div>
                 </div>
@@ -481,7 +513,11 @@ export const FileManagementPage: React.FC = () => {
                   <div className="border rounded-lg p-3 mx-4 mb-4">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <p className="text-sm font-medium">
-                        {selectedFiles.size} file{selectedFiles.size !== 1 ? 's' : ''} selected
+                        {t('fileManagement.rejected.selectedCount', {
+                          count: selectedFiles.size,
+                          defaultValue_one: '{{count}} file selected',
+                          defaultValue_other: '{{count}} files selected',
+                        })}
                       </p>
                       <div className="flex gap-2">
                         <Button
@@ -491,7 +527,7 @@ export const FileManagementPage: React.FC = () => {
                           disabled={reprocessMutation.isPending}
                         >
                           <ArrowUpCircle className="h-4 w-4 mr-2" />
-                          Reprocess
+                          {t('fileManagement.reprocess.action', 'Reprocess')}
                         </Button>
                         <Button
                           variant="destructive"
@@ -500,7 +536,7 @@ export const FileManagementPage: React.FC = () => {
                           disabled={deleteMutation.isPending}
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
-                          Delete
+                          {t('common.delete', 'Delete')}
                         </Button>
                       </div>
                     </div>
@@ -524,31 +560,31 @@ export const FileManagementPage: React.FC = () => {
                           className="text-left py-2 px-2 cursor-pointer hover:bg-accent/50"
                           onClick={() => handleSort('filename')}
                         >
-                          Filename {sortField === 'filename' && (sortDirection === 'asc' ? '↑' : '↓')}
+                          {t('fileManagement.field.filename', 'Filename')} {sortField === 'filename' && (sortDirection === 'asc' ? '↑' : '↓')}
                         </th>
                         <th
                           className="text-left py-2 px-2 cursor-pointer hover:bg-accent/50"
                           onClick={() => handleSort('reason')}
                         >
-                          Reason {sortField === 'reason' && (sortDirection === 'asc' ? '↑' : '↓')}
+                          {t('fileManagement.field.reason', 'Reason')} {sortField === 'reason' && (sortDirection === 'asc' ? '↑' : '↓')}
                         </th>
                         <th
                           className="text-left py-2 px-2 cursor-pointer hover:bg-accent/50 hidden sm:table-cell"
                           onClick={() => handleSort('device_id')}
                         >
-                          Camera ID {sortField === 'device_id' && (sortDirection === 'asc' ? '↑' : '↓')}
+                          {t('cameras.column.deviceId', 'Camera ID')} {sortField === 'device_id' && (sortDirection === 'asc' ? '↑' : '↓')}
                         </th>
                         <th
                           className="text-left py-2 px-2 cursor-pointer hover:bg-accent/50 hidden md:table-cell"
                           onClick={() => handleSort('size_bytes')}
                         >
-                          Size {sortField === 'size_bytes' && (sortDirection === 'asc' ? '↑' : '↓')}
+                          {t('fileManagement.field.size', 'Size')} {sortField === 'size_bytes' && (sortDirection === 'asc' ? '↑' : '↓')}
                         </th>
                         <th
                           className="text-left py-2 px-2 cursor-pointer hover:bg-accent/50 hidden lg:table-cell"
                           onClick={() => handleSort('rejected_at')}
                         >
-                          Rejected at {sortField === 'rejected_at' && (sortDirection === 'asc' ? '↑' : '↓')}
+                          {t('fileManagement.field.rejectedAt', 'Rejected at')} {sortField === 'rejected_at' && (sortDirection === 'asc' ? '↑' : '↓')}
                         </th>
                       </tr>
                     </thead>
@@ -599,21 +635,21 @@ export const FileManagementPage: React.FC = () => {
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
         <DialogContent onClose={() => setShowDetailsModal(false)}>
           <DialogHeader>
-            <DialogTitle>Rejected file details</DialogTitle>
+            <DialogTitle>{t('fileManagement.details.title', 'Rejected file details')}</DialogTitle>
             <DialogDescription>
-              Information about why this file was rejected
+              {t('fileManagement.details.help', 'Information about why this file was rejected')}
             </DialogDescription>
           </DialogHeader>
 
           {selectedFile && (
             <div className="space-y-4 py-4">
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Filename</label>
+                <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.field.filename', 'Filename')}</label>
                 <p className="font-mono text-sm break-all mt-1">{selectedFile.filename}</p>
               </div>
 
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Rejection reason</label>
+                <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.reason', 'Rejection reason')}</label>
                 <p className="mt-1">
                   <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-orange-100 text-orange-800">
                     {rejectionReasonLabel(selectedFile.reason)}
@@ -623,21 +659,21 @@ export const FileManagementPage: React.FC = () => {
 
               {selectedFile.device_id && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Camera ID</label>
+                  <label className="text-sm font-medium text-muted-foreground">{t('cameras.column.deviceId', 'Camera ID')}</label>
                   <p className="font-mono text-sm mt-1">{selectedFile.device_id}</p>
                 </div>
               )}
 
               {selectedFile.details && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Error details</label>
+                  <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.error', 'Error details')}</label>
                   <p className="text-sm mt-1 p-3 bg-muted rounded-md">{selectedFile.details}</p>
                 </div>
               )}
 
               {selectedFile.exif_metadata && Object.keys(selectedFile.exif_metadata).length > 0 && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">EXIF metadata present</label>
+                  <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.exif', 'EXIF metadata present')}</label>
                   <div className="mt-2 p-3 bg-muted rounded-md space-y-1 max-h-60 overflow-y-auto">
                     {Object.entries(selectedFile.exif_metadata).map(([key, value]) => (
                       <div key={key} className="flex gap-2 text-xs">
@@ -652,19 +688,19 @@ export const FileManagementPage: React.FC = () => {
               )}
 
               <div>
-                <label className="text-sm font-medium text-muted-foreground">File size</label>
+                <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.size', 'File size')}</label>
                 <p className="text-sm mt-1">{formatFileSize(selectedFile.size_bytes)}</p>
               </div>
 
               <div>
-                <label className="text-sm font-medium text-muted-foreground">Rejected at</label>
+                <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.field.rejectedAt', 'Rejected at')}</label>
                 <p className="text-sm mt-1">
                   {formatDateTime(selectedFile.rejected_at)}
                 </p>
               </div>
 
               <div>
-                <label className="text-sm font-medium text-muted-foreground">File path</label>
+                <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.path', 'File path')}</label>
                 <p className="font-mono text-xs text-muted-foreground mt-1 break-all">
                   {selectedFile.filepath}
                 </p>
@@ -678,16 +714,19 @@ export const FileManagementPage: React.FC = () => {
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <DialogContent onClose={() => setShowDeleteConfirm(false)}>
           <DialogHeader>
-            <DialogTitle>Delete rejected files</DialogTitle>
+            <DialogTitle>{t('fileManagement.delete.title', 'Delete rejected files')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to permanently delete {selectedFiles.size} file
-              {selectedFiles.size !== 1 ? 's' : ''}? This action cannot be undone.
+              {t('fileManagement.delete.confirm', {
+                count: selectedFiles.size,
+                defaultValue_one: 'Are you sure you want to permanently delete {{count}} file? This action cannot be undone.',
+                defaultValue_other: 'Are you sure you want to permanently delete {{count}} files? This action cannot be undone.',
+              })}
             </DialogDescription>
           </DialogHeader>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -697,12 +736,12 @@ export const FileManagementPage: React.FC = () => {
               {deleteMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Deleting...
+                  {t('fileManagement.delete.busy', 'Deleting...')}
                 </>
               ) : (
                 <>
                   <Trash2 className="h-4 w-4 mr-2" />
-                  Delete
+                  {t('common.delete', 'Delete')}
                 </>
               )}
             </Button>
@@ -714,28 +753,30 @@ export const FileManagementPage: React.FC = () => {
       <Dialog open={showReprocessConfirm} onOpenChange={setShowReprocessConfirm}>
         <DialogContent onClose={() => setShowReprocessConfirm(false)}>
           <DialogHeader>
-            <DialogTitle>Reprocess rejected files</DialogTitle>
+            <DialogTitle>{t('fileManagement.reprocess.title', 'Reprocess rejected files')}</DialogTitle>
             <DialogDescription>
-              Move {selectedFiles.size} file{selectedFiles.size !== 1 ? 's' : ''} back to the uploads
-              directory for reprocessing? Files will be automatically picked up by the ingestion
-              pipeline.
+              {t('fileManagement.reprocess.confirm', {
+                count: selectedFiles.size,
+                defaultValue_one: 'Move {{count}} file back to the uploads directory for reprocessing? Files will be automatically picked up by the ingestion pipeline.',
+                defaultValue_other: 'Move {{count}} files back to the uploads directory for reprocessing? Files will be automatically picked up by the ingestion pipeline.',
+              })}
             </DialogDescription>
           </DialogHeader>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowReprocessConfirm(false)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button onClick={handleReprocess} disabled={reprocessMutation.isPending}>
               {reprocessMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Reprocessing...
+                  {t('fileManagement.reprocess.busy', 'Reprocessing...')}
                 </>
               ) : (
                 <>
                   <ArrowUpCircle className="h-4 w-4 mr-2" />
-                  Reprocess
+                  {t('fileManagement.reprocess.action', 'Reprocess')}
                 </>
               )}
             </Button>
@@ -747,9 +788,9 @@ export const FileManagementPage: React.FC = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="space-y-2">
-              <CardTitle>Upload directory</CardTitle>
+              <CardTitle>{t('fileManagement.tree.title', 'Upload directory')}</CardTitle>
               <CardDescription>
-                Files and folders currently in the upload directory. Excludes rejected files.
+                {t('fileManagement.tree.help', 'Files and folders currently in the upload directory. Excludes rejected files.')}
               </CardDescription>
             </div>
             <Button
@@ -759,7 +800,7 @@ export const FileManagementPage: React.FC = () => {
               disabled={isTreeLoading}
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${isTreeLoading ? 'animate-spin' : ''}`} />
-              Refresh
+              {t('server.refresh', 'Refresh')}
             </Button>
           </div>
         </CardHeader>
@@ -772,7 +813,7 @@ export const FileManagementPage: React.FC = () => {
             ) : !uploadsTreeData || (uploadsTreeData.total_files === 0 && uploadsTreeData.total_dirs === 0) ? (
               <div className="py-6 text-center">
                 <CheckCircle2 className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-muted-foreground">Upload directory is empty</p>
+                <p className="text-muted-foreground">{t('fileManagement.tree.empty', 'Upload directory is empty')}</p>
               </div>
             ) : (
               <div className="p-4">
@@ -790,11 +831,20 @@ export const FileManagementPage: React.FC = () => {
                   ))}
                 </div>
                 <p className="mt-4 text-xs text-muted-foreground">
-                  {uploadsTreeData.total_files} {uploadsTreeData.total_files === 1 ? 'file' : 'files'}
-                  {uploadsTreeData.total_dirs > 0 && (
-                    <>, {uploadsTreeData.total_dirs} {uploadsTreeData.total_dirs === 1 ? 'folder' : 'folders'}</>
-                  )}
-                  , {formatFileSize(uploadsTreeData.total_size_bytes)} total
+                  {uploadsTreeData.total_dirs > 0
+                    ? t('fileManagement.tree.totalWithFolders', '{{files}}, {{folders}}, {{size}} total', {
+                        files: treeFiles(uploadsTreeData.total_files),
+                        folders: t('fileManagement.tree.folders', {
+                          count: uploadsTreeData.total_dirs,
+                          defaultValue_one: '{{count}} folder',
+                          defaultValue_other: '{{count}} folders',
+                        }),
+                        size: formatFileSize(uploadsTreeData.total_size_bytes),
+                      })
+                    : t('fileManagement.tree.total', '{{files}}, {{size}} total', {
+                        files: treeFiles(uploadsTreeData.total_files),
+                        size: formatFileSize(uploadsTreeData.total_size_bytes),
+                      })}
                 </p>
               </div>
             )}
@@ -806,15 +856,18 @@ export const FileManagementPage: React.FC = () => {
       <Dialog open={deleteFilePath !== null} onOpenChange={(open) => { if (!open) setDeleteFilePath(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete file</DialogTitle>
+            <DialogTitle>{t('fileManagement.deleteFile.title', 'Delete file')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete <span className="font-medium">{deleteFileName}</span>?
-              This cannot be undone.
+              <Trans
+                i18nKey="fileManagement.deleteFile.confirm"
+                defaults="Are you sure you want to delete <file/>? This cannot be undone."
+                components={{ file: <span className="font-medium">{deleteFileName}</span> }}
+              />
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteFilePath(null)}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -828,7 +881,7 @@ export const FileManagementPage: React.FC = () => {
               ) : (
                 <Trash2 className="h-4 w-4 mr-2" />
               )}
-              Delete
+              {t('common.delete', 'Delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

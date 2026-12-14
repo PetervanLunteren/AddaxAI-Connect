@@ -13,6 +13,8 @@
  * pooled) or one species' override. The other thresholds stay at their
  * saved values.
  */
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Line } from 'react-chartjs-2';
 import {
@@ -51,13 +53,14 @@ export function ThresholdCheckButton({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      title="Check against verified images"
-      aria-label="Check against verified images"
+      title={t('thresholds.check.button', 'Check against verified images')}
+      aria-label={t('thresholds.check.button', 'Check against verified images')}
       className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
     >
       <ChartLine className="h-4 w-4" />
@@ -77,21 +80,21 @@ function targetCopy(target: ThresholdCheckTarget) {
   switch (target.mode) {
     case 'detection':
       return {
-        title: 'Check the detection threshold',
-        description: 'How well the AI notices an animal, person or vehicle at each threshold, whatever the species, on the images people verified.',
-        none: 'No animals, people or vehicles in the verified images yet.',
+        title: t('thresholds.detection.title', 'Check the detection threshold'),
+        description: t('thresholds.detection.text', 'How well the AI notices an animal, person or vehicle at each threshold, whatever the species, on the images people verified.'),
+        none: t('thresholds.detection.none', 'No animals, people or vehicles in the verified images yet.'),
       };
     case 'default':
       return {
-        title: 'Check the default classification threshold',
-        description: 'How well the AI names the species that use the default at each threshold, on the images people verified. Common species weigh most here, so check a rare species on its own row.',
-        none: 'No verified species that use the default yet, so there is nothing to suggest.',
+        title: t('thresholds.default.title', 'Check the default classification threshold'),
+        description: t('thresholds.default.text', 'How well the AI names the species that use the default at each threshold, on the images people verified. Common species weigh most here, so check a rare species on its own row.'),
+        none: t('thresholds.default.none', 'No verified species that use the default yet, so there is nothing to suggest.'),
       };
     case 'species':
       return {
-        title: `Check the threshold for ${target.label}`,
-        description: `How well the AI names ${target.label} at each threshold, on the images people verified.`,
-        none: `No verified ${target.label} yet, so there is nothing to suggest.`,
+        title: t('thresholds.oneSpecies.title', 'Check the threshold for {{species}}', { species: target.label }),
+        description: t('thresholds.oneSpecies.text', 'How well the AI names {{species}} at each threshold, on the images people verified.', { species: target.label }),
+        none: t('thresholds.oneSpecies.none', 'No verified {{species}} yet, so there is nothing to suggest.', { species: target.label }),
       };
   }
 }
@@ -114,6 +117,7 @@ export function ThresholdCheckDialog({
   current,
   onApply,
 }: ThresholdCheckDialogProps) {
+  const { t } = useTranslation();
   const { data, isLoading, error } = useQuery({
     queryKey: ['threshold-check', projectId, target, current],
     throwOnError: false, // shows its own error
@@ -135,9 +139,9 @@ export function ThresholdCheckDialog({
     (data?.steps ?? []).map((s) => ({ x: s.threshold, y: s[key] }));
   const chartData: ChartData<'line', { x: number; y: number | null }[]> = {
     datasets: [
-      { label: 'F1', data: series('f1'), borderColor: '#0f6064', backgroundColor: '#0f6064', borderWidth: 3, pointRadius: 2 },
-      { label: 'Precision', data: series('precision'), borderColor: '#71b7ba', backgroundColor: '#71b7ba', borderWidth: 2, pointRadius: 0 },
-      { label: 'Recall', data: series('recall'), borderColor: '#ff8945', backgroundColor: '#ff8945', borderWidth: 2, pointRadius: 0 },
+      { label: t('thresholds.chart.f1', 'F1'), data: series('f1'), borderColor: '#0f6064', backgroundColor: '#0f6064', borderWidth: 3, pointRadius: 2 },
+      { label: t('thresholds.chart.precision', 'Precision'), data: series('precision'), borderColor: '#71b7ba', backgroundColor: '#71b7ba', borderWidth: 2, pointRadius: 0 },
+      { label: t('thresholds.chart.recall', 'Recall'), data: series('recall'), borderColor: '#ff8945', backgroundColor: '#ff8945', borderWidth: 2, pointRadius: 0 },
     ],
   };
 
@@ -159,16 +163,16 @@ export function ThresholdCheckDialog({
       legend: { position: 'bottom' },
       tooltip: {
         callbacks: {
-          title: (items) => `Threshold ${pct(items[0].parsed.x ?? 0)}`,
+          title: (items) => t('thresholds.chart.at', 'Threshold {{value}}', { value: pct(items[0].parsed.x ?? 0) }),
           label: (item) =>
-            `${item.dataset.label} ${item.parsed.y === null ? 'none' : pct(item.parsed.y)}`,
+            `${item.dataset.label} ${item.parsed.y === null ? t('thresholds.chart.none', 'none') : pct(item.parsed.y)}`,
         },
       },
       annotation: {
         annotations: {
-          current: marker(current, 'Now', '#6b7280', true),
+          current: marker(current, t('thresholds.chart.now', 'Now'), '#6b7280', true),
           ...(suggested !== null && !alreadyBest
-            ? { best: marker(suggested, 'Best', '#0f6064', false) }
+            ? { best: marker(suggested, t('thresholds.chart.best', 'Best'), '#0f6064', false) }
             : {}),
         },
       },
@@ -178,7 +182,7 @@ export function ThresholdCheckDialog({
         type: 'linear',
         min: 0,
         max: 1,
-        title: { display: true, text: 'Threshold' },
+        title: { display: true, text: t('thresholds.chart.axis', 'Threshold') },
         ticks: { callback: (v) => pct(Number(v)), stepSize: 0.1 },
         grid: { display: false },
       },
@@ -195,19 +199,24 @@ export function ThresholdCheckDialog({
   let verdict: string | null = null;
   if (data) {
     if (data.verified_images === 0) {
-      verdict = 'No verified images yet. Verify some images first, then check again.';
+      verdict = t('thresholds.verdict.noImages', 'No verified images yet. Verify some images first, then check again.');
     } else if (data.support === 0) {
       verdict = none;
     } else if (data.support < data.min_support) {
-      verdict = `Only ${data.support} verified examples, at least ${data.min_support} are needed for a suggestion.`;
+      verdict = t('thresholds.verdict.tooFew', {
+        count: data.support,
+        minimum: data.min_support,
+        defaultValue_one: 'Only {{count}} verified example, at least {{minimum}} are needed for a suggestion.',
+        defaultValue_other: 'Only {{count}} verified examples, at least {{minimum}} are needed for a suggestion.',
+      });
     } else if (suggested === null) {
       // Enough examples, but the AI gets none of them right at any
       // threshold, for instance a species the model does not know.
-      verdict = 'The AI gets none of these right at any threshold, so no setting helps.';
+      verdict = t('thresholds.verdict.noneRight', 'The AI gets none of these right at any threshold, so no setting helps.');
     } else if (alreadyBest) {
-      verdict = `The current setting of ${pct(current)} already gives the best balance.`;
+      verdict = t('thresholds.verdict.alreadyBest', 'The current setting of {{current}} already gives the best balance.', { current: pct(current) });
     } else {
-      verdict = `Best balance at ${pct(suggested)}. Now set to ${pct(current)}.`;
+      verdict = t('thresholds.verdict.suggestion', 'Best balance at {{suggested}}. Now set to {{current}}.', { suggested: pct(suggested), current: pct(current) });
     }
   }
 
@@ -225,7 +234,7 @@ export function ThresholdCheckDialog({
           </div>
         ) : error ? (
           <p className="py-8 text-center text-sm text-destructive">
-            Could not compute the check. Try again later.
+            {t('thresholds.check.failed', 'Could not compute the check. Try again later.')}
           </p>
         ) : data && data.verified_images > 0 ? (
           <div className="h-64">
@@ -236,16 +245,24 @@ export function ThresholdCheckDialog({
         {verdict && <p className="text-sm font-medium">{verdict}</p>}
         {data && data.verified_images > 0 && (
           <p className="text-xs text-muted-foreground">
-            Precision is how often the AI is right when it says yes. Recall is
-            how many of the real ones it finds. F1 balances the two. Based on{' '}
-            {data.support} verified examples in {data.verified_images} verified
-            images, so it is only as good as the images people chose to verify.
+            {t('thresholds.check.explanation', 'Precision is how often the AI is right when it says yes. Recall is how many of the real ones it finds. F1 balances the two. Based on {{examples}} in {{images}}, so it is only as good as the images people chose to verify.', {
+              examples: t('thresholds.check.examples', {
+                count: data.support,
+                defaultValue_one: '{{count}} verified example',
+                defaultValue_other: '{{count}} verified examples',
+              }),
+              images: t('thresholds.check.images', {
+                count: data.verified_images,
+                defaultValue_one: '{{count}} verified image',
+                defaultValue_other: '{{count}} verified images',
+              }),
+            })}
           </p>
         )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={() => {
@@ -254,7 +271,9 @@ export function ThresholdCheckDialog({
             }}
             disabled={suggested === null || alreadyBest}
           >
-            {suggested === null ? 'Use suggestion' : `Use ${pct(suggested)}`}
+            {suggested === null
+              ? t('thresholds.check.useSuggestion', 'Use suggestion')
+              : t('thresholds.check.use', 'Use {{value}}', { value: pct(suggested) })}
           </Button>
         </DialogFooter>
       </DialogContent>

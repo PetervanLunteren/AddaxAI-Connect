@@ -11,6 +11,7 @@
  * row's override on at the suggested value.
  */
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -26,6 +27,7 @@ import { imagesApi } from '../api/images';
 import { speciesApi } from '../api/species';
 import { useProject } from '../contexts/ProjectContext';
 import { normalizeLabel } from '../utils/labels';
+import { formatDecimals } from '../utils/numbers';
 import { ThresholdCheckButton, ThresholdCheckDialog } from './ThresholdCheckDialog';
 
 interface Props {
@@ -43,6 +45,7 @@ export function ClassificationThresholdsModal({
   overrides,
   onChange,
 }: Props) {
+  const { t } = useTranslation();
   const { selectedProject } = useProject();
   // The species whose threshold check is open.
   const [checking, setChecking] = React.useState<{ value: string; label: string } | null>(null);
@@ -103,17 +106,17 @@ export function ClassificationThresholdsModal({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl" onClose={onClose}>
         <DialogHeader>
-          <DialogTitle>Per-species classification thresholds</DialogTitle>
+          <DialogTitle>{t('thresholds.species.title', 'Per-species classification thresholds')}</DialogTitle>
           <DialogDescription>
-            Override the default threshold ({(defaultThreshold * 100).toFixed(0)}%)
-            for individual species. Unchecked species use the default.
+            {t('thresholds.species.help', 'Override the default threshold ({{threshold}}) for individual species. Unchecked species use the default.', {
+              threshold: `${formatDecimals(defaultThreshold * 100, 0)}%`,
+            })}
           </DialogDescription>
         </DialogHeader>
 
         {speciesList.length === 0 ? (
           <p className="text-sm text-muted-foreground py-8 text-center">
-            No species available yet. Add observations or set the project's
-            species filter.
+            {t('thresholds.species.empty', "No species available yet. Add observations or set the project's species filter.")}
           </p>
         ) : (
           <div className="max-h-[60vh] overflow-y-auto space-y-1">
@@ -148,7 +151,7 @@ export function ClassificationThresholdsModal({
                     }}
                   />
                   <span className="text-sm font-medium w-12 text-right">
-                    {(effective * 100).toFixed(0)}%
+                    {formatDecimals(effective * 100, 0)}%
                   </span>
                   <ThresholdCheckButton onClick={() => setChecking({ value, label })} />
                 </div>
@@ -158,7 +161,7 @@ export function ClassificationThresholdsModal({
         )}
 
         <DialogFooter>
-          <Button onClick={onClose}>Done</Button>
+          <Button onClick={onClose}>{t('thresholds.species.done', 'Done')}</Button>
         </DialogFooter>
       </DialogContent>
       {checking && projectId !== undefined && (
@@ -168,7 +171,7 @@ export function ClassificationThresholdsModal({
           projectId={projectId}
           target={{ mode: 'species', species: checking.value, label: checking.label }}
           current={overrides[checking.value] ?? defaultThreshold}
-          onApply={(t) => setOverrideValue(checking.value, t)}
+          onApply={(threshold) => setOverrideValue(checking.value, threshold)}
         />
       )}
     </Dialog>

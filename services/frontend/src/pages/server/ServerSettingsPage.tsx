@@ -5,6 +5,7 @@
  * infrastructure alerts. Only accessible by server admins.
  */
 import React, { useState, useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, AlertCircle, ExternalLink, Check, Download } from 'lucide-react';
 import { CopyButton } from '../../components/ui/CopyButton';
@@ -18,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../componen
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/ui/Toaster';
 import { adminApi } from '../../api/admin';
+import { apiErrorMessage } from '../../api/client';
 
 // Generate random 5-character hash for bot username
 const generateBotUsername = (): string => {
@@ -26,11 +28,12 @@ const generateBotUsername = (): string => {
   for (let i = 0; i < 5; i++) {
     hash += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return `addaxai_connect_${hash}_bot`;
+  return `addaxai_connect_${hash}_bot`; // eslint-disable-line i18next/no-literal-string
 };
 
 // Download button component for logo
 const DownloadButton: React.FC<{ fileName: string }> = ({ fileName }) => {
+  const { t } = useTranslation();
   const [downloaded, setDownloaded] = useState(false);
 
   const handleDownload = () => {
@@ -49,7 +52,7 @@ const DownloadButton: React.FC<{ fileName: string }> = ({ fileName }) => {
       type="button"
       onClick={handleDownload}
       className="inline-flex items-center justify-center p-2 ml-1 hover:bg-accent rounded transition-colors"
-      title="Download logo"
+      title={t('serverSettings.picture.download', 'Download logo')}
     >
       {downloaded ? (
         <Check className="h-3 w-3 text-green-500" />
@@ -61,6 +64,7 @@ const DownloadButton: React.FC<{ fileName: string }> = ({ fileName }) => {
 };
 
 export const ServerSettingsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
 
@@ -118,8 +122,8 @@ export const ServerSettingsPage: React.FC = () => {
       setInfraSaveStatus('success');
       setTimeout(() => setInfraSaveStatus('idle'), 2000);
     },
-    onError: (error: any) => {
-      setInfraError(error.response?.data?.detail || error.message || 'Failed to save');
+    onError: (error) => {
+      setInfraError(apiErrorMessage(error));
       setInfraSaveStatus('error');
       setTimeout(() => setInfraSaveStatus('idle'), 3000);
     },
@@ -143,8 +147,8 @@ export const ServerSettingsPage: React.FC = () => {
       setTzSaveStatus('success');
       setTimeout(() => setTzSaveStatus('idle'), 2000);
     },
-    onError: (error: any) => {
-      setTzError(error.response?.data?.detail || error.message || 'Failed to save timezone');
+    onError: (error) => {
+      setTzError(apiErrorMessage(error));
       setTzSaveStatus('error');
       setTimeout(() => setTzSaveStatus('idle'), 3000);
     },
@@ -173,10 +177,10 @@ export const ServerSettingsPage: React.FC = () => {
       setShowConfigModal(false);
       setBotToken('');
       setBotUsername(generateBotUsername());
-      toast.success('Telegram bot configured');
+      toast.success(t('serverSettings.bot.configured', 'Telegram bot configured'));
     },
-    onError: (error: any) => {
-      toast.error(`Failed to configure Telegram: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('serverSettings.bot.configureFailed', 'Failed to configure Telegram, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -185,10 +189,10 @@ export const ServerSettingsPage: React.FC = () => {
     mutationFn: adminApi.unconfigureTelegram,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['telegram-config'] });
-      toast.success('Telegram bot removed');
+      toast.success(t('serverSettings.bot.removed', 'Telegram bot removed'));
     },
-    onError: (error: any) => {
-      toast.error(`Failed to remove Telegram: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('serverSettings.bot.removeFailed', 'Failed to remove Telegram, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -197,12 +201,12 @@ export const ServerSettingsPage: React.FC = () => {
     mutationFn: ({ chatId, message }: { chatId: string; message: string }) =>
       adminApi.sendTestTelegramMessage(chatId, message),
     onSuccess: () => {
-      toast.success('Test message sent');
+      toast.success(t('serverSettings.test.sent', 'Test message sent'));
       setShowTestModal(false);
       setTestChatId('');
     },
-    onError: (error: any) => {
-      toast.error(`Failed to send test message: ${error.response?.data?.detail || error.message}`);
+    onError: (error) => {
+      toast.error(t('serverSettings.test.failed', 'Failed to send test message, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -211,7 +215,7 @@ export const ServerSettingsPage: React.FC = () => {
   const handleConfigure = (e: React.FormEvent) => {
     e.preventDefault();
     if (!botToken) {
-      toast.error('Please enter the bot token');
+      toast.error(t('serverSettings.bot.tokenMissing', 'Please enter the bot token'));
       return;
     }
     configureMutation.mutate({ bot_token: botToken, bot_username: botUsername });
@@ -222,10 +226,10 @@ export const ServerSettingsPage: React.FC = () => {
   const handleSendTest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!testChatId) {
-      toast.error('Please enter a chat ID');
+      toast.error(t('serverSettings.test.chatIdMissing', 'Please enter a chat ID'));
       return;
     }
-    const message = 'This is a test message from AddaxAI Connect!';
+    const message = t('serverSettings.test.message', 'This is a test message from AddaxAI Connect!');
     sendTestMutation.mutate({ chatId: testChatId, message });
   };
 
@@ -233,17 +237,17 @@ export const ServerSettingsPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title="Server settings"
-      description="Configure server-wide settings for timezone and notifications"
+      title={t('serverSettings.title', 'Server settings')}
+      description={t('serverSettings.description', 'Configure server-wide settings for timezone and notifications')}
     >
       <Card>
         <CardContent className="pt-6">
           {/* Camera clock timezone */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
             <div className="w-full sm:w-1/2 sm:shrink-0">
-              <label className="text-sm font-medium block">Camera clock timezone</label>
+              <label className="text-sm font-medium block">{t('serverSettings.timezone.title', 'Camera clock timezone')}</label>
               <p className="text-sm text-muted-foreground mt-1">
-                Whatever timezone the cameras were set to when installed. Independent of the server location and the browser. Pick a "UTC±X fixed" option if the cameras run on a fixed offset without daylight saving, or a city name for a regional zone that follows daylight saving. Used for activity charts and export timestamps.
+                {t('serverSettings.timezone.help', 'Whatever timezone the cameras were set to when installed. Independent of the server location and the browser. Pick a "UTC±X fixed" option if the cameras run on a fixed offset without daylight saving, or a city name for a regional zone that follows daylight saving. Used for activity charts and export timestamps.')}
               </p>
             </div>
             <div className="flex-1">
@@ -263,10 +267,19 @@ export const ServerSettingsPage: React.FC = () => {
 
           {/* Telegram notifications */}
           <SettingRow
-            title="Telegram notifications"
+            title={t('serverSettings.telegram.title', 'Telegram notifications')}
             description={isTelegramConfigured && telegramConfig
-              ? <>Bot <code className="text-xs bg-muted px-1 py-0.5 rounded">@{telegramConfig.bot_username}</code> is active. Users link their own chat from project settings. <button onClick={() => setShowProfilePicModal(true)} className="text-primary hover:underline">Add a profile picture</button>.</>
-              : 'Send alerts to Telegram. One bot per server. Users link their own chat from project settings.'}
+              ? (
+                <Trans
+                  i18nKey="serverSettings.telegram.active"
+                  defaults="Bot <bot/> is active. Users link their own chat from project settings. <picture>Add a profile picture</picture>."
+                  components={{
+                    bot: <code className="text-xs bg-muted px-1 py-0.5 rounded">@{telegramConfig.bot_username}</code>,
+                    picture: <button onClick={() => setShowProfilePicModal(true)} className="text-primary hover:underline" />,
+                  }}
+                />
+              )
+              : t('serverSettings.telegram.help', 'Send alerts to Telegram. One bot per server. Users link their own chat from project settings.')}
           >
             {telegramLoading ? (
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -278,9 +291,9 @@ export const ServerSettingsPage: React.FC = () => {
                 disabled={unconfigureMutation.isPending}
               >
                 {unconfigureMutation.isPending ? (
-                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Removing...</>
+                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('serverSettings.bot.removing', 'Removing...')}</>
                 ) : (
-                  'Remove bot'
+                  t('serverSettings.bot.remove', 'Remove bot')
                 )}
               </Button>
             ) : (
@@ -289,7 +302,7 @@ export const ServerSettingsPage: React.FC = () => {
                 size="sm"
                 onClick={() => setShowConfigModal(true)}
               >
-                Configure bot
+                {t('serverSettings.bot.configure', 'Configure bot')}
               </Button>
             )}
           </SettingRow>
@@ -299,14 +312,14 @@ export const ServerSettingsPage: React.FC = () => {
           {/* Backup failure alerts */}
           <SettingRow
             titleFor="notify-backup-failures"
-            title="Backup failure alerts"
-            description="Email server admins when the daily automated backup fails or does not run. Does nothing on servers where automated backup is disabled."
+            title={t('serverSettings.backup.title', 'Backup failure alerts')}
+            description={t('serverSettings.backup.help', 'Email server admins when the daily automated backup fails or does not run. Does nothing on servers where automated backup is disabled.')}
           >
             <Switch
               id="notify-backup-failures"
               checked={notifyBackupFailures}
               onChange={setNotifyBackupFailures}
-              aria-label="Backup failure alerts"
+              aria-label={t('serverSettings.backup.title', 'Backup failure alerts')}
             />
           </SettingRow>
 
@@ -315,14 +328,14 @@ export const ServerSettingsPage: React.FC = () => {
           {/* Cold-tier failure alerts */}
           <SettingRow
             titleFor="notify-cold-tier-failures"
-            title="Cold-tier failure alerts"
-            description="Email server admins when the cold-tier watchdog cannot reach the remote bucket, crashes, or stops ticking. Does nothing on servers where the cold tier is disabled."
+            title={t('serverSettings.coldTier.title', 'Cold-tier failure alerts')}
+            description={t('serverSettings.coldTier.help', 'Email server admins when the cold-tier watchdog cannot reach the remote bucket, crashes, or stops ticking. Does nothing on servers where the cold tier is disabled.')}
           >
             <Switch
               id="notify-cold-tier-failures"
               checked={notifyColdTierFailures}
               onChange={setNotifyColdTierFailures}
-              aria-label="Cold-tier failure alerts"
+              aria-label={t('serverSettings.coldTier.title', 'Cold-tier failure alerts')}
             />
           </SettingRow>
 
@@ -331,14 +344,14 @@ export const ServerSettingsPage: React.FC = () => {
           {/* Security check alerts */}
           <SettingRow
             titleFor="notify-security-failures"
-            title="Security check alerts"
-            description="Email server admins when the daily security check finds a problem, for example the firewall switched off, brute-force protection not running, or password login enabled on SSH. Also emails when the check itself stops running."
+            title={t('serverSettings.security.title', 'Security check alerts')}
+            description={t('serverSettings.security.help', 'Email server admins when the daily security check finds a problem, for example the firewall switched off, brute-force protection not running, or password login enabled on SSH. Also emails when the check itself stops running.')}
           >
             <Switch
               id="notify-security-failures"
               checked={notifySecurityFailures}
               onChange={setNotifySecurityFailures}
-              aria-label="Security check alerts"
+              aria-label={t('serverSettings.security.title', 'Security check alerts')}
             />
           </SettingRow>
 
@@ -364,10 +377,10 @@ export const ServerSettingsPage: React.FC = () => {
                   {infraSaveStatus === 'saving' ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Saving...
+                      {t('common.saving', 'Saving...')}
                     </>
                   ) : (
-                    'Save changes'
+                    t('common.saveChanges', 'Save changes')
                   )}
                 </Button>
               </div>
@@ -378,7 +391,7 @@ export const ServerSettingsPage: React.FC = () => {
             <>
               <div className="border-t my-6" />
               <div className="flex justify-end">
-                <p className="text-sm text-[#0f6064]">Alerts saved</p>
+                <p className="text-sm text-[#0f6064]">{t('serverSettings.alerts.saved', 'Alerts saved')}</p>
               </div>
             </>
           )}
@@ -405,10 +418,10 @@ export const ServerSettingsPage: React.FC = () => {
                   {tzSaveStatus === 'saving' ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Saving...
+                      {t('common.saving', 'Saving...')}
                     </>
                   ) : (
-                    'Save changes'
+                    t('common.saveChanges', 'Save changes')
                   )}
                 </Button>
               </div>
@@ -419,7 +432,7 @@ export const ServerSettingsPage: React.FC = () => {
             <>
               <div className="border-t my-6" />
               <div className="flex justify-end">
-                <p className="text-sm text-[#0f6064]">Timezone saved</p>
+                <p className="text-sm text-[#0f6064]">{t('serverSettings.timezone.saved', 'Timezone saved')}</p>
               </div>
             </>
           )}
@@ -430,7 +443,7 @@ export const ServerSettingsPage: React.FC = () => {
       <Dialog open={showConfigModal} onOpenChange={setShowConfigModal}>
         <DialogContent className="max-w-2xl" onClose={() => setShowConfigModal(false)}>
           <DialogHeader>
-            <DialogTitle>Configure Telegram bot</DialogTitle>
+            <DialogTitle>{t('serverSettings.bot.title', 'Configure Telegram bot')}</DialogTitle>
           </DialogHeader>
 
               <form onSubmit={handleConfigure} className="space-y-4">
@@ -439,52 +452,93 @@ export const ServerSettingsPage: React.FC = () => {
                     <AlertCircle className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                     <div className="text-sm text-muted-foreground space-y-2">
                       <p>
-                        <strong>Follow these steps to create your Telegram bot:</strong>
+                        <strong>{t('serverSettings.steps.title', 'Follow these steps to create your Telegram bot:')}</strong>
                       </p>
                       <ol className="list-decimal list-inside space-y-1">
-                        <li>Make sure you have a Telegram account on your phone and the app installed</li>
+                        <li>{t('serverSettings.steps.account', 'Make sure you have a Telegram account on your phone and the app installed')}</li>
                         <li>
-                          Go to:{' '}
-                          <a
-                            href="https://web.telegram.org/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary hover:underline inline-flex items-center gap-1"
-                          >
-                            https://web.telegram.org/
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
+                          <Trans
+                            i18nKey="serverSettings.steps.goTo"
+                            defaults="Go to: <site/>"
+                            components={{
+                              site: (
+                                <a
+                                  href="https://web.telegram.org/"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-primary hover:underline inline-flex items-center gap-1"
+                                >
+                                  https://web.telegram.org/
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              ),
+                            }}
+                          />
                         </li>
-                        <li>Follow the steps to link Telegram to your phone</li>
+                        <li>{t('serverSettings.steps.link', 'Follow the steps to link Telegram to your phone')}</li>
                         <li>
-                          Search for{' '}
-                          <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
-                            @BotFather
-                            <CopyButton className="ml-1" text="@BotFather" />
-                          </code>
+                          <Trans
+                            i18nKey="serverSettings.steps.search"
+                            defaults="Search for <bot/>"
+                            components={{
+                              bot: (
+                                <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
+                                  @BotFather
+                                  <CopyButton className="ml-1" text="@BotFather" />
+                                </code>
+                              ),
+                            }}
+                          />
                         </li>
                         <li>
-                          Send the command{' '}
-                          <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
-                            /newbot
-                            <CopyButton className="ml-1" text="/newbot" />
-                          </code>
+                          <Trans
+                            i18nKey="serverSettings.steps.command"
+                            defaults="Send the command <command/>"
+                            components={{
+                              command: (
+                                <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
+                                  /newbot
+                                  <CopyButton className="ml-1" text="/newbot" />
+                                </code>
+                              ),
+                            }}
+                          />
                         </li>
                         <li>
-                          Name your bot{' '}
-                          <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
-                            AddaxAI Connect
-                            <CopyButton className="ml-1" text="AddaxAI Connect" />
-                          </code>
-                                                  </li>
+                          <Trans
+                            i18nKey="serverSettings.steps.name"
+                            defaults="Name your bot <name/>"
+                            components={{
+                              name: (
+                                <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
+                                  AddaxAI Connect
+                                  <CopyButton className="ml-1" text="AddaxAI Connect" />
+                                </code>
+                              ),
+                            }}
+                          />
+                        </li>
                         <li>
-                          Choose username{' '}
-                          <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
-                            {botUsername}
-                            <CopyButton className="ml-1" text={botUsername} />
-                          </code>
-                                                  </li>
-                        <li>Copy the bot token (looks like: <em>123456789:ABCdefGHIjklMNOpqrs-TUVwxyz_A1</em>)</li>
+                          <Trans
+                            i18nKey="serverSettings.steps.username"
+                            defaults="Choose username <username/>"
+                            components={{
+                              username: (
+                                <code className="px-1.5 py-0.5 bg-background rounded inline-flex items-center">
+                                  {botUsername}
+                                  <CopyButton className="ml-1" text={botUsername} />
+                                </code>
+                              ),
+                            }}
+                          />
+                        </li>
+                        <li>
+                          <Trans
+                            i18nKey="serverSettings.steps.copyToken"
+                            defaults="Copy the bot token (looks like: <example/>)"
+                            components={{ example: <em>123456789:ABCdefGHIjklMNOpqrs-TUVwxyz_A1</em> }}
+                          />
+                        </li>
                       </ol>
                     </div>
                   </div>
@@ -492,7 +546,7 @@ export const ServerSettingsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Bot token
+                    {t('serverSettings.bot.token', 'Bot token')}
                   </label>
                   <input
                     type="text"
@@ -504,7 +558,7 @@ export const ServerSettingsPage: React.FC = () => {
                     autoFocus
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    The token provided by @BotFather. Use the bot name and username shown above.
+                    {t('serverSettings.bot.tokenHelp', 'The token provided by @BotFather. Use the bot name and username shown above.')}
                   </p>
                 </div>
 
@@ -514,7 +568,7 @@ export const ServerSettingsPage: React.FC = () => {
                     onClick={() => setShowConfigModal(false)}
                     className="px-4 py-2 border border-border rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </button>
                   <button
                     type="submit"
@@ -524,10 +578,10 @@ export const ServerSettingsPage: React.FC = () => {
                     {configureMutation.isPending ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Configuring...
+                        {t('serverSettings.bot.configuring', 'Configuring...')}
                       </>
                     ) : (
-                      'Configure bot'
+                      t('serverSettings.bot.configure', 'Configure bot')
                     )}
                   </button>
                 </div>
@@ -539,19 +593,23 @@ export const ServerSettingsPage: React.FC = () => {
       <Dialog open={showTestModal} onOpenChange={setShowTestModal}>
         <DialogContent onClose={() => setShowTestModal(false)}>
           <DialogHeader>
-            <DialogTitle>Send test message</DialogTitle>
+            <DialogTitle>{t('serverSettings.test.title', 'Send test message')}</DialogTitle>
           </DialogHeader>
 
               <form onSubmit={handleSendTest} className="space-y-4">
                 <div className="bg-muted border border-border p-4 rounded-md mb-4">
                   <p className="text-sm text-muted-foreground">
-                    <strong>Note:</strong> The recipient must have started a conversation with the bot by sending /start
+                    <Trans
+                      i18nKey="serverSettings.test.note"
+                      defaults="<b>Note:</b> The recipient must have started a conversation with the bot by sending /start"
+                      components={{ b: <strong /> }}
+                    />
                   </p>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Chat ID
+                    {t('serverSettings.test.chatId', 'Chat ID')}
                   </label>
                   <input
                     type="text"
@@ -563,7 +621,7 @@ export const ServerSettingsPage: React.FC = () => {
                     autoFocus
                   />
                   <p className="text-xs text-muted-foreground mt-1">
-                    The chat ID obtained from the bot's /start command response
+                    {t('serverSettings.test.chatIdHelp', "The chat ID obtained from the bot's /start command response")}
                   </p>
                 </div>
 
@@ -573,7 +631,7 @@ export const ServerSettingsPage: React.FC = () => {
                     onClick={() => setShowTestModal(false)}
                     className="px-4 py-2 border border-border rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
-                    Cancel
+                    {t('common.cancel', 'Cancel')}
                   </button>
                   <button
                     type="submit"
@@ -583,10 +641,10 @@ export const ServerSettingsPage: React.FC = () => {
                     {sendTestMutation.isPending ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Sending...
+                        {t('serverSettings.test.sending', 'Sending...')}
                       </>
                     ) : (
-                      'Send test message'
+                      t('serverSettings.test.title', 'Send test message')
                     )}
                   </button>
                 </div>
@@ -598,36 +656,45 @@ export const ServerSettingsPage: React.FC = () => {
       <Dialog open={showProfilePicModal} onOpenChange={setShowProfilePicModal}>
         <DialogContent onClose={() => setShowProfilePicModal(false)}>
           <DialogHeader>
-            <DialogTitle>Add a profile picture</DialogTitle>
+            <DialogTitle>{t('serverSettings.picture.title', 'Add a profile picture')}</DialogTitle>
           </DialogHeader>
               <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                 <li>
-                  Download the{' '}
-                  <code className="px-1.5 py-0.5 bg-muted rounded inline-flex items-center">
-                    logo
-                    <DownloadButton fileName="addaxai-logo.png" />
-                  </code>
+                  <Trans
+                    i18nKey="serverSettings.picture.logo"
+                    defaults="Download the <box>logo<download/></box>"
+                    components={{
+                      box: <code className="px-1.5 py-0.5 bg-muted rounded inline-flex items-center" />,
+                      download: <DownloadButton fileName="addaxai-logo.png" />,
+                    }}
+                  />
                 </li>
                 <li>
-                  Open{' '}
-                  <code className="px-1.5 py-0.5 bg-muted rounded inline-flex items-center">
-                    @BotFather
-                    <CopyButton className="ml-1" text="@BotFather" />
-                  </code>
-                  {' '}in Telegram
+                  <Trans
+                    i18nKey="serverSettings.picture.openBot"
+                    defaults="Open <bot/> in Telegram"
+                    components={{
+                      bot: (
+                        <code className="px-1.5 py-0.5 bg-muted rounded inline-flex items-center">
+                          @BotFather
+                          <CopyButton className="ml-1" text="@BotFather" />
+                        </code>
+                      ),
+                    }}
+                  />
                 </li>
                 <li>
-                  Click{' '}
-                  <code className="px-1.5 py-0.5 bg-muted rounded">
-                    Open
-                  </code>
-                  {' '}next to the message input
+                  <Trans
+                    i18nKey="serverSettings.picture.clickOpen"
+                    defaults="Click <box>Open</box> next to the message input"
+                    components={{ box: <code className="px-1.5 py-0.5 bg-muted rounded" /> }}
+                  />
                 </li>
-                <li>Select your bot, then Edit info, then Set New Photo</li>
+                <li>{t('serverSettings.picture.select', 'Select your bot, then Edit info, then Set New Photo')}</li>
               </ol>
               <div className="flex justify-end mt-6">
                 <Button variant="outline" onClick={() => setShowProfilePicModal(false)}>
-                  Close
+                  {t('common.close', 'Close')}
                 </Button>
               </div>
         </DialogContent>
@@ -640,9 +707,9 @@ export const ServerSettingsPage: React.FC = () => {
           setShowUnconfigureConfirm(false);
           unconfigureMutation.mutate();
         }}
-        title="Remove Telegram configuration"
-        body="This disables all Telegram notifications for every project on this server."
-        confirmLabel="Remove"
+        title={t('serverSettings.removeBot.title', 'Remove Telegram configuration')}
+        body={t('serverSettings.removeBot.text', 'This disables all Telegram notifications for every project on this server.')}
+        confirmLabel={t('serverSettings.removeBot.submit', 'Remove')}
         variant="destructive"
         isPending={unconfigureMutation.isPending}
       />

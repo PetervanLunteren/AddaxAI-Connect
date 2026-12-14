@@ -4,6 +4,8 @@
  * Displays status of all system services for server admins
  */
 import React from 'react';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, RefreshCw, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/ui/Card';
@@ -12,26 +14,28 @@ import { ServerPageLayout } from '../../components/layout/ServerPageLayout';
 import { getServicesHealth, type ServiceStatus } from '../../api/health';
 
 /**
- * Map service names to display names with proper capitalization
+ * Map service names to display names. PostgreSQL, Redis and MinIO are names
+ * of products and stay as they are.
  */
 const SERVICE_DISPLAY_NAMES: Record<string, string> = {
-  postgres: 'PostgreSQL',
-  redis: 'Redis',
-  minio: 'MinIO',
+  postgres: 'PostgreSQL', // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
+  redis: 'Redis', // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
+  minio: 'MinIO', // eslint-disable-line i18next/no-literal-string, no-restricted-syntax
   api: 'API',
-  frontend: 'Frontend',
-  ingestion: 'Ingestion worker',
-  detection: 'Detection worker',
-  classification: 'Classification worker',
-  notifications: 'Notifications worker',
-  'notifications-email': 'Email notifications worker',
-  'notifications-telegram': 'Telegram notifications worker',
-  'notifications-earthranger': 'EarthRanger notifications worker',
-  'notifications-sensingclues': 'Sensing Clues notifications worker',
-  'notifications-wildlifenl': 'WildlifeNL notifications worker',
+  frontend: t('health.service.frontend', 'Frontend'),
+  ingestion: t('health.service.ingestion', 'Ingestion worker'),
+  detection: t('health.service.detection', 'Detection worker'),
+  classification: t('health.service.classification', 'Classification worker'),
+  notifications: t('health.service.notifications', 'Notifications worker'),
+  'notifications-email': t('health.service.email', 'Email notifications worker'),
+  'notifications-telegram': t('health.service.telegram', 'Telegram notifications worker'),
+  'notifications-earthranger': t('health.service.earthranger', 'EarthRanger notifications worker'),
+  'notifications-sensingclues': t('health.service.sensingclues', 'Sensing Clues notifications worker'),
+  'notifications-wildlifenl': t('health.service.wildlifenl', 'WildlifeNL notifications worker'),
 };
 
 const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => {
+  const { t } = useTranslation();
   const isHealthy = status.status === 'healthy';
 
   return (
@@ -57,7 +61,7 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
                 : 'bg-red-100 text-red-700'
             }`}
           >
-            {isHealthy ? 'Healthy' : 'Unhealthy'}
+            {isHealthy ? t('health.status.healthy', 'Healthy') : t('health.status.unhealthy', 'Unhealthy')}
           </span>
           {status.device && (
             <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700">
@@ -74,6 +78,7 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
 };
 
 export const HealthPage: React.FC = () => {
+  const { t } = useTranslation();
   // Fetch services health
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['services-health'],
@@ -91,8 +96,8 @@ export const HealthPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title="System health"
-      description="Monitor the status of all system services"
+      title={t('health.title', 'System health')}
+      description={t('health.description', 'Monitor the status of all system services')}
     >
       <div className="space-y-6">
         <Card>
@@ -100,7 +105,7 @@ export const HealthPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <Activity className="h-5 w-5 text-muted-foreground" />
-                <CardTitle>System services</CardTitle>
+                <CardTitle>{t('health.services', 'System services')}</CardTitle>
               </div>
               <Button
                 variant="outline"
@@ -109,18 +114,18 @@ export const HealthPage: React.FC = () => {
                 disabled={isLoading}
               >
                 <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
-                Refresh
+                {t('server.refresh', 'Refresh')}
               </Button>
             </div>
             {data && (
               <CardDescription>
                 {allHealthy ? (
                   <span className="text-green-600 font-medium">
-                    All services are healthy ({healthyCount}/{totalCount})
+                    {t('health.summary.all', 'All services are healthy ({{healthy}}/{{total}})', { healthy: healthyCount, total: totalCount })}
                   </span>
                 ) : (
                   <span className="text-red-600 font-medium">
-                    {healthyCount} of {totalCount} services are healthy
+                    {t('health.summary.some', '{{healthy}} of {{total}} services are healthy', { healthy: healthyCount, total: totalCount })}
                   </span>
                 )}
               </CardDescription>
@@ -131,7 +136,7 @@ export const HealthPage: React.FC = () => {
             {isLoading && (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                <span className="ml-3 text-muted-foreground">Checking service health...</span>
+                <span className="ml-3 text-muted-foreground">{t('health.check.busy', 'Checking service health...')}</span>
               </div>
             )}
 
@@ -140,10 +145,10 @@ export const HealthPage: React.FC = () => {
               <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
                   <XCircle className="h-5 w-5 text-red-600" />
-                  <span className="font-medium text-red-900">Failed to check service health</span>
+                  <span className="font-medium text-red-900">{t('health.check.failed', 'Failed to check service health')}</span>
                 </div>
                 <p className="text-sm text-red-700">
-                  {error instanceof Error ? error.message : 'Unknown error occurred'}
+                  {error instanceof Error ? error.message : t('health.check.unknownError', 'Unknown error occurred')}
                 </p>
               </div>
             )}

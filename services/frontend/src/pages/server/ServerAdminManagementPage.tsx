@@ -4,6 +4,7 @@
  * Allows server admins to add new server admins (unified invite/promote workflow)
  */
 import React, { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, ShieldOff, UserPlus, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '../../components/ui/Card';
@@ -28,6 +29,7 @@ import { Label } from '../../components/ui/Label';
 import { useToast } from '../../components/ui/Toaster';
 import { ServerPageLayout } from '../../components/layout/ServerPageLayout';
 import { adminApi } from '../../api/admin';
+import { apiErrorMessage } from '../../api/client';
 import { useAuth } from '../../hooks/useAuth';
 import { useProject } from '../../contexts/ProjectContext';
 import { ResetTwoFactorDialog } from '../../components/ResetTwoFactorDialog';
@@ -37,6 +39,7 @@ import { StatusPill } from '../../components/ui/StatusPill';
 import type { UserWithMemberships } from '../../api/types';
 
 export const ServerAdminManagementPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const toast = useToast();
   const { user } = useAuth();
@@ -71,8 +74,8 @@ export const ServerAdminManagementPage: React.FC = () => {
       // The admin is added or invited either way. Red when no email left.
       (data.email_sent ? toast.success : toast.error)(data.message);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to add server admin: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('serverAdmins.add.failed', 'Failed to add server admin, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -84,8 +87,8 @@ export const ServerAdminManagementPage: React.FC = () => {
       setShowRemoveModal(false);
       setUserToRemove(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to remove server admin: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('serverAdmins.remove.failed', 'Failed to remove server admin, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -98,8 +101,8 @@ export const ServerAdminManagementPage: React.FC = () => {
       setResetTwoFactorUser(null);
       toast.success(data.message);
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to reset two-factor login');
+    onError: (error) => {
+      toast.error(apiErrorMessage(error));
     },
   });
 
@@ -110,8 +113,8 @@ export const ServerAdminManagementPage: React.FC = () => {
       setShowCancelModal(false);
       setInvitationToCancel(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to cancel invitation: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('projectUsers.invitation.cancelFailed', 'Failed to cancel invitation, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -130,7 +133,7 @@ export const ServerAdminManagementPage: React.FC = () => {
     const target = { id: serverAdmin.id, email: serverAdmin.email };
     if (serverAdmin.is_pending_invitation) {
       return [{
-        label: 'Cancel invitation',
+        label: t('projectUsers.invitation.cancel', 'Cancel invitation'),
         icon: Trash2,
         destructive: true,
         onClick: () => { setInvitationToCancel(target); setShowCancelModal(true); },
@@ -140,13 +143,13 @@ export const ServerAdminManagementPage: React.FC = () => {
     return [
       ...(serverAdmin.two_factor_enabled
         ? [{
-            label: 'Reset two-factor login',
+            label: t('twoFactor.reset.title', 'Reset two-factor login'),
             icon: ShieldOff,
             onClick: () => setResetTwoFactorUser(target),
           }]
         : []),
       {
-        label: 'Remove server admin',
+        label: t('serverAdmins.remove.action', 'Remove server admin'),
         icon: Trash2,
         destructive: true,
         onClick: () => { setUserToRemove(target); setShowRemoveModal(true); },
@@ -156,8 +159,8 @@ export const ServerAdminManagementPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title="Server admins"
-      description="Server admins have access to all projects and can manage users."
+      title={t('serverAdmins.title', 'Server admins')}
+      description={t('serverAdmins.description', 'Server admins have access to all projects and can manage users.')}
       action={
         <Button
           size="sm"
@@ -165,7 +168,7 @@ export const ServerAdminManagementPage: React.FC = () => {
           className="self-start whitespace-nowrap"
         >
           <UserPlus className="h-4 w-4 mr-2" />
-          Add server admin
+          {t('serverAdmins.add.title', 'Add server admin')}
         </Button>
       }
     >
@@ -178,16 +181,16 @@ export const ServerAdminManagementPage: React.FC = () => {
             </div>
           ) : serverAdmins.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">No server administrators found.</p>
+              <p className="text-muted-foreground">{t('serverAdmins.empty', 'No server administrators found.')}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Registered</TableHead>
-                  <TableHead>Two-factor</TableHead>
-                  <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
+                  <TableHead>{t('projectUsers.column.email', 'Email')}</TableHead>
+                  <TableHead>{t('projectUsers.column.registered', 'Registered')}</TableHead>
+                  <TableHead>{t('projectUsers.column.twoFactor', 'Two-factor')}</TableHead>
+                  <TableHead className="w-12"><span className="sr-only">{t('projectUsers.column.actions', 'Actions')}</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -197,10 +200,10 @@ export const ServerAdminManagementPage: React.FC = () => {
                     {/* The same two columns as the project Users page */}
                     <TableCell>
                       {serverAdmin.is_pending_invitation
-                        ? <StatusPill tone="warning">Invited</StatusPill>
-                        : 'Yes'}
+                        ? <StatusPill tone="warning">{t('projectUsers.registered.invited', 'Invited')}</StatusPill>
+                        : t('projectUsers.registered.yes', 'Yes')}
                     </TableCell>
-                    <TableCell>{serverAdmin.two_factor_enabled ? 'On' : 'Off'}</TableCell>
+                    <TableCell>{serverAdmin.two_factor_enabled ? t('account.twoFactor.on', 'On') : t('account.twoFactor.off', 'Off')}</TableCell>
                     <TableCell className="text-right">
                       <RowActionsMenu rowLabel={serverAdmin.email} actions={rowActions(serverAdmin)} />
                     </TableCell>
@@ -216,19 +219,19 @@ export const ServerAdminManagementPage: React.FC = () => {
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add server admin</DialogTitle>
+            <DialogTitle>{t('serverAdmins.add.title', 'Add server admin')}</DialogTitle>
             <DialogDescription>
-              Enter an email address to add a server admin. If the user already exists, they'll be promoted. If they're new, an invitation will be sent.
+              {t('serverAdmins.add.help', "Enter an email address to add a server admin. If the user already exists, they'll be promoted. If they're new, an invitation will be sent.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">{t('login.email', 'Email address')}</Label>
               <input
                 id="email"
                 type="email"
-                placeholder="admin@example.com"
+                placeholder="admin@example.com" // eslint-disable-line i18next/no-literal-string
                 className="w-full mt-1 px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                 value={addEmail}
                 onChange={(e) => setAddEmail(e.target.value)}
@@ -245,7 +248,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               }}
               disabled={addServerAdminMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={handleAddServerAdmin}
@@ -254,7 +257,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               {addServerAdminMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Add
+              {t('common.add', 'Add')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -264,9 +267,13 @@ export const ServerAdminManagementPage: React.FC = () => {
       <Dialog open={showRemoveModal} onOpenChange={setShowRemoveModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove server admin?</DialogTitle>
+            <DialogTitle>{t('serverAdmins.remove.title', 'Remove server admin?')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to remove <strong>{userToRemove?.email}</strong> as a server admin? They will be demoted to a regular user but will keep their existing project memberships.
+              <Trans
+                i18nKey="serverAdmins.remove.text"
+                defaults="Are you sure you want to remove <email/> as a server admin? They will be demoted to a regular user but will keep their existing project memberships."
+                components={{ email: <strong>{userToRemove?.email}</strong> }}
+              />
             </DialogDescription>
           </DialogHeader>
 
@@ -279,7 +286,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               }}
               disabled={removeServerAdminMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -293,7 +300,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               {removeServerAdminMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Remove
+              {t('serverAdmins.remove.submit', 'Remove')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -303,9 +310,13 @@ export const ServerAdminManagementPage: React.FC = () => {
       <Dialog open={showCancelModal} onOpenChange={setShowCancelModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel invitation?</DialogTitle>
+            <DialogTitle>{t('serverAdmins.invitation.title', 'Cancel invitation?')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to cancel the invitation for <strong>{invitationToCancel?.email}</strong>? They will no longer be able to register as a server admin using this invitation.
+              <Trans
+                i18nKey="serverAdmins.invitation.text"
+                defaults="Are you sure you want to cancel the invitation for <email/>? They will no longer be able to register as a server admin using this invitation."
+                components={{ email: <strong>{invitationToCancel?.email}</strong> }}
+              />
             </DialogDescription>
           </DialogHeader>
 
@@ -318,7 +329,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               }}
               disabled={cancelInvitationMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -332,7 +343,7 @@ export const ServerAdminManagementPage: React.FC = () => {
               {cancelInvitationMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Cancel invitation
+              {t('projectUsers.invitation.cancel', 'Cancel invitation')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -340,9 +351,9 @@ export const ServerAdminManagementPage: React.FC = () => {
 
       <ResetTwoFactorDialog
         email={resetTwoFactorUser?.email ?? null}
-        requiredBecause={
+        requiredNote={
           projects?.some((project) => project.require_two_factor)
-            ? 'A project on this server requires two-factor login, and server admins can open every project'
+            ? t('twoFactor.reset.requiredByServer', 'A project on this server requires two-factor login, and server admins can open every project, so they set it up again at their next login.')
             : undefined
         }
         pending={resetTwoFactorMutation.isPending}

@@ -23,19 +23,17 @@ import { Callout } from './ui/Callout';
 interface ResetTwoFactorDialogProps {
   /** The account to reset, null keeps the dialog closed */
   email: string | null;
-  /** Set when the user cannot stay without two-factor login, as the start of
-   *  a sentence that says why, for example "This project requires two-factor
-   *  login for all users". The dialog then shows a note that the setup comes
-   *  back at the next login. Left out when two-factor is the user's own
-   *  choice. */
-  requiredBecause?: string;
+  /** Set when the user cannot stay without two-factor login: the whole
+   *  sentence that says why, and that the setup comes back at the next login.
+   *  Left out when two-factor is the user's own choice. */
+  requiredNote?: string;
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
 export const ResetTwoFactorDialog: React.FC<ResetTwoFactorDialogProps> = ({
-  email, requiredBecause, pending, onCancel, onConfirm,
+  email, requiredNote, pending, onCancel, onConfirm,
 }) => {
   const { t } = useTranslation();
 
@@ -53,16 +51,14 @@ export const ResetTwoFactorDialog: React.FC<ResetTwoFactorDialogProps> = ({
               defaults="This switches two-factor login off for <email/>. They get an email about it."
               components={{ email: <strong>{email}</strong> }}
             />
-            {!requiredBecause && (
+            {!requiredNote && (
               <> {t('twoFactor.reset.ownChoice', 'They can switch it on again themselves, on their Account page.')}</>
             )}
           </DialogDescription>
         </DialogHeader>
 
-        {requiredBecause && (
-          <Callout variant="info">
-            {t('twoFactor.reset.required', '{{reason}}, so they set it up again at their next login.', { reason: requiredBecause })}
-          </Callout>
+        {requiredNote && (
+          <Callout variant="info">{requiredNote}</Callout>
         )}
 
         <DialogFooter>

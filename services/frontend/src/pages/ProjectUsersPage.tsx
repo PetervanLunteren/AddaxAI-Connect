@@ -6,8 +6,10 @@
  */
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, UserPlus, Trash2, Edit2, Shield, ShieldOff, Eye, Users as UsersIcon } from 'lucide-react';
+import { apiErrorMessage } from '../api/client';
 import { projectsApi } from '../api/projects';
 import { sitesApi } from '../api/sites';
 import { useProject } from '../contexts/ProjectContext';
@@ -36,6 +38,7 @@ import { Select, SelectItem } from '../components/ui/Select';
 import { Label } from '../components/ui/Label';
 import type { ProjectUserInfo } from '../api/types';
 import { useAuth } from '../hooks/useAuth';
+import { roleName } from '../components/projects/ProjectCard';
 import { ResetTwoFactorDialog } from '../components/ResetTwoFactorDialog';
 import { RowActionsMenu } from '../components/ui/RowActionsMenu';
 import type { RowAction } from '../components/ui/RowActionsMenu';
@@ -43,6 +46,7 @@ import { StatusPill } from '../components/ui/StatusPill';
 import { formatDate } from '../utils/datetime';
 
 export const ProjectUsersPage: React.FC = () => {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const { selectedProject } = useProject();
   const { user: currentUser } = useAuth();
@@ -76,7 +80,7 @@ export const ProjectUsersPage: React.FC = () => {
   });
   const siteOptions: Option[] = sites.map((s) => ({ label: s.name, value: s.id }));
   const siteName = (id: number) =>
-    sites.find((s) => s.id === id)?.name ?? `Site ${id}`;
+    sites.find((s) => s.id === id)?.name ?? t('projectUsers.sites.unknown', 'Site {{id}}', { id });
 
   // An empty selection submits null, meaning all sites
   const toSiteIds = (selection: Option[], role: string): number[] | null =>
@@ -97,8 +101,8 @@ export const ProjectUsersPage: React.FC = () => {
       // The user is added or invited either way. Red when no email left.
       (data.email_sent ? toast.success : toast.error)(data.message);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to add user: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('projectUsers.add.failed', 'Failed to add user, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -114,8 +118,8 @@ export const ProjectUsersPage: React.FC = () => {
       setShowEditRoleModal(false);
       setSelectedUser(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to update role: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('projectUsers.role.failed', 'Failed to update role, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -128,8 +132,8 @@ export const ProjectUsersPage: React.FC = () => {
       setShowRemoveUserModal(false);
       setSelectedUser(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to remove user: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('projectUsers.remove.failed', 'Failed to remove user, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -142,8 +146,8 @@ export const ProjectUsersPage: React.FC = () => {
       setResetTwoFactorUser(null);
       toast.success(data.message);
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to reset two-factor login');
+    onError: (error) => {
+      toast.error(apiErrorMessage(error));
     },
   });
 
@@ -156,8 +160,8 @@ export const ProjectUsersPage: React.FC = () => {
       setShowRemoveUserModal(false);
       setSelectedUser(null);
     },
-    onError: (error: any) => {
-      toast.error(`Failed to cancel invitation: ${error.response?.data?.detail || 'Unknown error'}`);
+    onError: (error) => {
+      toast.error(t('projectUsers.invitation.cancelFailed', 'Failed to cancel invitation, {{reason}}', { reason: apiErrorMessage(error) }));
     },
   });
 
@@ -196,7 +200,7 @@ export const ProjectUsersPage: React.FC = () => {
   // The actions of one row, for its three-dot menu
   const rowActions = (user: ProjectUserInfo): RowAction[] => [
     {
-      label: 'Change role',
+      label: t('projectUsers.role.change', 'Change role'),
       icon: Edit2,
       onClick: () => {
         setSelectedUser(user);
@@ -210,13 +214,15 @@ export const ProjectUsersPage: React.FC = () => {
     // Your own is switched off on the Account page, with a code
     ...(user.two_factor_enabled && user.user_id !== currentUser?.id
       ? [{
-          label: 'Reset two-factor login',
+          label: t('twoFactor.reset.title', 'Reset two-factor login'),
           icon: ShieldOff,
           onClick: () => setResetTwoFactorUser(user),
         }]
       : []),
     {
-      label: user.is_registered ? 'Remove from project' : 'Cancel invitation',
+      label: user.is_registered
+        ? t('projectUsers.remove.action', 'Remove from project')
+        : t('projectUsers.invitation.cancel', 'Cancel invitation'),
       icon: Trash2,
       destructive: true,
       onClick: () => {
@@ -228,16 +234,16 @@ export const ProjectUsersPage: React.FC = () => {
 
   const getRoleBadge = (role: string, siteIds?: number[] | null) => {
     const config = {
-      'project-admin': { label: 'project admin', icon: UsersIcon, color: '#ff8945' },
-      'project-viewer': { label: 'project viewer', icon: Eye, color: '#71b7ba' },
-      'server-admin': { label: 'server admin', icon: Shield, color: '#0f6064' },
-    }[role] || { label: role, icon: Shield, color: '#71b7ba' };
+      'project-admin': { icon: UsersIcon, color: '#ff8945' },
+      'project-viewer': { icon: Eye, color: '#71b7ba' },
+      'server-admin': { icon: Shield, color: '#0f6064' },
+    }[role] || { icon: Shield, color: '#71b7ba' };
 
     const Icon = config.icon;
     const restricted = role === 'project-viewer' && siteIds && siteIds.length > 0;
-    const label = restricted ? 'project viewer (restricted)' : config.label;
+    const label = restricted ? t('projectUsers.role.restricted', 'project viewer (restricted)') : roleName(role);
     const title = restricted
-      ? `Only sees ${siteIds.map(siteName).join(', ')}`
+      ? t('projectUsers.sites.only', 'Only sees {{sites}}', { sites: siteIds.map(siteName).join(', ') })
       : undefined;
 
     return (
@@ -256,15 +262,15 @@ export const ProjectUsersPage: React.FC = () => {
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold mb-0">Users</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage user access and permissions</p>
+          <h1 className="text-2xl font-bold mb-0">{t('projectUsers.title', 'Users')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t('projectUsers.description', 'Manage user access and permissions')}</p>
         </div>
         <Button
           onClick={() => setShowAddUserModal(true)}
           className="self-start whitespace-nowrap"
         >
           <UserPlus className="h-4 w-4 mr-2" />
-          Add user
+          {t('projectUsers.add.button', 'Add user')}
         </Button>
       </div>
 
@@ -276,18 +282,18 @@ export const ProjectUsersPage: React.FC = () => {
             </div>
           ) : !projectUsers || projectUsers.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">No users in this project yet.</p>
+              <p className="text-muted-foreground">{t('projectUsers.empty', 'No users in this project yet.')}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Registered</TableHead>
-                  <TableHead>Two-factor</TableHead>
-                  <TableHead>Added</TableHead>
-                  <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>
+                  <TableHead>{t('projectUsers.column.email', 'Email')}</TableHead>
+                  <TableHead>{t('projectUsers.column.role', 'Role')}</TableHead>
+                  <TableHead>{t('projectUsers.column.registered', 'Registered')}</TableHead>
+                  <TableHead>{t('projectUsers.column.twoFactor', 'Two-factor')}</TableHead>
+                  <TableHead>{t('projectUsers.column.added', 'Added')}</TableHead>
+                  <TableHead className="w-12"><span className="sr-only">{t('projectUsers.column.actions', 'Actions')}</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -300,9 +306,11 @@ export const ProjectUsersPage: React.FC = () => {
                         needs something. Active and verified are not shown:
                         every registered account is both. */}
                     <TableCell>
-                      {user.is_registered ? 'Yes' : <StatusPill tone="warning">Invited</StatusPill>}
+                      {user.is_registered
+                        ? t('projectUsers.registered.yes', 'Yes')
+                        : <StatusPill tone="warning">{t('projectUsers.registered.invited', 'Invited')}</StatusPill>}
                     </TableCell>
-                    <TableCell>{user.two_factor_enabled ? 'On' : 'Off'}</TableCell>
+                    <TableCell>{user.two_factor_enabled ? t('account.twoFactor.on', 'On') : t('account.twoFactor.off', 'Off')}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {formatDate(user.added_at)}
                     </TableCell>
@@ -321,19 +329,19 @@ export const ProjectUsersPage: React.FC = () => {
       <Dialog open={showAddUserModal} onOpenChange={setShowAddUserModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add user to project</DialogTitle>
+            <DialogTitle>{t('projectUsers.add.title', 'Add user to project')}</DialogTitle>
             <DialogDescription>
-              Enter a user's email and assign them a role.
+              {t('projectUsers.add.help', "Enter a user's email and assign them a role.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">{t('login.email', 'Email address')}</Label>
               <input
                 id="email"
                 type="email"
-                placeholder="user@example.com"
+                placeholder="user@example.com" // eslint-disable-line i18next/no-literal-string
                 className="w-full mt-1 px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                 value={addUserEmail}
                 onChange={(e) => setAddUserEmail(e.target.value)}
@@ -341,26 +349,25 @@ export const ProjectUsersPage: React.FC = () => {
             </div>
 
             <div>
-              <Label htmlFor="role">Role</Label>
+              <Label htmlFor="role">{t('projectUsers.column.role', 'Role')}</Label>
               <Select id="role" value={addUserRole} onValueChange={setAddUserRole}>
-                <SelectItem value="project-viewer">project viewer</SelectItem>
-                <SelectItem value="project-admin">project admin</SelectItem>
+                <SelectItem value="project-viewer">{roleName('project-viewer')}</SelectItem>
+                <SelectItem value="project-admin">{roleName('project-admin')}</SelectItem>
               </Select>
             </div>
 
             {addUserRole === 'project-viewer' && (
               <div>
-                <Label>Restrict to sites</Label>
+                <Label>{t('projectUsers.sites.label', 'Restrict to sites')}</Label>
                 <MultiSelect
                   options={siteOptions}
                   value={addUserSites}
                   onChange={setAddUserSites}
-                  placeholder="All sites"
+                  placeholder={t('images.filter.allSites', 'All sites')}
                   isLoading={loadingSites}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Leave empty for access to all sites. With a selection, the
-                  viewer only sees data from those sites.
+                  {t('projectUsers.sites.help', 'Leave empty for access to all sites. With a selection, the viewer only sees data from those sites.')}
                 </p>
               </div>
             )}
@@ -377,7 +384,7 @@ export const ProjectUsersPage: React.FC = () => {
               }}
               disabled={addUserByEmailMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={handleAddUser}
@@ -386,7 +393,7 @@ export const ProjectUsersPage: React.FC = () => {
               {addUserByEmailMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Add
+              {t('common.add', 'Add')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -396,38 +403,37 @@ export const ProjectUsersPage: React.FC = () => {
       <Dialog open={showEditRoleModal} onOpenChange={setShowEditRoleModal}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update user role</DialogTitle>
+            <DialogTitle>{t('projectUsers.role.title', 'Update user role')}</DialogTitle>
             <DialogDescription>
-              Change {selectedUser?.email}'s role in this project
+              {t('projectUsers.role.help', "Change {{email}}'s role in this project", { email: selectedUser?.email })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="edit-role">Role</Label>
+              <Label htmlFor="edit-role">{t('projectUsers.column.role', 'Role')}</Label>
               <Select
                 id="edit-role"
                 value={selectedRole}
                 onValueChange={setSelectedRole}
               >
-                <SelectItem value="project-viewer">project viewer</SelectItem>
-                <SelectItem value="project-admin">project admin</SelectItem>
+                <SelectItem value="project-viewer">{roleName('project-viewer')}</SelectItem>
+                <SelectItem value="project-admin">{roleName('project-admin')}</SelectItem>
               </Select>
             </div>
 
             {selectedRole === 'project-viewer' && (
               <div>
-                <Label>Restrict to sites</Label>
+                <Label>{t('projectUsers.sites.label', 'Restrict to sites')}</Label>
                 <MultiSelect
                   options={siteOptions}
                   value={selectedSites}
                   onChange={setSelectedSites}
-                  placeholder="All sites"
+                  placeholder={t('images.filter.allSites', 'All sites')}
                   isLoading={loadingSites}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Leave empty for access to all sites. With a selection, the
-                  viewer only sees data from those sites.
+                  {t('projectUsers.sites.help', 'Leave empty for access to all sites. With a selection, the viewer only sees data from those sites.')}
                 </p>
               </div>
             )}
@@ -439,7 +445,7 @@ export const ProjectUsersPage: React.FC = () => {
               onClick={() => setShowEditRoleModal(false)}
               disabled={updateRoleMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               onClick={handleUpdateRole}
@@ -448,7 +454,7 @@ export const ProjectUsersPage: React.FC = () => {
               {updateRoleMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Update role
+              {t('projectUsers.role.submit', 'Update role')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -459,12 +465,14 @@ export const ProjectUsersPage: React.FC = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {selectedUser?.invitation_id ? 'Cancel invitation' : 'Remove user from project'}
+              {selectedUser?.invitation_id
+                ? t('projectUsers.invitation.cancel', 'Cancel invitation')
+                : t('projectUsers.remove.title', 'Remove user from project')}
             </DialogTitle>
             <DialogDescription>
               {selectedUser?.invitation_id
-                ? `Are you sure you want to cancel the invitation for ${selectedUser?.email}?`
-                : `Are you sure you want to remove ${selectedUser?.email} from this project? They will lose all access to project data.`
+                ? t('projectUsers.invitation.confirm', 'Are you sure you want to cancel the invitation for {{email}}?', { email: selectedUser?.email })
+                : t('projectUsers.remove.confirm', 'Are you sure you want to remove {{email}} from this project? They will lose all access to project data.', { email: selectedUser?.email })
               }
             </DialogDescription>
           </DialogHeader>
@@ -475,7 +483,7 @@ export const ProjectUsersPage: React.FC = () => {
               onClick={() => setShowRemoveUserModal(false)}
               disabled={removeUserMutation.isPending || cancelInvitationMutation.isPending}
             >
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -485,7 +493,9 @@ export const ProjectUsersPage: React.FC = () => {
               {(removeUserMutation.isPending || cancelInvitationMutation.isPending) && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              {selectedUser?.invitation_id ? 'Cancel invitation' : 'Remove user'}
+              {selectedUser?.invitation_id
+                ? t('projectUsers.invitation.cancel', 'Cancel invitation')
+                : t('projectUsers.remove.submit', 'Remove user')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -493,9 +503,9 @@ export const ProjectUsersPage: React.FC = () => {
 
       <ResetTwoFactorDialog
         email={resetTwoFactorUser?.email ?? null}
-        requiredBecause={
+        requiredNote={
           selectedProject?.require_two_factor
-            ? 'This project requires two-factor login for all users'
+            ? t('twoFactor.reset.requiredByProject', 'This project requires two-factor login for all users, so they set it up again at their next login.')
             : undefined
         }
         pending={resetTwoFactorMutation.isPending}
