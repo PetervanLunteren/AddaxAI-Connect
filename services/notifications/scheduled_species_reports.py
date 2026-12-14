@@ -40,6 +40,7 @@ from shared.models import Project, ProjectMembership, ScheduledReportRule, User
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import ENGLISH, N_, translations
 from shared.classification_threshold import CLASSIFICATION_THRESHOLD_FILTER_SQL
 from shared.independence_filter import get_independent_site_species_counts_sync
 
@@ -48,14 +49,15 @@ from db_operations import (
     get_server_timezone,
     project_wide_email_skip_reason,
 )
+from text_format import report_period
 
 logger = get_logger("notifications.scheduled_species_reports")
 settings = get_settings()
 
-FREQUENCY_LABELS = {
-    "weekly": "Weekly",
-    "monthly": "Monthly",
-    "quarterly": "Quarterly",
+REPORT_TITLES = {
+    "weekly": N_("Weekly species report"),
+    "monthly": N_("Monthly species report"),
+    "quarterly": N_("Quarterly species report"),
 }
 
 # Effort changes beyond this fraction between the two periods make the
@@ -107,15 +109,6 @@ def previous_period(frequency: str, start: date) -> Tuple[date, date]:
     return compute_period(frequency, start)
 
 
-def period_label(frequency: str, start: date, end: date) -> str:
-    """Human-readable period, same style as the project report emails."""
-    if frequency == "monthly":
-        return start.strftime("%B %Y")
-    if frequency == "quarterly":
-        return f"{start.strftime('%B')} - {end.strftime('%B %Y')}"
-    return f"{start.strftime('%B %d')} - {end.strftime('%B %d, %Y')}"
-
-
 # ---------------------------------------------------------------------------
 # Pure report assembly
 
@@ -129,13 +122,6 @@ def rate_per_100(count: int, trap_days: int) -> Optional[float]:
     if trap_days <= 0:
         return None
     return round(count / trap_days * 100, 1)
-
-
-def delta_label(delta: Optional[int]) -> str:
-    """Signed change for display, n/a when no comparison exists."""
-    if delta is None:
-        return "n/a"
-    return f"+{delta}" if delta > 0 else str(delta)
 
 
 def build_species_block(
@@ -202,10 +188,8 @@ def build_species_block(
         "total": total,
         "prev_total": prev_total,
         "delta": delta,
-        "delta_label": delta_label(delta),
         "sites_detected": sites_detected,
         "active_sites": len(active),
-        "presence_line": f"detected at {sites_detected} of {len(active)} active sites",
         "rows": rows,
         "zero_sites": zero_sites,
         "zero_sites_trap_days": zero_sites_trap_days,
@@ -263,13 +247,6 @@ def build_report_data(
         effort_change_pct = None
         effort_warning = False
 
-    if interval_minutes > 0:
-        counting_label = (
-            f"independent events with a {interval_minutes} minute interval"
-        )
-    else:
-        counting_label = "raw detections without an independence interval"
-
     active_sites = sum(1 for row in effort_rows if row["trap_days"] > 0)
 
     return {
@@ -278,11 +255,10 @@ def build_report_data(
             "total": total,
             "prev_total": prev_total,
             "delta": combined_delta,
-            "delta_label": delta_label(combined_delta),
         },
         "species_blocks": blocks,
         "methods": {
-            "counting_label": counting_label,
+            "interval_minutes": interval_minutes,  # 0 counts raw detections
             "trap_days_total": trap_days_total,
             "prev_trap_days_total": prev_trap_days_total,
             "effort_change_pct": effort_change_pct,
@@ -527,23 +503,22 @@ def send_scheduled_species_reports() -> None:
                 for block in report["species_blocks"]:
                     block["label"] = display_name(block["label"], names)
 
-                frequency_label = FREQUENCY_LABELS[rule.frequency]
-                label = period_label(rule.frequency, start, end)
+                title = translations(user.language).gettext(REPORT_TITLES[rule.frequency])
+                period = report_period(user.language, rule.frequency, start, end)
                 template_data = {
                     "project_name": project.name,
                     "project_url": settings.app_url(f"/projects/{project.id}/dashboard"),
                     "settings_url": settings.app_url(f"/projects/{project.id}/notifications"),
-                    "frequency": frequency_label,
-                    "period_label": label,
-                    "prev_period_label": period_label(rule.frequency, prev_start, prev_end),
+                    "title": title,
+                    "period": period,
                     **report,
                 }
 
                 html_content, text_content = render_email(
-                    "scheduled_species_report.html", **template_data,
+                    "scheduled_species_report.html", language=user.language, **template_data,
                 )
 
-                subject = f"{project.name} - {frequency_label} species report ({label})"
+                subject = f"{project.name} - {title} ({period})"
 
                 log_id = create_notification_log(
                     user_id=user.id,
@@ -557,7 +532,8 @@ def send_scheduled_species_reports() -> None:
                         "frequency": rule.frequency,
                         "start_date": start.isoformat(),
                         "end_date": end.isoformat(),
-                        "period_label": label,
+                        # stored, so not translated
+                        "period_label": report_period(ENGLISH, rule.frequency, start, end),
                         "generated_at": datetime.now(timezone.utc).isoformat(),
                     },
                     message_content=text_content[:1000],

@@ -1,11 +1,11 @@
 {% extends "base_email.html" %}
 
-{% block title %}{{ project_name }} - Excessive image alert{% endblock %}
+{% block title %}{{ project_name }} - {{ _("Excessive image alert") }}{% endblock %}
 
 {% block header_content %}
 <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
-<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">Excessive image alert</p>
-<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ date_label }}</p>
+<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("Excessive image alert") }}</p>
+<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ day|date }}</p>
 {% endblock %}
 
 {% block content %}
@@ -14,7 +14,7 @@
     <tr>
         <td align="center" style="padding: 10px;">
             <p style="font-size: 36px; font-weight: 700; color: #882000; line-height: 1.2; margin: 0;">{{ camera_count }}</p>
-            <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">camera{{ 's' if camera_count != 1 else '' }} went over your threshold of {{ threshold }} images a day</p>
+            <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{% trans count=camera_count, threshold=threshold %}camera went over your threshold of {{ threshold }} images a day{% pluralize %}cameras went over your threshold of {{ threshold }} images a day{% endtrans %}</p>
         </td>
     </tr>
 </table>
@@ -24,7 +24,7 @@
 <!-- Camera list -->
 <tr>
     <td style="padding: 24px; border-top: 1px solid #e5e7eb;">
-        <h2 style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 16px 0;">Flagged cameras</h2>
+        <h2 style="font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 16px 0;">{{ _("Flagged cameras") }}</h2>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
             {% for cam in cameras %}
             <tr>
@@ -38,13 +38,13 @@
                     </p>
                     <!-- Image count, and the window those images arrived in -->
                     <p style="font-size: 14px; margin: 4px 0 0 0;">
-                        <span style="font-weight: 600; color: #882000;">{{ cam.image_count }} images</span>
-                        <span style="color: #6b7280;"> received between {{ cam.first_image }} and {{ cam.last_image }}</span>
+                        {% set images %}<span style="font-weight: 600; color: #882000;">{% trans count=cam.image_count, number=cam.image_count|number %}{{ number }} image{% pluralize %}{{ number }} images{% endtrans %}</span>{% endset %}
+                        <span style="color: #6b7280;">{% trans images=images, first=cam.first_image, last=cam.last_image %}{{ images }} received between {{ first }} and {{ last }}{% endtrans %}</span>
                     </p>
                     <!-- Map link (secondary) -->
                     {% if cam.lat is not none and cam.lon is not none %}
                     <p style="font-size: 13px; color: #6b7280; margin: 4px 0 0 0;">
-                        <a href="https://www.google.com/maps?q={{ cam.lat }},{{ cam.lon }}" style="color: #0f6064; text-decoration: none;">View on map</a>
+                        <a href="https://www.google.com/maps?q={{ cam.lat }},{{ cam.lon }}" style="color: #0f6064; text-decoration: none;">{{ _("View on map") }}</a>
                     </p>
                     {% endif %}
                     <!-- Notes -->
@@ -55,7 +55,7 @@
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top: 8px;">
                         <tr>
                             <td style="background: rgba(15, 96, 100, 0.1); border-radius: 6px;">
-                                <a href="{{ images_url }}?camera_id={{ cam.id }}&show_empty=true" style="display: inline-block; padding: 6px 14px; font-size: 13px; font-weight: 600; color: #0f6064; text-decoration: none;">Inspect triggers</a>
+                                <a href="{{ images_url }}?camera_id={{ cam.id }}&show_empty=true" style="display: inline-block; padding: 6px 14px; font-size: 13px; font-weight: 600; color: #0f6064; text-decoration: none;">{{ _("Inspect triggers") }}</a>
                             </td>
                         </tr>
                     </table>
@@ -70,5 +70,5 @@
 {% block cta %}{% endblock %}
 
 {% block footer_link %}
-<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">Manage notification settings</a></p>
+<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">{{ _("Manage notification settings") }}</a></p>
 {% endblock %}

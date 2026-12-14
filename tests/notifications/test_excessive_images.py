@@ -8,7 +8,7 @@ camera-days landed on exactly 50 images and 5 on exactly 25, with the last
 picture as early as 14:11. The email now names the window those images
 arrived in, and these tests keep it from drifting.
 """
-from datetime import datetime
+from datetime import date, datetime
 from types import SimpleNamespace
 
 from shared.email_renderer import render_email
@@ -110,8 +110,9 @@ def _text(cams=None):
     cams = cams if cams is not None else _cams()
     _, text = render_email(
         "excessive_images_alert.html",
+        language="en",
         project_name="Provincie Drenthe",
-        date_label="August 13, 2026",
+        day=date(2026, 8, 13),
         camera_count=len(cams),
         threshold=50,
         cameras=cams,

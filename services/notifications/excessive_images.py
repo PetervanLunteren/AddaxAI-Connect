@@ -22,6 +22,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import format_date, translations
 
 from db_operations import (
     create_notification_log,
@@ -77,7 +78,7 @@ def send_excessive_image_alerts() -> None:
     # Phase 2: one fresh session per user-project pair. A failure in one
     # iteration cleanly rolls back its own session and the next iteration
     # starts on a brand-new one — no cross-user transaction poisoning.
-    for user_id, user_email, project_id, project_name, threshold in eligible:
+    for user_id, user_email, language, project_id, project_name, threshold in eligible:
         try:
             with get_sync_session() as db:
                 cameras = _get_cameras_over_threshold(
@@ -92,7 +93,7 @@ def send_excessive_image_alerts() -> None:
 
                 template_data = {
                     'project_name': project_name,
-                    'date_label': yesterday_local.strftime('%B %d, %Y'),
+                    'day': yesterday_local,
                     'camera_count': len(cameras),
                     'threshold': threshold,
                     'cameras': cameras,
@@ -101,10 +102,11 @@ def send_excessive_image_alerts() -> None:
                 }
 
                 html_content, text_content = render_email(
-                    'excessive_images_alert.html', **template_data
+                    'excessive_images_alert.html', language=language, **template_data
                 )
 
-                subject = f"{project_name} - Excessive image alert ({yesterday_local.strftime('%B %d, %Y')})"
+                title = translations(language).gettext("Excessive image alert")
+                subject = f"{project_name} - {title} ({format_date(yesterday_local, language)})"
 
                 trigger_data = {
                     'project_id': project_id,
@@ -159,10 +161,11 @@ def send_excessive_image_alerts() -> None:
     )
 
 
-def _load_eligible_users(db) -> List[Tuple[int, str, int, str, int]]:
+def _load_eligible_users(db) -> List[Tuple[int, str, str, int, str, int]]:
     """
-    Return (user_id, user_email, project_id, project_name, threshold) for
-    every active+verified user who has excessive_images alerts enabled.
+    Return (user_id, user_email, language, project_id, project_name,
+    threshold) for every active+verified user who has excessive_images
+    alerts enabled.
 
     Pulls scalar fields out of the ORM rows so they can be safely used
     after the session closes.
@@ -185,7 +188,7 @@ def _load_eligible_users(db) -> List[Tuple[int, str, int, str, int]]:
         )
     )
 
-    eligible: List[Tuple[int, str, int, str, int]] = []
+    eligible: List[Tuple[int, str, str, int, str, int]] = []
     for pref, user, project, membership_role, membership_site_ids in db.execute(query).all():
         # The alert carries site names and camera GPS for the whole
         # project, so skip users without a current membership and
@@ -212,7 +215,7 @@ def _load_eligible_users(db) -> List[Tuple[int, str, int, str, int]]:
             )
             continue
         threshold = config.get('threshold', DEFAULT_THRESHOLD)
-        eligible.append((user.id, user.email, project.id, project.name, threshold))
+        eligible.append((user.id, user.email, user.language, project.id, project.name, threshold))
 
     return eligible
 

@@ -11,9 +11,7 @@ from scheduled_species_reports import (
     due_frequencies,
     compute_period,
     previous_period,
-    period_label,
     rate_per_100,
-    delta_label,
     build_species_block,
     build_report_data,
     eligibility_skip_reason,
@@ -91,19 +89,7 @@ class TestPreviousPeriod:
             assert prev_end == start - timedelta(days=1)
 
 
-class TestPeriodLabel:
-    def test_monthly(self):
-        assert period_label("monthly", date(2026, 7, 1), date(2026, 7, 31)) == "July 2026"
-
-    def test_quarterly(self):
-        assert period_label("quarterly", date(2026, 1, 1), date(2026, 3, 31)) == "January - March 2026"
-
-    def test_weekly(self):
-        label = period_label("weekly", date(2026, 8, 3), date(2026, 8, 9))
-        assert label == "August 03 - August 09, 2026"
-
-
-class TestRateAndDelta:
+class TestRate:
     def test_rate_rounding(self):
         assert rate_per_100(12, 7) == 171.4
 
@@ -112,12 +98,6 @@ class TestRateAndDelta:
 
     def test_count_without_effort_is_never_a_rate(self):
         assert rate_per_100(3, 0) is None
-
-    def test_delta_labels(self):
-        assert delta_label(11) == "+11"
-        assert delta_label(-3) == "-3"
-        assert delta_label(0) == "0"
-        assert delta_label(None) == "n/a"
 
 
 EFFORT = [
@@ -155,17 +135,15 @@ class TestBuildSpeciesBlock:
     def test_presence_numbers(self):
         block = build_species_block("raccoon", {1: 12}, 5, EFFORT, False)
         assert block["sites_detected"] == 1
-        assert block["presence_line"] == "detected at 1 of 2 active sites"
+        assert block["active_sites"] == 2
 
     def test_delta(self):
         block = build_species_block("raccoon", {1: 12}, 5, EFFORT, False)
         assert block["delta"] == 7
-        assert block["delta_label"] == "+7"
 
     def test_no_prior_effort_suppresses_delta(self):
         block = build_species_block("raccoon", {1: 12}, 0, EFFORT, True)
         assert block["delta"] is None
-        assert block["delta_label"] == "n/a"
 
     def test_unassigned_bucket(self):
         block = build_species_block("raccoon", {1: 12, None: 2}, 0, EFFORT, False)
@@ -214,12 +192,9 @@ class TestBuildReportData:
         assert data["combined"]["prev_total"] == 2
         assert data["combined"]["delta"] == 6
 
-    def test_counting_labels(self):
-        with_interval = build_report_data(["raccoon"], [], [], EFFORT, EFFORT, 30)
-        without = build_report_data(["raccoon"], [], [], EFFORT, EFFORT, 0)
-        assert "independent events" in with_interval["methods"]["counting_label"]
-        assert "30 minute" in with_interval["methods"]["counting_label"]
-        assert "raw detections" in without["methods"]["counting_label"]
+    def test_the_interval_says_how_was_counted(self):
+        data = build_report_data(["raccoon"], [], [], EFFORT, EFFORT, 30)
+        assert data["methods"]["interval_minutes"] == 30
 
     def test_effort_warning_boundary(self):
         prev = [{"site_id": 1, "site_name": "A", "trap_days": 100}]

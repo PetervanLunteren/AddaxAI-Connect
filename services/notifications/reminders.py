@@ -29,6 +29,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import translations
 
 from db_operations import create_notification_log, get_server_timezone, has_project_access
 
@@ -133,14 +134,17 @@ def _queue_email(
 
     template_data: Dict[str, Any] = {
         "project_name": project.name,
-        "date_label": reminder.send_on.strftime("%B %d, %Y"),
+        "send_on": reminder.send_on,
         "message": reminder.message,
         "settings_url": settings_url,
     }
 
-    html_content, text_content = render_email("project_reminder.html", **template_data)
+    html_content, text_content = render_email(
+        "project_reminder.html", language=user.language, **template_data
+    )
 
-    subject = f"{project.name}: reminder"
+    _ = translations(user.language).gettext
+    subject = _("%(project)s: reminder") % {"project": project.name}
 
     trigger_data = {
         "reminder_id": reminder.id,

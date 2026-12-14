@@ -23,6 +23,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import translations
 
 from shared.camera_status import sim_expiry_threshold
 
@@ -71,7 +72,7 @@ def send_sim_expiry_alerts() -> None:
         email_queue = RedisQueue(QUEUE_NOTIFICATION_EMAIL)
         messages_queued = 0
 
-        for user_id, user_email, project_id, project_name in eligible:
+        for user_id, user_email, language, project_id, project_name in eligible:
             try:
                 if project_id not in cameras_by_project:
                     cameras_by_project[project_id] = _expiring_cameras(
@@ -93,8 +94,8 @@ def send_sim_expiry_alerts() -> None:
 
                 template_data = {
                     "project_name": project_name,
-                    "date_label": run_date.strftime("%B %d, %Y"),
-                    "threshold_label": threshold.strftime("%B %d, %Y"),
+                    "run_date": run_date,
+                    "threshold": threshold,
                     "camera_count": len(cameras),
                     "cameras": cameras,
                     "cameras_url": cameras_url,
@@ -102,13 +103,14 @@ def send_sim_expiry_alerts() -> None:
                 }
 
                 html_content, text_content = render_email(
-                    "sim_expiry_alert.html", **template_data
+                    "sim_expiry_alert.html", language=language, **template_data
                 )
 
-                subject = (
-                    f"{project_name} - {len(cameras)} SIM card"
-                    f"{'s' if len(cameras) != 1 else ''} expiring soon"
-                )
+                title = translations(language).ngettext(
+                    "%(count)s SIM card expiring soon",
+                    "%(count)s SIM cards expiring soon", len(cameras),
+                ) % {"count": len(cameras)}
+                subject = f"{project_name} - {title}"
 
                 trigger_data = {
                     "project_id": project_id,
@@ -165,9 +167,9 @@ def send_sim_expiry_alerts() -> None:
 
 def _load_eligible_admins(db) -> List[tuple]:
     """
-    Materialise every (user_id, email, project_id, project_name) tuple where
-    the user has the SIM expiry toggle on and is allowed to receive admin
-    alerts for that project.
+    Materialise every (user_id, email, language, project_id, project_name)
+    tuple where the user has the SIM expiry toggle on and is allowed to
+    receive admin alerts for that project.
 
     The frontend already gates the toggle to admins and the API rejects
     non-admin attempts to enable it, but a stale row could still exist if a
@@ -190,7 +192,7 @@ def _load_eligible_admins(db) -> List[tuple]:
             continue
         if not is_project_admin(db, user, project.id):
             continue
-        eligible.append((user.id, user.email, project.id, project.name))
+        eligible.append((user.id, user.email, user.language, project.id, project.name))
     return eligible
 
 
@@ -230,32 +232,20 @@ def _expiring_cameras(
     cameras: List[Dict[str, Any]] = []
     for camera in rows:
         days_until = (camera.sim_expiry_date - run_date).days
-        if days_until < 0:
+        if days_until <= 0:
             status = "expired"
-            status_label = (
-                f"Expired {abs(days_until)} day{'s' if days_until != -1 else ''} ago"
-            )
-        elif days_until == 0:
-            status = "expired"
-            status_label = "Expires today"
         elif days_until <= EXPIRING_SOON_WINDOW_DAYS:
             status = "expiring_soon"
-            status_label = (
-                f"Expires in {days_until} day{'s' if days_until != 1 else ''}"
-            )
         else:
             status = "upcoming"
-            status_label = (
-                f"Expires in {days_until} day{'s' if days_until != 1 else ''}"
-            )
 
         cameras.append({
             "id": camera.id,
             "name": camera.device_id,
             "device_id": camera.device_id,
-            "sim_expiry_date": camera.sim_expiry_date.isoformat(),
+            "sim_expiry_date": camera.sim_expiry_date,
+            "days_until": days_until,
             "status": status,
-            "status_label": status_label,
             "notes": camera.notes,
         })
     return cameras

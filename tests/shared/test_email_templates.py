@@ -23,6 +23,47 @@ SITE = "Waterhole"
 CAMERA = "861943071"
 NOTE = "bring tape"
 
+
+
+def report_cameras(problems):
+    """The camera part of a project report, healthy or with every problem."""
+    names = [dict(name=CAMERA, battery=12, sd_percent=96)] * problems
+    return dict(
+        total=1200, inactive=problems, avg_battery=80, avg_sd=40, never_reported=problems,
+        low_battery_count=problems, high_sd_count=problems,
+        low_battery_cameras=names, high_sd_cameras=names, inactive_cameras=names,
+        never_reported_cameras=names,
+    )
+
+
+def species_block(**changes):
+    return {**dict(
+        label="Wolf", total=12, delta=3, sites_detected=1, active_sites=2, unassigned_count=2,
+        zero_sites=1, zero_sites_trap_days=1400,
+        rows=[
+            dict(site_name=SITE, count=10, trap_days=7, rate_per_100=142.9),
+            dict(site_name=SITE, count=2, trap_days=0, rate_per_100=None),
+        ],
+    ), **changes}
+
+
+def species_report(interval_minutes, no_prior_effort):
+    return dict(
+        project_name=PROJECT, project_url=URL, settings_url=URL, title="Wolf", period="Sun",
+        active_sites=2, combined=dict(total=12, delta=None if no_prior_effort else -3),
+        species_blocks=[
+            species_block(),
+            species_block(rows=[], zero_sites=2, delta=None),
+            species_block(active_sites=0),
+        ],
+        methods=dict(
+            interval_minutes=interval_minutes, trap_days_total=1400, prev_trap_days_total=700,
+            effort_change_pct=12.5, effort_warning=not no_prior_effort,
+            no_prior_effort=no_prior_effort, inactive_sites=1,
+        ),
+    )
+
+
 # (template, values)
 SAMPLES = [
     ("detection_alert.html", dict(
@@ -58,6 +99,29 @@ SAMPLES = [
         project_name=PROJECT, headline="Wolf", images_url=URL, settings_url=URL,
         cameras=[dict(site=SITE, name=CAMERA, value_label="Wolf", nearby_label="Wolf")],
     )),
+    *(("email_report.html", dict(
+        project_name=PROJECT, project_url=URL, settings_url=URL, title="Wolf", period="Sun",
+        stats=dict(new_images=1234, detections=56, species_count=7),
+        species=[dict(species="Wolf", count=1234)], cameras=report_cameras(problems),
+    )) for problems in (0, 4)),
+    ("scheduled_species_report.html", species_report(30, False)),
+    ("scheduled_species_report.html", species_report(0, True)),
+    ("excessive_images_alert.html", dict(
+        project_name=PROJECT, day=DAY, camera_count=1, threshold=50, images_url=URL, settings_url=URL,
+        cameras=[dict(
+            id=7, site_name=SITE, device_id=CAMERA, notes=NOTE, image_count=1234,
+            first_image="03:04", last_image="14:11", lat=1.5, lon=2.5,
+        )],
+    )),
+    ("project_inactivity_alert.html", dict(project_name=PROJECT, day=DAY, dashboard_url=URL, settings_url=URL)),
+    ("project_reminder.html", dict(project_name=PROJECT, send_on=DAY, message=NOTE, settings_url=URL)),
+    ("sim_expiry_alert.html", dict(
+        project_name=PROJECT, run_date=DAY, threshold=DAY, camera_count=4, cameras_url=URL, settings_url=URL,
+        cameras=[
+            dict(name=CAMERA, device_id=CAMERA, sim_expiry_date=DAY, days_until=days, status=status, notes=NOTE)
+            for days, status in ((-3, "expired"), (0, "expired"), (1, "expiring_soon"), (45, "upcoming"))
+        ],
+    )),
     # The mailer translates these two, see tests/api/test_mailer_language.py
     ("two_factor_notice.html", dict(heading="Wolf", message="Wolf", login_url=URL)),
     ("labels_removed.html", dict(
@@ -75,9 +139,7 @@ IDS = [f"{name}-{index}" for index, (name, _) in enumerate(SAMPLES)]
 
 # Templates that are still English. Empty when phase 4 of the translations is done.
 NOT_CONVERTED = {
-    "disk_usage_alert.html", "email_report.html", "excessive_images_alert.html",
-    "infra_alert.html", "project_inactivity_alert.html", "project_reminder.html",
-    "scheduled_species_report.html", "sim_expiry_alert.html",
+    "disk_usage_alert.html", "infra_alert.html",
 }
 
 

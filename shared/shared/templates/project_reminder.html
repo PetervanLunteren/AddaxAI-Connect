@@ -1,11 +1,11 @@
 {% extends "base_email.html" %}
 
-{% block title %}{{ project_name }} - Reminder{% endblock %}
+{% block title %}{{ project_name }} - {{ _("Reminder") }}{% endblock %}
 
 {% block header_content %}
 <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
-<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">Scheduled reminder</p>
-<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ date_label }}</p>
+<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("Scheduled reminder") }}</p>
+<p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ send_on|date }}</p>
 {% endblock %}
 
 {% block content %}
@@ -16,11 +16,11 @@
         </td>
     </tr>
 </table>
-<p style="font-size: 13px; color: #9ca3af; text-align: center; margin: 12px 0 0 0;">You set up this reminder yourself. It will not repeat.</p>
+<p style="font-size: 13px; color: #9ca3af; text-align: center; margin: 12px 0 0 0;">{{ _("You set up this reminder yourself. It will not repeat.") }}</p>
 {% endblock %}
 
 {% block cta %}{% endblock %}
 
 {% block footer_link %}
-<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">Manage scheduled reminders</a></p>
+<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">{{ _("Manage scheduled reminders") }}</a></p>
 {% endblock %}

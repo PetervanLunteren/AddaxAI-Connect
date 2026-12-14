@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AddaxAI Connect VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
-"POT-Creation-Date: 2026-12-14 11:51+0100\n"
+"POT-Creation-Date: 2026-12-14 11:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -225,6 +225,7 @@ msgstr ""
 
 #: services/notifications/detection_alerts.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
 #: shared/shared/templates/theft_watch_person.html
 msgid "Site"
 msgstr ""
@@ -264,6 +265,52 @@ msgstr ""
 #: shared/shared/templates/theft_watch_person.html
 msgid "View images"
 msgstr ""
+
+#: services/notifications/email_report.py
+msgid "Daily report"
+msgstr ""
+
+#: services/notifications/email_report.py
+msgid "Weekly report"
+msgstr ""
+
+#: services/notifications/email_report.py
+msgid "Monthly report"
+msgstr ""
+
+#: services/notifications/excessive_images.py
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Excessive image alert"
+msgstr ""
+
+#: services/notifications/project_inactivity.py
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "No images received in 48 hours"
+msgstr ""
+
+#: services/notifications/reminders.py
+#, python-format
+msgid "%(project)s: reminder"
+msgstr ""
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Weekly species report"
+msgstr ""
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Monthly species report"
+msgstr ""
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Quarterly species report"
+msgstr ""
+
+#: services/notifications/sim_expiry.py
+#, python-format
+msgid "%(count)s SIM card expiring soon"
+msgid_plural "%(count)s SIM cards expiring soon"
+msgstr[0] ""
+msgstr[1] ""
 
 #: services/notifications/theft_watch.py
 msgid "People are rarely seen by this camera."
@@ -334,6 +381,8 @@ msgid "Camera alert"
 msgstr ""
 
 #: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/sim_expiry_alert.html
 #: shared/shared/templates/theft_watch_silence.html
 msgid "Cameras"
 msgstr ""
@@ -359,6 +408,7 @@ msgid "detected at %(site)s"
 msgstr ""
 
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
 msgid "Count"
 msgstr ""
 
@@ -368,6 +418,81 @@ msgstr ""
 
 #: shared/shared/templates/detection_alert.html
 msgid "This alert comes from one of your detection alert rules."
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+#, python-format
+msgid "Showing results of %(period)s"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "images"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "detections"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "species"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "Top species"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "cameras"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "inactive"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "avg battery"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "avg SD used"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "Low battery"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "High SD usage"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "Inactive"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "All cameras OK"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "Not sending daily reports"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+msgid "Battery and SD status not available for these cameras."
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Visit project"
+msgstr ""
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/excessive_images_alert.html
+#: shared/shared/templates/project_inactivity_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Manage notification settings"
 msgstr ""
 
 #: shared/shared/templates/email_verification.html
@@ -396,6 +521,37 @@ msgstr ""
 
 #: shared/shared/templates/email_verification.html
 msgid "If you didn't create an account, you can safely ignore this email."
+msgstr ""
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "camera went over your threshold of %(threshold)s images a day"
+msgid_plural "cameras went over your threshold of %(threshold)s images a day"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Flagged cameras"
+msgstr ""
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(number)s image"
+msgid_plural "%(number)s images"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(images)s received between %(first)s and %(last)s"
+msgstr ""
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "View on map"
+msgstr ""
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Inspect triggers"
 msgstr ""
 
 #: shared/shared/templates/labels_removed.html
@@ -485,6 +641,22 @@ msgstr ""
 msgid "You received this email because you were added to a project on AddaxAI Connect."
 msgstr ""
 
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "Project inactivity alert"
+msgstr ""
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "images received in the last 48 hours"
+msgstr ""
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "This may indicate a problem with the FTPS server, network connectivity, or all cameras in this project."
+msgstr ""
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "View project dashboard"
+msgstr ""
+
 #: shared/shared/templates/project_invitation.html
 #, python-format
 msgid "You're invited to %(project)s"
@@ -521,6 +693,22 @@ msgstr ""
 msgid "If you don't recognize this invitation, you can safely ignore this email."
 msgstr ""
 
+#: shared/shared/templates/project_reminder.html
+msgid "Reminder"
+msgstr ""
+
+#: shared/shared/templates/project_reminder.html
+msgid "Scheduled reminder"
+msgstr ""
+
+#: shared/shared/templates/project_reminder.html
+msgid "You set up this reminder yourself. It will not repeat."
+msgstr ""
+
+#: shared/shared/templates/project_reminder.html
+msgid "Manage scheduled reminders"
+msgstr ""
+
 #: shared/shared/templates/project_role_change.html
 #, python-format
 msgid "Role updated in %(project)s"
@@ -545,6 +733,100 @@ msgstr ""
 
 #: shared/shared/templates/project_role_change.html
 msgid "You received this email because your role was updated on AddaxAI Connect."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "n/a"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "events"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "vs previous period"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "active sites"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(total)s in this period (%(change)s vs previous), detected at %(detected)s of %(active)s active sites"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in this period."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Trap-days"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Per 100 trap-days"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s of the counted individuals could not be assigned to a site."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "About these numbers"
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Counted as independent events with a %(minutes)s minute interval."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counted as raw detections without an independence interval."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counts include unverified AI identifications."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Camera effort is counted within the report period only."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s site had no camera effort in this period and is not shown."
+msgid_plural "%(count)s sites had no camera effort in this period and are not shown."
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in the previous period, so no comparison is shown."
+msgstr ""
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Camera effort changed by %(percent)s%% compared with the previous period, so the rates of the two periods are not directly comparable."
 msgstr ""
 
 #: shared/shared/templates/server_admin_invitation.html
@@ -620,6 +902,39 @@ msgstr ""
 
 #: shared/shared/templates/service_tasks_assigned.html
 msgid "You received this email because a project admin assigned you a service task."
+msgstr ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "SIM expiry alert"
+msgstr ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "SIM card expiring on or before %(date)s"
+msgid_plural "SIM cards expiring on or before %(date)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expired %(count)s day ago"
+msgid_plural "Expired %(count)s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Expires today"
+msgstr ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expires in %(count)s day"
+msgid_plural "Expires in %(count)s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Open camera list"
 msgstr ""
 
 #: shared/shared/templates/theft_watch_person.html

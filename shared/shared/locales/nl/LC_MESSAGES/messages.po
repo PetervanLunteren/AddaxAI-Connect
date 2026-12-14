@@ -226,6 +226,7 @@ msgstr "%(species)s gedetecteerd!"
 
 #: services/notifications/detection_alerts.py
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
 #: shared/shared/templates/theft_watch_person.html
 msgid "Site"
 msgstr "Locatie"
@@ -265,6 +266,52 @@ msgstr "Op kaart tonen"
 #: shared/shared/templates/theft_watch_person.html
 msgid "View images"
 msgstr "Foto's bekijken"
+
+#: services/notifications/email_report.py
+msgid "Daily report"
+msgstr "Dagelijks rapport"
+
+#: services/notifications/email_report.py
+msgid "Weekly report"
+msgstr "Wekelijks rapport"
+
+#: services/notifications/email_report.py
+msgid "Monthly report"
+msgstr "Maandelijks rapport"
+
+#: services/notifications/excessive_images.py
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Excessive image alert"
+msgstr "Melding bij te veel foto's"
+
+#: services/notifications/project_inactivity.py
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "No images received in 48 hours"
+msgstr "Al 48 uur geen foto's ontvangen"
+
+#: services/notifications/reminders.py
+#, python-format
+msgid "%(project)s: reminder"
+msgstr "%(project)s: herinnering"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Weekly species report"
+msgstr "Wekelijks soortrapport"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Monthly species report"
+msgstr "Maandelijks soortrapport"
+
+#: services/notifications/scheduled_species_reports.py
+msgid "Quarterly species report"
+msgstr "Soortrapport per kwartaal"
+
+#: services/notifications/sim_expiry.py
+#, python-format
+msgid "%(count)s SIM card expiring soon"
+msgid_plural "%(count)s SIM cards expiring soon"
+msgstr[0] "%(count)s simkaart verloopt binnenkort"
+msgstr[1] "%(count)s simkaarten verlopen binnenkort"
 
 #: services/notifications/theft_watch.py
 msgid "People are rarely seen by this camera."
@@ -335,6 +382,8 @@ msgid "Camera alert"
 msgstr "Cameramelding"
 
 #: shared/shared/templates/camera_alert.html
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/sim_expiry_alert.html
 #: shared/shared/templates/theft_watch_silence.html
 msgid "Cameras"
 msgstr "Camera's"
@@ -360,6 +409,7 @@ msgid "detected at %(site)s"
 msgstr "gedetecteerd bij %(site)s"
 
 #: shared/shared/templates/detection_alert.html
+#: shared/shared/templates/scheduled_species_report.html
 msgid "Count"
 msgstr "Aantal"
 
@@ -370,6 +420,81 @@ msgstr "Zekerheid"
 #: shared/shared/templates/detection_alert.html
 msgid "This alert comes from one of your detection alert rules."
 msgstr "Deze melding komt van een van je meldingsregels voor detecties."
+
+#: shared/shared/templates/email_report.html
+#, python-format
+msgid "Showing results of %(period)s"
+msgstr "Resultaten van %(period)s"
+
+#: shared/shared/templates/email_report.html
+msgid "images"
+msgstr "foto's"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "detections"
+msgstr "detecties"
+
+#: shared/shared/templates/email_report.html
+msgid "species"
+msgstr "soorten"
+
+#: shared/shared/templates/email_report.html
+msgid "Top species"
+msgstr "Meest gedetecteerde soorten"
+
+#: shared/shared/templates/email_report.html
+msgid "cameras"
+msgstr "camera's"
+
+#: shared/shared/templates/email_report.html
+msgid "inactive"
+msgstr "inactief"
+
+#: shared/shared/templates/email_report.html
+msgid "avg battery"
+msgstr "gem. batterij"
+
+#: shared/shared/templates/email_report.html
+msgid "avg SD used"
+msgstr "gem. SD-gebruik"
+
+#: shared/shared/templates/email_report.html
+msgid "Low battery"
+msgstr "Batterij bijna leeg"
+
+#: shared/shared/templates/email_report.html
+msgid "High SD usage"
+msgstr "SD-kaart bijna vol"
+
+#: shared/shared/templates/email_report.html
+msgid "Inactive"
+msgstr "Inactief"
+
+#: shared/shared/templates/email_report.html
+msgid "All cameras OK"
+msgstr "Alle camera's in orde"
+
+#: shared/shared/templates/email_report.html
+msgid "Not sending daily reports"
+msgstr "Geen dagrapporten"
+
+#: shared/shared/templates/email_report.html
+msgid "Battery and SD status not available for these cameras."
+msgstr "Van deze camera's zijn de batterij en het SD-gebruik niet bekend."
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Visit project"
+msgstr "Project bekijken"
+
+#: shared/shared/templates/email_report.html
+#: shared/shared/templates/excessive_images_alert.html
+#: shared/shared/templates/project_inactivity_alert.html
+#: shared/shared/templates/scheduled_species_report.html
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Manage notification settings"
+msgstr "Notificaties beheren"
 
 #: shared/shared/templates/email_verification.html
 msgid "Welcome to AddaxAI Connect! Please verify your email address to complete your registration."
@@ -398,6 +523,37 @@ msgstr "Of kopieer deze link: %(url)s"
 #: shared/shared/templates/email_verification.html
 msgid "If you didn't create an account, you can safely ignore this email."
 msgstr "Heb je geen account aangemaakt? Dan kun je deze e-mail negeren."
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "camera went over your threshold of %(threshold)s images a day"
+msgid_plural "cameras went over your threshold of %(threshold)s images a day"
+msgstr[0] "camera kwam boven je drempelwaarde van %(threshold)s foto's per dag"
+msgstr[1] "camera's kwamen boven je drempelwaarde van %(threshold)s foto's per dag"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Flagged cameras"
+msgstr "Camera's met te veel foto's"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(number)s image"
+msgid_plural "%(number)s images"
+msgstr[0] "%(number)s foto"
+msgstr[1] "%(number)s foto's"
+
+#: shared/shared/templates/excessive_images_alert.html
+#, python-format
+msgid "%(images)s received between %(first)s and %(last)s"
+msgstr "%(images)s ontvangen tussen %(first)s en %(last)s"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "View on map"
+msgstr "Op kaart bekijken"
+
+#: shared/shared/templates/excessive_images_alert.html
+msgid "Inspect triggers"
+msgstr "Foto's nakijken"
 
 #: shared/shared/templates/labels_removed.html
 msgid "Species labels changed"
@@ -486,6 +642,22 @@ msgstr "Project bekijken"
 msgid "You received this email because you were added to a project on AddaxAI Connect."
 msgstr "Je krijgt deze e-mail omdat je bent toegevoegd aan een project op AddaxAI Connect."
 
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "Project inactivity alert"
+msgstr "Melding bij inactief project"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "images received in the last 48 hours"
+msgstr "foto's ontvangen in de afgelopen 48 uur"
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "This may indicate a problem with the FTPS server, network connectivity, or all cameras in this project."
+msgstr "Er is misschien een probleem met de FTPS-server, het netwerk of alle camera's in dit project."
+
+#: shared/shared/templates/project_inactivity_alert.html
+msgid "View project dashboard"
+msgstr "Dashboard van het project bekijken"
+
 #: shared/shared/templates/project_invitation.html
 #, python-format
 msgid "You're invited to %(project)s"
@@ -522,6 +694,22 @@ msgstr "Uitnodiging accepteren"
 msgid "If you don't recognize this invitation, you can safely ignore this email."
 msgstr "Herken je deze uitnodiging niet? Dan kun je deze e-mail negeren."
 
+#: shared/shared/templates/project_reminder.html
+msgid "Reminder"
+msgstr "Herinnering"
+
+#: shared/shared/templates/project_reminder.html
+msgid "Scheduled reminder"
+msgstr "Geplande herinnering"
+
+#: shared/shared/templates/project_reminder.html
+msgid "You set up this reminder yourself. It will not repeat."
+msgstr "Je hebt deze herinnering zelf ingesteld. Je krijgt hem maar één keer."
+
+#: shared/shared/templates/project_reminder.html
+msgid "Manage scheduled reminders"
+msgstr "Geplande herinneringen beheren"
+
 #: shared/shared/templates/project_role_change.html
 #, python-format
 msgid "Role updated in %(project)s"
@@ -547,6 +735,100 @@ msgstr "Nieuwe rol:"
 #: shared/shared/templates/project_role_change.html
 msgid "You received this email because your role was updated on AddaxAI Connect."
 msgstr "Je krijgt deze e-mail omdat je rol op AddaxAI Connect is gewijzigd."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "n/a"
+msgstr "n.v.t."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "events"
+msgstr "waarnemingen"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "vs previous period"
+msgstr "t.o.v. vorige periode"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "active sites"
+msgstr "actieve locaties"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(total)s in this period (%(change)s vs previous), detected at %(detected)s of %(active)s active sites"
+msgstr "%(total)s in deze periode (%(change)s t.o.v. de vorige), gedetecteerd op %(detected)s van %(active)s actieve locaties"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in this period."
+msgstr "In deze periode was er geen camera-inspanning."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Trap-days"
+msgstr "Cameradagen"
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Per 100 trap-days"
+msgstr "Per 100 cameradagen"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "%(count)s andere actieve locatie had geen detecties (%(trap_days)s cameradagen)."
+msgstr[1] "%(count)s andere actieve locaties hadden geen detecties (%(trap_days)s cameradagen)."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
+msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
+msgstr[0] "%(count)s actieve locatie had geen detecties (%(trap_days)s cameradagen)."
+msgstr[1] "%(count)s actieve locaties hadden geen detecties (%(trap_days)s cameradagen)."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s of the counted individuals could not be assigned to a site."
+msgstr "Van %(count)s van de getelde individuen is de locatie niet bekend."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "About these numbers"
+msgstr "Over deze cijfers"
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Counted as independent events with a %(minutes)s minute interval."
+msgstr "Geteld als onafhankelijke waarnemingen met een interval van %(minutes)s minuten."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counted as raw detections without an independence interval."
+msgstr "Geteld als ruwe detecties, zonder onafhankelijkheidsinterval."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Counts include unverified AI identifications."
+msgstr "AI-classificaties die niet zijn gecontroleerd, tellen ook mee."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "Camera effort is counted within the report period only."
+msgstr "De camera-inspanning is alleen geteld binnen de periode van het rapport."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgstr "Totale inspanning %(total)s cameradagen, vorige periode %(previous)s cameradagen."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "%(count)s site had no camera effort in this period and is not shown."
+msgid_plural "%(count)s sites had no camera effort in this period and are not shown."
+msgstr[0] "%(count)s locatie had geen camera-inspanning in deze periode en staat niet in het rapport."
+msgstr[1] "%(count)s locaties hadden geen camera-inspanning in deze periode en staan niet in het rapport."
+
+#: shared/shared/templates/scheduled_species_report.html
+msgid "No camera effort was recorded in the previous period, so no comparison is shown."
+msgstr "In de vorige periode was er geen camera-inspanning, dus er is geen vergelijking."
+
+#: shared/shared/templates/scheduled_species_report.html
+#, python-format
+msgid "Camera effort changed by %(percent)s%% compared with the previous period, so the rates of the two periods are not directly comparable."
+msgstr "Het verschil in camera-inspanning met de vorige periode is %(percent)s%%, dus je kunt de detectiegraden van de twee periodes niet direct vergelijken."
 
 #: shared/shared/templates/server_admin_invitation.html
 msgid "Server admin invitation"
@@ -622,6 +904,39 @@ msgstr "Onderhoudstaken openen"
 #: shared/shared/templates/service_tasks_assigned.html
 msgid "You received this email because a project admin assigned you a service task."
 msgstr "Je krijgt deze e-mail omdat een projectbeheerder je een onderhoudstaak heeft toegewezen."
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "SIM expiry alert"
+msgstr "Melding over verlopende simkaarten"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "SIM card expiring on or before %(date)s"
+msgid_plural "SIM cards expiring on or before %(date)s"
+msgstr[0] "simkaart verloopt uiterlijk op %(date)s"
+msgstr[1] "simkaarten verlopen uiterlijk op %(date)s"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expired %(count)s day ago"
+msgid_plural "Expired %(count)s days ago"
+msgstr[0] "%(count)s dag geleden verlopen"
+msgstr[1] "%(count)s dagen geleden verlopen"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Expires today"
+msgstr "Verloopt vandaag"
+
+#: shared/shared/templates/sim_expiry_alert.html
+#, python-format
+msgid "Expires in %(count)s day"
+msgid_plural "Expires in %(count)s days"
+msgstr[0] "Verloopt over %(count)s dag"
+msgstr[1] "Verloopt over %(count)s dagen"
+
+#: shared/shared/templates/sim_expiry_alert.html
+msgid "Open camera list"
+msgstr "Cameralijst openen"
 
 #: shared/shared/templates/theft_watch_person.html
 #: shared/shared/templates/theft_watch_silence.html

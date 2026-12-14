@@ -21,6 +21,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import ENGLISH, N_, translations
 
 from db_operations import (
     create_notification_log,
@@ -34,9 +35,16 @@ from report_stats import (
     get_activity_summary,
     get_images_timeline
 )
+from text_format import report_period
 
 logger = get_logger("notifications.email_report")
 settings = get_settings()
+
+REPORT_TITLES = {
+    "daily": N_("Daily report"),
+    "weekly": N_("Weekly report"),
+    "monthly": N_("Monthly report"),
+}
 
 
 def _local_today() -> date:
@@ -68,7 +76,6 @@ def send_daily_reports() -> None:
         frequency='daily',
         start_date=report_date,
         end_date=report_date,
-        period_label=report_date.strftime('%B %d, %Y')
     )
 
 
@@ -90,7 +97,6 @@ def send_weekly_reports() -> None:
         frequency='weekly',
         start_date=start_date,
         end_date=end_date,
-        period_label=f"{start_date.strftime('%B %d')} - {end_date.strftime('%B %d, %Y')}"
     )
 
 
@@ -116,7 +122,6 @@ def send_monthly_reports() -> None:
         frequency='monthly',
         start_date=start_date,
         end_date=end_date,
-        period_label=start_date.strftime('%B %Y')
     )
 
 
@@ -124,7 +129,6 @@ def _send_reports_for_frequency(
     frequency: str,
     start_date: date,
     end_date: date,
-    period_label: str
 ) -> None:
     """
     Send reports for all users with the given frequency setting.
@@ -133,7 +137,6 @@ def _send_reports_for_frequency(
         frequency: 'daily', 'weekly', or 'monthly'
         start_date: Start of report period
         end_date: End of report period
-        period_label: Human-readable period description
     """
     with get_sync_session() as db:
         # Query users with email reports enabled for this frequency
@@ -193,7 +196,8 @@ def _send_reports_for_frequency(
             "Processing email reports",
             frequency=frequency,
             user_project_count=len(eligible_prefs),
-            period=period_label
+            start_date=start_date.isoformat(),
+            end_date=end_date.isoformat(),
         )
 
         # Initialize email queue
@@ -220,14 +224,15 @@ def _send_reports_for_frequency(
                     names=label_names(project.classification_model, project.label_language),
                     start_date=start_date,
                     end_date=end_date,
-                    period_label=period_label,
                     frequency=frequency,
+                    language=user.language,
                     email_config=email_config
                 )
 
                 # Build subject line
-                frequency_label = frequency.capitalize()
-                subject = f"{project.name} - {frequency_label} report ({period_label})"
+                title = translations(user.language).gettext(REPORT_TITLES[frequency])
+                period = report_period(user.language, frequency, start_date, end_date)
+                subject = f"{project.name} - {title} ({period})"
 
                 # Trigger data for audit log
                 trigger_data = {
@@ -236,7 +241,8 @@ def _send_reports_for_frequency(
                     'frequency': frequency,
                     'start_date': start_date.isoformat(),
                     'end_date': end_date.isoformat(),
-                    'period_label': period_label,
+                    # stored, so not translated
+                    'period_label': report_period(ENGLISH, frequency, start_date, end_date),
                     'generated_at': datetime.now(timezone.utc).isoformat()
                 }
 
@@ -325,8 +331,8 @@ def generate_report_content(
     names: Dict[str, str],
     start_date: date,
     end_date: date,
-    period_label: str,
     frequency: str,
+    language: str,
     email_config: Dict[str, Any]
 ) -> Tuple[str, str]:
     """
@@ -338,8 +344,8 @@ def generate_report_content(
         project_name: Project name
         start_date: Report period start
         end_date: Report period end
-        period_label: Human-readable period
         frequency: Report frequency
+        language: The language of the receiver
         email_config: User's email report settings
 
     Returns:
@@ -347,9 +353,6 @@ def generate_report_content(
     """
     project_url = settings.app_url(f"/projects/{project_id}/dashboard")
     settings_url = settings.app_url(f"/projects/{project_id}/notifications")
-
-    # Frequency label for hero section ("Capture of the day/week/month")
-    frequency_label = "Capture" if frequency == 'daily' else "Highlight"
 
     # Get overview stats
     overview = get_overview_stats(db, project_id, start_date, end_date)
@@ -378,12 +381,11 @@ def generate_report_content(
         'project_name': project_name,
         'project_url': project_url,
         'settings_url': settings_url,
-        'period_label': f"Showing results of {period_label}",
-        'frequency': frequency.capitalize(),
-        'frequency_label': frequency_label,
+        'title': translations(language).gettext(REPORT_TITLES[frequency]),
+        'period': report_period(language, frequency, start_date, end_date),
         'stats': stats,
         'species': species,
         'cameras': cameras
     }
 
-    return render_email('email_report.html', **template_data)
+    return render_email('email_report.html', language=language, **template_data)

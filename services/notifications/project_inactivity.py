@@ -20,6 +20,7 @@ from shared.models import (
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
+from shared.i18n import translations
 
 from db_operations import create_notification_log, get_server_timezone, is_project_admin
 
@@ -110,16 +111,17 @@ def send_project_inactivity_alerts() -> None:
 
                 template_data = {
                     'project_name': project.name,
-                    'date_label': now.strftime('%B %d, %Y'),
+                    'day': now,
                     'dashboard_url': dashboard_url,
                     'settings_url': settings_url,
                 }
 
                 html_content, text_content = render_email(
-                    'project_inactivity_alert.html', **template_data
+                    'project_inactivity_alert.html', language=user.language, **template_data
                 )
 
-                subject = f"{project.name} - No images received in 48 hours"
+                title = translations(user.language).gettext("No images received in 48 hours")
+                subject = f"{project.name} - {title}"
 
                 trigger_data = {
                     'project_id': project.id,

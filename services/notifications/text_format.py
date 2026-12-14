@@ -1,6 +1,20 @@
 """
 Small formatting helpers shared by the notification message builders.
 """
+from datetime import date
+
+from shared.i18n import format_date, format_month, format_period
+
+
+def report_period(language: str, frequency: str, start: date, end: date) -> str:
+    """The period of a report: a day, a month, or from a first to a last day
+    (a week, a quarter)."""
+    if frequency == "daily":
+        return format_date(start, language)
+    if frequency == "monthly":
+        return format_month(start, language)
+    return format_period(start, end, language)
+
 
 # Telegram legacy Markdown (parse_mode 'Markdown') treats these four
 # characters as entity markers and, unlike MarkdownV2, offers no working
