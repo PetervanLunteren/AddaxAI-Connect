@@ -97,7 +97,6 @@ export const AccountPage: React.FC = () => {
           >
             <Select
               id="account-language"
-              wrapperClassName="max-w-xs"
               value={user.language}
               disabled={languageMutation.isPending}
               onValueChange={(language) => languageMutation.mutate(language)}
