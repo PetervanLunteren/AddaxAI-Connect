@@ -34,7 +34,8 @@
     "language": {
       "description": "De vertalingen zijn eerst door AI gemaakt, dus er kunnen fouten in zitten. Wil je je taalgenoten helpen? <guide>Zo werkt het</guide>. Soortnamen gelden per project, een projectbeheerder kiest ze in de projectinstellingen.",
       "saveFailed": "Kon de taal niet wijzigen, {{reason}}",
-      "title": "Taal"
+      "title": "Taal",
+      "uploading": "Je kunt dit wijzigen zodra je upload klaar is."
     },
     "password": {
       "description": "Als je je wachtwoord wijzigt, word je overal elders uitgelogd.",
@@ -2696,7 +2697,11 @@
       "help": "Stuur serverbeheerders een e-mail als de bewaking van de externe opslag de opslag niet kan bereiken, vastloopt of stopt. Doet niets op servers waar de externe opslag uitstaat.",
       "title": "Meldingen bij problemen met externe opslag"
     },
-    "description": "Stel de tijdzone en notificaties in voor de hele server",
+    "description": "Instellingen voor de hele server",
+    "language": {
+      "help": "Voor nieuwe gebruikers, uitnodigingen en iedereen die nooit een taal heeft gekozen. Iedereen kan zelf een andere taal kiezen op de pagina Account.",
+      "title": "Standaardtaal"
+    },
     "picture": {
       "clickOpen": "Klik op <box>Open</box> naast het berichtveld",
       "download": "Logo downloaden",
@@ -2710,6 +2715,7 @@
       "text": "Hiermee zet je alle Telegram-notificaties uit voor elk project op deze server.",
       "title": "Telegram-instellingen verwijderen"
     },
+    "saved": "Instellingen opgeslagen",
     "security": {
       "help": "Stuur serverbeheerders een e-mail als de dagelijkse beveiligingscontrole een probleem vindt, bijvoorbeeld als de firewall uitstaat, de bescherming tegen brute-force-aanvallen niet draait of inloggen met een wachtwoord via SSH aanstaat. Ook als de controle zelf niet meer draait, komt er een e-mail.",
       "title": "Meldingen van de beveiligingscontrole"
@@ -2732,7 +2738,6 @@
     },
     "timezone": {
       "help": "De tijdzone waarop de camera's bij het plaatsen zijn ingesteld. Dit staat los van de plek van de server en van de browser. Kies een optie \"UTC±X vast\" als de camera's op een vast tijdsverschil zonder zomertijd lopen, of een plaatsnaam voor een regionale tijdzone met zomertijd. Wordt gebruikt voor activiteitsgrafieken en voor de tijden in exports.",
-      "saved": "Tijdzone opgeslagen",
       "title": "Tijdzone van de cameraklok"
     },
     "title": "Serverinstellingen"

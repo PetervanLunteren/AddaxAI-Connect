@@ -34,7 +34,8 @@
     "language": {
       "description": "As traduções são feitas primeiro por uma IA, então pode haver erros. Quer ajudar quem fala a sua língua? <guide>Veja como</guide>. Os nomes das espécies são definidos por projeto, por um administrador do projeto, nas configurações do projeto.",
       "saveFailed": "Não foi possível mudar o idioma, {{reason}}",
-      "title": "Idioma"
+      "title": "Idioma",
+      "uploading": "Você pode mudar isso quando o seu upload terminar."
     },
     "password": {
       "description": "Ao mudar a senha, sua sessão é encerrada em todos os outros dispositivos.",
@@ -2831,7 +2832,11 @@
       "help": "Enviar um e-mail aos administradores do servidor quando o monitor do armazenamento externo não consegue se conectar a ele, trava ou para de funcionar. Não faz nada em servidores com o armazenamento externo desativado.",
       "title": "Alertas de falha do armazenamento externo"
     },
-    "description": "Defina as configurações de fuso horário e notificações de todo o servidor",
+    "description": "Configurações de todo o servidor",
+    "language": {
+      "help": "Para novos usuários, convites e todas as pessoas que nunca escolheram um idioma. Cada pessoa pode escolher outro na sua página Conta.",
+      "title": "Idioma padrão"
+    },
     "picture": {
       "clickOpen": "Clique em <box>Open</box> ao lado do campo de mensagem",
       "download": "Baixar logotipo",
@@ -2845,6 +2850,7 @@
       "text": "Isso desativa todas as notificações do Telegram de todos os projetos deste servidor.",
       "title": "Remover a configuração do Telegram"
     },
+    "saved": "Configurações salvas",
     "security": {
       "help": "Enviar um e-mail aos administradores do servidor quando a verificação de segurança diária encontra um problema, por exemplo o firewall desligado, a proteção contra ataques de força bruta parada ou o login com senha ativado no SSH. Também avisa quando a própria verificação deixa de ser executada.",
       "title": "Alertas da verificação de segurança"
@@ -2867,7 +2873,6 @@
     },
     "timezone": {
       "help": "O fuso horário em que as câmeras foram configuradas na instalação. Não depende da localização do servidor nem do navegador. Escolha uma opção “UTC±X fixed” se as câmeras usam uma diferença fixa sem horário de verão, ou o nome de uma cidade para um fuso regional que segue o horário de verão. É usado nos gráficos de atividade e nos horários das exportações.",
-      "saved": "Fuso horário salvo",
       "title": "Fuso horário do relógio das câmeras"
     },
     "title": "Configurações do servidor"

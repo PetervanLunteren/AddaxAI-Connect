@@ -34,7 +34,8 @@
     "language": {
       "description": "Die Übersetzungen macht zuerst eine KI, deshalb kann es Fehler geben. Möchtest du anderen helfen, die deine Sprache sprechen? <guide>So geht es</guide>. Artnamen gelten pro Projekt, ein Projekt-Admin legt sie in den Projekteinstellungen fest.",
       "saveFailed": "Sprache konnte nicht geändert werden, {{reason}}",
-      "title": "Sprache"
+      "title": "Sprache",
+      "uploading": "Du kannst das ändern, sobald dein Upload fertig ist."
     },
     "password": {
       "description": "Wenn du dein Passwort änderst, wirst du überall sonst abgemeldet.",
@@ -2696,7 +2697,11 @@
       "help": "Server-Admins eine E-Mail senden, wenn die Überwachung des externen Speichers ihn nicht erreicht, abstürzt oder nicht mehr läuft. Hat keine Wirkung auf Servern, auf denen der externe Speicher ausgeschaltet ist.",
       "title": "Meldungen bei Fehlern des externen Speichers"
     },
-    "description": "Zeitzone und Benachrichtigungen für den ganzen Server einstellen",
+    "description": "Einstellungen für den ganzen Server",
+    "language": {
+      "help": "Für neue Benutzer, Einladungen und alle, die nie eine Sprache gewählt haben. Auf der Seite Konto kann jede Person eine andere wählen.",
+      "title": "Standardsprache"
+    },
     "picture": {
       "clickOpen": "Klicke neben dem Nachrichtenfeld auf <box>Open</box>",
       "download": "Logo herunterladen",
@@ -2710,6 +2715,7 @@
       "text": "Damit werden alle Telegram-Benachrichtigungen für jedes Projekt auf diesem Server ausgeschaltet.",
       "title": "Telegram-Konfiguration entfernen"
     },
+    "saved": "Einstellungen gespeichert",
     "security": {
       "help": "Server-Admins eine E-Mail senden, wenn die tägliche Sicherheitsprüfung ein Problem findet, zum Beispiel wenn die Firewall ausgeschaltet ist, der Schutz vor Brute-Force-Angriffen nicht läuft oder die Passwortanmeldung über SSH eingeschaltet ist. Eine E-Mail kommt auch, wenn die Prüfung selbst nicht mehr läuft.",
       "title": "Meldungen der Sicherheitsprüfung"
@@ -2732,7 +2738,6 @@
     },
     "timezone": {
       "help": "Die Zeitzone, auf die die Kameras beim Aufstellen eingestellt wurden. Unabhängig vom Standort des Servers und vom Browser. Wähle eine Option wie „UTC±X (fest)“, wenn die Kameras mit festem Versatz ohne Sommerzeit laufen, oder einen Städtenamen für eine regionale Zone mit Sommerzeit. Wird für Aktivitätsdiagramme und Zeitstempel in Exporten verwendet.",
-      "saved": "Zeitzone gespeichert",
       "title": "Zeitzone der Kamerauhren"
     },
     "title": "Servereinstellungen"

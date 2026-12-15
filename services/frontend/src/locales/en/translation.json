@@ -34,7 +34,8 @@
     "language": {
       "description": "The translations are first made by AI, so there may be mistakes. Would you like to help your fellow speakers? <guide>See how</guide>. Species names are set per project, by a project admin in the project settings.",
       "saveFailed": "Could not change the language, {{reason}}",
-      "title": "Language"
+      "title": "Language",
+      "uploading": "You can change this when your upload is finished."
     },
     "password": {
       "description": "Changing your password logs you out everywhere else.",
@@ -2696,7 +2697,11 @@
       "help": "Email server admins when the cold-tier watchdog cannot reach the remote bucket, crashes, or stops ticking. Does nothing on servers where the cold tier is disabled.",
       "title": "Cold-tier failure alerts"
     },
-    "description": "Configure server-wide settings for timezone and notifications",
+    "description": "Settings for the whole server",
+    "language": {
+      "help": "For new users, invitations and everyone who never picked a language. Each person can pick another one on their Account page.",
+      "title": "Default language"
+    },
     "picture": {
       "clickOpen": "Click <box>Open</box> next to the message input",
       "download": "Download logo",
@@ -2710,6 +2715,7 @@
       "text": "This disables all Telegram notifications for every project on this server.",
       "title": "Remove Telegram configuration"
     },
+    "saved": "Settings saved",
     "security": {
       "help": "Email server admins when the daily security check finds a problem, for example the firewall switched off, brute-force protection not running, or password login enabled on SSH. Also emails when the check itself stops running.",
       "title": "Security check alerts"
@@ -2732,7 +2738,6 @@
     },
     "timezone": {
       "help": "Whatever timezone the cameras were set to when installed. Independent of the server location and the browser. Pick a \"UTC±X fixed\" option if the cameras run on a fixed offset without daylight saving, or a city name for a regional zone that follows daylight saving. Used for activity charts and export timestamps.",
-      "saved": "Timezone saved",
       "title": "Camera clock timezone"
     },
     "title": "Server settings"

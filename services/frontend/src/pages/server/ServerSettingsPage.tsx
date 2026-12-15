@@ -255,7 +255,7 @@ export const ServerSettingsPage: React.FC = () => {
           <SettingRow
             titleFor="server-language"
             title={t('serverSettings.language.title', 'Default language')}
-            description={t('serverSettings.language.help', 'For new users, invitations and everyone who never picked a language. Each person can pick another one on the Account page.')}
+            description={t('serverSettings.language.help', 'For new users, invitations and everyone who never picked a language. Each person can pick another one on their Account page.')}
           >
             <Select
               id="server-language"

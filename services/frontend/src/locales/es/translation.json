@@ -34,7 +34,8 @@
     "language": {
       "description": "Las traducciones las hace primero una IA, así que puede haber errores. ¿Quieres ayudar a quienes hablan tu idioma? <guide>Descubre cómo</guide>. Los nombres de las especies son por proyecto, los elige un administrador del proyecto en la configuración del proyecto.",
       "saveFailed": "No se pudo cambiar el idioma, {{reason}}",
-      "title": "Idioma"
+      "title": "Idioma",
+      "uploading": "Puedes cambiarlo cuando termine tu carga."
     },
     "password": {
       "description": "Al cambiar la contraseña se cierra tu sesión en todos los demás dispositivos.",
@@ -2831,7 +2832,11 @@
       "help": "Enviar un correo a los administradores del servidor cuando el control del almacenamiento externo no puede conectar con él, se bloquea o deja de funcionar. No hace nada en servidores donde el almacenamiento externo está desactivado.",
       "title": "Alertas de fallo del almacenamiento externo"
     },
-    "description": "Configura la zona horaria y las notificaciones de todo el servidor",
+    "description": "Configuración de todo el servidor",
+    "language": {
+      "help": "Para usuarios nuevos, invitaciones y quienes nunca han elegido un idioma. Cada persona puede elegir otro en su página Cuenta.",
+      "title": "Idioma predeterminado"
+    },
     "picture": {
       "clickOpen": "Haz clic en <box>Open</box>, junto al campo de mensaje",
       "download": "Descargar el logotipo",
@@ -2845,6 +2850,7 @@
       "text": "Esto desactiva todas las notificaciones de Telegram de todos los proyectos de este servidor.",
       "title": "Quitar la configuración de Telegram"
     },
+    "saved": "Configuración guardada",
     "security": {
       "help": "Enviar un correo a los administradores del servidor cuando el control de seguridad diario encuentra un problema, por ejemplo el cortafuegos desactivado, la protección contra ataques de fuerza bruta parada o el acceso con contraseña activado en SSH. También avisa cuando el propio control deja de ejecutarse.",
       "title": "Alertas del control de seguridad"
@@ -2867,7 +2873,6 @@
     },
     "timezone": {
       "help": "La zona horaria con la que se configuraron las cámaras al instalarlas. No depende de la ubicación del servidor ni del navegador. Elige una opción «UTC±X fixed» si las cámaras usan un desfase fijo sin horario de verano, o el nombre de una ciudad para una zona que sí aplica el horario de verano. Se usa en los gráficos de actividad y en las horas de las exportaciones.",
-      "saved": "Zona horaria guardada",
       "title": "Zona horaria del reloj de las cámaras"
     },
     "title": "Configuración del servidor"

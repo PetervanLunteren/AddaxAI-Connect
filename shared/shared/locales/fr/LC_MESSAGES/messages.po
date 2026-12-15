@@ -478,11 +478,6 @@ msgstr[1] "%(count)s caméras silencieuses plus longtemps que d’habitude"
 msgstr[2] "%(count)s caméras silencieuses plus longtemps que d’habitude"
 
 #: services/notifications/theft_watch.py
-#, python-format
-msgid "and %(count)s more"
-msgstr "et %(count)s de plus"
-
-#: services/notifications/theft_watch.py
 #: shared/shared/templates/theft_watch_silence.html
 msgid "View last images"
 msgstr "Voir les dernières photos"

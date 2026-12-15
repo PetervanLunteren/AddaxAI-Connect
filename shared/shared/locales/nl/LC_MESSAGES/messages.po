@@ -468,11 +468,6 @@ msgstr[0] "%(count)s camera langer stil dan normaal"
 msgstr[1] "%(count)s camera's langer stil dan normaal"
 
 #: services/notifications/theft_watch.py
-#, python-format
-msgid "and %(count)s more"
-msgstr "en nog %(count)s"
-
-#: services/notifications/theft_watch.py
 #: shared/shared/templates/theft_watch_silence.html
 msgid "View last images"
 msgstr "Laatste foto's bekijken"

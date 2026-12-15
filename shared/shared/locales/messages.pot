@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AddaxAI Connect VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/PetervanLunteren/AddaxAI-Connect/issues\n"
-"POT-Creation-Date: 2026-12-14 12:50+0100\n"
+"POT-Creation-Date: 2026-12-15 11:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -465,11 +465,6 @@ msgid "%(count)s camera silent for longer than usual"
 msgid_plural "%(count)s cameras silent for longer than usual"
 msgstr[0] ""
 msgstr[1] ""
-
-#: services/notifications/theft_watch.py
-#, python-format
-msgid "and %(count)s more"
-msgstr ""
 
 #: services/notifications/theft_watch.py
 #: shared/shared/templates/theft_watch_silence.html

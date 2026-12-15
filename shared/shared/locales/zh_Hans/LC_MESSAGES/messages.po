@@ -460,11 +460,6 @@ msgid_plural "%(count)s cameras silent for longer than usual"
 msgstr[0] "%(count)s 台相机未上报数据的时间比平时长"
 
 #: services/notifications/theft_watch.py
-#, python-format
-msgid "and %(count)s more"
-msgstr "还有 %(count)s 台"
-
-#: services/notifications/theft_watch.py
 #: shared/shared/templates/theft_watch_silence.html
 msgid "View last images"
 msgstr "查看最近的照片"

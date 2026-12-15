@@ -34,7 +34,8 @@
     "language": {
       "description": "Les traductions sont d’abord faites par IA, il peut donc y avoir des erreurs. Vous voulez aider les personnes qui parlent votre langue ? <guide>Voici comment</guide>. Les noms d’espèces sont définis par projet, par un administrateur du projet dans les paramètres du projet.",
       "saveFailed": "Impossible de changer la langue, {{reason}}",
-      "title": "Langue"
+      "title": "Langue",
+      "uploading": "Vous pourrez changer ce réglage une fois votre import terminé."
     },
     "password": {
       "description": "Changer votre mot de passe vous déconnecte partout ailleurs.",
@@ -2831,7 +2832,11 @@
       "help": "Envoyer un e-mail aux administrateurs du serveur quand la surveillance du stockage externe ne peut pas atteindre ce stockage, plante ou cesse de fonctionner. Sans effet sur les serveurs où le stockage externe est désactivé.",
       "title": "Alertes de panne du stockage externe"
     },
-    "description": "Configurez le fuseau horaire et les notifications de tout le serveur",
+    "description": "Paramètres de tout le serveur",
+    "language": {
+      "help": "Pour les nouveaux utilisateurs, les invitations et toutes les personnes qui n’ont jamais choisi de langue. Chaque personne peut en choisir une autre sur sa page Compte.",
+      "title": "Langue par défaut"
+    },
     "picture": {
       "clickOpen": "Cliquez sur <box>Open</box> à côté du champ de message",
       "download": "Télécharger le logo",
@@ -2845,6 +2850,7 @@
       "text": "Toutes les notifications Telegram sont désactivées pour tous les projets de ce serveur.",
       "title": "Retirer la configuration Telegram"
     },
+    "saved": "Paramètres enregistrés",
     "security": {
       "help": "Envoyer un e-mail aux administrateurs du serveur quand le contrôle de sécurité quotidien trouve un problème, par exemple un pare-feu désactivé, une protection contre la force brute arrêtée ou la connexion SSH par mot de passe activée. Un e-mail est aussi envoyé quand le contrôle lui-même cesse de fonctionner.",
       "title": "Alertes du contrôle de sécurité"
@@ -2867,7 +2873,6 @@
     },
     "timezone": {
       "help": "Le fuseau horaire sur lequel les caméras ont été réglées à l’installation. Il ne dépend ni de l’emplacement du serveur ni du navigateur. Choisissez une option « UTC±X (fixe) » si les caméras gardent un décalage fixe sans heure d’été, ou le nom d’une ville pour un fuseau régional qui suit l’heure d’été. Sert aux graphiques d’activité et aux heures des exports.",
-      "saved": "Fuseau horaire enregistré",
       "title": "Fuseau horaire de l’horloge des caméras"
     },
     "title": "Paramètres du serveur"

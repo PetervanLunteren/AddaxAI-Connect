@@ -469,11 +469,6 @@ msgstr[0] "%(count)s Kamera länger als üblich ohne Kontakt"
 msgstr[1] "%(count)s Kameras länger als üblich ohne Kontakt"
 
 #: services/notifications/theft_watch.py
-#, python-format
-msgid "and %(count)s more"
-msgstr "und %(count)s weitere"
-
-#: services/notifications/theft_watch.py
 #: shared/shared/templates/theft_watch_silence.html
 msgid "View last images"
 msgstr "Letzte Fotos ansehen"
