@@ -44,6 +44,23 @@ _session.mount(
 )
 
 
+# Telegram refuses a message with a longer text.
+CAPTION_LIMIT = 1024  # the text under a photo
+MESSAGE_LIMIT = 4096
+
+
+def _cut(text: str, limit: int) -> str:
+    """Cut a text that is too long after its last whole line, and end with "…".
+
+    After a whole line, because half a line can hold half of a *bold* word,
+    and Telegram refuses that too. An alert starts with what happened and how
+    often, and its button opens the app, where the rest is.
+    """
+    if len(text) <= limit:
+        return text
+    return text[:limit - 2].rpartition("\n")[0].rstrip() + "\n…"
+
+
 class TelegramNotConfiguredError(Exception):
     """Raised when Telegram bot is not configured"""
     pass
@@ -89,7 +106,7 @@ class TelegramClient:
 
         Args:
             chat_id: Telegram chat ID (numeric string)
-            text: Message text (supports Markdown)
+            text: Message text (supports Markdown), cut when it is too long
             photo_bytes: Optional image bytes
             reply_markup: Optional inline keyboard markup
 
@@ -102,7 +119,7 @@ class TelegramClient:
             files = {'photo': BytesIO(photo_bytes)}
             data = {
                 'chat_id': chat_id,
-                'caption': text,
+                'caption': _cut(text, CAPTION_LIMIT),
                 'parse_mode': 'Markdown'
             }
             if reply_markup:
@@ -114,7 +131,7 @@ class TelegramClient:
             url = f"{self.base_url}/sendMessage"
             data = {
                 'chat_id': chat_id,
-                'text': text,
+                'text': _cut(text, MESSAGE_LIMIT),
                 'parse_mode': 'Markdown'
             }
             if reply_markup:

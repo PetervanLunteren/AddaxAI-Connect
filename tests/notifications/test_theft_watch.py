@@ -494,11 +494,6 @@ class TestSilenceTexts:
             "nearby_label": texts.cameras[0]["nearby_label"],
         }
 
-    def test_a_long_list_is_cut_in_telegram_only(self):
-        texts = self._texts("en", tw.TELEGRAM_MAX_CAMERAS + 2)
-        assert texts.telegram_message.endswith("\n\nand 2 more")
-        assert len(texts.cameras) == tw.TELEGRAM_MAX_CAMERAS + 2
-
     @pytest.mark.parametrize("battery", [40, None])
     @pytest.mark.parametrize("count", [1, 2, 8])
     def test_every_text_is_translated(self, count, battery, fake_language, words_outside):

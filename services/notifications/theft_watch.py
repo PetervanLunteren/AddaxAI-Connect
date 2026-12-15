@@ -941,12 +941,6 @@ def _last_image_attachment(db, camera_ids: List[int]) -> Optional[str]:
     ])
 
 
-# At most this many cameras are listed in a Telegram message; with a
-# photo attached the text becomes a caption, which Telegram caps at
-# 1024 characters
-TELEGRAM_MAX_CAMERAS = 6
-
-
 def _silence_lines(
     language: str,
     states: Dict[int, WatchCamState],
@@ -1018,7 +1012,7 @@ def silence_texts(
 
     title = _("Theft watch (beta)")
     telegram_lines = [f"*{title}* · {md_escape(project_name)}", "", f"*{headline}*"]
-    for cam in cameras[:TELEGRAM_MAX_CAMERAS]:
+    for cam in cameras:
         telegram_lines += [
             "",
             f"*{md_escape(cam['site'])}* · {md_escape(cam['name'])}",
@@ -1026,8 +1020,6 @@ def silence_texts(
         ]
         if cam['nearby_label']:
             telegram_lines.append(cam['nearby_label'])
-    if count > TELEGRAM_MAX_CAMERAS:
-        telegram_lines += ["", _("and %(count)s more") % {"count": count - TELEGRAM_MAX_CAMERAS}]
 
     return SilenceTexts(
         subject=f"{project_name}: {headline}",
