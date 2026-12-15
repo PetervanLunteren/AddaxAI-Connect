@@ -69,6 +69,7 @@ MAIL_PASSWORD=mail_password
 MAIL_FROM=mail_from
 DOMAIN_NAME=domain_name
 ENABLE_SSL=enable_ssl
+VIEWER_APP_URL=viewer_app_url
 ADMIN_EMAIL=admin_email
 DEMO_MODE=demo_mode
 ENVIRONMENT=app_environment

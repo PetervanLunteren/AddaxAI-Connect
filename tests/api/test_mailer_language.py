@@ -94,7 +94,7 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     calls = []
 
     class Sender:
-        async def send_password_reset_email(self, *args):
+        async def send_password_reset_email(self, *args, viewer):
             calls.append(args)
 
         async def send_verification_email(self, *args):

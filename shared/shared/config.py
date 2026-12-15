@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     # False on a server deployed with enable_ssl: false. Decides http or
     # https in every link the server sends. See app_url.
     enable_ssl: bool = True
+    # The address of a separate app for project viewers, "https://..." without
+    # a path. Empty on a normal server, where viewers use the web app too.
+    # See viewer_url.
+    viewer_app_url: str = ""
 
     # Sensing Clues (API and notifications-sensingclues). One address per
     # server; the posting account and group stay per project. Dev overrides
@@ -96,6 +100,14 @@ class Settings(BaseSettings):
             raise ValueError("DOMAIN_NAME is not set, cannot build a link to the web app")
         scheme = "https" if self.enable_ssl else "http"
         return f"{scheme}://{self.domain_name}{path}"
+
+    def viewer_url(self, path: str = "") -> str:
+        """Address of a page for a project viewer: in the viewer app when the
+        server has one (VIEWER_APP_URL), else in the web app. Only for pages
+        the viewer app has too: /login, /register and /reset-password."""
+        if self.viewer_app_url:
+            return f"{self.viewer_app_url.rstrip('/')}{path}"
+        return self.app_url(path)
 
     class Config:
         env_file = ".env"

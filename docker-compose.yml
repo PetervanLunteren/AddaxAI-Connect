@@ -164,6 +164,7 @@ services:
       MAIL_FROM: ${MAIL_FROM}
       DOMAIN_NAME: ${DOMAIN_NAME}
       ENABLE_SSL: ${ENABLE_SSL:-true}
+      VIEWER_APP_URL: ${VIEWER_APP_URL:-}
       SENSINGCLUES_BASE_URL: ${SENSINGCLUES_BASE_URL:-https://central.sensingclues.org/v1/}
       WILDLIFENL_BASE_URL: ${WILDLIFENL_BASE_URL:-https://live-api-wildlifenl.uu.nl}
       DEMO_MODE: ${DEMO_MODE:-false}

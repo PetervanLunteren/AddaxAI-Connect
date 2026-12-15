@@ -96,6 +96,19 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
                 event="user_registration",
             )
 
+    async def _only_a_viewer(self, user: User) -> bool:
+        """True for an account that administers nothing, so its links go to
+        the viewer app. Not asked on a server without one."""
+        if not settings.viewer_app_url or user.is_superuser:
+            return False
+        administers = await self.user_db.session.execute(
+            select(ProjectMembership.id).where(
+                ProjectMembership.user_id == user.id,
+                ProjectMembership.role != "project-viewer",
+            ).limit(1)
+        )
+        return administers.first() is None
+
     async def on_after_forgot_password(
         self,
         user: User,
@@ -121,7 +134,9 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
         try:
             email_sender = get_email_sender()
-            await email_sender.send_password_reset_email(user.email, token, user.language)
+            await email_sender.send_password_reset_email(
+                user.email, token, user.language, viewer=await self._only_a_viewer(user),
+            )
 
             logger.info(
                 "Password reset email sent successfully",

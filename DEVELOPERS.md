@@ -2032,6 +2032,29 @@ Never write `f"https://{domain}/..."` by hand: a server without SSL serves
 plain http and the link would not open (issue #83).
 `tests/shared/test_app_links.py` enforces the rule.
 
+### An app for viewers
+
+A server can have a second, simpler web app for its project viewers, next to
+the normal one and on its own address. The first is the garden app of
+Zoogdieren onthuld, in a private repo. Such an app holds only screens. It
+logs in with the accounts of Connect and uses the same API routes as the web
+app, so access rules stay here.
+
+- **`VIEWER_APP_URL`** (`viewer_app_url` in host_vars) is its address. The
+  invitation, project and password emails to a viewer then link to it,
+  through `settings.viewer_url("/path")`. Empty, the default, changes
+  nothing. Other emails keep linking to the web app.
+- **Who is a viewer**: the role the email is about. For a password reset,
+  an account that administers no project and not the server
+  (`_only_a_viewer` in `services/api/auth/user_manager.py`).
+- **The app has the same paths** `/login`, `/register` and
+  `/reset-password`.
+- **The routes are not a promise**, unlike `/api/v1`.
+  `tests/api/test_viewer_app_contract.py` lists what such an app uses and
+  fails when a change here would break it.
+
+The web app does not refuse a viewer who logs in there.
+
 ## Translations
 
 The web app, the emails and the Telegram messages follow the language of the
