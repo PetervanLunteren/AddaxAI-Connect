@@ -2807,9 +2807,6 @@
     "title": "Administrateurs du serveur"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Alertes enregistrées"
-    },
     "backup": {
       "help": "Envoyer un e-mail aux administrateurs du serveur quand la sauvegarde automatique quotidienne échoue ou n’a pas lieu. Sans effet sur les serveurs où la sauvegarde automatique est désactivée.",
       "title": "Alertes d’échec de la sauvegarde"

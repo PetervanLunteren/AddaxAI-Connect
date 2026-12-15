@@ -2672,9 +2672,6 @@
     "title": "Serverbeheerders"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Meldingen opgeslagen"
-    },
     "backup": {
       "help": "Stuur serverbeheerders een e-mail als de dagelijkse automatische back-up mislukt of niet draait. Doet niets op servers waar de automatische back-up uitstaat.",
       "title": "Meldingen bij mislukte back-up"

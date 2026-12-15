@@ -2807,9 +2807,6 @@
     "title": "Administradores del servidor"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Alertas guardadas"
-    },
     "backup": {
       "help": "Enviar un correo a los administradores del servidor cuando la copia de seguridad automática diaria falla o no se ejecuta. No hace nada en servidores donde la copia de seguridad automática está desactivada.",
       "title": "Alertas de fallo de la copia de seguridad"

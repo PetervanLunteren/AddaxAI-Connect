@@ -2672,9 +2672,6 @@
     "title": "Server admins"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Alerts saved"
-    },
     "backup": {
       "help": "Email server admins when the daily automated backup fails or does not run. Does nothing on servers where automated backup is disabled.",
       "title": "Backup failure alerts"

@@ -2672,9 +2672,6 @@
     "title": "Server-Admins"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Meldungen gespeichert"
-    },
     "backup": {
       "help": "Server-Admins eine E-Mail senden, wenn das tägliche automatische Backup fehlschlägt oder nicht läuft. Hat keine Wirkung auf Servern, auf denen das automatische Backup ausgeschaltet ist.",
       "title": "Meldungen bei Backup-Fehlern"

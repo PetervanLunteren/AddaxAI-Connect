@@ -2807,9 +2807,6 @@
     "title": "Administradores do servidor"
   },
   "serverSettings": {
-    "alerts": {
-      "saved": "Alertas salvos"
-    },
     "backup": {
       "help": "Enviar um e-mail aos administradores do servidor quando o backup automático diário falha ou não é executado. Não faz nada em servidores com o backup automático desativado.",
       "title": "Alertas de falha do backup"
