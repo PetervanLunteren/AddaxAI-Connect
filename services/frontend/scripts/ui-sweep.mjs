@@ -182,6 +182,31 @@ async function getProjectId(token) {
   return projects[0].id;
 }
 
+// Texts wider than a box around them, so they are cut off or run over an edge.
+// Runs in the page. The boxes that count are a button, a link and anything
+// that hides what sticks out. Left out: text in something that scrolls, text
+// cut on purpose (an ellipsis), and text for screen readers only.
+function countTightTexts() {
+  const sticksOut = (element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const text = range.getBoundingClientRect();
+    if (!text.width) return false;
+    for (let box = element; box; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      if (style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none') return false;
+      if (/auto|scroll/.test(style.overflowX) || box.classList.contains('sr-only')) return false;
+      if (style.overflowX !== 'hidden' && !box.matches('button, a')) continue;
+      const edge = box.getBoundingClientRect();
+      if (text.right > edge.right + 2 || text.left < edge.left - 2) return true;
+    }
+    return false;
+  };
+  return [...document.querySelectorAll('body *')]
+    .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim()))
+    .filter(sticksOut).length;
+}
+
 function slug(route) {
   return route.replace(/^\//, '').replace(/\//g, '_') || 'root';
 }
@@ -241,17 +266,7 @@ async function main() {
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth
         );
-        // A button or link whose text is larger than its box: cut off or
-        // running over its edge. Left out: text that is clipped on purpose
-        // (an ellipsis), and a button without text of its own, such as an
-        // icon with a number badge over its corner.
-        const tightTexts = await page.evaluate(() =>
-          [...document.querySelectorAll('button, a')].filter((element) => {
-            const hasText = [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
-            return hasText && element.clientWidth > 0 && getComputedStyle(element).textOverflow !== 'ellipsis'
-              && (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
-          }).length
-        );
+        const tightTexts = await page.evaluate(countTightTexts);
         await page.screenshot({ path: path.join(dir, `${slug(route)}.png`), fullPage: true });
         const flags = [];
         if (overflow) flags.push('HORIZONTAL-OVERFLOW');
