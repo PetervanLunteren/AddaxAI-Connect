@@ -9,7 +9,6 @@ import { rateLimitMessage, register, validateInviteToken } from '../api/auth';
 import { AuthLayout } from '../components/AuthLayout';
 import { Callout } from '../components/ui/Callout';
 import { roleName } from '../components/projects/ProjectCard';
-import { currentLanguage } from '../i18n';
 import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_TOO_SHORT } from '../lib/password';
 
 export const Register: React.FC = () => {
@@ -84,7 +83,7 @@ export const Register: React.FC = () => {
     setLoading(true);
 
     try {
-      await register(email, password, token, currentLanguage());
+      await register(email, password, token);
       setSuccess(true);
     } catch (err: any) {
       if (err.response?.data?.detail === 'REGISTER_USER_ALREADY_EXISTS') {

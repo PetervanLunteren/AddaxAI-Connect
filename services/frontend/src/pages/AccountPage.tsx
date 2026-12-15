@@ -23,7 +23,7 @@ import { setLanguage } from '../api/auth';
 import { LANGUAGES, switchLanguage } from '../i18n';
 import { apiErrorMessage } from '../api/client';
 import { captionLinkClass } from '../components/projects/SpeciesLabelsRow';
-import { useBulkUploadStore } from '../lib/bulkUploadStore';
+import { isUploading, useBulkUploadStore } from '../lib/bulkUploadStore';
 
 const TRANSLATIONS_DOCS_URL = 'https://connect.addaxai.com/translations/';
 
@@ -46,7 +46,7 @@ export const AccountPage: React.FC = () => {
 
   // Another language reloads the page, and an upload lives in the page, so
   // that would stop it.
-  const uploading = useBulkUploadStore((state) => state.active !== null || state.waiting.length > 0);
+  const uploading = useBulkUploadStore(isUploading);
 
   if (!user) return null;
 

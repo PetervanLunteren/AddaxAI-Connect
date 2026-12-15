@@ -113,9 +113,9 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     ("projects", "send_project_assignment_email", "existing_user.language"),
     ("projects", "send_project_role_change_email", "user.language"),
     ("admin", "send_server_admin_promotion_email", "existing_user.language"),
-    # The receiver has no account yet, so the language of who invites
-    ("projects", "send_invitation_email", "current_user.language"),
-    ("admin", "send_server_admin_invitation_email", "current_user.language"),
+    # The receiver has no account yet, so the server's language
+    ("projects", "send_invitation_email", "server_language"),
+    ("admin", "send_server_admin_invitation_email", "server_language"),
 ])
 def test_whose_language_a_route_passes(module, call, language):
     with open(os.path.join(_API, "routers", f"{module}.py"), encoding="utf-8") as handle:

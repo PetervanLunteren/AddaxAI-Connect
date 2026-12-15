@@ -12,17 +12,17 @@ password, and its /users/{id} routes are not used by anything. Passwords are
 changed through POST /auth/change-password.
 """
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel
 
 from shared.models import User, Project, ProjectMembership
 from shared.database import get_async_session
-from shared.i18n import LANGUAGES
 from auth.schemas import UserRead
 from auth.users import current_active_user, current_verified_user
 from routers.projects import build_project_image_urls
+from utils.language import check_language_or_400
 from utils.project_labels import ProjectLabelFields, label_fields
 
 
@@ -74,12 +74,9 @@ async def set_my_language(
 ):
     """Choose the language of the web app, the emails and the Telegram
     messages for the account that is logged in."""
-    if body.language not in LANGUAGES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unknown language '{body.language}'",
-        )
+    check_language_or_400(body.language)
     current_user.language = body.language
+    current_user.language_chosen = True
     await db.commit()
     return current_user
 

@@ -648,6 +648,9 @@ class User(Base):
     # The language of the web app, the emails and the Telegram messages for
     # this user, a BCP 47 tag from shared.i18n.LANGUAGES.
     language = Column(String(35), nullable=False, server_default='en')
+    # Whether the user picked it. Who did not follows ServerSettings.language,
+    # which is copied to `language` when an admin changes it.
+    language_chosen = Column(Boolean, nullable=False, server_default='false')
 
     # Note: role and project_id removed - now handled via ProjectMembership table
 
@@ -1090,6 +1093,9 @@ class ServerSettings(Base):
 
     id = Column(Integer, primary_key=True)
     timezone = Column(String(50), nullable=True)  # NULL = not configured yet
+    # The language of invitations and of every user who never chose one, a
+    # BCP 47 tag from shared.i18n.LANGUAGES.
+    language = Column(String(35), nullable=False, server_default='en')
     # Email server admins when the automated backup or cold-tier migration fails.
     # Both default TRUE. Gated at runtime by BACKUP_ENABLED / COLD_TIER_ENDPOINT
     # so a server that has the feature off never sends alerts about it.

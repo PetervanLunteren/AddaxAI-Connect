@@ -11,7 +11,7 @@ import base64
 from pathlib import Path
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, update
 from pydantic import BaseModel, EmailStr
 
 from shared.models import (
@@ -24,6 +24,7 @@ from shared.models import (
 )
 from shared.database import get_async_session
 from shared.config import get_settings
+from shared.i18n import ENGLISH
 from shared.logger import get_logger
 from shared.notify_guard import is_development
 from auth.permissions import require_server_admin
@@ -31,6 +32,7 @@ from auth.invitations import create_invitation, invitation_message, told_by_emai
 from auth.users import current_verified_user
 from auth.two_factor_routes import reset_two_factor
 from mailer.sender import send_best_effort
+from utils.language import check_language_or_400, get_server_language
 
 settings = get_settings()
 logger = get_logger("api.admin")
@@ -249,12 +251,13 @@ async def add_server_admin(
             token_length=len(invite_token)
         )
 
+        server_language = await get_server_language(db)
         email_sent = await send_best_effort(
             lambda sender: sender.send_server_admin_invitation_email(
                 email=data.email,
                 token=invite_token,
                 inviter_email=current_user.email,
-                language=current_user.language,  # no account yet, so the inviter's
+                language=server_language,  # no account yet, so no choice
             ),
             "server admin invitation",
             email=data.email,
@@ -879,6 +882,7 @@ async def update_project_classification_thresholds(
 class ServerSettingsResponse(BaseModel):
     """Response for server settings"""
     timezone: Optional[str] = None
+    language: str = ENGLISH
     notify_backup_failures: bool = True
     notify_cold_tier_failures: bool = True
     notify_security_failures: bool = True
@@ -887,6 +891,7 @@ class ServerSettingsResponse(BaseModel):
 class ServerSettingsUpdateRequest(BaseModel):
     """Request to update server settings"""
     timezone: Optional[str] = None
+    language: Optional[str] = None
     notify_backup_failures: Optional[bool] = None
     notify_cold_tier_failures: Optional[bool] = None
     notify_security_failures: Optional[bool] = None
@@ -914,6 +919,7 @@ async def get_server_settings(
 
     return ServerSettingsResponse(
         timezone=settings.timezone,
+        language=settings.language,
         notify_backup_failures=settings.notify_backup_failures,
         notify_cold_tier_failures=settings.notify_cold_tier_failures,
         notify_security_failures=settings.notify_security_failures,
@@ -932,16 +938,17 @@ async def update_server_settings(
     """
     Update server-wide settings (server admin only).
 
-    Validates timezone with ZoneInfo before saving.
+    Validates timezone with ZoneInfo before saving. A new language also goes
+    to every user who never chose one.
 
     Args:
-        data: Settings to update (timezone)
+        data: Settings to update, what is left out stays as it is
 
     Returns:
         Updated server settings
 
     Raises:
-        HTTPException 400: If timezone is invalid
+        HTTPException 400: If the timezone or the language is invalid
     """
     # Validate timezone if provided
     if data.timezone is not None:
@@ -952,6 +959,8 @@ async def update_server_settings(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid timezone: {data.timezone}",
             )
+    if data.language is not None:
+        check_language_or_400(data.language)
 
     result = await db.execute(select(ServerSettings).limit(1))
     settings = result.scalar_one_or_none()
@@ -962,6 +971,11 @@ async def update_server_settings(
 
     if data.timezone is not None:
         settings.timezone = data.timezone
+    if data.language is not None:
+        settings.language = data.language
+        await db.execute(
+            update(User).where(User.language_chosen.is_(False)).values(language=data.language)
+        )
     if data.notify_backup_failures is not None:
         settings.notify_backup_failures = data.notify_backup_failures
     if data.notify_cold_tier_failures is not None:
@@ -975,6 +989,7 @@ async def update_server_settings(
 
     return ServerSettingsResponse(
         timezone=settings.timezone,
+        language=settings.language,
         notify_backup_failures=settings.notify_backup_failures,
         notify_cold_tier_failures=settings.notify_cold_tier_failures,
         notify_security_failures=settings.notify_security_failures,

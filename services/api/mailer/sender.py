@@ -57,8 +57,8 @@ class EmailSender:
     """SMTP email sender for authentication flows.
 
     Every send_* method takes the language to write in: `users.language` of
-    the receiver, or of the person who invites when the receiver has no
-    account yet.
+    the receiver, or the server's language when the receiver has no account
+    yet.
     """
 
     def __init__(self):

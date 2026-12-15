@@ -25,6 +25,7 @@ from auth.permissions import (
     can_admin_project,
 )
 from auth.project_access import get_accessible_project_ids, check_site_scope_or_400
+from utils.language import get_server_language
 from utils.model_availability import check_model
 from utils.project_labels import ProjectLabelFields, label_fields
 from utils.taxonomy_csv import parse_taxonomy_csv, replace_project_taxonomy
@@ -1394,6 +1395,7 @@ async def add_project_user_by_email(
         )
 
         site_names = await _resolve_site_names(db, project_id, data.site_ids)
+        server_language = await get_server_language(db)
         email_sent = await send_best_effort(
             lambda sender: sender.send_invitation_email(
                 email=data.email,
@@ -1402,7 +1404,7 @@ async def add_project_user_by_email(
                 role=data.role,
                 inviter_name=current_user.email,  # Using email as name for now
                 inviter_email=current_user.email,
-                language=current_user.language,  # no account yet, so the inviter's
+                language=server_language,  # no account yet, so no choice
                 restricted_site_names=site_names,
             ),
             "invitation",

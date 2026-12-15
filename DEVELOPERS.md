@@ -2035,9 +2035,14 @@ plain http and the link would not open (issue #83).
 ## Translations
 
 The web app, the emails and the Telegram messages follow the language of the
-user, `users.language`, chosen on the Account page. An invitation follows the
-person who invites, because the receiver has no account yet. The bot's reply
-to an unknown chat is English.
+user, `users.language`, chosen on the Account page. Who never chose one
+(`users.language_chosen`) has the server's, `server_settings.language`. It is
+copied to them when a server admin changes it, so code that writes to a user
+only reads `users.language`. An invitation is in the server's language, because
+the receiver has no account yet. The bot's reply to an unknown chat is English.
+
+The pages before the login show the last language used on that device, else the
+browser's, else English.
 
 **The rules, the same on both sides**
 

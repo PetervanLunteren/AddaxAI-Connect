@@ -35,17 +35,19 @@ def _set(user, language):
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_offered_language_is_saved(language):
-    user = SimpleNamespace(language="en")
+    user = SimpleNamespace(language="en", language_chosen=False)
     result, db = _set(user, language)
     assert result is user
     assert user.language == language
+    assert user.language_chosen is True
     assert db.commits == 1
 
 
 @pytest.mark.parametrize("language", ["pjt", "NL", "nl-NL", ""])
 def test_a_language_that_is_not_offered_is_refused(language):
-    user = SimpleNamespace(language="en")
+    user = SimpleNamespace(language="en", language_chosen=False)
     with pytest.raises(HTTPException) as refused:
         _set(user, language)
     assert refused.value.status_code == 400
     assert user.language == "en"
+    assert user.language_chosen is False

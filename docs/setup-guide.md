@@ -14,6 +14,8 @@ If you are running multiple AddaxAI servers, the link may open a cached version 
 
 When you first log in, a warning asks for the camera timezone. Click it and set the timezone your cameras use.
 
+Choose the default language of the server here too. New users and invitations follow it, and everyone can pick their own on the Account page.
+
 ![Server settings](https://github.com/user-attachments/assets/bad47f3b-c651-40ec-a2e1-04c65325f7da)
 
 ## Create a project

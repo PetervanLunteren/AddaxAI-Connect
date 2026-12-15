@@ -1,7 +1,7 @@
 /**
  * Server Settings Page
  *
- * Unified page for server-wide settings: timezone, Telegram, and
+ * Unified page for server-wide settings: timezone, language, Telegram, and
  * infrastructure alerts. Only accessible by server admins.
  */
 import React, { useState, useEffect } from 'react';
@@ -11,6 +11,7 @@ import { Loader2, AlertCircle, ExternalLink, Check, Download } from 'lucide-reac
 import { CopyButton } from '../../components/ui/CopyButton';
 import { Card, CardContent } from '../../components/ui/Card';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
+import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { ServerPageLayout } from '../../components/layout/ServerPageLayout';
 import { TimezoneSelect } from '../../components/ui/TimezoneSelect';
@@ -18,6 +19,9 @@ import { Button } from '../../components/ui/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/ui/Toaster';
+import { useAuth } from '../../hooks/useAuth';
+import { LANGUAGES } from '../../i18n';
+import { isUploading, useBulkUploadStore } from '../../lib/bulkUploadStore';
 import { adminApi } from '../../api/admin';
 import { apiErrorMessage } from '../../api/client';
 
@@ -68,10 +72,14 @@ export const ServerSettingsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  // --- Timezone state ---
+  const { refreshUser } = useAuth();
+  const uploading = useBulkUploadStore(isUploading);
+
+  // --- Timezone and language state ---
   const [timezone, setTimezone] = useState('');
-  const [tzSaveStatus, setTzSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
-  const [tzError, setTzError] = useState<string | null>(null);
+  const [language, setLanguage] = useState('');
+  const [generalSaveStatus, setGeneralSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+  const [generalError, setGeneralError] = useState<string | null>(null);
 
   // --- Telegram state ---
   const [showProfilePicModal, setShowProfilePicModal] = useState(false);
@@ -99,13 +107,15 @@ export const ServerSettingsPage: React.FC = () => {
       setTimezone(serverSettings.timezone);
     }
     if (serverSettings) {
+      setLanguage(serverSettings.language);
       setNotifyBackupFailures(serverSettings.notify_backup_failures);
       setNotifyColdTierFailures(serverSettings.notify_cold_tier_failures);
       setNotifySecurityFailures(serverSettings.notify_security_failures);
     }
   }, [serverSettings]);
 
-  const hasTimezoneChanges = timezone !== (serverSettings?.timezone ?? '') && timezone !== '';
+  const hasGeneralChanges = serverSettings !== undefined
+    && ((timezone !== '' && timezone !== serverSettings.timezone) || language !== serverSettings.language);
   const hasInfraChanges =
     notifyBackupFailures !== (serverSettings?.notify_backup_failures ?? true)
     || notifyColdTierFailures !== (serverSettings?.notify_cold_tier_failures ?? true)
@@ -137,26 +147,28 @@ export const ServerSettingsPage: React.FC = () => {
     });
   };
 
-  // Update timezone mutation
-  const updateTimezoneMutation = useMutation({
-    mutationFn: (tz: string) => adminApi.updateServerSettings({ timezone: tz }),
+  // Timezone and language are saved together
+  const updateGeneralMutation = useMutation({
+    mutationFn: adminApi.updateServerSettings,
     onSuccess: () => {
+      // An admin who never chose a language follows the server's too.
+      // ProtectedRoute then shows the app in the new one.
+      refreshUser();
       queryClient.invalidateQueries({ queryKey: ['server-settings'] });
-      setTzSaveStatus('success');
-      setTimeout(() => setTzSaveStatus('idle'), 2000);
+      setGeneralSaveStatus('success');
+      setTimeout(() => setGeneralSaveStatus('idle'), 2000);
     },
     onError: (error) => {
-      setTzError(apiErrorMessage(error));
-      setTzSaveStatus('error');
-      setTimeout(() => setTzSaveStatus('idle'), 3000);
+      setGeneralError(apiErrorMessage(error));
+      setGeneralSaveStatus('error');
+      setTimeout(() => setGeneralSaveStatus('idle'), 3000);
     },
   });
 
-  const handleSaveTimezone = () => {
-    if (!timezone) return;
-    setTzSaveStatus('saving');
-    setTzError(null);
-    updateTimezoneMutation.mutate(timezone);
+  const handleSaveGeneral = () => {
+    setGeneralSaveStatus('saving');
+    setGeneralError(null);
+    updateGeneralMutation.mutate({ timezone: timezone || undefined, language });
   };
 
   // Query Telegram configuration
@@ -212,7 +224,7 @@ export const ServerSettingsPage: React.FC = () => {
   return (
     <ServerPageLayout
       title={t('serverSettings.title', 'Server settings')}
-      description={t('serverSettings.description', 'Configure server-wide settings for timezone and notifications')}
+      description={t('serverSettings.description', 'Settings for the whole server')}
     >
       <Card>
         <CardContent className="pt-6">
@@ -231,13 +243,38 @@ export const ServerSettingsPage: React.FC = () => {
                 <TimezoneSelect
                   value={timezone}
                   onChange={setTimezone}
-                  disabled={tzSaveStatus === 'saving'}
+                  disabled={generalSaveStatus === 'saving'}
                 />
               )}
             </div>
           </div>
 
-          <div className="border-t my-6" />
+          <SettingRowDivider />
+
+          {/* Default language */}
+          <SettingRow
+            titleFor="server-language"
+            title={t('serverSettings.language.title', 'Default language')}
+            description={t('serverSettings.language.help', 'For new users, invitations and everyone who never picked a language. Each person can pick another one on the Account page.')}
+          >
+            <Select
+              id="server-language"
+              value={language}
+              disabled={settingsLoading || generalSaveStatus === 'saving' || uploading}
+              onValueChange={setLanguage}
+            >
+              {Object.entries(LANGUAGES).map(([code, name]) => (
+                <option key={code} value={code}>{name}</option>
+              ))}
+            </Select>
+            {uploading && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('account.language.uploading', 'You can change this when your upload is finished.')}
+              </p>
+            )}
+          </SettingRow>
+
+          <SettingRowDivider />
 
           {/* Telegram notifications */}
           <SettingRow
@@ -371,25 +408,25 @@ export const ServerSettingsPage: React.FC = () => {
           )}
 
           {/* Save button */}
-          {tzError && (
+          {generalError && (
             <>
               <div className="border-t my-6" />
               <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md flex items-center gap-2">
                 <AlertCircle className="h-4 w-4" />
-                {tzError}
+                {generalError}
               </div>
             </>
           )}
 
-          {hasTimezoneChanges && (
+          {hasGeneralChanges && (
             <>
               <div className="border-t my-6" />
               <div className="flex justify-end">
                 <Button
-                  onClick={handleSaveTimezone}
-                  disabled={tzSaveStatus === 'saving'}
+                  onClick={handleSaveGeneral}
+                  disabled={generalSaveStatus === 'saving'}
                 >
-                  {tzSaveStatus === 'saving' ? (
+                  {generalSaveStatus === 'saving' ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                       {t('common.saving', 'Saving...')}
@@ -402,11 +439,11 @@ export const ServerSettingsPage: React.FC = () => {
             </>
           )}
 
-          {tzSaveStatus === 'success' && !hasTimezoneChanges && (
+          {generalSaveStatus === 'success' && !hasGeneralChanges && (
             <>
               <div className="border-t my-6" />
               <div className="flex justify-end">
-                <p className="text-sm text-[#0f6064]">{t('serverSettings.timezone.saved', 'Timezone saved')}</p>
+                <p className="text-sm text-[#0f6064]">{t('serverSettings.saved', 'Settings saved')}</p>
               </div>
             </>
           )}

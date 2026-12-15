@@ -3,11 +3,9 @@ Pydantic schemas for FastAPI-Users.
 
 Defines request/response models for user authentication.
 """
-from typing import Optional
 from fastapi_users import schemas
-from pydantic import field_validator
 
-from shared.i18n import LANGUAGES
+from shared.i18n import ENGLISH
 
 
 class UserRead(schemas.BaseUser[int]):
@@ -27,15 +25,9 @@ class UserCreate(schemas.BaseUserCreate):
     Schema for creating a new user (request).
 
     Requires invitation token for secure registration.
-    is_superuser is set internally by UserManager based on invitation,
-    not provided by the user during registration.
+    is_superuser and language are set internally by UserManager, from the
+    invitation and the server settings. What a request says is ignored.
     """
     token: str  # Required invitation token (from email link)
     is_superuser: bool = False  # Default to False, will be overridden by invitation
-    language: Optional[str] = None  # The language of the device, None for the default
-
-    @field_validator("language", mode="before")
-    @classmethod
-    def _only_offered_languages(cls, value):
-        """An unknown language becomes None, it must not block a registration."""
-        return value if value in LANGUAGES else None
+    language: str = ENGLISH  # Will be overridden by the server's language

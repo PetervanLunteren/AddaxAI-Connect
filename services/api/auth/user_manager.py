@@ -19,6 +19,7 @@ from shared.database import get_async_session
 from shared.config import get_settings
 from shared.logger import get_logger
 from mailer.sender import get_email_sender
+from utils.language import get_server_language
 from .stamps import now_stamp
 
 
@@ -286,10 +287,8 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         # Remove token before creating User (not part of User model)
         user_dict.pop('token', None)
 
-        # Without a language the column default applies. None would be stored as
-        # NULL, which the column refuses.
-        if user_dict.get('language') is None:
-            user_dict.pop('language', None)
+        # Nobody chose a language yet, so the account starts with the server's
+        user_dict['language'] = await get_server_language(db)
 
         # Create new instance with updated fields
         from auth.schemas import UserCreate

@@ -108,6 +108,10 @@ interface Actions {
   continueLine: () => void;
 }
 
+/** For useBulkUploadStore: a reload of the page now would stop an upload. */
+export const isUploading = (state: State): boolean =>
+  state.active !== null || state.waiting.length > 0;
+
 export const useBulkUploadStore = create<State & Actions>((set, get) => ({
   active: null,
   waiting: [],

@@ -426,6 +426,7 @@ export interface ProjectWithRole extends Project {
 // Server-wide settings
 export interface ServerSettings {
   timezone: string | null;
+  language: string;
   notify_backup_failures: boolean;
   notify_cold_tier_failures: boolean;
   notify_security_failures: boolean;
