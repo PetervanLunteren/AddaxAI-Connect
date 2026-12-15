@@ -2053,8 +2053,9 @@ to an unknown chat is English.
 
 **Not translated:** server error messages (`detail=`), log lines, stored
 labels, export columns, the public API, text users typed, text that is
-stored in the database, what goes to an integration, and the error line in a
-server admin alert.
+stored in the database, what goes to an integration, the error line in a
+server admin alert, the status lines on the System health page, and the
+descriptions of the models.
 
 ### In the browser
 
@@ -2210,7 +2211,7 @@ cd services/frontend
 npm run sweep
 ```
 
-Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tablet (768px), and desktop (1440px) widths, and writes screenshots plus `report.txt` to `services/frontend/ui-sweep-output/` (gitignored). The report flags console errors, page-level horizontal overflow and buttons whose text does not fit (`TEXT-DOES-NOT-FIT`) per route. The vite dev server must be running. Run the sweep before and after UI changes and compare the screenshots.
+Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tablet (768px), and desktop (1440px) widths, and writes screenshots plus `report.txt` to `services/frontend/ui-sweep-output/` (gitignored). The report flags console errors, page-level horizontal overflow and texts that are wider than their box (`TEXT-DOES-NOT-FIT`) per route. The vite dev server must be running. Run the sweep before and after UI changes and compare the screenshots.
 
 `SWEEP_LANGUAGE=de npm run sweep` does the same in another language. German
 has the longest words, Japanese has no spaces to break a line at.
