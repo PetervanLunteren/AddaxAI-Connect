@@ -4,7 +4,7 @@ The app is available in English, Dutch, Spanish, French, German, Japanese, simpl
 
 ## Choose your language
 
-The app starts in the language the server admin picked for the server. For another one, click the circle with your letter in the top right, open Account and pick your language. It only changes for you, other users keep their own. Exports and some error messages stay in English.
+The app starts in the language the server admin picked for the server. For another one, click the circle with your letter in the top right, open Account and pick your language. It only changes for you, other users keep their own. Exports and some error messages stay in English. This documentation is in English too, but your browser can translate it for you.
 
 ## Species names
 
