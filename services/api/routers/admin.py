@@ -962,7 +962,9 @@ async def update_server_settings(
     if data.language is not None:
         check_language_or_400(data.language)
 
-    result = await db.execute(select(ServerSettings).limit(1))
+    # Locked until the commit, so saves at the same moment wait for each other.
+    # Two that update the users side by side can deadlock.
+    result = await db.execute(select(ServerSettings).limit(1).with_for_update())
     settings = result.scalar_one_or_none()
 
     if not settings:

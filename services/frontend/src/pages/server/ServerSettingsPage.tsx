@@ -4,7 +4,7 @@
  * Unified page for server-wide settings: timezone, language, Telegram, and
  * infrastructure alerts. Only accessible by server admins.
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, AlertCircle, ExternalLink, Check, Download } from 'lucide-react';
@@ -23,6 +23,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { LANGUAGES } from '../../i18n';
 import { isUploading, useBulkUploadStore } from '../../lib/bulkUploadStore';
 import { adminApi } from '../../api/admin';
+import type { ServerSettings } from '../../api/types';
 import { apiErrorMessage } from '../../api/client';
 
 // Generate random 5-character hash for bot username
@@ -75,11 +76,8 @@ export const ServerSettingsPage: React.FC = () => {
   const { refreshUser } = useAuth();
   const uploading = useBulkUploadStore(isUploading);
 
-  // --- Timezone and language state ---
-  const [timezone, setTimezone] = useState('');
-  const [language, setLanguage] = useState('');
-  const [generalSaveStatus, setGeneralSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  // What was changed here and is not saved yet, on top of the server's values
+  const [edits, setEdits] = useState<Partial<ServerSettings>>({});
 
   // --- Telegram state ---
   const [showProfilePicModal, setShowProfilePicModal] = useState(false);
@@ -87,89 +85,38 @@ export const ServerSettingsPage: React.FC = () => {
   const [botToken, setBotToken] = useState('');
   const [botUsername, setBotUsername] = useState(generateBotUsername());
 
-  // --- Infrastructure alerts state ---
-  const [notifyBackupFailures, setNotifyBackupFailures] = useState(true);
-  const [notifyColdTierFailures, setNotifyColdTierFailures] = useState(true);
-  const [notifySecurityFailures, setNotifySecurityFailures] = useState(true);
-  const [infraSaveStatus, setInfraSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
-  const [infraError, setInfraError] = useState<string | null>(null);
-
   // Query server settings
-  const { data: serverSettings, isLoading: settingsLoading } = useQuery({
+  const { data: serverSettings } = useQuery({
     queryKey: ['server-settings'],
     queryFn: adminApi.getServerSettings,
     retry: false,
   });
 
-  // Sync state when server settings load
-  useEffect(() => {
-    if (serverSettings?.timezone) {
-      setTimezone(serverSettings.timezone);
-    }
-    if (serverSettings) {
-      setLanguage(serverSettings.language);
-      setNotifyBackupFailures(serverSettings.notify_backup_failures);
-      setNotifyColdTierFailures(serverSettings.notify_cold_tier_failures);
-      setNotifySecurityFailures(serverSettings.notify_security_failures);
-    }
-  }, [serverSettings]);
+  const settings = { ...serverSettings, ...edits };
 
-  const hasGeneralChanges = serverSettings !== undefined
-    && ((timezone !== '' && timezone !== serverSettings.timezone) || language !== serverSettings.language);
-  const hasInfraChanges =
-    notifyBackupFailures !== (serverSettings?.notify_backup_failures ?? true)
-    || notifyColdTierFailures !== (serverSettings?.notify_cold_tier_failures ?? true)
-    || notifySecurityFailures !== (serverSettings?.notify_security_failures ?? true);
+  // A value that is put back is not a change
+  const edit = (change: Partial<ServerSettings>) =>
+    setEdits((before) => Object.fromEntries(
+      Object.entries({ ...before, ...change })
+        .filter(([name, value]) => value !== serverSettings?.[name as keyof ServerSettings]),
+    ));
 
-  // --- Infrastructure alerts logic ---
-  const updateInfraMutation = useMutation({
-    mutationFn: (data: { notify_backup_failures: boolean; notify_cold_tier_failures: boolean; notify_security_failures: boolean }) =>
-      adminApi.updateServerSettings(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['server-settings'] });
-      setInfraSaveStatus('success');
-      setTimeout(() => setInfraSaveStatus('idle'), 2000);
-    },
-    onError: (error) => {
-      setInfraError(apiErrorMessage(error));
-      setInfraSaveStatus('error');
-      setTimeout(() => setInfraSaveStatus('idle'), 3000);
-    },
-  });
-
-  const handleSaveInfra = () => {
-    setInfraSaveStatus('saving');
-    setInfraError(null);
-    updateInfraMutation.mutate({
-      notify_backup_failures: notifyBackupFailures,
-      notify_cold_tier_failures: notifyColdTierFailures,
-      notify_security_failures: notifySecurityFailures,
-    });
-  };
-
-  // Timezone and language are saved together
-  const updateGeneralMutation = useMutation({
+  // Only the edits are sent, so this page never overwrites what another admin
+  // changed while it was open.
+  const saveMutation = useMutation({
     mutationFn: adminApi.updateServerSettings,
-    onSuccess: () => {
+    onSuccess: (saved, sent) => {
+      queryClient.setQueryData(['server-settings'], saved);
+      setEdits({});
+      toast.success(t('serverSettings.saved', 'Settings saved'));
       // An admin who never chose a language follows the server's too.
       // ProtectedRoute then shows the app in the new one.
-      refreshUser();
-      queryClient.invalidateQueries({ queryKey: ['server-settings'] });
-      setGeneralSaveStatus('success');
-      setTimeout(() => setGeneralSaveStatus('idle'), 2000);
+      if (sent.language) refreshUser();
     },
-    onError: (error) => {
-      setGeneralError(apiErrorMessage(error));
-      setGeneralSaveStatus('error');
-      setTimeout(() => setGeneralSaveStatus('idle'), 3000);
-    },
+    onError: (error) => toast.error(t('deployments.check.failed', 'Could not save. {{reason}}', { reason: apiErrorMessage(error) })),
   });
 
-  const handleSaveGeneral = () => {
-    setGeneralSaveStatus('saving');
-    setGeneralError(null);
-    updateGeneralMutation.mutate({ timezone: timezone || undefined, language });
-  };
+  const locked = !serverSettings || saveMutation.isPending;
 
   // Query Telegram configuration
   const { data: telegramConfig, isLoading: telegramLoading, error: telegramError } = useQuery({
@@ -237,13 +184,13 @@ export const ServerSettingsPage: React.FC = () => {
               </p>
             </div>
             <div className="flex-1">
-              {settingsLoading ? (
+              {!serverSettings ? (
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               ) : (
                 <TimezoneSelect
-                  value={timezone}
-                  onChange={setTimezone}
-                  disabled={generalSaveStatus === 'saving'}
+                  value={settings.timezone ?? ''}
+                  onChange={(timezone) => edit({ timezone })}
+                  disabled={locked}
                 />
               )}
             </div>
@@ -259,9 +206,9 @@ export const ServerSettingsPage: React.FC = () => {
           >
             <Select
               id="server-language"
-              value={language}
-              disabled={settingsLoading || generalSaveStatus === 'saving' || uploading}
-              onValueChange={setLanguage}
+              value={settings.language}
+              disabled={locked || uploading}
+              onValueChange={(language) => edit({ language })}
             >
               {Object.entries(LANGUAGES).map(([code, name]) => (
                 <option key={code} value={code}>{name}</option>
@@ -328,8 +275,9 @@ export const ServerSettingsPage: React.FC = () => {
           >
             <Switch
               id="notify-backup-failures"
-              checked={notifyBackupFailures}
-              onChange={setNotifyBackupFailures}
+              checked={settings.notify_backup_failures ?? true}
+              onChange={(notify_backup_failures) => edit({ notify_backup_failures })}
+              disabled={locked}
               aria-label={t('serverSettings.backup.title', 'Backup failure alerts')}
             />
           </SettingRow>
@@ -344,8 +292,9 @@ export const ServerSettingsPage: React.FC = () => {
           >
             <Switch
               id="notify-cold-tier-failures"
-              checked={notifyColdTierFailures}
-              onChange={setNotifyColdTierFailures}
+              checked={settings.notify_cold_tier_failures ?? true}
+              onChange={(notify_cold_tier_failures) => edit({ notify_cold_tier_failures })}
+              disabled={locked}
               aria-label={t('serverSettings.coldTier.title', 'Cold-tier failure alerts')}
             />
           </SettingRow>
@@ -360,32 +309,19 @@ export const ServerSettingsPage: React.FC = () => {
           >
             <Switch
               id="notify-security-failures"
-              checked={notifySecurityFailures}
-              onChange={setNotifySecurityFailures}
+              checked={settings.notify_security_failures ?? true}
+              onChange={(notify_security_failures) => edit({ notify_security_failures })}
+              disabled={locked}
               aria-label={t('serverSettings.security.title', 'Security check alerts')}
             />
           </SettingRow>
 
-          {/* Infra save block */}
-          {infraError && (
+          {Object.keys(edits).length > 0 && (
             <>
-              <div className="border-t my-6" />
-              <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md flex items-center gap-2">
-                <AlertCircle className="h-4 w-4" />
-                {infraError}
-              </div>
-            </>
-          )}
-
-          {hasInfraChanges && (
-            <>
-              <div className="border-t my-6" />
+              <SettingRowDivider />
               <div className="flex justify-end">
-                <Button
-                  onClick={handleSaveInfra}
-                  disabled={infraSaveStatus === 'saving'}
-                >
-                  {infraSaveStatus === 'saving' ? (
+                <Button onClick={() => saveMutation.mutate(edits)} disabled={saveMutation.isPending}>
+                  {saveMutation.isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                       {t('common.saving', 'Saving...')}
@@ -394,56 +330,6 @@ export const ServerSettingsPage: React.FC = () => {
                     t('common.saveChanges', 'Save changes')
                   )}
                 </Button>
-              </div>
-            </>
-          )}
-
-          {infraSaveStatus === 'success' && !hasInfraChanges && (
-            <>
-              <div className="border-t my-6" />
-              <div className="flex justify-end">
-                <p className="text-sm text-[#0f6064]">{t('serverSettings.alerts.saved', 'Alerts saved')}</p>
-              </div>
-            </>
-          )}
-
-          {/* Save button */}
-          {generalError && (
-            <>
-              <div className="border-t my-6" />
-              <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md flex items-center gap-2">
-                <AlertCircle className="h-4 w-4" />
-                {generalError}
-              </div>
-            </>
-          )}
-
-          {hasGeneralChanges && (
-            <>
-              <div className="border-t my-6" />
-              <div className="flex justify-end">
-                <Button
-                  onClick={handleSaveGeneral}
-                  disabled={generalSaveStatus === 'saving'}
-                >
-                  {generalSaveStatus === 'saving' ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      {t('common.saving', 'Saving...')}
-                    </>
-                  ) : (
-                    t('common.saveChanges', 'Save changes')
-                  )}
-                </Button>
-              </div>
-            </>
-          )}
-
-          {generalSaveStatus === 'success' && !hasGeneralChanges && (
-            <>
-              <div className="border-t my-6" />
-              <div className="flex justify-end">
-                <p className="text-sm text-[#0f6064]">{t('serverSettings.saved', 'Settings saved')}</p>
               </div>
             </>
           )}

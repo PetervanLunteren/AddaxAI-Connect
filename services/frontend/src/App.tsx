@@ -7,6 +7,7 @@ import { ProjectProvider } from './contexts/ProjectContext';
 import { ImageCacheProvider } from './contexts/ImageCacheContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { RequireProjectAdmin } from './components/RequireProjectAdmin';
+import { RequireServerAdmin } from './components/RequireServerAdmin';
 import ErrorBoundary from './components/ErrorBoundary';
 import { AppLayout } from './components/layout/AppLayout';
 import { Toaster } from './components/ui/Toaster';
@@ -85,7 +86,7 @@ function App() {
                 path="/server/server-admin-management"
                 element={
                   <ProtectedRoute>
-                    <ServerAdminManagementPage />
+                    <RequireServerAdmin><ServerAdminManagementPage /></RequireServerAdmin>
                   </ProtectedRoute>
                 }
               />
@@ -102,7 +103,7 @@ function App() {
                 path="/server/file-management"
                 element={
                   <ProtectedRoute>
-                    <FileManagementPage />
+                    <RequireServerAdmin><FileManagementPage /></RequireServerAdmin>
                   </ProtectedRoute>
                 }
               />
@@ -110,7 +111,7 @@ function App() {
                 path="/server/settings"
                 element={
                   <ProtectedRoute>
-                    <ServerSettingsPage />
+                    <RequireServerAdmin><ServerSettingsPage /></RequireServerAdmin>
                   </ProtectedRoute>
                 }
               />
@@ -123,7 +124,7 @@ function App() {
                 path="/server/health"
                 element={
                   <ProtectedRoute>
-                    <HealthPage />
+                    <RequireServerAdmin><HealthPage /></RequireServerAdmin>
                   </ProtectedRoute>
                 }
               />
@@ -131,7 +132,7 @@ function App() {
                 path="/server/api-keys"
                 element={
                   <ProtectedRoute>
-                    <ServerApiKeysPage />
+                    <RequireServerAdmin><ServerApiKeysPage /></RequireServerAdmin>
                   </ProtectedRoute>
                 }
               />

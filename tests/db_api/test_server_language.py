@@ -3,16 +3,18 @@ The server's language (utils/language.py, PATCH /api/admin/server-settings).
 
 Everyone who never chose a language follows it, and a choice always stays.
 """
+import asyncio
 from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from deployment_db import execute, make_user, scalar
 from routers.admin import ServerSettingsUpdateRequest, get_server_settings, update_server_settings
 from routers.users import LanguageUpdate, set_my_language
-from shared.models import User
+from shared.models import ServerSettings, User
 from utils.language import get_server_language
 
 pytestmark = pytest.mark.asyncio
@@ -83,3 +85,12 @@ async def test_saving_the_timezone_leaves_the_language(session):
 async def test_the_first_save_of_a_server_answers_with_its_language(session):
     """The projects page saves the timezone first, before anyone picks a language."""
     assert (await save(session, timezone="Asia/Tokyo")).language == "en"
+
+
+async def test_a_save_waits_for_the_one_before_it(session):
+    """Two saves that update the users side by side can deadlock."""
+    await save(session, language="nl")
+    async with AsyncSession(session.bind) as first:
+        await first.execute(select(ServerSettings).with_for_update())
+        with pytest.raises(asyncio.TimeoutError):
+            await asyncio.wait_for(save(session, language="nl"), timeout=1)
