@@ -23,6 +23,7 @@ import { setLanguage } from '../api/auth';
 import { LANGUAGES, switchLanguage } from '../i18n';
 import { apiErrorMessage } from '../api/client';
 import { captionLinkClass } from '../components/projects/SpeciesLabelsRow';
+import { useBulkUploadStore } from '../lib/bulkUploadStore';
 
 const TRANSLATIONS_DOCS_URL = 'https://connect.addaxai.com/translations/';
 
@@ -42,6 +43,10 @@ export const AccountPage: React.FC = () => {
       t('account.language.saveFailed', 'Could not change the language, {{reason}}', { reason: apiErrorMessage(err) }),
     ),
   });
+
+  // Another language reloads the page, and an upload lives in the page, so
+  // that would stop it.
+  const uploading = useBulkUploadStore((state) => state.active !== null || state.waiting.length > 0);
 
   if (!user) return null;
 
@@ -98,13 +103,18 @@ export const AccountPage: React.FC = () => {
             <Select
               id="account-language"
               value={user.language}
-              disabled={languageMutation.isPending}
+              disabled={languageMutation.isPending || uploading}
               onValueChange={(language) => languageMutation.mutate(language)}
             >
               {Object.entries(LANGUAGES).map(([code, name]) => (
                 <option key={code} value={code}>{name}</option>
               ))}
             </Select>
+            {uploading && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('account.language.uploading', 'You can change this when your upload is finished.')}
+              </p>
+            )}
           </SettingRow>
         </CardContent>
       </Card>
