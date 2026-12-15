@@ -72,29 +72,21 @@ const PRIVACY_OPTIONS: { value: PrivacyChoice; label: string }[] = [
   { value: 'delete', label: t('projectSettings.privacy.delete', 'Delete') },
 ];
 
-// Three buttons, one selected. Same teal as the toggles elsewhere on the page.
-const PrivacySegmented: React.FC<{
+/** The privacy choice for people or for vehicles. */
+const PrivacySelect: React.FC<{
+  id: string;
+  label: string;
   value: PrivacyChoice;
   onChange: (value: PrivacyChoice) => void;
   disabled?: boolean;
-  ariaLabel: string;
-}> = ({ value, onChange, disabled, ariaLabel }) => (
-  <div role="radiogroup" aria-label={ariaLabel} className="flex w-full overflow-hidden rounded-md border divide-x">
-    {PRIVACY_OPTIONS.map((option) => (
-      <button
-        key={option.value}
-        type="button"
-        role="radio"
-        aria-checked={value === option.value}
-        disabled={disabled}
-        onClick={() => onChange(option.value)}
-        className={`flex-1 px-3 py-1 text-sm transition-colors ${
-          value === option.value ? 'bg-[#0f6064] text-white' : 'bg-white hover:bg-muted'
-        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-      >
-        {option.label}
-      </button>
-    ))}
+}> = ({ id, label, value, onChange, disabled }) => (
+  <div className="space-y-1.5">
+    <label htmlFor={id} className="block text-xs font-medium text-muted-foreground">{label}</label>
+    <Select id={id} value={value} onValueChange={(choice) => onChange(choice as PrivacyChoice)} disabled={disabled}>
+      {PRIVACY_OPTIONS.map((option) => (
+        <option key={option.value} value={option.value}>{option.label}</option>
+      ))}
+    </Select>
   </div>
 );
 
@@ -803,25 +795,21 @@ export const ProjectSettingsPage: React.FC = () => {
               </p>
             </div>
             {/* Same label-above-control shape as the filter bars */}
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-muted-foreground">{t('projectSettings.privacy.people', 'People')}</label>
-                <PrivacySegmented
-                  value={peoplePrivacy}
-                  onChange={setPeoplePrivacy}
-                  disabled={isSaving}
-                  ariaLabel={t('projectSettings.privacy.people', 'People')}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-muted-foreground">{t('projectSettings.privacy.vehicles', 'Vehicles')}</label>
-                <PrivacySegmented
-                  value={vehiclesPrivacy}
-                  onChange={setVehiclesPrivacy}
-                  disabled={isSaving}
-                  ariaLabel={t('projectSettings.privacy.vehicles', 'Vehicles')}
-                />
-              </div>
+            <div className="flex-1 space-y-3">
+              <PrivacySelect
+                id="privacy-people"
+                label={t('projectSettings.privacy.people', 'People')}
+                value={peoplePrivacy}
+                onChange={setPeoplePrivacy}
+                disabled={isSaving}
+              />
+              <PrivacySelect
+                id="privacy-vehicles"
+                label={t('projectSettings.privacy.vehicles', 'Vehicles')}
+                value={vehiclesPrivacy}
+                onChange={setVehiclesPrivacy}
+                disabled={isSaving}
+              />
             </div>
           </div>
 

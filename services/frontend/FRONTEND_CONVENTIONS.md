@@ -114,6 +114,7 @@ A text is longer in the next language, a short one up to twice as long. So a box
 - **One button beside a long text**, such as a page title with its caption, gets `shrink-0`, and the two are stacked on a phone. Not for a group of buttons: `shrink-0` stops the group from wrapping.
 - **A menu or small panel** takes `MENU_SIZE` (`components/ui/menu-size.ts`): as wide as its longest line, up to a maximum. No `w-48`.
 - **A dropdown** is as wide as its longest option. Give it no width.
+- **No `overflow-hidden` around text**, unless the text ends in an ellipsis. It hides that a text does not fit, instead of making room.
 - An icon next to a text never shrinks. `Button` does this for its own icons.
 - **Japanese and Chinese** have no spaces to break a line at. Table cells and buttons break them only at punctuation (`styles/index.css`). A narrow box elsewhere needs a minimum width.
 
