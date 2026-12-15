@@ -8,7 +8,8 @@ import React, { useMemo } from 'react';
 import { Activity, BarChart3, CheckCircle2, Target } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import type { PerformanceData } from '../../api/performance';
-import { computeDetailedMetrics, formatPercent } from '../../utils/performance-metrics';
+import { formatPercent } from '../../utils/numbers';
+import { computeDetailedMetrics } from '../../utils/performance-metrics';
 import { formatNumber } from '../../utils/numbers';
 
 const CARD_COLOR = '#0f6064';

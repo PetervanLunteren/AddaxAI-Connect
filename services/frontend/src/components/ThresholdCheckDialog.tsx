@@ -39,10 +39,9 @@ import {
 } from './ui/Dialog';
 import { Button } from './ui/Button';
 import { performanceApi } from '../api/performance';
+import { formatPercent } from '../utils/numbers';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend, annotationPlugin);
-
-const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 /** Icon button next to a threshold slider. One component so the detection
  * slider and the species rows cannot drift apart. */
@@ -133,7 +132,7 @@ export function ThresholdCheckDialog({
   });
 
   const suggested = data?.suggested ?? null;
-  const alreadyBest = suggested !== null && pct(suggested) === pct(current);
+  const alreadyBest = suggested !== null && formatPercent(suggested) === formatPercent(current);
 
   const series = (key: 'precision' | 'recall' | 'f1') =>
     (data?.steps ?? []).map((s) => ({ x: s.threshold, y: s[key] }));
@@ -163,9 +162,9 @@ export function ThresholdCheckDialog({
       legend: { position: 'bottom' },
       tooltip: {
         callbacks: {
-          title: (items) => t('thresholds.chart.at', 'Threshold {{value}}', { value: pct(items[0].parsed.x ?? 0) }),
+          title: (items) => t('thresholds.chart.at', 'Threshold {{value}}', { value: formatPercent(items[0].parsed.x ?? 0) }),
           label: (item) =>
-            `${item.dataset.label} ${item.parsed.y === null ? t('thresholds.chart.none', 'none') : pct(item.parsed.y)}`,
+            `${item.dataset.label} ${item.parsed.y === null ? t('thresholds.chart.none', 'none') : formatPercent(item.parsed.y)}`,
         },
       },
       annotation: {
@@ -183,13 +182,13 @@ export function ThresholdCheckDialog({
         min: 0,
         max: 1,
         title: { display: true, text: t('thresholds.chart.axis', 'Threshold') },
-        ticks: { callback: (v) => pct(Number(v)), stepSize: 0.1 },
+        ticks: { callback: (v) => formatPercent(Number(v)), stepSize: 0.1 },
         grid: { display: false },
       },
       y: {
         min: 0,
         max: 1,
-        ticks: { callback: (v) => pct(Number(v)), stepSize: 0.25 },
+        ticks: { callback: (v) => formatPercent(Number(v)), stepSize: 0.25 },
       },
     },
   };
@@ -214,9 +213,9 @@ export function ThresholdCheckDialog({
       // threshold, for instance a species the model does not know.
       verdict = t('thresholds.verdict.noneRight', 'The AI gets none of these right at any threshold, so no setting helps.');
     } else if (alreadyBest) {
-      verdict = t('thresholds.verdict.alreadyBest', 'The current setting of {{current}} already gives the best balance.', { current: pct(current) });
+      verdict = t('thresholds.verdict.alreadyBest', 'The current setting of {{current}} already gives the best balance.', { current: formatPercent(current) });
     } else {
-      verdict = t('thresholds.verdict.suggestion', 'Best balance at {{suggested}}. Now set to {{current}}.', { suggested: pct(suggested), current: pct(current) });
+      verdict = t('thresholds.verdict.suggestion', 'Best balance at {{suggested}}. Now set to {{current}}.', { suggested: formatPercent(suggested), current: formatPercent(current) });
     }
   }
 
@@ -273,7 +272,7 @@ export function ThresholdCheckDialog({
           >
             {suggested === null
               ? t('thresholds.check.useSuggestion', 'Use suggestion')
-              : t('thresholds.check.use', 'Use {{value}}', { value: pct(suggested) })}
+              : t('thresholds.check.use', 'Use {{value}}', { value: formatPercent(suggested) })}
           </Button>
         </DialogFooter>
       </DialogContent>

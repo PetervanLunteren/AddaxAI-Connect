@@ -25,7 +25,7 @@ import {
 import type { ChartData, Plugin, TooltipModel } from 'chart.js';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel } from '../../utils/labels';
-import { formatDecimals } from '../../utils/numbers';
+import { formatDecimals, formatPercent } from '../../utils/numbers';
 import type { LabelSource, NaiveOccupancyMetadata, NaiveOccupancyPoint } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
 
@@ -304,7 +304,7 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
         beginAtZero: true,
         max: 100,
         ticks: {
-          callback: (value) => `${value}%`,
+          callback: (value) => formatPercent(Number(value) / 100),
         },
         title: {
           display: true,

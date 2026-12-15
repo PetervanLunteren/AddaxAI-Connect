@@ -35,7 +35,7 @@ import { Select } from '../../components/ui/Select';
 import { Switch } from '../../components/ui/Switch';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
 import { formatLocale } from '../../utils/locale';
-import { formatDecimals, formatNumber } from '../../utils/numbers';
+import { formatNumber, formatPercent } from '../../utils/numbers';
 
 // The species names setting: the model's own class names, or a language the
 // model has (label_languages of the project). The browser knows what a
@@ -644,7 +644,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving}
               />
               <span className="text-sm font-medium w-12 text-right">
-                {formatDecimals(threshold * 100, 0)}%
+                {formatPercent(threshold)}
               </span>
               <ThresholdCheckButton
                 onClick={() => setShowDetectionCheck(true)}
@@ -701,7 +701,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 disabled={isSaving}
               />
               <span className="text-sm font-medium w-12 text-right">
-                {formatDecimals(classificationDefault * 100, 0)}%
+                {formatPercent(classificationDefault)}
               </span>
               <ThresholdCheckButton
                 onClick={() => setShowDefaultCheck(true)}

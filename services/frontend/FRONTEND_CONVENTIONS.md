@@ -137,7 +137,7 @@ rules are in "Translations" in DEVELOPERS.md. In short:
 
 ## Data and types
 
-- Dates for people go through `utils/datetime.ts` and counts through `formatNumber` (`utils/numbers.ts`). Anything else that needs `Intl` or `toLocaleString` passes `formatLocale()` (`utils/locale.ts`), never a locale of its own and never nothing. One place then decides the language.
+- Dates for people go through `utils/datetime.ts` and counts and percentages through `formatNumber` and `formatPercent` (`utils/numbers.ts`). Anything else that needs `Intl` or `toLocaleString` passes `formatLocale()` (`utils/locale.ts`), never a locale of its own and never nothing. One place then decides the language.
 - Server state goes through TanStack Query. After a change, invalidate the query keys it touches.
 - A first load the server cannot answer (no response or a 5xx) throws to `PageErrorBoundary`, which says "Could not load this page." with Try again (`isPageLoadFailure` in `lib/query-client.ts`). Never let an empty text stand in for a failed load, and write no load error branch per page. A query sets `throwOnError: false` only when it shows its own error, when a failure must not throw away work in progress (an upload, a form), or when it lives outside the page (contexts, top bar, sidebar).
 - API calls live in `src/api/`. The types are in `src/api/types.ts` and match the backend schemas.

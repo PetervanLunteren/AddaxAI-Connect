@@ -19,6 +19,7 @@ import { DetectionCrop } from './DetectionCrop';
 import { ImageDetailModal } from '../ImageDetailModal';
 import { cameraLabel } from '../deployments/format';
 import { formatLocale } from '../../utils/locale';
+import { formatPercent } from '../../utils/numbers';
 
 interface LastDetectionCardProps {
   projectId?: number;
@@ -79,7 +80,7 @@ export const LastDetectionCard: React.FC<LastDetectionCardProps> = ({
 
   const species = image.top_species ? normalizeLabel(image.top_species) : t('dashboard.lastDetection.animal', 'Animal');
   const confidence =
-    image.max_confidence !== null ? ` · ${Math.round(image.max_confidence * 100)}%` : '';
+    image.max_confidence !== null ? ` · ${formatPercent(image.max_confidence)}` : '';
 
   return (
     <>

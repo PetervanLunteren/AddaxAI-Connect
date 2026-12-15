@@ -49,6 +49,7 @@ import { CameraStatusBadge } from './CameraStatusBadge';
 import { SiteLocationMiniMap } from './sites/SiteLocationMiniMap';
 import { formatSimExpiryStatus, simExpiryClass } from '../utils/sim-expiry';
 import { useToast } from './ui/Toaster';
+import { formatPercent } from '../utils/numbers';
 
 interface CameraDetailSheetProps {
   camera: Camera | null;
@@ -507,7 +508,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">{t('cameras.column.battery', 'Battery')}</span>
                     <span {...staleProps(camera.status === 'active')}>
-                      {camera.battery_percentage !== null ? `${camera.battery_percentage}%` : t('common.notAvailable', 'N/A')}
+                      {camera.battery_percentage !== null ? formatPercent(camera.battery_percentage / 100) : t('common.notAvailable', 'N/A')}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -518,7 +519,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                     <span className="text-muted-foreground">{t('cameras.column.sdUsed', 'SD used')}</span>
                     <span {...staleProps(camera.status === 'active')}>
                       {camera.sd_utilization_percentage !== null
-                        ? `${Math.round(camera.sd_utilization_percentage)}%`
+                        ? formatPercent(camera.sd_utilization_percentage / 100)
                         : t('common.notAvailable', 'N/A')}
                     </span>
                   </div>

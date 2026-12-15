@@ -27,7 +27,7 @@ import { imagesApi } from '../api/images';
 import { speciesApi } from '../api/species';
 import { useProject } from '../contexts/ProjectContext';
 import { normalizeLabel } from '../utils/labels';
-import { formatDecimals } from '../utils/numbers';
+import { formatPercent } from '../utils/numbers';
 import { ThresholdCheckButton, ThresholdCheckDialog } from './ThresholdCheckDialog';
 
 interface Props {
@@ -109,7 +109,7 @@ export function ClassificationThresholdsModal({
           <DialogTitle>{t('thresholds.species.title', 'Per-species classification thresholds')}</DialogTitle>
           <DialogDescription>
             {t('thresholds.species.help', 'Override the default threshold ({{threshold}}) for individual species. Unchecked species use the default.', {
-              threshold: `${formatDecimals(defaultThreshold * 100, 0)}%`,
+              threshold: formatPercent(defaultThreshold),
             })}
           </DialogDescription>
         </DialogHeader>
@@ -151,7 +151,7 @@ export function ClassificationThresholdsModal({
                     }}
                   />
                   <span className="text-sm font-medium w-12 text-right">
-                    {formatDecimals(effective * 100, 0)}%
+                    {formatPercent(effective)}
                   </span>
                   <ThresholdCheckButton onClick={() => setChecking({ value, label })} />
                 </div>

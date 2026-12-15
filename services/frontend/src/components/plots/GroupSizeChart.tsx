@@ -31,7 +31,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import type { GroupSizeSpecies } from '../../api/types';
-import { formatDecimals } from '../../utils/numbers';
+import { formatDecimals, formatPercent } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
 import { SERIES_COLORS } from '../../utils/series-colors';
 
@@ -172,7 +172,7 @@ export const GroupSizeComparisonChart: React.FC<CombinedProps> = ({ species }) =
       y: {
         beginAtZero: true,
         title: { display: true, text: t('groupSize.shareAxis', 'Share of that species events (%)') },
-        ticks: { callback: (v: any) => `${v}%` },
+        ticks: { callback: (value: string | number) => formatPercent(Number(value) / 100) },
       },
     },
   };

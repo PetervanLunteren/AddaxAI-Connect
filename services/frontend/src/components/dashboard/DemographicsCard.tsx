@@ -28,7 +28,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import type { DateRange } from './DateRangeFilter';
 import { attributeLabel } from '../../utils/labels';
-import { formatNumber } from '../../utils/numbers';
+import { formatNumber, formatPercent } from '../../utils/numbers';
 
 /** Four-value palette from FRONTEND_CONVENTIONS.md, assigned by position. */
 const SERIES_COLORS = ['#0f6064', '#ff8945', '#71b7ba', '#882000'];
@@ -109,9 +109,8 @@ const FieldRow: React.FC<{ label: string; data: DemographicsData | undefined }> 
   // 6,855, which rounds to zero and then reads as "we looked and found none"
   // rather than "almost nobody has filled this in".
   const share = (value: number) => {
-    const percent = value * 100;
-    if (percent > 0 && percent < 0.5) return '<1%';
-    return `${Math.round(percent)}%`;
+    if (value > 0 && value < 0.005) return `<${formatPercent(0.01)}`;
+    return formatPercent(value);
   };
   const summary = segments.map((s) => `${s.label} ${share(s.share)}`).join(' · ');
 

@@ -57,7 +57,7 @@ import { formatDateTime } from '../../utils/datetime';
 import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../../lib/panel-links';
 import { cameraFilterOptions, cameraLabel } from '../../components/deployments/format';
-import { formatNumber } from '../../utils/numbers';
+import { formatNumber, formatPercentRange } from '../../utils/numbers';
 
 type SortColumn = 'filename' | 'camera_name' | 'captured_at';
 
@@ -80,9 +80,6 @@ const FILTER_SCHEMA: FilterSchema = {
   min_classification_confidence: 'number',
   max_classification_confidence: 'number',
 };
-
-const formatPct = (lo: number, hi: number): string =>
-  `${Math.round(lo * 100)}% - ${Math.round(hi * 100)}%`;
 
 // Slider stops sit at min + k * step, so a threshold floor that is not a
 // whole percent would put every stop off-grid (e.g. 61.5%, 62.5%, ...).
@@ -719,7 +716,7 @@ export const ManageImagesPage: React.FC = () => {
       min: ceilPct(selectedProject?.detection_threshold ?? 0),
       max: 1,
       step: 0.01,
-      format: formatPct,
+      format: formatPercentRange,
       chipPrefix: t('images.filter.detectionChip', 'Detection'),
       primary: false,
     },
@@ -731,7 +728,7 @@ export const ManageImagesPage: React.FC = () => {
       min: ceilPct(selectedProject?.classification_thresholds?.default ?? 0),
       max: 1,
       step: 0.01,
-      format: formatPct,
+      format: formatPercentRange,
       chipPrefix: t('images.filter.classificationChip', 'Classification'),
       primary: false,
     },

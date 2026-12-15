@@ -38,7 +38,6 @@ import {
   computeDetailedMetrics,
   f1DivergingColor,
   filterPerformanceClasses,
-  formatPercent,
   isShownClass,
   labelFilterOptions,
   performanceImagesUrl,
@@ -48,7 +47,7 @@ import {
   filtersToSearchParams,
   type FilterSchema,
 } from '../../lib/filter-url';
-import { formatNumber } from '../../utils/numbers';
+import { formatNumber, formatPercent } from '../../utils/numbers';
 
 const OTHER_LABEL = 'other';
 

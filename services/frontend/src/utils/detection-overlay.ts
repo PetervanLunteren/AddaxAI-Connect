@@ -7,6 +7,7 @@
 import type { Detection } from '../api/types';
 import { normalizeLabel } from './labels';
 import { getSpeciesColor } from './species-colors';
+import { formatPercent } from './numbers';
 
 // --- Constants (matching WebUI detection-overlay.ts) ---
 
@@ -101,12 +102,12 @@ function computePillLayout(
   canvasH: number,
 ): PillLayout {
   const color = getDetectionColor(detection);
-  const categoryText = `${normalizeLabel(detection.category)} ${Math.round(detection.confidence * 100)}%`;
+  const categoryText = `${normalizeLabel(detection.category)} ${formatPercent(detection.confidence)}`;
 
   let speciesText: string | null = null;
   if (detection.classifications.length > 0) {
     const top = detection.classifications[0];
-    speciesText = `${normalizeLabel(top.species)} ${Math.round(top.confidence * 100)}%`;
+    speciesText = `${normalizeLabel(top.species)} ${formatPercent(top.confidence)}`;
   }
 
   const fontSm = FONT_SM * scale;

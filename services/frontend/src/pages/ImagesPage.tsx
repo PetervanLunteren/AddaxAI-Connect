@@ -27,7 +27,7 @@ import { ImageDetailModal } from '../components/ImageDetailModal';
 import { ImageThumbnailWithBoxes } from '../components/ImageThumbnailWithBoxes';
 import { formatDateTime } from '../utils/datetime';
 import { normalizeLabel } from '../utils/labels';
-import { formatNumber } from '../utils/numbers';
+import { formatNumber, formatPercentRange } from '../utils/numbers';
 import { getSpeciesColor, getSpeciesTextColor, setSpeciesContext } from '../utils/species-colors';
 import { useProject } from '../contexts/ProjectContext';
 import { useModalImageNavigation } from '../hooks/useModalImageNavigation';
@@ -62,9 +62,6 @@ const FILTER_SCHEMA: FilterSchema = {
   human_has: 'string',
   ai_has: 'string',
 };
-
-const formatPct = (lo: number, hi: number): string =>
-  `${Math.round(lo * 100)}% - ${Math.round(hi * 100)}%`;
 
 // Slider stops sit at min + k * step, so a threshold floor that is not a
 // whole percent would put every stop off-grid (e.g. 61.5%, 62.5%, ...).
@@ -485,7 +482,7 @@ export const ImagesPage: React.FC = () => {
         min: ceilPct(selectedProject?.detection_threshold ?? 0),
         max: 1,
         step: 0.01,
-        format: formatPct,
+        format: formatPercentRange,
         chipPrefix: t('images.filter.detectionChip', 'Detection'),
         primary: false,
       },
@@ -500,7 +497,7 @@ export const ImagesPage: React.FC = () => {
         min: ceilPct(selectedProject?.classification_thresholds?.default ?? 0),
         max: 1,
         step: 0.01,
-        format: formatPct,
+        format: formatPercentRange,
         chipPrefix: t('images.filter.classificationChip', 'Classification'),
         primary: false,
       },

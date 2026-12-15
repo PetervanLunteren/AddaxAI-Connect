@@ -46,7 +46,7 @@ import { LastDetectionCard } from '../../components/dashboard/LastDetectionCard'
 import { SpeciesChart } from '../../components/dashboard/SpeciesChart';
 import { VerificationProgressCard } from '../../components/dashboard/VerificationProgressCard';
 import { StatTile } from '../../components/dashboard/StatTile';
-import { formatNumber } from '../../utils/numbers';
+import { formatNumber, formatPercent } from '../../utils/numbers';
 import { formatDate } from '../../utils/datetime';
 
 /** Verification progress covers the project's whole history. */
@@ -173,7 +173,7 @@ export const DashboardOverview: React.FC = () => {
             a fact, not an unfinished task. */}
         <StatTile
           label={t('dashboard.overview.verified', 'Verified')}
-          value={`${allVerified?.percentage ?? 0}%`}
+          value={formatPercent((allVerified?.percentage ?? 0) / 100)}
           note={
             allVerified
               ? t('dashboard.overview.verifiedOf', {

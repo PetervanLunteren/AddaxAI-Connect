@@ -27,6 +27,7 @@ import { useProject } from '../contexts/ProjectContext';
 import { attributeLabel, normalizeLabel } from '../utils/labels';
 import type { ImageDetail, HumanObservationInput, SaveVerificationRequest } from '../api/types';
 import { Select } from './ui/Select';
+import { formatPercent } from '../utils/numbers';
 
 interface VerificationPanelProps {
   imageDetail: ImageDetail;
@@ -98,15 +99,14 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
   if (imageDetail.detections.length > 0) return null;
 
   const hidden = imageDetail.hidden_detection;
-  const pct = (v: number) => `${Math.round(v * 100)}%`;
 
   let text: string;
   if (!hidden) {
     text = t('verification.empty.nothing', 'The detector found nothing in this image, not even a weak detection.');
   } else if (hidden.hidden_by === 'detection_threshold') {
-    const confidence = pct(hidden.confidence);
+    const confidence = formatPercent(hidden.confidence);
     if (selectedProject?.detection_threshold != null) {
-      const threshold = pct(selectedProject.detection_threshold);
+      const threshold = formatPercent(selectedProject.detection_threshold);
       text =
         hidden.category === 'person'
           ? t('verification.empty.personThreshold', 'Empty because of the detection threshold. The detector saw a possible person at {{confidence}}, and the threshold is {{threshold}}.', { confidence, threshold })
@@ -128,12 +128,12 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
     const speciesThreshold = hidden.species !== null
       ? thresholds?.overrides?.[hidden.species] ?? thresholds?.default ?? null
       : null;
-    const confidence = pct(hidden.confidence);
+    const confidence = formatPercent(hidden.confidence);
     if (hidden.species !== null && hidden.species_confidence !== null) {
       const species = normalizeLabel(hidden.species);
-      const speciesConfidence = pct(hidden.species_confidence);
+      const speciesConfidence = formatPercent(hidden.species_confidence);
       text = speciesThreshold != null
-        ? t('verification.empty.speciesThreshold', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) needed {{threshold}}.', { confidence, species, speciesConfidence, threshold: pct(speciesThreshold) })
+        ? t('verification.empty.speciesThreshold', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) needed {{threshold}}.', { confidence, species, speciesConfidence, threshold: formatPercent(speciesThreshold) })
         : t('verification.empty.species', 'Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) stayed under it.', { confidence, species, speciesConfidence });
     } else {
       // The server sends a species and its confidence together, or neither

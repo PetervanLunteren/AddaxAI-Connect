@@ -123,10 +123,6 @@ export function isShownClass(data: PerformanceData, cls: string): boolean {
   return !data.selected_classes || data.selected_classes.includes(cls);
 }
 
-export function formatPercent(value: number): string {
-  return `${Math.round(value * 100)}%`;
-}
-
 // Single-hue teal intensity ramp matching AddaxAI WebUI's matrixCellColor.
 // Low end is a pale teal so faint cells stay readable; high end is the
 // brand teal #0f6064. F1 column reuses the same ramp.

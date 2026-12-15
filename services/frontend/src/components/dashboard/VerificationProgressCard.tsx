@@ -12,6 +12,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel } from '../../utils/labels';
 import type { DateRange } from './DateRangeFilter';
+import { formatNumber, formatPercent } from '../../utils/numbers';
 
 interface VerificationProgressCardProps {
   dateRange: DateRange;
@@ -58,7 +59,7 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
                       {isAll ? t('dashboard.verification.allImages', 'All images') : normalizeLabel(row.label)}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {row.verified}/{row.total} ({row.percentage}%)
+                      {formatNumber(row.verified)}/{formatNumber(row.total)} ({formatPercent(row.percentage / 100)})
                     </span>
                   </div>
                   <div className="w-full h-2 bg-muted rounded-full overflow-hidden">

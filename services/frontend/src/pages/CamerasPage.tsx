@@ -110,7 +110,7 @@ import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimesta
 import { useToast } from '../components/ui/Toaster';
 import { cameraColumnPrefs, type ColumnId } from '../components/cameras/columnDefs';
 import { formatRelative } from '../utils/datetime';
-import { formatDecimals } from '../utils/numbers';
+import { formatDecimals, formatPercent } from '../utils/numbers';
 import { formatSimExpiryStatus, simExpiryClass } from '../utils/sim-expiry';
 import { useDropzone } from 'react-dropzone';
 import { CAMERA_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
@@ -702,7 +702,7 @@ export const CamerasPage: React.FC = () => {
         return renderMetricCell(
           isActive,
           getBatteryColor(camera.battery_percentage),
-          camera.battery_percentage !== null ? `${camera.battery_percentage}%` : t('common.notAvailable', 'N/A'),
+          camera.battery_percentage !== null ? formatPercent(camera.battery_percentage / 100) : t('common.notAvailable', 'N/A'),
         );
       case 'signal':
         return renderMetricCell(
@@ -715,7 +715,7 @@ export const CamerasPage: React.FC = () => {
           isActive,
           getSdColor(camera.sd_utilization_percentage),
           camera.sd_utilization_percentage !== null
-            ? `${Math.round(camera.sd_utilization_percentage)}%`
+            ? formatPercent(camera.sd_utilization_percentage / 100)
             : t('common.notAvailable', 'N/A'),
         );
       case 'temperature':

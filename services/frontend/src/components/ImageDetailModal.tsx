@@ -73,6 +73,7 @@ import { TagInput } from './TagInput';
 import { Select } from './ui/Select';
 import { cameraPanelHref, imageHref } from '../lib/panel-links';
 import { cameraLabel } from './deployments/format';
+import { formatPercent } from '../utils/numbers';
 
 // Pipeline stage in words the reader can act on. The raw values come from
 // the workers ("classified", "detected") and mean nothing outside the code.
@@ -1000,7 +1001,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           </span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs text-muted-foreground tabular-nums">
-                              {brightness}%
+                              {formatPercent(brightness / 100)}
                             </span>
                             {brightness !== 50 && (
                               <button
@@ -1036,7 +1037,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           </span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs text-muted-foreground tabular-nums">
-                              {contrast}%
+                              {formatPercent(contrast / 100)}
                             </span>
                             {contrast !== 50 && (
                               <button
