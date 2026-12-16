@@ -42,7 +42,8 @@ export function useRuleOptions(projectId: number, project: ProjectLike | null | 
   const isSpeciesNet = availableSpeciesData?.kind === 'speciesnet';
   const availableSpecies = useMemo(() => {
     const modelSpecies = availableSpeciesData?.species ?? [];
-    const baseSpecies = (!isSpeciesNet && project?.included_species) || modelSpecies;
+    const included = project?.included_species ?? []; // empty means all species
+    const baseSpecies = !isSpeciesNet && included.length > 0 ? included : modelSpecies;
     return [...new Set([...baseSpecies, 'person', 'vehicle'])];
   }, [availableSpeciesData?.species, isSpeciesNet, project?.included_species]);
   const speciesOptions: Option[] = useMemo(
