@@ -51,6 +51,58 @@ DEPLOYMENTS_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRA
 MEDIA_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRAP_DP_VERSION}/media-table-schema.json"
 OBSERVATIONS_SCHEMA = f"https://raw.githubusercontent.com/tdwg/camtrap-dp/{CAMTRAP_DP_VERSION}/observations-table-schema.json"
 
+# Every column of the three tables, in the order of the standard. The ones we
+# have no value for are written empty: readers such as the R package
+# camtrapdp go by position, so a missing column shifts all columns after it.
+DEPLOYMENTS_COLUMNS = [
+    "deploymentID", "locationID", "locationName", "latitude", "longitude",
+    "coordinateUncertainty", "deploymentStart", "deploymentEnd", "setupBy",
+    "cameraID", "cameraModel", "cameraDelay", "cameraHeight", "cameraDepth",
+    "cameraTilt", "cameraHeading", "detectionDistance", "timestampIssues",
+    "baitUse", "featureType", "habitat", "deploymentGroups", "deploymentTags",
+    "deploymentComments",
+]
+MEDIA_COLUMNS = [
+    "mediaID", "deploymentID", "captureMethod", "timestamp", "filePath",
+    "filePublic", "fileName", "fileMediatype", "exifData", "favorite",
+    "mediaComments",
+]
+OBSERVATIONS_COLUMNS = [
+    "observationID", "deploymentID", "mediaID", "eventID", "eventStart",
+    "eventEnd", "observationLevel", "observationType", "cameraSetupType",
+    "scientificName", "count", "lifeStage", "sex", "behavior", "individualID",
+    "individualPositionRadius", "individualPositionAngle", "individualSpeed",
+    "bboxX", "bboxY", "bboxWidth", "bboxHeight", "classificationMethod",
+    "classifiedBy", "classificationTimestamp", "classificationProbability",
+    "observationTags", "observationComments",
+]
+
+# Detector category, or the label a person gave, to observationType. Any
+# other label is an animal.
+OBSERVATION_TYPES = {"animal": "animal", "person": "human", "vehicle": "vehicle"}
+
+
+def _camtrap_dp_table(columns: List[str], rows: List[Dict[str, Any]]) -> str:
+    """The rows as CSV text. A column a row does not name is empty."""
+    output = io.StringIO()
+    writer = SafeCsvWriter(output)
+    writer.writerow(columns)
+    for row in rows:
+        if unknown := row.keys() - set(columns):
+            raise ValueError(f"Not a Camtrap DP column: {sorted(unknown)}")
+        writer.writerow([row.get(column, "") for column in columns])
+    return output.getvalue()
+
+
+def _scientific_name(label: str, taxonomy_lookup: Dict[str, dict]) -> str:
+    """The scientific name of a label, or the label itself when it has none."""
+    return taxonomy_lookup.get(label, {}).get("scientific_name") or label
+
+
+def _known(value: str) -> str:
+    """Empty for "unknown", which Camtrap DP does not allow for sex and life stage."""
+    return "" if value == "unknown" else value
+
 
 def _parse_timestamp(image: Image, tz: ZoneInfo) -> Optional[datetime]:
     """
@@ -88,16 +140,7 @@ def _slugify(text: str) -> str:
 
 def _build_deployments_csv(deployments: list, tz: ZoneInfo) -> str:
     """Build deployments.csv content."""
-    output = io.StringIO()
-    writer = SafeCsvWriter(output)
-
-    headers = [
-        "deploymentID", "locationID", "locationName", "latitude", "longitude",
-        "deploymentStart", "deploymentEnd",
-        "cameraID", "cameraModel",
-    ]
-    writer.writerow(headers)
-
+    rows = []
     for dep in deployments:
         camera_model = ""
         if dep["manufacturer"] and dep["model"]:
@@ -107,21 +150,21 @@ def _build_deployments_csv(deployments: list, tz: ZoneInfo) -> str:
         elif dep["model"]:
             camera_model = dep["model"]
 
-        writer.writerow([
-            dep["deployment_id_str"],
-            dep["location_id"],
-            dep["location_name"],
-            dep["latitude"],
-            dep["longitude"],
+        rows.append({
+            "deploymentID": dep["deployment_id_str"],
+            "locationID": dep["location_id"],
+            "locationName": dep["location_name"],
+            "latitude": dep["latitude"],
+            "longitude": dep["longitude"],
             # The exact period. An open deployment ends at its last photo,
             # the same end as its effort (shared/effort.py).
-            _format_camera_time(dep["start_at"], tz),
-            _format_camera_time(dep["end_at"] or dep["last_photo_at"] or dep["start_at"], tz),
-            dep["camera_identifier"],
-            camera_model,
-        ])
+            "deploymentStart": _format_camera_time(dep["start_at"], tz),
+            "deploymentEnd": _format_camera_time(dep["end_at"] or dep["last_photo_at"] or dep["start_at"], tz),
+            "cameraID": dep["camera_identifier"],
+            "cameraModel": camera_model,
+        })
 
-    return output.getvalue()
+    return _camtrap_dp_table(DEPLOYMENTS_COLUMNS, rows)
 
 
 def _build_media_csv(
@@ -137,15 +180,7 @@ def _build_media_csv(
     media_entries is a list of dicts with keys needed for observations and thumbnail download.
     Filenames are prefixed with {cameraID}_ to avoid collisions across cameras.
     """
-    output = io.StringIO()
-    writer = SafeCsvWriter(output)
-
-    headers = [
-        "mediaID", "deploymentID", "captureMethod", "timestamp",
-        "filePath", "filePublic", "fileMediatype",
-    ]
-    writer.writerow(headers)
-
+    rows = []
     media_entries = []
     without_deployment = 0
     for image in images:
@@ -163,15 +198,15 @@ def _build_media_csv(
         unique_filename = f"{cam_id}_{name}_{short_uuid}.{ext}" if ext else f"{cam_id}_{name}_{short_uuid}"
         file_path = f"media/{unique_filename}" if include_media else unique_filename
 
-        writer.writerow([
-            image.uuid,
-            dep_id,
-            "activityDetection",
-            _format_dt(ts),
-            file_path,
-            "false",
-            "image/jpeg",
-        ])
+        rows.append({
+            "mediaID": image.uuid,
+            "deploymentID": dep_id,
+            "captureMethod": "activityDetection",
+            "timestamp": _format_dt(ts),
+            "filePath": file_path,
+            "filePublic": "false",
+            "fileMediatype": "image/jpeg",
+        })
 
         media_entries.append({
             "image": image,
@@ -182,7 +217,7 @@ def _build_media_csv(
 
     if without_deployment:
         logger.info("Photos without a deployment left out of the export", count=without_deployment)
-    return output.getvalue(), media_entries
+    return _camtrap_dp_table(MEDIA_COLUMNS, rows), media_entries
 
 
 def _build_observations_csv(
@@ -198,22 +233,9 @@ def _build_observations_csv(
     Build observations.csv content.
 
     Returns (csv_string, observed_species_set) where observed_species_set
-    contains common_name strings of all species in the export.
+    contains the labels of all animals in the export.
     """
-    output = io.StringIO()
-    writer = SafeCsvWriter(output)
-
-    headers = [
-        "observationID", "deploymentID", "mediaID",
-        "eventID", "eventStart", "eventEnd",
-        "observationLevel", "observationType",
-        "scientificName", "count", "sex", "lifeStage", "behavior",
-        "classificationMethod", "classifiedBy", "classificationProbability",
-        "bboxX", "bboxY", "bboxWidth", "bboxHeight",
-        "observationComments",
-    ]
-    writer.writerow(headers)
-
+    rows = []
     observed_species = set()
 
     for entry in media_entries:
@@ -226,14 +248,11 @@ def _build_observations_csv(
             # Human observations for verified images
             for ho in image.human_observations:
                 has_observations = True
-                observed_species.add(ho.species)
+                obs_type = OBSERVATION_TYPES.get(ho.species, "animal")
                 sci_name = ""
-                tax = taxonomy_lookup.get(ho.species)
-                if tax and tax["scientific_name"]:
-                    sci_name = tax["scientific_name"]
-                else:
-                    # Fall back to common name if no mapping exists
-                    sci_name = ho.species
+                if obs_type == "animal":
+                    observed_species.add(ho.species)
+                    sci_name = _scientific_name(ho.species, taxonomy_lookup)
 
                 # Use event-based IDs when independence interval is active
                 evt = event_assignments.get((image.uuid, ho.species)) if event_assignments else None
@@ -241,40 +260,29 @@ def _build_observations_csv(
                 event_start = _format_dt(evt["event_start"]) if evt else ts_str
                 event_end = _format_dt(evt["event_end"]) if evt else ts_str
 
-                writer.writerow([
-                    f"obs-human-{ho.id}",
-                    dep_id,
-                    image.uuid,
-                    event_id,
-                    event_start,
-                    event_end,
-                    "media",
-                    "animal",
-                    sci_name,
-                    ho.count,
-                    ho.sex,
-                    ho.life_stage,
-                    ho.behavior,
-                    "human",
-                    "",  # classifiedBy - user privacy
-                    "",  # classificationProbability
-                    "", "", "", "",  # bbox
-                    "Human identification",
-                ])
+                rows.append({
+                    "observationID": f"obs-human-{ho.id}",
+                    "deploymentID": dep_id,
+                    "mediaID": image.uuid,
+                    "eventID": event_id,
+                    "eventStart": event_start,
+                    "eventEnd": event_end,
+                    "observationLevel": "media",
+                    "observationType": obs_type,
+                    "scientificName": sci_name,
+                    "count": ho.count,
+                    "lifeStage": _known(ho.life_stage),
+                    "sex": _known(ho.sex),
+                    "behavior": _known(ho.behavior),
+                    # No classifiedBy, for the privacy of the user
+                    "classificationMethod": "human",
+                    "observationComments": "Human identification",
+                })
         else:
             # AI detections for unverified images
             for detection in image.detections:
                 if detection.confidence < detection_threshold:
                     continue
-
-                # Map detection category to CamTrap DP observationType
-                obs_type = "unknown"
-                if detection.category == "animal":
-                    obs_type = "animal"
-                elif detection.category == "person":
-                    obs_type = "human"
-                elif detection.category == "vehicle":
-                    obs_type = "vehicle"
 
                 # Get species and bbox for animal detections
                 sci_name = ""
@@ -296,11 +304,7 @@ def _build_observations_csv(
                         class_confidence = str(round(classification.confidence, 6))
                         classified_by = f"MegaDetector v1000 + {classifier}"
 
-                    tax = taxonomy_lookup.get(species_name)
-                    if tax and tax["scientific_name"]:
-                        sci_name = tax["scientific_name"]
-                    else:
-                        sci_name = species_name
+                    sci_name = _scientific_name(species_name, taxonomy_lookup)
 
                 # Extract normalized bounding box (already in 0-1 range)
                 bbox_x = bbox_y = bbox_w = bbox_h = ""
@@ -321,26 +325,27 @@ def _build_observations_csv(
                 event_start_str = _format_dt(evt["event_start"]) if evt else ts_str
                 event_end_str = _format_dt(evt["event_end"]) if evt else ts_str
 
-                writer.writerow([
-                    f"obs-ai-{detection.id}",
-                    dep_id,
-                    image.uuid,
-                    event_id,
-                    event_start_str,
-                    event_end_str,
-                    "media",
-                    obs_type,
-                    sci_name,
-                    1,  # count = 1 per detection
-                    "unknown",  # sex (AI doesn't predict)
-                    "unknown",  # lifeStage (AI doesn't predict)
-                    "unknown",  # behavior (AI doesn't predict)
-                    "machine",
-                    classified_by,
-                    class_confidence,
-                    bbox_x, bbox_y, bbox_w, bbox_h,
-                    observation_comments,
-                ])
+                # No sex, life stage or behaviour, the AI does not predict them
+                rows.append({
+                    "observationID": f"obs-ai-{detection.id}",
+                    "deploymentID": dep_id,
+                    "mediaID": image.uuid,
+                    "eventID": event_id,
+                    "eventStart": event_start_str,
+                    "eventEnd": event_end_str,
+                    "observationLevel": "media",
+                    "observationType": OBSERVATION_TYPES.get(detection.category, "unknown"),
+                    "scientificName": sci_name,
+                    "count": 1,
+                    "bboxX": bbox_x,
+                    "bboxY": bbox_y,
+                    "bboxWidth": bbox_w,
+                    "bboxHeight": bbox_h,
+                    "classificationMethod": "machine",
+                    "classifiedBy": classified_by,
+                    "classificationProbability": class_confidence,
+                    "observationComments": observation_comments,
+                })
 
         # Blank observation for images with no detections/observations
         if not has_observations:
@@ -351,23 +356,20 @@ def _build_observations_csv(
                 blank_method = "machine"
                 blank_comments = "MegaDetector v1000, not reviewed"
 
-            writer.writerow([
-                f"obs-blank-{image.uuid}",
-                dep_id,
-                image.uuid,
-                image.uuid,  # blank images keep image-level eventID
-                ts_str,
-                ts_str,
-                "media",
-                "blank",
-                "", "",  # scientificName, count
-                "", "", "",  # sex, lifeStage, behavior
-                blank_method, "", "",  # classificationMethod, classifiedBy, classificationProbability
-                "", "", "", "",  # bbox
-                blank_comments,
-            ])
+            rows.append({
+                "observationID": f"obs-blank-{image.uuid}",
+                "deploymentID": dep_id,
+                "mediaID": image.uuid,
+                "eventID": image.uuid,  # blank images keep image-level eventID
+                "eventStart": ts_str,
+                "eventEnd": ts_str,
+                "observationLevel": "media",
+                "observationType": "blank",
+                "classificationMethod": blank_method,
+                "observationComments": blank_comments,
+            })
 
-    return output.getvalue(), observed_species
+    return _camtrap_dp_table(OBSERVATIONS_COLUMNS, rows), observed_species
 
 
 def _build_datapackage_json(
@@ -419,11 +421,7 @@ def _build_datapackage_json(
     taxonomic = []
     for common_name in sorted(observed_species):
         tax = taxonomy_lookup.get(common_name, {})
-        entry = {}
-        if tax.get("scientific_name"):
-            entry["scientificName"] = tax["scientific_name"]
-        else:
-            entry["scientificName"] = common_name
+        entry = {"scientificName": _scientific_name(common_name, taxonomy_lookup)}
         if tax.get("taxon_rank"):
             entry["taxonRank"] = tax["taxon_rank"]
         # English always, and the project's language when it has a name.

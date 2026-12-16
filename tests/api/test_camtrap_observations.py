@@ -1,4 +1,9 @@
-"""The Camtrap DP observations.csv: every row fills every column."""
+"""The Camtrap DP tables: every column of the standard, in its order, with
+values the standard allows.
+
+The R package camtrapdp goes by position. An export without the empty columns
+was read without an error, with a fox whose scientific name was "1".
+"""
 import csv
 import io
 import os
@@ -6,6 +11,8 @@ import sys
 from datetime import datetime
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
+
+import pytest
 
 # Add API service to path so we can import the modules directly
 _api = os.path.join(os.path.dirname(__file__), "..", "..", "services", "api")
@@ -24,10 +31,24 @@ def _entry(uuid: str, is_verified: bool, human_observations=(), detections=()) -
     return {"image": image, "deployment_id": 1, "timestamp": datetime(2026, 5, 10, 14, 28)}
 
 
-def _rows() -> dict:
-    """One row of each kind (human, AI, blank), by observationID."""
+def _observations(entries: list) -> tuple[dict, set]:
+    """The rows by observationID, and the species of the package."""
     from routers.export import _build_observations_csv
 
+    content, species = _build_observations_csv(
+        entries,
+        taxonomy_lookup={"fox": {"scientific_name": "Vulpes vulpes"}},
+        classifier="DeepFaune",
+        detection_threshold=0.5,
+        classification_thresholds=None,
+        tz=ZoneInfo("Europe/Amsterdam"),
+    )
+    rows = csv.DictReader(io.StringIO(content), strict=True)
+    return {row["observationID"]: row for row in rows}, species
+
+
+def _rows() -> dict:
+    """One row of each kind (human, AI, blank), by observationID."""
     human = SimpleNamespace(
         id=1, species="fox", count=2, sex="female", life_stage="adult", behavior="foraging",
     )
@@ -38,19 +59,12 @@ def _rows() -> dict:
         classifications=[SimpleNamespace(species="wolf", confidence=0.8)],
         bbox={"normalized": [0.1, 0.2, 0.3, 0.4]},
     )
-    content, _species = _build_observations_csv(
-        [
-            _entry("img-human", True, human_observations=[human]),
-            _entry("img-ai", False, detections=[detection]),
-            _entry("img-blank", False),
-        ],
-        taxonomy_lookup={},
-        classifier="DeepFaune",
-        detection_threshold=0.5,
-        classification_thresholds=None,
-        tz=ZoneInfo("Europe/Amsterdam"),
-    )
-    return {row["observationID"]: row for row in csv.DictReader(io.StringIO(content), strict=True)}
+    rows, _species = _observations([
+        _entry("img-human", True, human_observations=[human]),
+        _entry("img-ai", False, detections=[detection]),
+        _entry("img-blank", False),
+    ])
+    return rows
 
 
 def test_every_row_has_a_value_for_every_column():
@@ -69,3 +83,74 @@ def test_a_blank_row_has_its_values_in_the_right_columns():
     assert blank["classificationMethod"] == "machine"
     assert blank["bboxY"] == ""
     assert blank["observationComments"] == "MegaDetector v1000, not reviewed"
+
+
+def test_a_row_has_its_values_in_the_right_columns():
+    human = _rows()["obs-human-1"]
+    assert (human["scientificName"], human["count"]) == ("Vulpes vulpes", "2")
+    assert (human["sex"], human["lifeStage"], human["behavior"]) == ("female", "adult", "foraging")
+    ai = _rows()["obs-ai-7"]
+    assert (ai["scientificName"], ai["classificationProbability"]) == ("wolf", "0.8")
+    assert [ai[f"bbox{side}"] for side in ("X", "Y", "Width", "Height")] == ["0.1", "0.2", "0.3", "0.4"]
+
+
+@pytest.mark.parametrize("label, observation_type", [("person", "human"), ("vehicle", "vehicle")])
+def test_a_person_or_vehicle_is_the_same_row_before_and_after_a_check(label, observation_type):
+    seen = SimpleNamespace(
+        id=1, species=label, count=1, sex="unknown", life_stage="unknown", behavior="unknown",
+    )
+    detection = SimpleNamespace(id=7, confidence=0.9, category=label, classifications=[], bbox={})
+    rows, species = _observations([
+        _entry("img-checked", True, human_observations=[seen]),
+        _entry("img-ai", False, detections=[detection]),
+    ])
+    for row in rows.values():
+        assert row["observationType"] == observation_type
+        assert row["scientificName"] == ""
+    assert species == set()
+
+
+def test_unknown_is_an_empty_cell():
+    """The standard has no "unknown" for sex and life stage."""
+    seen = SimpleNamespace(
+        id=1, species="fox", count=1, sex="unknown", life_stage="unknown", behavior="unknown",
+    )
+    detection = SimpleNamespace(id=7, confidence=0.9, category="animal", classifications=[], bbox={})
+    rows, _species = _observations([
+        _entry("img-human", True, human_observations=[seen]),
+        _entry("img-ai", False, detections=[detection]),
+    ])
+    for row in rows.values():
+        assert (row["sex"], row["lifeStage"], row["behavior"]) == ("", "", "")
+
+
+def test_the_tables_have_the_columns_of_the_standard():
+    """The field names of the three table schemas of Camtrap DP 1.0, in order."""
+    from routers.export import _build_deployments_csv, _build_media_csv
+
+    tz = ZoneInfo("Europe/Amsterdam")
+    media, _entries = _build_media_csv([], {}, {}, tz, include_media=False)
+    assert _build_deployments_csv([], tz).strip() == (
+        "deploymentID,locationID,locationName,latitude,longitude,coordinateUncertainty,"
+        "deploymentStart,deploymentEnd,setupBy,cameraID,cameraModel,cameraDelay,cameraHeight,"
+        "cameraDepth,cameraTilt,cameraHeading,detectionDistance,timestampIssues,baitUse,"
+        "featureType,habitat,deploymentGroups,deploymentTags,deploymentComments"
+    )
+    assert media.strip() == (
+        "mediaID,deploymentID,captureMethod,timestamp,filePath,filePublic,fileName,"
+        "fileMediatype,exifData,favorite,mediaComments"
+    )
+    assert ",".join(_rows()["obs-ai-7"]) == (
+        "observationID,deploymentID,mediaID,eventID,eventStart,eventEnd,observationLevel,"
+        "observationType,cameraSetupType,scientificName,count,lifeStage,sex,behavior,"
+        "individualID,individualPositionRadius,individualPositionAngle,individualSpeed,"
+        "bboxX,bboxY,bboxWidth,bboxHeight,classificationMethod,classifiedBy,"
+        "classificationTimestamp,classificationProbability,observationTags,observationComments"
+    )
+
+
+def test_a_value_for_a_column_the_standard_does_not_have_fails():
+    from routers.export import MEDIA_COLUMNS, _camtrap_dp_table
+
+    with pytest.raises(ValueError, match="mediaId"):
+        _camtrap_dp_table(MEDIA_COLUMNS, [{"mediaId": "1"}])
