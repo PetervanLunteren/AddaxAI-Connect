@@ -1306,7 +1306,7 @@
       "absent": "Días sin aparecer",
       "absentHint": "Avisar solo cuando la etiqueta no se haya detectado en ningún lugar del proyecto durante al menos este número de días. Útil para visitantes poco frecuentes que vuelven tras una larga ausencia.",
       "cooldown": "Tiempo de espera en minutos",
-      "cooldownHint": "",
+      "cooldownHint": "No se repite la alerta de la misma etiqueta en el mismo sitio durante este número de minutos. Así, una secuencia de alimentación da un solo mensaje. Déjalo vacío para no tener tiempo de espera.",
       "groupSize": "Tamaño mínimo del grupo",
       "groupSizeHint": "Avisar solo cuando la foto muestre al menos este número de individuos de la etiqueta.",
       "off": "Desactivado",
@@ -1688,7 +1688,7 @@
     "notes": {
       "add": "+ Añadir notas",
       "done": "Listo",
-      "failed": "",
+      "failed": "No se pudo guardar la nota, {{reason}}",
       "label": "Notas",
       "placeholder": "Añade notas sobre esta foto..."
     },
@@ -2229,7 +2229,7 @@
     },
     "rule": {
       "add": "Añadir regla",
-      "allSitesHint": "",
+      "allSitesHint": "Déjalo vacío para vigilar todos los sitios del proyecto, también los que se añadan después.",
       "create": "Crear regla",
       "delete": "Eliminar regla",
       "edit": "Editar regla",

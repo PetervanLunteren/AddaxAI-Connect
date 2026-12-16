@@ -1219,7 +1219,7 @@
       "absent": "Tage ohne Detektion",
       "absentHint": "Nur melden, wenn das Label mindestens so viele Tage nirgendwo im Projekt detektiert wurde. Nützlich für seltene Gäste, die nach langer Abwesenheit zurückkehren.",
       "cooldown": "Wartezeit in Minuten",
-      "cooldownHint": "",
+      "cooldownHint": "Innerhalb dieser Minuten kommt keine weitere Meldung für dasselbe Label am selben Standort. So wird aus einer Fressszene nur eine Nachricht. Leer lassen für keine Wartezeit.",
       "groupSize": "Mindestgruppengröße",
       "groupSizeHint": "Nur melden, wenn das Foto mindestens so viele Individuen des Labels zeigt.",
       "off": "Aus",
@@ -1588,7 +1588,7 @@
     "notes": {
       "add": "+ Notizen hinzufügen",
       "done": "Fertig",
-      "failed": "",
+      "failed": "Die Notiz konnte nicht gespeichert werden, {{reason}}",
       "label": "Notizen",
       "placeholder": "Notizen zu diesem Foto hinzufügen..."
     },
@@ -2108,7 +2108,7 @@
     },
     "rule": {
       "add": "Regel hinzufügen",
-      "allSitesHint": "",
+      "allSitesHint": "Leer lassen, um alle Standorte des Projekts zu beobachten, auch Standorte, die später dazukommen.",
       "create": "Regel anlegen",
       "delete": "Regel löschen",
       "edit": "Regel bearbeiten",

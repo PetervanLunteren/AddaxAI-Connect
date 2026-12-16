@@ -1219,7 +1219,7 @@
       "absent": "Aantal dagen afwezig",
       "absentHint": "Geef alleen een melding als het label minstens zoveel dagen nergens in het project is gedetecteerd. Handig voor zeldzame bezoekers die na lange tijd terugkomen.",
       "cooldown": "Wachttijd in minuten",
-      "cooldownHint": "",
+      "cooldownHint": "Binnen dit aantal minuten komt er geen nieuwe melding voor hetzelfde label op dezelfde locatie. Zo wordt een dier dat lang blijft eten één bericht. Laat leeg voor geen wachttijd.",
       "groupSize": "Minimale groepsgrootte",
       "groupSizeHint": "Geef alleen een melding als er minstens zoveel individuen van het label op de foto staan.",
       "off": "Uit",
@@ -1588,7 +1588,7 @@
     "notes": {
       "add": "+ Notities toevoegen",
       "done": "Klaar",
-      "failed": "",
+      "failed": "Kon de notitie niet opslaan, {{reason}}",
       "label": "Notities",
       "placeholder": "Voeg notities over deze foto toe..."
     },
@@ -2108,7 +2108,7 @@
     },
     "rule": {
       "add": "Regel toevoegen",
-      "allSitesHint": "",
+      "allSitesHint": "Laat leeg om alle locaties van het project in de gaten te houden, ook locaties die later worden toegevoegd.",
       "create": "Regel aanmaken",
       "delete": "Regel verwijderen",
       "edit": "Regel bewerken",

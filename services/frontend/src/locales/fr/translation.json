@@ -1306,7 +1306,7 @@
       "absent": "Jours d’absence",
       "absentHint": "Alerter seulement si l’étiquette n’a été détectée nulle part dans le projet depuis au moins ce nombre de jours. Utile pour les visiteurs rares qui reviennent après une longue absence.",
       "cooldown": "Délai entre deux alertes, en minutes",
-      "cooldownHint": "",
+      "cooldownHint": "Pas de nouvelle alerte pour la même étiquette sur le même site pendant ce nombre de minutes. Un animal qui se nourrit longtemps ne donne ainsi qu’un seul message. Laissez vide pour ne fixer aucun délai.",
       "groupSize": "Taille minimale du groupe",
       "groupSizeHint": "Alerter seulement si la photo montre au moins ce nombre d’individus de l’étiquette.",
       "off": "Désactivé",
@@ -1688,7 +1688,7 @@
     "notes": {
       "add": "+ Ajouter des notes",
       "done": "Terminé",
-      "failed": "",
+      "failed": "Impossible d’enregistrer la note, {{reason}}",
       "label": "Notes",
       "placeholder": "Ajoutez des notes sur cette photo..."
     },
@@ -2229,7 +2229,7 @@
     },
     "rule": {
       "add": "Ajouter une règle",
-      "allSitesHint": "",
+      "allSitesHint": "Laissez vide pour surveiller tous les sites du projet, y compris ceux ajoutés plus tard.",
       "create": "Créer la règle",
       "delete": "Supprimer la règle",
       "edit": "Modifier la règle",

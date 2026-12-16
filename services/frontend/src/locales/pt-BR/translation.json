@@ -1306,7 +1306,7 @@
       "absent": "Dias sem aparecer",
       "absentHint": "Avisar só quando o rótulo não foi detectado em nenhum lugar do projeto por pelo menos este número de dias. Útil para visitantes raros que voltam depois de uma longa ausência.",
       "cooldown": "Intervalo entre alertas em minutos",
-      "cooldownHint": "",
+      "cooldownHint": "O alerta não se repete para o mesmo rótulo no mesmo ponto amostral durante este número de minutos. Assim, uma sequência de alimentação gera uma só mensagem. Deixe vazio para não ter intervalo entre alertas.",
       "groupSize": "Tamanho mínimo do grupo",
       "groupSizeHint": "Avisar só quando a foto mostra pelo menos este número de indivíduos do rótulo.",
       "off": "Desativado",
@@ -1688,7 +1688,7 @@
     "notes": {
       "add": "+ Adicionar notas",
       "done": "Concluir",
-      "failed": "",
+      "failed": "Não foi possível salvar a nota, {{reason}}",
       "label": "Notas",
       "placeholder": "Adicione notas sobre esta foto..."
     },
@@ -2229,7 +2229,7 @@
     },
     "rule": {
       "add": "Adicionar regra",
-      "allSitesHint": "",
+      "allSitesHint": "Deixe vazio para monitorar todos os pontos amostrais do projeto, também os que forem adicionados depois.",
       "create": "Criar regra",
       "delete": "Excluir regra",
       "edit": "Editar regra",
