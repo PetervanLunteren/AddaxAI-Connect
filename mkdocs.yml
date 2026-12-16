@@ -77,3 +77,4 @@ nav:
     - Restore guide: restore-guide.md
   - Developer:
     - Architecture: architecture.md
+    - Your own front end: own-front-end.md

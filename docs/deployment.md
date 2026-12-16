@@ -110,6 +110,7 @@ Everything runs on a single Ubuntu server. You configure a few variables, run on
     | `letsencrypt_email` | `"you@example.com"` | Email for SSL certificate registration |
     | `letsencrypt_staging` | `false` | Set to `true` during testing to avoid rate limits, `false` for real certificates |
     | `ftps_require_tls` | `true` | Optional. Cameras must log in over TLS. Set `false` only for cameras that cannot do FTPS. The shared camera password can then cross the network unencrypted. |
+    | `viewer_app_url` | `"https://photos.example.com"` | Optional. The address of [your own front end](own-front-end.md) for project viewers, if you have one. Their emails then link to it. |
 
     **Email and admin account**
 

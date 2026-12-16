@@ -47,5 +47,6 @@ An open-source platform that automatically processes camera trap images with mac
 ## Developer
 
 - [Architecture](architecture.md): technology stack, data flow, services, data storage, and user roles
+- [Your own front end](own-front-end.md): build your own web app for project viewers on top of AddaxAI Connect
 
 Questions? [Open an issue](https://github.com/PetervanLunteren/AddaxAI-Connect/issues) or email peter@addaxdatascience.com.

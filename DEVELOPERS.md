@@ -2034,25 +2034,17 @@ plain http and the link would not open (issue #83).
 
 ### An app for viewers
 
-A server can have a second, simpler web app for its project viewers, next to
-the normal one and on its own address. Such an app holds only screens. It
-logs in with the accounts of Connect and uses the same API routes as the web
-app, so access rules stay here.
+A server can have a second, simpler web app for its project viewers, on its
+own address. It holds only screens: the accounts, the API routes and the
+access rules are Connect's.
 
-- **`VIEWER_APP_URL`** (`viewer_app_url` in host_vars) is its address. Empty,
-  the default, changes nothing.
-- **The invitation and project emails** link to it when the role they are
-  about is project viewer, through `settings.app_url("/path", viewer=True)`.
-- **The password email** links to the app it was asked in, whatever the role.
-  The address of the request only picks between the two, it never ends up in
-  the link.
-- **All other emails** link to the web app.
-- **The app has the same paths** `/login`, `/register` and `/reset-password`.
-- **The routes are not a promise**, unlike `/api/v1`.
-  `tests/api/test_viewer_app_contract.py` lists what such an app uses and
-  fails when a change here would break it.
+Put its address in `viewer_app_url` in host_vars. Invitation and project
+emails to a viewer then link there, and a password email links to the app it
+was asked in. All other emails link to the web app. The viewer app needs the
+pages `/login`, `/register` and `/reset-password`.
 
-The web app does not refuse a viewer who logs in there.
+`tests/api/test_viewer_app_contract.py` lists the routes such an app uses, and
+fails when a change here would break it.
 
 ## Translations
 
