@@ -88,7 +88,7 @@ async def test_a_last_day_before_the_first_is_refused(session, admin, moved_came
 
 async def test_a_day_after_today_is_refused(session, admin, moved_camera):
     """A deployment that starts later would count as where the camera stands
-    now, and a last day still to come would count trap-nights that have not
+    now, and a last day still to come would count trap nights that have not
     happened. Two days ahead, so the test holds in every timezone."""
     from datetime import date
     m = moved_camera

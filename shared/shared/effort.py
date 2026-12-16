@@ -1,5 +1,5 @@
 """
-The one rule for effort (trap-days), for every reader.
+The one rule for effort (trap nights), for every reader.
 
 A camera counts at a site from its first photo there to its last photo there,
 and a day a person typed counts as the person said. Daily reports do not

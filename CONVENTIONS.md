@@ -27,7 +27,7 @@ The checks that enforce the rules (linting, type checks, tests) are in [DEVELOPE
 
 For UI text, docs and comments.
 
-- **No title case.** Capitalise only the first word of a sentence or heading, and proper nouns: "Species selection", "Detections per 100 trap-days", "MegaDetector".
+- **No title case.** Capitalise only the first word of a sentence or heading, and proper nouns: "Species selection", "Detections per 100 trap nights", "MegaDetector".
 - **No em dashes** and no double hyphens. Use a comma, a colon or a new sentence.
 - **Text for people goes through the translate function**, in the web app, the emails and the Telegram messages. English is written in the code. See "Translations" in DEVELOPERS.md.
 

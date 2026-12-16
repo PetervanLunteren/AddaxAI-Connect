@@ -370,7 +370,7 @@ export const TrendPage: React.FC = () => {
         how={
           <>
             <p>
-              {t('trend.how.rate', 'Per site, rate = detections / trap-days × 100. A detection counts individuals, the largest group seen in each independent event. A trap-day is one day a camera stood at the site, so two cameras at one site are two trap-days a day. A site with trap-days and no detections is a rate of zero. Sites in a merged group count as one site.')}
+              {t('trend.how.rate', 'Per site, rate = detections / trap nights × 100. A detection counts individuals, the largest group seen in each independent event. A trap night is one day a camera stood at the site, so two cameras at one site are two trap nights a day. A site with trap nights and no detections is a rate of zero. Sites in a merged group count as one site.')}
             </p>
             <p>
               {t('trend.how.interval', "Then the mean and standard deviation across the n sites, and the 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. With few sites the interval is wide and rough, so read the number of sites next to it.")}

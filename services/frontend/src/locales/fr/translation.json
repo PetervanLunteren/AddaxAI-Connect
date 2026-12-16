@@ -1186,7 +1186,7 @@
       "photos": "Photos",
       "site": "Site",
       "status": "État",
-      "trapDays": "Jours-caméra"
+      "trapNights": "Jours-caméra"
     },
     "correction": {
       "days": "{{site}}, du {{from}} au {{to}}",
@@ -1306,7 +1306,7 @@
       "absent": "Jours d’absence",
       "absentHint": "Alerter seulement si l’étiquette n’a été détectée nulle part dans le projet depuis au moins ce nombre de jours. Utile pour les visiteurs rares qui reviennent après une longue absence.",
       "cooldown": "Délai entre deux alertes, en minutes",
-      "cooldownHint": "Pas de nouvelle alerte pour la même étiquette sur le même site pendant ce nombre de minutes. Un animal qui se nourrit longtemps ne donne ainsi qu’un seul message.",
+      "cooldownHint": "",
       "groupSize": "Taille minimale du groupe",
       "groupSizeHint": "Alerter seulement si la photo montre au moins ce nombre d’individus de l’étiquette.",
       "off": "Désactivé",
@@ -1688,6 +1688,7 @@
     "notes": {
       "add": "+ Ajouter des notes",
       "done": "Terminé",
+      "failed": "",
       "label": "Notes",
       "placeholder": "Ajoutez des notes sur cette photo..."
     },
@@ -2079,7 +2080,7 @@
     "sitesShown_many": "{{count}} sites affichés",
     "sitesShown_other": "{{count}} sites affichés",
     "thisArea": "Cette zone",
-    "trapDays": "Jours-caméra",
+    "trapNights": "Jours-caméra",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière"
   },
@@ -2228,7 +2229,7 @@
     },
     "rule": {
       "add": "Ajouter une règle",
-      "allSitesHint": "Laissez vide pour surveiller tous les sites du projet.",
+      "allSitesHint": "",
       "create": "Créer la règle",
       "delete": "Supprimer la règle",
       "edit": "Modifier la règle",
@@ -3178,9 +3179,9 @@
       "inRates_one": "{{shown}} photo n’a pas encore de site et n’est pas comprise dans ces taux.",
       "inRates_many": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ces taux.",
       "inRates_other": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ces taux.",
-      "inTrapDayRate_one": "{{shown}} photo n’a pas encore de site et n’est pas comprise dans ce taux pour 100 jours-caméra.",
-      "inTrapDayRate_many": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ce taux pour 100 jours-caméra.",
-      "inTrapDayRate_other": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ce taux pour 100 jours-caméra.",
+      "inTrapNightRate_one": "{{shown}} photo n’a pas encore de site et n’est pas comprise dans ce taux pour 100 jours-caméra.",
+      "inTrapNightRate_many": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ce taux pour 100 jours-caméra.",
+      "inTrapNightRate_other": "{{shown}} photos n’ont pas encore de site et ne sont pas comprises dans ce taux pour 100 jours-caméra.",
       "link": "Définir leur site",
       "onMap_one": "{{shown}} photo n’a pas encore de site et ne figure pas sur cette carte.",
       "onMap_many": "{{shown}} photos n’ont pas encore de site et ne figurent pas sur cette carte.",

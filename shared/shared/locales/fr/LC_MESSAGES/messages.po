@@ -956,28 +956,28 @@ msgid "No camera effort was recorded in this period."
 msgstr "Aucun effort d’échantillonnage n’a été enregistré pendant cette période."
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "Jours-caméra"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "Pour 100 jours-caméra"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s autre site actif n’a eu aucune détection (%(trap_days)s jours-caméra)."
-msgstr[1] "%(count)s autres sites actifs n’ont eu aucune détection (%(trap_days)s jours-caméra)."
-msgstr[2] "%(count)s autres sites actifs n’ont eu aucune détection (%(trap_days)s jours-caméra)."
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s autre site actif n’a eu aucune détection (%(trap_nights)s jours-caméra)."
+msgstr[1] "%(count)s autres sites actifs n’ont eu aucune détection (%(trap_nights)s jours-caméra)."
+msgstr[2] "%(count)s autres sites actifs n’ont eu aucune détection (%(trap_nights)s jours-caméra)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s site actif n’a eu aucune détection (%(trap_days)s jours-caméra)."
-msgstr[1] "%(count)s sites actifs n’ont eu aucune détection (%(trap_days)s jours-caméra)."
-msgstr[2] "%(count)s sites actifs n’ont eu aucune détection (%(trap_days)s jours-caméra)."
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s site actif n’a eu aucune détection (%(trap_nights)s jours-caméra)."
+msgstr[1] "%(count)s sites actifs n’ont eu aucune détection (%(trap_nights)s jours-caméra)."
+msgstr[2] "%(count)s sites actifs n’ont eu aucune détection (%(trap_nights)s jours-caméra)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -1007,7 +1007,7 @@ msgstr "L’effort d’échantillonnage est compté uniquement sur la période d
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "Effort total de %(total)s jours-caméra, %(previous)s jours-caméra pendant la période précédente."
 
 #: shared/shared/templates/scheduled_species_report.html

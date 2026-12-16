@@ -128,7 +128,7 @@ export const SpeciesReportsSheet: React.FC<SpeciesReportsSheetProps> = ({
           <SheetHeader>
             <SheetTitle>{t('speciesReports.sheet.title', 'Species reports')}</SheetTitle>
             <SheetDescription>
-              {t('speciesReports.sheet.description', 'Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.')}
+              {t('speciesReports.sheet.description', 'Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap nights, and detections per 100 trap nights. Only you receive your reports.')}
             </SheetDescription>
           </SheetHeader>
           <SheetBody>

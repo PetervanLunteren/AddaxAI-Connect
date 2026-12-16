@@ -61,9 +61,9 @@ async def test_the_map_counts_events_with_an_interval_and_photos_without(session
     assert (by_photo.detection_count, by_photo.species_counts) == (6, {"fox": 6})
     assert (by_event.detection_count, by_event.species_counts) == (5, {"fox": 5})
     # The deployment facts do not depend on how the photos are counted.
-    for fact in ("site_name", "deployment_count", "first_date", "last_date", "trap_days"):
+    for fact in ("site_name", "deployment_count", "first_date", "last_date", "trap_nights"):
         assert getattr(by_event, fact) == getattr(by_photo, fact)
-    assert by_event.trap_days > 0
+    assert by_event.trap_nights > 0
 
 
 async def test_a_site_without_photos_stays_on_the_map_with_an_interval(session, admin):
@@ -75,7 +75,7 @@ async def test_a_site_without_photos_stays_on_the_map_with_an_interval(session, 
     site = await _map_site(session, project)
 
     assert (site.site_name, site.detection_count, site.species_counts) == ("Pond", 0, {})
-    assert site.trap_days > 0
+    assert site.trap_nights > 0
 
 
 async def test_the_detection_history_reads_only_its_own_project(session, admin):

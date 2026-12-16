@@ -1100,7 +1100,7 @@
       "photos": "Fotos",
       "site": "Standort",
       "status": "Status",
-      "trapDays": "Fotofallentage"
+      "trapNights": "Fotofallentage"
     },
     "correction": {
       "days": "{{site}}, {{from}} bis {{to}}",
@@ -1219,7 +1219,7 @@
       "absent": "Tage ohne Detektion",
       "absentHint": "Nur melden, wenn das Label mindestens so viele Tage nirgendwo im Projekt detektiert wurde. Nützlich für seltene Gäste, die nach langer Abwesenheit zurückkehren.",
       "cooldown": "Wartezeit in Minuten",
-      "cooldownHint": "Innerhalb dieser Minuten kommt keine weitere Meldung für dasselbe Label am selben Standort. So wird aus einer Fressszene nur eine Nachricht.",
+      "cooldownHint": "",
       "groupSize": "Mindestgruppengröße",
       "groupSizeHint": "Nur melden, wenn das Foto mindestens so viele Individuen des Labels zeigt.",
       "off": "Aus",
@@ -1588,6 +1588,7 @@
     "notes": {
       "add": "+ Notizen hinzufügen",
       "done": "Fertig",
+      "failed": "",
       "label": "Notizen",
       "placeholder": "Notizen zu diesem Foto hinzufügen..."
     },
@@ -1967,7 +1968,7 @@
     "sitesShown_one": "{{count}} Standort angezeigt",
     "sitesShown_other": "{{count}} Standorte angezeigt",
     "thisArea": "Dieses Gebiet",
-    "trapDays": "Fotofallentage",
+    "trapNights": "Fotofallentage",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern"
   },
@@ -2107,7 +2108,7 @@
     },
     "rule": {
       "add": "Regel hinzufügen",
-      "allSitesHint": "Leer lassen, um alle Standorte des Projekts zu beobachten.",
+      "allSitesHint": "",
       "create": "Regel anlegen",
       "delete": "Regel löschen",
       "edit": "Regel bearbeiten",
@@ -3020,8 +3021,8 @@
       "inOccupancy_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesen Occupancy-Werten.",
       "inRates_one": "{{shown}} Foto hat noch keinen Standort und fehlt in diesen Raten.",
       "inRates_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesen Raten.",
-      "inTrapDayRate_one": "{{shown}} Foto hat noch keinen Standort und fehlt in dieser Rate pro 100 Fotofallentage.",
-      "inTrapDayRate_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in dieser Rate pro 100 Fotofallentage.",
+      "inTrapNightRate_one": "{{shown}} Foto hat noch keinen Standort und fehlt in dieser Rate pro 100 Fotofallentage.",
+      "inTrapNightRate_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in dieser Rate pro 100 Fotofallentage.",
       "link": "Standort setzen",
       "onMap_one": "{{shown}} Foto hat noch keinen Standort und fehlt auf dieser Karte.",
       "onMap_other": "{{shown}} Fotos haben noch keinen Standort und fehlen auf dieser Karte.",

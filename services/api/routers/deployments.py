@@ -54,7 +54,7 @@ class DeploymentListItem(BaseModel):
     image_count: int
     # Effort: the days the camera counts as working, the same number the
     # statistics use (shared/effort.py days_sql).
-    trap_days: int
+    trap_nights: int
     site_source: str = 'auto'
     # Looks like a GPS error (SHORT_TRIP_SQL). Suspicious while nobody
     # answered it.
@@ -93,7 +93,7 @@ async def list_deployments(
                        d.start_date, d.end_date, d.start_at, d.end_at,
                        d.site_source, d.checked_at, u.email AS checked_by,
                        {SHORT_TRIP_SQL} AS short_trip,
-                       {days_sql('d')} AS trap_days,
+                       {days_sql('d')} AS trap_nights,
                        (SELECT count(*) FROM images i WHERE i.deployment_id = d.id) AS image_count
                 FROM deployments d
                 JOIN cameras c ON c.id = d.camera_id
@@ -120,7 +120,7 @@ async def list_deployments(
             start_at=r["start_at"].isoformat(),
             end_at=r["end_at"].isoformat() if r["end_at"] else None,
             image_count=r["image_count"],
-            trap_days=r["trap_days"],
+            trap_nights=r["trap_nights"],
             site_source=r["site_source"],
             short_trip=r["short_trip"],
             checked_at=r["checked_at"].isoformat() if r["checked_at"] else None,

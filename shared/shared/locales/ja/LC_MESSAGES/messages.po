@@ -922,24 +922,24 @@ msgid "No camera effort was recorded in this period."
 msgstr "この期間の撮影努力量は記録されていません。"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "カメラ日"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "100カメラ日あたり"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "稼働中のほかの調査地点%(count)s地点では検出がありませんでした（%(trap_days)sカメラ日）。"
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "稼働中のほかの調査地点%(count)s地点では検出がありませんでした（%(trap_nights)sカメラ日）。"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "稼働中の調査地点%(count)s地点では検出がありませんでした（%(trap_days)sカメラ日）。"
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "稼働中の調査地点%(count)s地点では検出がありませんでした（%(trap_nights)sカメラ日）。"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -969,7 +969,7 @@ msgstr "撮影努力量は、レポートの期間内だけを数えています
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "撮影努力量の合計は%(total)sカメラ日、前の期間は%(previous)sカメラ日です。"
 
 #: shared/shared/templates/scheduled_species_report.html

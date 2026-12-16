@@ -938,26 +938,26 @@ msgid "No camera effort was recorded in this period."
 msgstr "In deze periode was er geen camera-inspanning."
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "Cameradagen"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "Per 100 cameradagen"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s andere actieve locatie had geen detecties (%(trap_days)s cameradagen)."
-msgstr[1] "%(count)s andere actieve locaties hadden geen detecties (%(trap_days)s cameradagen)."
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s andere actieve locatie had geen detecties (%(trap_nights)s cameradagen)."
+msgstr[1] "%(count)s andere actieve locaties hadden geen detecties (%(trap_nights)s cameradagen)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s actieve locatie had geen detecties (%(trap_days)s cameradagen)."
-msgstr[1] "%(count)s actieve locaties hadden geen detecties (%(trap_days)s cameradagen)."
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s actieve locatie had geen detecties (%(trap_nights)s cameradagen)."
+msgstr[1] "%(count)s actieve locaties hadden geen detecties (%(trap_nights)s cameradagen)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -987,7 +987,7 @@ msgstr "De camera-inspanning is alleen geteld binnen de periode van het rapport.
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "Totale inspanning %(total)s cameradagen, vorige periode %(previous)s cameradagen."
 
 #: shared/shared/templates/scheduled_species_report.html

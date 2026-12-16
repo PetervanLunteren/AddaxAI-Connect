@@ -956,28 +956,28 @@ msgid "No camera effort was recorded in this period."
 msgstr "No se registró esfuerzo de muestreo en este periodo."
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "Días-trampa"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "Por 100 días-trampa"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s sitio activo más no tuvo detecciones (%(trap_days)s días-trampa)."
-msgstr[1] "%(count)s de sitios activos más no tuvieron detecciones (%(trap_days)s días-trampa)."
-msgstr[2] "%(count)s sitios activos más no tuvieron detecciones (%(trap_days)s días-trampa)."
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s sitio activo más no tuvo detecciones (%(trap_nights)s días-trampa)."
+msgstr[1] "%(count)s de sitios activos más no tuvieron detecciones (%(trap_nights)s días-trampa)."
+msgstr[2] "%(count)s sitios activos más no tuvieron detecciones (%(trap_nights)s días-trampa)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s sitio activo no tuvo detecciones (%(trap_days)s días-trampa)."
-msgstr[1] "%(count)s de sitios activos no tuvieron detecciones (%(trap_days)s días-trampa)."
-msgstr[2] "%(count)s sitios activos no tuvieron detecciones (%(trap_days)s días-trampa)."
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s sitio activo no tuvo detecciones (%(trap_nights)s días-trampa)."
+msgstr[1] "%(count)s de sitios activos no tuvieron detecciones (%(trap_nights)s días-trampa)."
+msgstr[2] "%(count)s sitios activos no tuvieron detecciones (%(trap_nights)s días-trampa)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -1007,7 +1007,7 @@ msgstr "El esfuerzo de muestreo se cuenta solo dentro del periodo del informe."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "Esfuerzo total de %(total)s días-trampa, en el periodo anterior %(previous)s días-trampa."
 
 #: shared/shared/templates/scheduled_species_report.html

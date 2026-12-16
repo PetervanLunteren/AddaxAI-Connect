@@ -152,7 +152,7 @@ export const statisticsApi = {
   /**
    * Daily count of cameras deployed on each calendar day. Aligned to
    * the same date conventions as getDetectionTrend so the two
-   * responses can be bucketed together for per-100-trap-day views.
+   * responses can be bucketed together for per-100-trap-night views.
    */
   getTrapEffort: async (
     projectId?: number,

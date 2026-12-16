@@ -54,10 +54,10 @@
                     <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Count") }}</span>
                 </td>
                 <td align="right" style="padding: 6px 0 6px 12px; border-bottom: 1px solid #e5e7eb;">
-                    <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Trap-days") }}</span>
+                    <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Trap nights") }}</span>
                 </td>
                 <td align="right" style="padding: 6px 0 6px 12px; border-bottom: 1px solid #e5e7eb;">
-                    <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Per 100 trap-days") }}</span>
+                    <span style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("Per 100 trap nights") }}</span>
                 </td>
             </tr>
             {% for row in block.rows %}
@@ -69,7 +69,7 @@
                     <span style="font-size: 14px; font-weight: 600; color: {% if row.count > 0 %}#0f6064{% else %}#9ca3af{% endif %};">{{ row.count|number }}</span>
                 </td>
                 <td align="right" style="padding: 8px 0 8px 12px; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
-                    <span style="font-size: 14px; color: #6b7280;">{{ row.trap_days|number }}</span>
+                    <span style="font-size: 14px; color: #6b7280;">{{ row.trap_nights|number }}</span>
                 </td>
                 <td align="right" style="padding: 8px 0 8px 12px; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
                     <span style="font-size: 14px; color: {% if row.rate_per_100 and row.rate_per_100 > 0 %}#1f2937{% else %}#9ca3af{% endif %};">{% if row.rate_per_100 is none %}{{ _("n/a") }}{% else %}{{ row.rate_per_100|number }}{% endif %}</span>
@@ -81,9 +81,9 @@
         {% if block.zero_sites > 0 %}
         <p style="font-size: 13px; color: #6b7280; margin: 10px 0 0 0;">
             {% if block.rows %}
-            {% trans count=block.zero_sites, trap_days=block.zero_sites_trap_days|number %}{{ count }} other active site had no detections ({{ trap_days }} trap-days).{% pluralize %}{{ count }} other active sites had no detections ({{ trap_days }} trap-days).{% endtrans %}
+            {% trans count=block.zero_sites, trap_nights=block.zero_sites_trap_nights|number %}{{ count }} other active site had no detections ({{ trap_nights }} trap nights).{% pluralize %}{{ count }} other active sites had no detections ({{ trap_nights }} trap nights).{% endtrans %}
             {% else %}
-            {% trans count=block.zero_sites, trap_days=block.zero_sites_trap_days|number %}{{ count }} active site had no detections ({{ trap_days }} trap-days).{% pluralize %}{{ count }} active sites had no detections ({{ trap_days }} trap-days).{% endtrans %}
+            {% trans count=block.zero_sites, trap_nights=block.zero_sites_trap_nights|number %}{{ count }} active site had no detections ({{ trap_nights }} trap nights).{% pluralize %}{{ count }} active sites had no detections ({{ trap_nights }} trap nights).{% endtrans %}
             {% endif %}
         </p>
         {% endif %}
@@ -109,7 +109,7 @@
         </p>
         <p style="font-size: 12px; color: #6b7280; margin: 0 0 4px 0;">
             {{ _("Camera effort is counted within the report period only.") }}
-            {% trans total=methods.trap_days_total|number, previous=methods.prev_trap_days_total|number %}Total effort {{ total }} trap-days, previous period {{ previous }} trap-days.{% endtrans %}
+            {% trans total=methods.trap_nights_total|number, previous=methods.prev_trap_nights_total|number %}Total effort {{ total }} trap nights, previous period {{ previous }} trap nights.{% endtrans %}
         </p>
         {% if methods.inactive_sites > 0 %}
         <p style="font-size: 12px; color: #6b7280; margin: 0 0 4px 0;">{% trans count=methods.inactive_sites %}{{ count }} site had no camera effort in this period and is not shown.{% pluralize %}{{ count }} sites had no camera effort in this period and are not shown.{% endtrans %}</p>

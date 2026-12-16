@@ -377,7 +377,7 @@ def build_history(photos: Sequence[Photo], statements: Sequence[Statement],
 
 def _closed_at(retired_at: Optional[datetime], photos: Sequence[Photo]) -> Optional[datetime]:
     """Where a retired camera's history ends: the end of the day of its last
-    photo, so the project stops counting trap days for a camera that left. A
+    photo, so the project stops counting trap nights for a camera that left. A
     camera that never sent a photo ends on the day it was retired."""
     if retired_at is None:
         return None

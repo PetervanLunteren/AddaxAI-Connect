@@ -956,28 +956,28 @@ msgid "No camera effort was recorded in this period."
 msgstr "Nenhum esforço amostral foi registrado neste período."
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "Armadilhas-dia"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "Por 100 armadilhas-dia"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s outro ponto amostral ativo não teve detecções (%(trap_days)s armadilhas-dia)."
-msgstr[1] "%(count)s de outros pontos amostrais ativos não tiveram detecções (%(trap_days)s armadilhas-dia)."
-msgstr[2] "%(count)s outros pontos amostrais ativos não tiveram detecções (%(trap_days)s armadilhas-dia)."
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s outro ponto amostral ativo não teve detecções (%(trap_nights)s armadilhas-dia)."
+msgstr[1] "%(count)s de outros pontos amostrais ativos não tiveram detecções (%(trap_nights)s armadilhas-dia)."
+msgstr[2] "%(count)s outros pontos amostrais ativos não tiveram detecções (%(trap_nights)s armadilhas-dia)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "%(count)s ponto amostral ativo não teve detecções (%(trap_days)s armadilhas-dia)."
-msgstr[1] "%(count)s de pontos amostrais ativos não tiveram detecções (%(trap_days)s armadilhas-dia)."
-msgstr[2] "%(count)s pontos amostrais ativos não tiveram detecções (%(trap_days)s armadilhas-dia)."
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "%(count)s ponto amostral ativo não teve detecções (%(trap_nights)s armadilhas-dia)."
+msgstr[1] "%(count)s de pontos amostrais ativos não tiveram detecções (%(trap_nights)s armadilhas-dia)."
+msgstr[2] "%(count)s pontos amostrais ativos não tiveram detecções (%(trap_nights)s armadilhas-dia)."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -1007,7 +1007,7 @@ msgstr "O esforço amostral é contado só dentro do período do relatório."
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "Esforço total de %(total)s armadilhas-dia, no período anterior %(previous)s armadilhas-dia."
 
 #: shared/shared/templates/scheduled_species_report.html

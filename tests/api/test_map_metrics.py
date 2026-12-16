@@ -15,11 +15,11 @@ if _api not in sys.path:
 Row = namedtuple(
     "Row",
     "deployment_id site_id site_name camera_id deployment_number "
-    "start_date end_date lon lat trap_days species detection_count",
+    "start_date end_date lon lat trap_nights species detection_count",
 )
 
 
-def _row(deployment_id, site_id, species, count, trap_days=100, camera_id=1,
+def _row(deployment_id, site_id, species, count, trap_nights=100, camera_id=1,
          deployment_number=1, start=date(2026, 1, 1), end=date(2026, 4, 10)):
     return Row(
         deployment_id=deployment_id,
@@ -31,7 +31,7 @@ def _row(deployment_id, site_id, species, count, trap_days=100, camera_id=1,
         end_date=end,
         lon=5.0,
         lat=50.0,
-        trap_days=trap_days,
+        trap_nights=trap_nights,
         species=species,
         detection_count=count,
     )
@@ -43,16 +43,16 @@ class TestPoolMapRows:
 
         return pool_map_rows(rows, indep_counts)
 
-    def test_multi_species_deployment_counts_trap_days_once(self):
+    def test_multi_species_deployment_counts_trap_nights_once(self):
         # The critical regression: rows are per (deployment, species), a
-        # deployment with 2 species must not double its trap_days or its
+        # deployment with 2 species must not double its trap_nights or its
         # deployment count, or every rate silently deflates
         buckets = self._pool([
-            _row(1, 10, "red_deer", 5, trap_days=100),
-            _row(1, 10, "wild_boar", 3, trap_days=100),
+            _row(1, 10, "red_deer", 5, trap_nights=100),
+            _row(1, 10, "wild_boar", 3, trap_nights=100),
         ])
         b = buckets[10]
-        assert b["trap_days"] == 100
+        assert b["trap_nights"] == 100
         assert b["deployments"] == 1
         assert b["detections"] == 8
         assert b["species_counts"] == {"red_deer": 5, "wild_boar": 3}
@@ -69,7 +69,7 @@ class TestPoolMapRows:
         assert b["species_counts"] == {"badger": 2}
         assert b["detections"] == 2
         assert b["deployments"] == 2  # the empty deployment still adds effort
-        assert b["trap_days"] == 200
+        assert b["trap_nights"] == 200
 
     def test_species_keys_are_lowercased_and_merged(self):
         # Verified species are human-typed, AI species are model output, the
@@ -91,7 +91,7 @@ class TestPoolMapRows:
         b = buckets[10]
         assert b["species_counts"] == {"red_deer": 4, "wild_boar": 2}
         assert b["detections"] == 6
-        assert b["trap_days"] == 100
+        assert b["trap_nights"] == 100
 
     def test_independence_override_sums_casings(self):
         # The independence query groups on the raw species, so "Fox" from a
@@ -115,16 +115,16 @@ class TestPoolMapRows:
         # Abundance must be unchanged: totals with species granularity equal
         # the naive per-deployment sums of the pre-change shape
         buckets = self._pool([
-            _row(1, 10, "fox", 3, trap_days=50),
-            _row(2, 10, "fox", 4, trap_days=70, camera_id=2),
-            _row(2, 10, "badger", 1, trap_days=70, camera_id=2),
-            _row(3, 11, None, 0, trap_days=30, camera_id=3),
+            _row(1, 10, "fox", 3, trap_nights=50),
+            _row(2, 10, "fox", 4, trap_nights=70, camera_id=2),
+            _row(2, 10, "badger", 1, trap_nights=70, camera_id=2),
+            _row(3, 11, None, 0, trap_nights=30, camera_id=3),
         ])
         assert buckets[10]["detections"] == 8
-        assert buckets[10]["trap_days"] == 120
+        assert buckets[10]["trap_nights"] == 120
         assert buckets[10]["deployments"] == 2
         assert buckets[11]["detections"] == 0
-        assert buckets[11]["trap_days"] == 30
+        assert buckets[11]["trap_nights"] == 30
 
     def test_active_deployment_and_date_range(self):
         buckets = self._pool([

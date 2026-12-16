@@ -1014,7 +1014,7 @@
       "photos": "照片",
       "site": "相机位点",
       "status": "状态",
-      "trapDays": "相机日"
+      "trapNights": "相机日"
     },
     "correction": {
       "days": "{{site}}，{{from}} 至 {{to}}",
@@ -1132,7 +1132,7 @@
       "absent": "未出现天数",
       "absentHint": "仅当该类别在整个项目中至少这么多天未被检测到时才预警。适用于长时间未出现后又回来的罕见物种。",
       "cooldown": "冷却时间（分钟）",
-      "cooldownHint": "在这么多分钟内，同一相机位点的同一类别不会重复预警。这样一连串的觅食照片只会产生一条消息。",
+      "cooldownHint": "",
       "groupSize": "最小集群大小",
       "groupSizeHint": "仅当照片中该类别至少有这么多只个体时才预警。",
       "off": "关闭",
@@ -1488,6 +1488,7 @@
     "notes": {
       "add": "+ 添加备注",
       "done": "完成",
+      "failed": "",
       "label": "备注",
       "placeholder": "为此照片添加备注..."
     },
@@ -1855,7 +1856,7 @@
     "sites": "相机位点",
     "sitesShown_other": "显示 {{count}} 个相机位点",
     "thisArea": "此区域",
-    "trapDays": "相机日",
+    "trapNights": "相机日",
     "zoomIn": "放大",
     "zoomOut": "缩小"
   },
@@ -1986,7 +1987,7 @@
     },
     "rule": {
       "add": "添加规则",
-      "allSitesHint": "留空则监控项目中的所有相机位点。",
+      "allSitesHint": "",
       "create": "创建规则",
       "delete": "删除规则",
       "edit": "编辑规则",
@@ -2862,7 +2863,7 @@
       "inExport_other": "{{shown}} 张照片还没有相机位点，未包含在此导出中。",
       "inOccupancy_other": "{{shown}} 张照片还没有相机位点，未计入这些占有率数据。",
       "inRates_other": "{{shown}} 张照片还没有相机位点，未计入这些拍摄率。",
-      "inTrapDayRate_other": "{{shown}} 张照片还没有相机位点，未计入每 100 个相机日的拍摄率。",
+      "inTrapNightRate_other": "{{shown}} 张照片还没有相机位点，未计入每 100 个相机日的拍摄率。",
       "link": "设置相机位点",
       "onMap_other": "{{shown}} 张照片还没有相机位点，未显示在此地图上。",
       "onTimeline_other": "{{shown}} 张照片还没有相机位点，未显示在此时间线上。"

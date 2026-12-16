@@ -16,7 +16,7 @@ GPS is noisy, more so under trees. On five servers with about 219,000 photos, mo
 
 ## Where you see deployments
 
-Open a camera on the Cameras page and go to its Deployments tab to see every place it stood, oldest first. Open a site on the Sites page and go to its Deployments tab to see the cameras there now, and under "Earlier here" the ones that stood there before. The Deployments page under Admin tools lists every deployment of the project in one table: site, camera, first and last day, trap-days, photos and status, with filters for site, camera, status and date, and under More whether it moved. Trap-days count from the first day to the last photo, or to the last day when someone set it, the same as in the statistics. A deployment always shows as the same card: its site, camera, period and number of photos, each a link to what it names. A card a person set also says who set it and when. For a project admin, Details on a card opens that deployment on the Deployments page.
+Open a camera on the Cameras page and go to its Deployments tab to see every place it stood, oldest first. Open a site on the Sites page and go to its Deployments tab to see the cameras there now, and under "Earlier here" the ones that stood there before. The Deployments page under Admin tools lists every deployment of the project in one table: site, camera, first and last day, trap nights, photos and status, with filters for site, camera, status and date, and under More whether it moved. Trap nights count from the first day to the last photo, or to the last day when someone set it, the same as in the statistics. A deployment always shows as the same card: its site, camera, period and number of photos, each a link to what it names. A card a person set also says who set it and when. For a project admin, Details on a card opens that deployment on the Deployments page.
 
 ![Deployment cards in the camera panel](https://github.com/user-attachments/assets/ede95215-eeed-45cb-b795-87559f3e0f2f)
 
@@ -64,7 +64,7 @@ When two sites lie close together, the app can put a camera on the wrong one. Cl
 
 ### Recording the real field dates
 
-The app only knows the photos, so a deployment runs from its first photo to its last, and the trap-days are counted over those days. When you put a camera up days before its first photo, or took it down days after its last, click Edit and set the real first and last day. The trap-days then follow your days.
+The app only knows the photos, so a deployment runs from its first photo to its last, and the trap nights are counted over those days. When you put a camera up days before its first photo, or took it down days after its last, click Edit and set the real first and last day. The trap nights then follow your days.
 
 ### Several cameras at one place
 

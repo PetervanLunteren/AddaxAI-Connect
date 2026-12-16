@@ -1255,7 +1255,7 @@ async def _retire_camera(db: AsyncSession, camera: Camera) -> int:
     Stamps retired_at, which frees the device id (partial unique index) and
     turns the camera's status to retired everywhere. The rebuild then closes
     the open deployment at the day of the camera's last photo, so the old
-    project stops counting trap days for a camera that left; a camera that
+    project stops counting trap nights for a camera that left; a camera that
     never sent a photo closes on the day it was retired. Deletes the
     open service tasks, they are work on a camera nobody services here any
     more; the visit history stays. Returns how many tasks went.

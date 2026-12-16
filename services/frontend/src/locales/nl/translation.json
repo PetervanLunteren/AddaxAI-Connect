@@ -1100,7 +1100,7 @@
       "photos": "Foto's",
       "site": "Locatie",
       "status": "Status",
-      "trapDays": "Cameradagen"
+      "trapNights": "Cameradagen"
     },
     "correction": {
       "days": "{{site}}, {{from}} t/m {{to}}",
@@ -1219,7 +1219,7 @@
       "absent": "Aantal dagen afwezig",
       "absentHint": "Geef alleen een melding als het label minstens zoveel dagen nergens in het project is gedetecteerd. Handig voor zeldzame bezoekers die na lange tijd terugkomen.",
       "cooldown": "Wachttijd in minuten",
-      "cooldownHint": "Binnen dit aantal minuten komt er geen nieuwe melding voor hetzelfde label op dezelfde locatie. Zo wordt een dier dat lang blijft eten één bericht.",
+      "cooldownHint": "",
       "groupSize": "Minimale groepsgrootte",
       "groupSizeHint": "Geef alleen een melding als er minstens zoveel individuen van het label op de foto staan.",
       "off": "Uit",
@@ -1588,6 +1588,7 @@
     "notes": {
       "add": "+ Notities toevoegen",
       "done": "Klaar",
+      "failed": "",
       "label": "Notities",
       "placeholder": "Voeg notities over deze foto toe..."
     },
@@ -1967,7 +1968,7 @@
     "sitesShown_one": "{{count}} locatie zichtbaar",
     "sitesShown_other": "{{count}} locaties zichtbaar",
     "thisArea": "Dit gebied",
-    "trapDays": "Cameradagen",
+    "trapNights": "Cameradagen",
     "zoomIn": "Inzoomen",
     "zoomOut": "Uitzoomen"
   },
@@ -2107,7 +2108,7 @@
     },
     "rule": {
       "add": "Regel toevoegen",
-      "allSitesHint": "Laat leeg om alle locaties van het project in de gaten te houden.",
+      "allSitesHint": "",
       "create": "Regel aanmaken",
       "delete": "Regel verwijderen",
       "edit": "Regel bewerken",
@@ -3020,8 +3021,8 @@
       "inOccupancy_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in deze bezettingscijfers.",
       "inRates_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in deze detectiegraden.",
       "inRates_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in deze detectiegraden.",
-      "inTrapDayRate_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in dit aantal per 100 cameradagen.",
-      "inTrapDayRate_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in dit aantal per 100 cameradagen.",
+      "inTrapNightRate_one": "{{shown}} foto heeft nog geen locatie en telt niet mee in dit aantal per 100 cameradagen.",
+      "inTrapNightRate_other": "{{shown}} foto's hebben nog geen locatie en tellen niet mee in dit aantal per 100 cameradagen.",
       "link": "Locatie instellen",
       "onMap_one": "{{shown}} foto heeft nog geen locatie en staat niet op deze kaart.",
       "onMap_other": "{{shown}} foto's hebben nog geen locatie en staan niet op deze kaart.",

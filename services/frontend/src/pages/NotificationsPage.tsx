@@ -432,7 +432,7 @@ export const NotificationsPage: React.FC = () => {
                   report list plus add / edit / delete. */}
               <SettingRow
                 title={t('speciesReports.sheet.title', 'Species reports')}
-                description={t('notifications.species.description', 'Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.')}
+                description={t('notifications.species.description', 'Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap nights, and detections per 100 trap nights. Only you receive your reports.')}
               >
                 <Button
                   type="button"

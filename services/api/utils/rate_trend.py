@@ -13,7 +13,7 @@ have no place and are left out.
 Which places count in a period: those active on at least 80% of the
 period's days (MIN_ACTIVE_SHARE), counted over the whole calendar period
 even where the date filter cuts it. Cameras rarely start or stop on a
-period's edge, and 1 detection over 1 trap-night would read as 7 per
+period's edge, and 1 detection over 1 trap night would read as 7 per
 week. A period no place ran long enough has no mean at all: a gap, not a
 zero.
 
@@ -21,7 +21,7 @@ Effort follows shared/effort.py, like every rate in the app: per
 deployment from its first to its last day, and cameras that stand at one
 place on the same day add up.
 
-Rates leave here per 100 trap-nights.
+Rates leave here per 100 trap nights.
 """
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def trend_series(
 
     `species` None gives one series, every detection in `counts` summed
     (its name is None). A list gives one series per name, in that order.
-    Which places count and their trap-nights are the same for every
+    Which places count and their trap nights are the same for every
     series: only the detections differ.
     """
     # (period key, place) -> totals within the period
@@ -167,7 +167,7 @@ def trend_series(
         for p in periods:
             # The share is of the whole calendar period, also where the date
             # filter cuts it: a week cut to one day would otherwise count
-            # every place on a single trap-night, the spike the rule is there
+            # every place on a single trap night, the spike the rule is there
             # to stop. Such a piece is a gap. Its start and end still say
             # what was in view.
             needed = MIN_ACTIVE_SHARE * ((p.end - p.start).days + 1)

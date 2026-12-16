@@ -11,7 +11,7 @@ import type { SiteFeature, SiteFeatureProperties } from '../api/types';
 export interface HexCell {
   hex: Feature<Polygon>;
   sites: SiteFeature[];
-  trap_days: number;
+  trap_nights: number;
   detection_count: number;
   detection_rate: number;
   detection_rate_per_100: number;
@@ -97,7 +97,7 @@ export function generateHexGrid(bounds: BBox, zoomLevel: number): FeatureCollect
  * Aggregate sites into hex cells.
  *
  * For each hex that contains at least one site:
- * - Sum trap-days across the sites in it
+ * - Sum trap nights across the sites in it
  * - Sum detection counts across the sites in it
  * - Calculate the aggregated detection rate
  *
@@ -142,23 +142,23 @@ export function aggregateSitesToHexes(
       };
     });
 
-    let totalTrapDays = 0;
+    let totalTrapNights = 0;
     let totalDetections = 0;
     const uniqueSites = new Set<number>();
 
     for (const site of siteFeaturesInHex) {
-      totalTrapDays += site.properties.trap_days;
+      totalTrapNights += site.properties.trap_nights;
       totalDetections += site.properties.detection_count;
       uniqueSites.add(site.properties.site_id);
     }
 
-    const detectionRate = totalTrapDays > 0 ? totalDetections / totalTrapDays : 0;
+    const detectionRate = totalTrapNights > 0 ? totalDetections / totalTrapNights : 0;
     const detectionRatePer100 = detectionRate * 100;
 
     hexCells.push({
       hex,
       sites: siteFeaturesInHex,
-      trap_days: totalTrapDays,
+      trap_nights: totalTrapNights,
       detection_count: totalDetections,
       detection_rate: detectionRate,
       detection_rate_per_100: detectionRatePer100,

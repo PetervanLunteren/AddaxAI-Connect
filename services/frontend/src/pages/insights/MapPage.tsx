@@ -60,9 +60,9 @@ const asStringArray = (v: string | string[] | undefined): string[] =>
   Array.isArray(v) ? v : [];
 
 const SUBTITLES: Record<MapMetricId, string> = {
-  abundance: t('insightsMap.subtitle.abundance', 'Detection rate per site, corrected for trap-days'),
+  abundance: t('insightsMap.subtitle.abundance', 'Detection rate per site, corrected for trap nights'),
   richness: t('insightsMap.subtitle.richness', 'Species observed per site'),
-  effort: t('insightsMap.subtitle.effort', 'Trap-days of effort per site'),
+  effort: t('insightsMap.subtitle.effort', 'Trap nights of effort per site'),
   shannon: t('insightsMap.subtitle.shannon', 'Shannon diversity per site'),
 };
 
@@ -278,12 +278,12 @@ export const InsightsMapPage: React.FC = () => {
         plotKey="detection-rate-map"
         what={
           <p>
-            {t('insightsMap.explainer.what', 'One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap-days. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap-days. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many.')}
+            {t('insightsMap.explainer.what', 'One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap nights. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap nights. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many.')}
           </p>
         }
         how={
           <p>
-            {t('insightsMap.explainer.how', "Abundance is the detections in the window divided by the trap-days, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap-days shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.")}
+            {t('insightsMap.explainer.how', "Abundance is the detections in the window divided by the trap nights, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap nights shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.")}
           </p>
         }
       />

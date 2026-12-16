@@ -3,7 +3,7 @@
  * whether a small spatial overview earns its place here (TODO.md).
  *
  * Every site is a soft colored blob, darker means more detections per 100
- * trap-days. Data and colors come from the same endpoint and scale as the
+ * trap nights. Data and colors come from the same endpoint and scale as the
  * insights map, so the two views can never disagree. The map is deliberately
  * dead as an instrument, no zoom, no pan, no popups, no legend. The whole
  * card is one link that opens the insights map with the same species, date
@@ -112,8 +112,8 @@ export const MiniMapCard: React.FC<MiniMapCardProps> = ({
         <CardTitle className="text-lg">{t('dashboard.map.title', 'Detection map')}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {species
-            ? t('dashboard.map.species', 'Darker sites have more detections of this species per 100 trap-days')
-            : t('dashboard.map.all', 'Darker sites have more detections per 100 trap-days')}
+            ? t('dashboard.map.species', 'Darker sites have more detections of this species per 100 trap nights')
+            : t('dashboard.map.all', 'Darker sites have more detections per 100 trap nights')}
         </p>
       </CardHeader>
       {/* A column: the map takes what is left after the info line, so the

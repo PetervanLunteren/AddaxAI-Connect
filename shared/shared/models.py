@@ -308,7 +308,7 @@ class Deployment(Base):
     the answer to a suspicious deployment.
 
     Used for:
-    - Effort-corrected detection rate calculations (trap-days)
+    - Effort-corrected detection rate calculations (trap nights)
     - CamtrapDP export
     - Camera relocation history
 

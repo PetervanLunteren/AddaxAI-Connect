@@ -101,9 +101,9 @@ class TestRate:
 
 
 EFFORT = [
-    {"site_id": 1, "site_name": "River bend", "trap_days": 7},
-    {"site_id": 2, "site_name": "North ridge", "trap_days": 7},
-    {"site_id": 3, "site_name": "Old barn", "trap_days": 0},
+    {"site_id": 1, "site_name": "River bend", "trap_nights": 7},
+    {"site_id": 2, "site_name": "North ridge", "trap_nights": 7},
+    {"site_id": 3, "site_name": "Old barn", "trap_nights": 0},
 ]
 
 
@@ -118,13 +118,13 @@ class TestBuildSpeciesBlock:
     def test_zero_detection_active_sites_collapsed(self):
         block = build_species_block("raccoon", {1: 12}, 5, EFFORT, False)
         assert block["zero_sites"] == 1  # North ridge
-        assert block["zero_sites_trap_days"] == 7
+        assert block["zero_sites_trap_nights"] == 7
 
     def test_all_zero_detections_has_no_rows_but_counts_zero_sites(self):
         block = build_species_block("raccoon", {}, 5, EFFORT, False)
         assert block["rows"] == []
         assert block["zero_sites"] == 2  # River bend + North ridge
-        assert block["zero_sites_trap_days"] == 14
+        assert block["zero_sites_trap_nights"] == 14
         assert block["active_sites"] == 2
 
     def test_zero_effort_site_excluded(self):
@@ -197,10 +197,10 @@ class TestBuildReportData:
         assert data["methods"]["interval_minutes"] == 30
 
     def test_effort_warning_boundary(self):
-        prev = [{"site_id": 1, "site_name": "A", "trap_days": 100}]
+        prev = [{"site_id": 1, "site_name": "A", "trap_nights": 100}]
 
         def data_for(cur_days):
-            cur = [{"site_id": 1, "site_name": "A", "trap_days": cur_days}]
+            cur = [{"site_id": 1, "site_name": "A", "trap_nights": cur_days}]
             return build_report_data(["raccoon"], [], [], cur, prev, 0)["methods"]
 
         assert data_for(126)["effort_warning"] is True   # +26%
@@ -209,7 +209,7 @@ class TestBuildReportData:
         assert data_for(80)["effort_warning"] is False   # -20%
 
     def test_no_prior_effort(self):
-        empty_prev = [{"site_id": 1, "site_name": "A", "trap_days": 0}]
+        empty_prev = [{"site_id": 1, "site_name": "A", "trap_nights": 0}]
         methods = build_report_data(["raccoon"], [], [], EFFORT, empty_prev, 0)["methods"]
         assert methods["no_prior_effort"] is True
         assert methods["effort_warning"] is False

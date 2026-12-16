@@ -1,6 +1,6 @@
 /**
  * Site popup for the detection-rate map. Shows the selected metric for a site
- * plus the fixed context rows (detections, trap-days, coverage). Trap-days
+ * plus the fixed context rows (detections, trap nights, coverage). Trap nights
  * always stay visible so effort-sensitive metrics like richness can be judged
  * honestly.
  */
@@ -20,7 +20,7 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
     deployment_count,
     first_date,
     last_date,
-    trap_days,
+    trap_nights,
     detection_count,
   } = properties;
   const from = formatDate(first_date);
@@ -41,8 +41,8 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
           <span className="font-medium">{detection_count}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('map.trapDays', 'Trap-days')}</span>
-          <span className="font-medium">{trap_days}</span>
+          <span className="text-gray-600">{t('map.trapNights', 'Trap nights')}</span>
+          <span className="font-medium">{trap_nights}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-600">{t('map.deploymentsPooled', 'Deployments pooled')}</span>

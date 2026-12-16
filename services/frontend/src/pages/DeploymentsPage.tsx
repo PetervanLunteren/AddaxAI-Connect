@@ -71,7 +71,7 @@ const SORT: Record<Column, (row: DeploymentRow) => string | number> = {
   camera: (row) => row.deployment.camera_label ?? '',
   first: (row) => row.deployment.start_at,
   last: (row) => row.deployment.end_at ?? '9999',
-  days: (row) => row.deployment.trap_days,
+  days: (row) => row.deployment.trap_nights,
   photos: (row) => row.deployment.image_count,
   status: statusOrder,
 };
@@ -89,7 +89,7 @@ const SiteCell: React.FC<{ name: string | null }> = ({ name }) =>
   );
 
 // Where, what, when, how long, how much, as the card reads: site, camera,
-// first and last day, trap-days, photos, status.
+// first and last day, trap nights, photos, status.
 // A fixed layout: the short columns get a set width, the two text
 // columns (site and camera; undefined here) share the rest, and
 // long text is cut to fit. Every row is one line. Below the minimum width
@@ -242,7 +242,7 @@ export const DeploymentsPage: React.FC = () => {
                     {header(t('deployments.column.camera', 'Camera'), 'camera')}
                     {header(t('deployments.column.firstDay', 'First day'), 'first')}
                     {header(t('deployments.column.lastDay', 'Last day'), 'last')}
-                    {header(t('deployments.column.trapDays', 'Trap-days'), 'days')}
+                    {header(t('deployments.column.trapNights', 'Trap nights'), 'days')}
                     {header(t('deployments.column.photos', 'Photos'), 'photos')}
                     {header(t('deployments.column.status', 'Status'), 'status')}
                   </TableRow>
@@ -267,7 +267,7 @@ export const DeploymentsPage: React.FC = () => {
                         <TableCell><Clip text={cameraOf(row)} /></TableCell>
                         <TableCell className="whitespace-nowrap">{d.start_date ? dayLabel(d.start_date) : '-'}</TableCell>
                         <TableCell className="whitespace-nowrap">{d.end_date ? dayLabel(d.end_date) : t('deployments.table.now', 'now')}</TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.trap_days)}</TableCell>
+                        <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.trap_nights)}</TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">{formatNumber(d.image_count)}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           <DeploymentStatus row={row} />

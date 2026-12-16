@@ -1,6 +1,6 @@
 """Whether a person set a deployment's last day.
 
-Effort (trap-days) counts a deployment to its last photo, unless a person
+Effort (trap nights) counts a deployment to its last photo, unless a person
 typed its last day: then it counts to that day. Until now the rule read
 site_source = 'manual' for that, which also holds for a deployment whose
 site alone was changed, for "It stayed" and for carried-over history, where

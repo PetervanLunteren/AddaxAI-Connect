@@ -922,24 +922,24 @@ msgid "No camera effort was recorded in this period."
 msgstr "此周期内没有相机的调查工作量记录。"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Trap-days"
+msgid "Trap nights"
 msgstr "相机日"
 
 #: shared/shared/templates/scheduled_species_report.html
-msgid "Per 100 trap-days"
+msgid "Per 100 trap nights"
 msgstr "每 100 个相机日"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s other active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s other active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "另有 %(count)s 个有效相机位点没有检测（%(trap_days)s 个相机日）。"
+msgid "%(count)s other active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s other active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "另有 %(count)s 个有效相机位点没有检测（%(trap_nights)s 个相机日）。"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "%(count)s active site had no detections (%(trap_days)s trap-days)."
-msgid_plural "%(count)s active sites had no detections (%(trap_days)s trap-days)."
-msgstr[0] "有 %(count)s 个有效相机位点没有检测（%(trap_days)s 个相机日）。"
+msgid "%(count)s active site had no detections (%(trap_nights)s trap nights)."
+msgid_plural "%(count)s active sites had no detections (%(trap_nights)s trap nights)."
+msgstr[0] "有 %(count)s 个有效相机位点没有检测（%(trap_nights)s 个相机日）。"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
@@ -969,7 +969,7 @@ msgstr "调查工作量仅计算报告周期内的部分。"
 
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
-msgid "Total effort %(total)s trap-days, previous period %(previous)s trap-days."
+msgid "Total effort %(total)s trap nights, previous period %(previous)s trap nights."
 msgstr "总调查工作量为 %(total)s 个相机日，上一周期为 %(previous)s 个相机日。"
 
 #: shared/shared/templates/scheduled_species_report.html

@@ -136,7 +136,7 @@ def _species_report(box, language, monkeypatch):
     monkeypatch.setattr(species_reports, "due_frequencies", lambda today: {"monthly"})
     monkeypatch.setattr(species_reports, "compute_period", lambda *_: (date(2026, 7, 1), date(2026, 7, 31)))
     monkeypatch.setattr(species_reports, "get_site_effort", lambda *_: [
-        dict(site_id=1, site_name="861943", trap_days=31),
+        dict(site_id=1, site_name="861943", trap_nights=31),
     ])
     monkeypatch.setattr(species_reports, "get_site_species_counts", lambda *_: [
         dict(site_id=1, species="861943", count=3),

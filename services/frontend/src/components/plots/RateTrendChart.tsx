@@ -155,7 +155,7 @@ export const RateTrendChart: React.FC<Props> = ({
           },
           label: (item) => {
             const p = periodOf(item.datasetIndex, item.dataIndex);
-            return t('trend.rate', '{{name}} {{rate}} per 100 trap-days', {
+            return t('trend.rate', '{{name}} {{rate}} per 100 trap nights', {
               name: item.dataset.label,
               rate: formatRate(p.mean ?? 0),
             });
@@ -173,7 +173,7 @@ export const RateTrendChart: React.FC<Props> = ({
     scales: {
       y: {
         beginAtZero: true,
-        title: { display: true, text: t('trend.axis', 'Detections per 100 trap-days') },
+        title: { display: true, text: t('trend.axis', 'Detections per 100 trap nights') },
       },
       x: { grid: { display: false } },
     },

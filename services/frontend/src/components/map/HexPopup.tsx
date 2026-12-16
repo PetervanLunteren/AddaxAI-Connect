@@ -1,6 +1,6 @@
 /**
  * Popup for a hexbin cell on the detection-rate map. Shows the cell's pooled
- * metric and the sites inside it. Trap-days stay visible on every metric so
+ * metric and the sites inside it. Trap nights stay visible on every metric so
  * effort-sensitive numbers like richness can be judged honestly.
  */
 import { t } from 'i18next';
@@ -15,7 +15,7 @@ interface HexPopupProps {
 }
 
 export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
-  const { trap_days, detection_count, site_count, sites } = hexCell;
+  const { trap_nights, detection_count, site_count, sites } = hexCell;
 
   return (
     <div className="p-2 min-w-[280px] max-w-[400px]">
@@ -32,8 +32,8 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
             <span className="font-medium">{site_count}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">{t('map.trapDays', 'Trap-days')}</span>
-            <span className="font-medium">{trap_days}</span>
+            <span className="text-gray-600">{t('map.trapNights', 'Trap nights')}</span>
+            <span className="font-medium">{trap_nights}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600">{t('map.detections', 'Detections')}</span>
@@ -49,7 +49,7 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
         </div>
         <div className="max-h-[200px] overflow-y-auto space-y-2">
           {sites.map((site) => {
-            const { site_id, site_name, trap_days, detection_count } =
+            const { site_id, site_name, trap_nights, detection_count } =
               site.properties;
             const isEmpty = metric.isEmpty(site.properties);
 
@@ -60,7 +60,7 @@ export function HexPopup({ hexCell, metric, value }: HexPopupProps) {
               >
                 <div className="font-medium text-gray-900">{site_name}</div>
                 <div className="flex justify-between text-gray-700">
-                  <span>{t('mapMetric.effortValue', { count: trap_days, defaultValue_one: '{{count}} trap-day', defaultValue_other: '{{count}} trap-days' })}</span>
+                  <span>{t('mapMetric.effortValue', { count: trap_nights, defaultValue_one: '{{count}} trap night', defaultValue_other: '{{count}} trap nights' })}</span>
                   <span>
                     {t('map.detectionCount', {
                       count: detection_count,

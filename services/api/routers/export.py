@@ -1278,7 +1278,7 @@ def _build_spatial_layers(
                 "deployment_id": row.deployment_number,
                 "start_date": row.start_date.isoformat() if row.start_date else "",
                 "end_date": row.end_date.isoformat() if row.end_date else "",
-                "trap_days": row.trap_days,
+                "trap_nights": row.trap_nights,
                 "detection_count": row.detection_count,
                 "detection_rate_per_100": round(float(row.detection_rate_per_100), 2),
             },
@@ -1290,8 +1290,8 @@ def _build_spatial_layers(
     # last_date is blank while any of the site's deployments is still active.
     sites = []
     for site_id, b in site_buckets.items():
-        trap_days = b["trap_days"]
-        rate = (b["detections"] / trap_days * 100) if trap_days > 0 else 0.0
+        trap_nights = b["trap_nights"]
+        rate = (b["detections"] / trap_nights * 100) if trap_nights > 0 else 0.0
         richness = sum(
             1 for species in b["species_counts"]
             if species not in NON_WILDLIFE_LABELS
@@ -1308,7 +1308,7 @@ def _build_spatial_layers(
                     "" if b["has_active"] or b["last_end"] is None
                     else b["last_end"].isoformat()
                 ),
-                "trap_days": trap_days,
+                "trap_nights": trap_nights,
                 "detection_count": b["detections"],
                 "detection_rate_per_100": round(rate, 2),
                 "species_richness": richness,
@@ -1324,9 +1324,9 @@ def _build_spatial_layers(
     }
     species_summary = []
     for site_id, b in site_buckets.items():
-        trap_days = b["trap_days"]
+        trap_nights = b["trap_nights"]
         for species, count in sorted(b["species_counts"].items()):
-            rate = (count / trap_days * 100) if trap_days > 0 else 0.0
+            rate = (count / trap_nights * 100) if trap_nights > 0 else 0.0
             species_summary.append({
                 "lon": float(b["lon"]),
                 "lat": float(b["lat"]),
@@ -1400,7 +1400,7 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
             ("deploy_id", "N", 10,  0),
             ("start_date","C", 10,  0),
             ("end_date",  "C", 10,  0),
-            ("trap_days", "N", 10,  0),
+            ("trap_night","N", 10,  0),
             ("det_count", "N", 10,  0),
             ("det_rate",  "N", 10,  2),
         ],
@@ -1410,7 +1410,7 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
             ("n_deploys", "N", 10,  0),
             ("first_date","C", 10,  0),
             ("last_date", "C", 10,  0),
-            ("trap_days", "N", 10,  0),
+            ("trap_night","N", 10,  0),
             ("det_count", "N", 10,  0),
             ("det_rate",  "N", 10,  2),
             ("n_species", "N", 10,  0),
@@ -1431,12 +1431,12 @@ def _serialize_spatial_shapefile(layers: Dict[str, list]) -> bytes:
         "deployments": [
             "camera_id", "site_id", "site_name", "deployment_id",
             "start_date", "end_date",
-            "trap_days", "detection_count", "detection_rate_per_100",
+            "trap_nights", "detection_count", "detection_rate_per_100",
         ],
         "sites": [
             "site_id", "site_name", "deployment_count",
             "first_date", "last_date",
-            "trap_days", "detection_count", "detection_rate_per_100",
+            "trap_nights", "detection_count", "detection_rate_per_100",
             "species_richness",
         ],
         "species_summary": [
@@ -1586,7 +1586,7 @@ def _serialize_spatial_geopackage(layers: Dict[str, list]) -> bytes:
                 ("deployment_id", "INTEGER"),
                 ("start_date", "TEXT"),
                 ("end_date", "TEXT"),
-                ("trap_days", "INTEGER"),
+                ("trap_nights", "INTEGER"),
                 ("detection_count", "INTEGER"),
                 ("detection_rate_per_100", "REAL"),
             ],
@@ -1596,7 +1596,7 @@ def _serialize_spatial_geopackage(layers: Dict[str, list]) -> bytes:
                 ("deployment_count", "INTEGER"),
                 ("first_date", "TEXT"),
                 ("last_date", "TEXT"),
-                ("trap_days", "INTEGER"),
+                ("trap_nights", "INTEGER"),
                 ("detection_count", "INTEGER"),
                 ("detection_rate_per_100", "REAL"),
                 ("species_richness", "INTEGER"),
@@ -1728,7 +1728,7 @@ async def export_spatial(
                    ST_Y(cdp.location::geometry) AS lat,
                    ST_X(s.location::geometry) AS site_lon,
                    ST_Y(s.location::geometry) AS site_lat,
-                   {effort.days_sql("cdp")} AS trap_days
+                   {effort.days_sql("cdp")} AS trap_nights
             FROM deployments cdp
             JOIN cameras c ON cdp.camera_id = c.id
             LEFT JOIN sites s ON s.id = cdp.site_id
@@ -1767,8 +1767,8 @@ async def export_spatial(
         SELECT di.*,
                COALESCE(dc.det_count, 0) AS detection_count,
                CASE
-                   WHEN di.trap_days > 0
-                   THEN (COALESCE(dc.det_count, 0)::float / di.trap_days) * 100
+                   WHEN di.trap_nights > 0
+                   THEN (COALESCE(dc.det_count, 0)::float / di.trap_nights) * 100
                    ELSE 0.0
                END AS detection_rate_per_100
         FROM dep_info di

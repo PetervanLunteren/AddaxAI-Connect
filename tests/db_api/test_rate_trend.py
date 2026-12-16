@@ -46,7 +46,7 @@ async def _trend(session, project: int, user=SERVER_ADMIN, **given):
 
 async def test_a_week_is_the_mean_of_the_site_rates(session, admin):
     """Seven foxes at the pond in week 10 and nothing at the dune: rates of
-    100 and 0 per 100 trap-nights, so a mean of 50 over two sites."""
+    100 and 0 per 100 trap nights, so a mean of 50 over two sites."""
     project = make_project()
     _, _, (cam, dep), _ = _two_sites(project)
     make_observation(make_image(cam, dep, at(3)), admin.id, species="fox", count=7)
@@ -74,12 +74,12 @@ async def test_two_cameras_at_one_site_are_one_site_with_double_effort(session, 
     (line,) = (await _trend(session, project)).series
 
     week_10 = line.periods[0]
-    assert (week_10.n_sites, week_10.mean) == (1, pytest.approx(50.0))  # 7 / 14 trap-nights
+    assert (week_10.n_sites, week_10.mean) == (1, pytest.approx(50.0))  # 7 / 14 trap nights
 
 
 async def test_merged_sites_are_one_place(session, admin):
     """Apart, the pond (100) and the dune (0) are two sites with a mean of
-    50. Merged, they are one place: 7 foxes over 14 trap-nights."""
+    50. Merged, they are one place: 7 foxes over 14 trap nights."""
     project = make_project()
     pond, dune, (cam, dep), _ = _two_sites(project)
     make_observation(make_image(cam, dep, at(3)), admin.id, species="fox", count=7)
@@ -118,7 +118,7 @@ async def test_each_species_gets_its_own_line_and_a_person_is_one(session, admin
     assert [line.species for line in result.series] == ["fox", "person", "roe deer"]
     week_10 = {line.species: line.periods[0] for line in result.series}
     assert week_10["fox"].mean == pytest.approx(50.0)  # 100 and 0
-    assert week_10["person"].mean == pytest.approx(100 / 7 / 2)  # 0 and 1 over 7 trap-nights
+    assert week_10["person"].mean == pytest.approx(100 / 7 / 2)  # 0 and 1 over 7 trap nights
     assert week_10["roe deer"].mean == 0.0
     assert all(week.n_sites == 2 for week in week_10.values())
 

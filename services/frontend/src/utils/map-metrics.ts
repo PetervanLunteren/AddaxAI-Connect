@@ -79,17 +79,17 @@ export const MAP_METRICS: Record<MapMetricId, MapMetric> = {
   abundance: {
     id: 'abundance',
     label: t('mapMetric.abundance', 'Abundance'),
-    legendTitle: t('mapMetric.abundanceLegend', 'Detections per 100 trap-days'),
+    legendTitle: t('mapMetric.abundanceLegend', 'Detections per 100 trap nights'),
     emptyLabel: t('mapMetric.noDetections', 'No detections'),
     siteValue: (p) => p.detection_rate_per_100,
     // Effort-weighted ratio of sums, identical to the pre-metric behaviour
     aggregate: (list) => {
       const detections = list.reduce((s, p) => s + p.detection_count, 0);
-      const trapDays = list.reduce((s, p) => s + p.trap_days, 0);
-      return trapDays > 0 ? (detections / trapDays) * 100 : 0;
+      const trapNights = list.reduce((s, p) => s + p.trap_nights, 0);
+      return trapNights > 0 ? (detections / trapNights) * 100 : 0;
     },
     isEmpty: (p) => p.detection_count === 0,
-    formatValue: (v) => t('mapMetric.abundanceValue', '{{value}} per 100 trap-days', { value: formatDecimals(v, 2) }),
+    formatValue: (v) => t('mapMetric.abundanceValue', '{{value}} per 100 trap nights', { value: formatDecimals(v, 2) }),
     formatShort: (v) => String(Math.round(v)),
   },
   richness: {
@@ -113,13 +113,13 @@ export const MAP_METRICS: Record<MapMetricId, MapMetric> = {
   effort: {
     id: 'effort',
     label: t('mapMetric.effort', 'Trap effort'),
-    legendTitle: t('mapMetric.effortLegend', 'Trap-days of effort'),
+    legendTitle: t('mapMetric.effortLegend', 'Trap nights of effort'),
     emptyLabel: null,
-    siteValue: (p) => p.trap_days,
-    aggregate: (list) => list.reduce((s, p) => s + p.trap_days, 0),
+    siteValue: (p) => p.trap_nights,
+    aggregate: (list) => list.reduce((s, p) => s + p.trap_nights, 0),
     // A deployed site always has effort, so never hollow
     isEmpty: () => false,
-    formatValue: (v) => t('mapMetric.effortValue', { count: v, defaultValue_one: '{{count}} trap-day', defaultValue_other: '{{count}} trap-days' }),
+    formatValue: (v) => t('mapMetric.effortValue', { count: v, defaultValue_one: '{{count}} trap night', defaultValue_other: '{{count}} trap nights' }),
     formatShort: (v) => String(Math.round(v)),
   },
   shannon: {

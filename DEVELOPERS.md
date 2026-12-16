@@ -832,7 +832,7 @@ Three readers' rules, each in one place (step 2c):
   the rebuild made. Never match photos by camera and date. An independent
   event belongs to the deployment of its first photo. Daily reports and
   maintenance visits are no photos and keep matching by time.
-- **Effort** (trap-days): `shared/shared/effort.py`. A camera counts at a site
+- **Effort** (trap nights): `shared/shared/effort.py`. A camera counts at a site
   from its first photo there to its last photo there, or to a last day a
   person typed (`deployments.last_day_set`, which the rebuild sets from the
   statement's `keeps_end` when the deployment ends where that statement
@@ -867,9 +867,9 @@ deployment started.
     covers part of its days (`covers`, also used by the cards).
   - The key is the camera and the start (`rowKey`), which come from the
     photos, not the row id, which a rebuild may change.
-- **Table:** Site, Camera, First day, Last day, Trap-days, Photos, Status:
+- **Table:** Site, Camera, First day, Last day, Trap nights, Photos, Status:
   where, what, when, how long, how much, in the order of the card.
-  Trap-days come from the server (`trap_days` on the list, `days_sql` in
+  Trap nights come from the server (`trap_nights` on the list, `days_sql` in
   `shared/effort.py`), so the table and the statistics give the same
   number; the browser never subtracts days. No Moved from column (removed
   28 November 2026): it was empty for most rows and told half of a move;
@@ -1359,7 +1359,7 @@ deployment in the camera panel). The rule for those photos:
 - **Counted where no place is needed**: totals, species, activity, the
   Observations export (with an empty site).
 - **Left out where a place is needed**: map, occupancy, timeline, the
-  trend per 100 trap-nights, and the spatial, detection history and
+  trend per 100 trap nights, and the spatial, detection history and
   Camtrap DP exports. Camtrap DP requires a location on every deployment,
   so leaving them out is forced. Never a made-up place.
 - **Said where left out**, in `components/sites/NoSiteNote.tsx`: "56
@@ -1544,7 +1544,7 @@ The rules, in `services/api/utils/rate_trend.py`:
   one place. `PLACE_POOL_SQL` in `shared/shared/independence_filter.py` is
   the one definition, used by the event grouping and by the effort query, so
   events and effort cannot disagree on the place.
-- **Per place and period, rate = detections / trap-nights × 100.** A
+- **Per place and period, rate = detections / trap nights × 100.** A
   detection counts individuals, the sum the dashboard trend uses. Effort is
   `shared/shared/effort.py`, and cameras at one place on the same day add up.
   A place with effort and no detections is a rate of 0.

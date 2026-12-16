@@ -104,7 +104,7 @@ def test_no_site_has_nothing():
 
 def test_a_week_is_the_mean_of_its_site_rates():
     week_1, week_2 = _weeks(*_three_sites())
-    # 7/7, 14/7 and 0/7 trap-nights: rates 100, 200 and 0.
+    # 7/7, 14/7 and 0/7 trap nights: rates 100, 200 and 0.
     assert week_1.stats.n_sites == 3
     assert week_1.stats.mean == pytest.approx(100.0)
     assert week_1.stats.sd == pytest.approx(100.0)
@@ -136,7 +136,7 @@ def test_two_cameras_at_one_site_are_one_site_with_double_effort():
     counts = {("s1", date(2024, 1, 2), "deer"): 7}
     [week] = _weeks(nights, counts)
     assert week.stats.n_sites == 1
-    assert week.stats.mean == pytest.approx(50.0)  # 7 / 14 trap-nights
+    assert week.stats.mean == pytest.approx(50.0)  # 7 / 14 trap nights
 
 
 def test_a_week_nobody_ran_long_enough_is_a_gap_not_a_zero():

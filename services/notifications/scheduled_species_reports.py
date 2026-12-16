@@ -4,8 +4,8 @@ Scheduled species report emails.
 Evaluates the users' scheduled report rules (see ScheduledReportRule) and
 emails each creator one analytical summary per rule and period: total
 count with the change since the previous period, at how many active sites
-the species appeared, and a per-site table with count, trap-days, and the
-rate per 100 trap-days.
+the species appeared, and a per-site table with count, trap nights, and the
+rate per 100 trap nights.
 
 Counting follows the insights map. When the project has an independence
 interval, counts are independent events from the shared independence CTE;
@@ -14,9 +14,9 @@ otherwise they are raw counts with the verified-preferred convention
 person/vehicle detections for unverified ones). Both periods of a report
 always use the same counting path so the comparison is like with like.
 
-Trap-days are clipped to the report period, unlike the map, which counts
+Trap nights are clipped to the report period, unlike the map, which counts
 whole deployment lengths. A site is active in a period when it has at
-least one trap-day in it; sites without effort are excluded from the
+least one trap night in it; sites without effort are excluded from the
 table and the presence numbers so a missing camera is never read as an
 absent species.
 
@@ -113,15 +113,15 @@ def previous_period(frequency: str, start: date) -> Tuple[date, date]:
 # Pure report assembly
 
 
-def rate_per_100(count: int, trap_days: int) -> Optional[float]:
-    """Detections per 100 trap-days, or None when there is no effort.
+def rate_per_100(count: int, trap_nights: int) -> Optional[float]:
+    """Detections per 100 trap nights, or None when there is no effort.
 
     A count without effort (camera clock drift can put images outside
     every deployment window) must never render as a real 0.0 rate.
     """
-    if trap_days <= 0:
+    if trap_nights <= 0:
         return None
-    return round(count / trap_days * 100, 1)
+    return round(count / trap_nights * 100, 1)
 
 
 def build_species_block(
@@ -135,10 +135,10 @@ def build_species_block(
 
     cur_by_site maps site_id (None for images without a resolved site) to
     the period count. effort_rows carry every site of the project with
-    its trap-days in the period; sites without effort are excluded from
+    its trap nights in the period; sites without effort are excluded from
     the table and the presence numbers.
     """
-    active = [row for row in effort_rows if row["trap_days"] > 0]
+    active = [row for row in effort_rows if row["trap_nights"] > 0]
     active_site_ids = {row["site_id"] for row in active}
 
     # Only sites where the species was actually seen get a table row. The
@@ -148,18 +148,18 @@ def build_species_block(
     # limit. Their absence is still reported, just not one row each.
     rows = []
     zero_sites = 0
-    zero_sites_trap_days = 0
+    zero_sites_trap_nights = 0
     for row in active:
         count = cur_by_site.get(row["site_id"], 0)
         if count == 0:
             zero_sites += 1
-            zero_sites_trap_days += row["trap_days"]
+            zero_sites_trap_nights += row["trap_nights"]
             continue
         rows.append({
             "site_name": row["site_name"],
             "count": count,
-            "trap_days": row["trap_days"],
-            "rate_per_100": rate_per_100(count, row["trap_days"]),
+            "trap_nights": row["trap_nights"],
+            "rate_per_100": rate_per_100(count, row["trap_nights"]),
         })
 
     # Freak case, counts at a site with zero effort in the period. Shown
@@ -171,7 +171,7 @@ def build_species_block(
         rows.append({
             "site_name": names_by_id.get(site_id, f"Site {site_id}"),
             "count": count,
-            "trap_days": 0,
+            "trap_nights": 0,
             "rate_per_100": None,
         })
 
@@ -192,7 +192,7 @@ def build_species_block(
         "active_sites": len(active),
         "rows": rows,
         "zero_sites": zero_sites,
-        "zero_sites_trap_days": zero_sites_trap_days,
+        "zero_sites_trap_nights": zero_sites_trap_nights,
         "unassigned_count": cur_by_site.get(None, 0),
     }
 
@@ -211,9 +211,9 @@ def build_report_data(
     lowercased species. Species blocks keep the rule's own label spelling
     and order; matching is case-insensitive.
     """
-    trap_days_total = sum(row["trap_days"] for row in effort_rows)
-    prev_trap_days_total = sum(row["trap_days"] for row in prev_effort_rows)
-    no_prior_effort = prev_trap_days_total == 0
+    trap_nights_total = sum(row["trap_nights"] for row in effort_rows)
+    prev_trap_nights_total = sum(row["trap_nights"] for row in prev_effort_rows)
+    no_prior_effort = prev_trap_nights_total == 0
 
     def by_species(rows: List[Dict[str, Any]]) -> Dict[str, Dict[Optional[int], int]]:
         result: Dict[str, Dict[Optional[int], int]] = {}
@@ -239,15 +239,15 @@ def build_report_data(
     prev_total = sum(block["prev_total"] for block in blocks)
     combined_delta = None if no_prior_effort else total - prev_total
 
-    if prev_trap_days_total > 0:
-        effort_change = (trap_days_total - prev_trap_days_total) / prev_trap_days_total
+    if prev_trap_nights_total > 0:
+        effort_change = (trap_nights_total - prev_trap_nights_total) / prev_trap_nights_total
         effort_change_pct: Optional[float] = round(effort_change * 100, 1)
         effort_warning = abs(effort_change) > EFFORT_WARNING_FRACTION
     else:
         effort_change_pct = None
         effort_warning = False
 
-    active_sites = sum(1 for row in effort_rows if row["trap_days"] > 0)
+    active_sites = sum(1 for row in effort_rows if row["trap_nights"] > 0)
 
     return {
         "active_sites": active_sites,
@@ -259,8 +259,8 @@ def build_report_data(
         "species_blocks": blocks,
         "methods": {
             "interval_minutes": interval_minutes,  # 0 counts raw detections
-            "trap_days_total": trap_days_total,
-            "prev_trap_days_total": prev_trap_days_total,
+            "trap_nights_total": trap_nights_total,
+            "prev_trap_nights_total": prev_trap_nights_total,
             "effort_change_pct": effort_change_pct,
             "effort_warning": effort_warning,
             "no_prior_effort": no_prior_effort,
@@ -291,11 +291,11 @@ def eligibility_skip_reason(user, membership_role, membership_site_ids) -> Optio
 
 
 def get_site_effort(db, project_id: int, start: date, end: date) -> List[Dict[str, Any]]:
-    """Every site of the project with its trap-days clipped to the period,
+    """Every site of the project with its trap nights clipped to the period,
     by the one effort rule (shared/effort.py)."""
     query = text(f"""
         SELECT s.id AS site_id, s.name AS site_name,
-               COALESCE(SUM({effort.days_sql("dep", "CAST(:period_start AS date)", "CAST(:period_end AS date)")}), 0)::int AS trap_days
+               COALESCE(SUM({effort.days_sql("dep", "CAST(:period_start AS date)", "CAST(:period_end AS date)")}), 0)::int AS trap_nights
         FROM sites s
         LEFT JOIN deployments dep ON dep.site_id = s.id
         WHERE s.project_id = :project_id
@@ -308,7 +308,7 @@ def get_site_effort(db, project_id: int, start: date, end: date) -> List[Dict[st
         "period_end": end,
     }).all()
     return [
-        {"site_id": row.site_id, "site_name": row.site_name, "trap_days": row.trap_days}
+        {"site_id": row.site_id, "site_name": row.site_name, "trap_nights": row.trap_nights}
         for row in rows
     ]
 

@@ -1,6 +1,6 @@
 /**
  * Says that a view leaves out photos without a site. Maps, occupancy, the
- * timeline, the trend per trap-day and three exports need a place, and
+ * timeline, the trend per trap night and three exports need a place, and
  * a photo of a camera without GPS has none until a person sets its site.
  * They are left out there (never given a made-up place), and the view
  * says how many, so a number that differs from the dashboard has its
@@ -44,12 +44,12 @@ export const noSiteSentence = {
       defaultValue_one: '{{shown}} photo has no site yet and is not on this timeline.',
       defaultValue_other: '{{shown}} photos have no site yet and are not on this timeline.',
     }),
-  inTrapDayRate: (count: number): string =>
-    t('sites.noSite.inTrapDayRate', {
+  inTrapNightRate: (count: number): string =>
+    t('sites.noSite.inTrapNightRate', {
       count,
       shown: formatNumber(count),
-      defaultValue_one: '{{shown}} photo has no site yet and is not in this rate per 100 trap-days.',
-      defaultValue_other: '{{shown}} photos have no site yet and are not in this rate per 100 trap-days.',
+      defaultValue_one: '{{shown}} photo has no site yet and is not in this rate per 100 trap nights.',
+      defaultValue_other: '{{shown}} photos have no site yet and are not in this rate per 100 trap nights.',
     }),
   inRates: (count: number): string =>
     t('sites.noSite.inRates', {

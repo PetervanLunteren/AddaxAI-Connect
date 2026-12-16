@@ -1186,7 +1186,7 @@
       "photos": "Fotos",
       "site": "Ponto amostral",
       "status": "Status",
-      "trapDays": "Armadilhas-dia"
+      "trapNights": "Armadilhas-dia"
     },
     "correction": {
       "days": "{{site}}, de {{from}} a {{to}}",
@@ -1306,7 +1306,7 @@
       "absent": "Dias sem aparecer",
       "absentHint": "Avisar só quando o rótulo não foi detectado em nenhum lugar do projeto por pelo menos este número de dias. Útil para visitantes raros que voltam depois de uma longa ausência.",
       "cooldown": "Intervalo entre alertas em minutos",
-      "cooldownHint": "O alerta não se repete para o mesmo rótulo no mesmo ponto amostral durante este número de minutos. Assim, uma sequência de alimentação gera uma só mensagem.",
+      "cooldownHint": "",
       "groupSize": "Tamanho mínimo do grupo",
       "groupSizeHint": "Avisar só quando a foto mostra pelo menos este número de indivíduos do rótulo.",
       "off": "Desativado",
@@ -1688,6 +1688,7 @@
     "notes": {
       "add": "+ Adicionar notas",
       "done": "Concluir",
+      "failed": "",
       "label": "Notas",
       "placeholder": "Adicione notas sobre esta foto..."
     },
@@ -2079,7 +2080,7 @@
     "sitesShown_many": "{{count}} de pontos amostrais no mapa",
     "sitesShown_other": "{{count}} pontos amostrais no mapa",
     "thisArea": "Esta área",
-    "trapDays": "Armadilhas-dia",
+    "trapNights": "Armadilhas-dia",
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir"
   },
@@ -2228,7 +2229,7 @@
     },
     "rule": {
       "add": "Adicionar regra",
-      "allSitesHint": "Deixe vazio para monitorar todos os pontos amostrais do projeto.",
+      "allSitesHint": "",
       "create": "Criar regra",
       "delete": "Excluir regra",
       "edit": "Editar regra",
@@ -3178,9 +3179,9 @@
       "inRates_one": "{{shown}} foto ainda não tem ponto amostral e não está nestas taxas.",
       "inRates_many": "{{shown}} de fotos ainda não têm ponto amostral e não estão nestas taxas.",
       "inRates_other": "{{shown}} fotos ainda não têm ponto amostral e não estão nestas taxas.",
-      "inTrapDayRate_one": "{{shown}} foto ainda não tem ponto amostral e não está nesta taxa por 100 armadilhas-dia.",
-      "inTrapDayRate_many": "{{shown}} de fotos ainda não têm ponto amostral e não estão nesta taxa por 100 armadilhas-dia.",
-      "inTrapDayRate_other": "{{shown}} fotos ainda não têm ponto amostral e não estão nesta taxa por 100 armadilhas-dia.",
+      "inTrapNightRate_one": "{{shown}} foto ainda não tem ponto amostral e não está nesta taxa por 100 armadilhas-dia.",
+      "inTrapNightRate_many": "{{shown}} de fotos ainda não têm ponto amostral e não estão nesta taxa por 100 armadilhas-dia.",
+      "inTrapNightRate_other": "{{shown}} fotos ainda não têm ponto amostral e não estão nesta taxa por 100 armadilhas-dia.",
       "link": "Definir ponto amostral",
       "onMap_one": "{{shown}} foto ainda não tem ponto amostral e não está neste mapa.",
       "onMap_many": "{{shown}} de fotos ainda não têm ponto amostral e não estão neste mapa.",

@@ -950,11 +950,11 @@
       "title": "Last detection"
     },
     "map": {
-      "all": "Darker sites have more detections per 100 trap-days",
+      "all": "Darker sites have more detections per 100 trap nights",
       "none": "No sites with a location in this selection",
       "open": "Open the full map",
       "openHint": "Open the full map with these filters",
-      "species": "Darker sites have more detections of this species per 100 trap-days",
+      "species": "Darker sites have more detections of this species per 100 trap nights",
       "title": "Detection map"
     },
     "overview": {
@@ -1012,12 +1012,12 @@
       "vsPreviousWeek": "{{change}}% vs previous week"
     },
     "trend": {
-      "averageDays_one": "Average {{rate}} detections per 100 trap-days across {{count}} day",
-      "averageDays_other": "Average {{rate}} detections per 100 trap-days across {{count}} days",
-      "averageMonths_one": "Average {{rate}} detections per 100 trap-days across {{count}} month",
-      "averageMonths_other": "Average {{rate}} detections per 100 trap-days across {{count}} months",
-      "averageWeeks_one": "Average {{rate}} detections per 100 trap-days across {{count}} week",
-      "averageWeeks_other": "Average {{rate}} detections per 100 trap-days across {{count}} weeks",
+      "averageDays_one": "Average {{rate}} detections per 100 trap nights across {{count}} day",
+      "averageDays_other": "Average {{rate}} detections per 100 trap nights across {{count}} days",
+      "averageMonths_one": "Average {{rate}} detections per 100 trap nights across {{count}} month",
+      "averageMonths_other": "Average {{rate}} detections per 100 trap nights across {{count}} months",
+      "averageWeeks_one": "Average {{rate}} detections per 100 trap nights across {{count}} week",
+      "averageWeeks_other": "Average {{rate}} detections per 100 trap nights across {{count}} weeks",
       "byDay": "By day",
       "byMonth": "By month",
       "byWeek": "By week",
@@ -1025,11 +1025,11 @@
       "none": "No detection data available",
       "open": "Open trend",
       "openHint": "Open the trend with these filters",
-      "rate": "Detections per 100 trap-days",
+      "rate": "Detections per 100 trap nights",
       "sevenDayAvg": "7-day avg",
       "title": "Detection trend",
       "twelveMonthAvg": "12-month avg",
-      "value": "{{value}} per 100 trap-days"
+      "value": "{{value}} per 100 trap nights"
     },
     "verification": {
       "allImages": "All images",
@@ -1100,7 +1100,7 @@
       "photos": "Photos",
       "site": "Site",
       "status": "Status",
-      "trapDays": "Trap-days"
+      "trapNights": "Trap nights"
     },
     "correction": {
       "days": "{{site}}, {{from}} to {{to}}",
@@ -1219,7 +1219,7 @@
       "absent": "Absent for days",
       "absentHint": "Alert only when the label was not detected anywhere in the project for at least this many days. Useful for rare visitors that return after a long absence.",
       "cooldown": "Cooldown in minutes",
-      "cooldownHint": "No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message.",
+      "cooldownHint": "No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message. Leave empty for no cooldown.",
       "groupSize": "Minimum group size",
       "groupSizeHint": "Alert only when the image shows at least this many individuals of the label.",
       "off": "Off",
@@ -1588,6 +1588,7 @@
     "notes": {
       "add": "+ Add notes",
       "done": "Done",
+      "failed": "Could not save the note, {{reason}}",
       "label": "Notes",
       "placeholder": "Add notes about this image..."
     },
@@ -1745,12 +1746,12 @@
       "points": "Points"
     },
     "explainer": {
-      "how": "Abundance is the detections in the window divided by the trap-days, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap-days shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.",
-      "what": "One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap-days. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap-days. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many."
+      "how": "Abundance is the detections in the window divided by the trap nights, summed across the site's deployments, so more cameras or longer coverage adds effort and the rate stays comparable. Richness and Shannon diversity count wildlife species only, never people or vehicles, and are observed values without any correction. A site that runs longer tends to record more species, so judge richness with the trap nights shown next to it. Hexbins and clusters pool their sites before computing the value, so richness is the number of distinct species across the whole cell. Active deployments count up to today. Detections below the project's confidence threshold are dropped, and a human-verified image always wins over the AI. Colours rescale to fit the cells currently in view, not a fixed scale across projects.",
+      "what": "One coloured cell per site, at the site location. A site pools all of its deployments, so a place with several deployments (relocations, or more than one camera) is a single point, not a stack. The metric selects what the colour means. Abundance is the detection rate per 100 trap nights. Species richness is how many wildlife species were observed, and when species are selected it counts within that selection only. Trap effort is the number of trap nights. Shannon diversity summarises how many species there are and how evenly the detections spread over them. Three view modes choose how the cells are drawn: points show each site individually, hexbins aggregate nearby sites onto a hex grid, and clusters group nearby sites into a single circle showing the pooled value. Deployments with no site are not shown, and neither are photos without a site (a camera without GPS until its site is set); the line under the map says how many."
     },
     "subtitle": {
-      "abundance": "Detection rate per site, corrected for trap-days",
-      "effort": "Trap-days of effort per site",
+      "abundance": "Detection rate per site, corrected for trap nights",
+      "effort": "Trap nights of effort per site",
       "richness": "Species observed per site",
       "shannon": "Shannon diversity per site"
     },
@@ -1967,7 +1968,7 @@
     "sitesShown_one": "{{count}} site shown",
     "sitesShown_other": "{{count}} sites shown",
     "thisArea": "This area",
-    "trapDays": "Trap-days",
+    "trapNights": "Trap nights",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
   },
@@ -1978,12 +1979,12 @@
   },
   "mapMetric": {
     "abundance": "Abundance",
-    "abundanceLegend": "Detections per 100 trap-days",
-    "abundanceValue": "{{value}} per 100 trap-days",
+    "abundanceLegend": "Detections per 100 trap nights",
+    "abundanceValue": "{{value}} per 100 trap nights",
     "effort": "Trap effort",
-    "effortLegend": "Trap-days of effort",
-    "effortValue_one": "{{count}} trap-day",
-    "effortValue_other": "{{count}} trap-days",
+    "effortLegend": "Trap nights of effort",
+    "effortValue_one": "{{count}} trap night",
+    "effortValue_other": "{{count}} trap nights",
     "noDetections": "No detections",
     "noWildlife": "No wildlife",
     "richness": "Species richness",
@@ -2107,7 +2108,7 @@
     },
     "rule": {
       "add": "Add rule",
-      "allSitesHint": "Leave empty to watch all sites of the project.",
+      "allSitesHint": "Leave empty to watch all sites of the project, also sites added later.",
       "create": "Create rule",
       "delete": "Delete rule",
       "edit": "Edit rule",
@@ -2123,7 +2124,7 @@
       "title": "SIM expiry alert"
     },
     "species": {
-      "description": "Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.",
+      "description": "Get a weekly, monthly, or quarterly email with the numbers for selected species. Each report shows a per-site table with counts, trap nights, and detections per 100 trap nights. Only you receive your reports.",
       "manage": "Manage species reports"
     },
     "telegram": {
@@ -3020,8 +3021,8 @@
       "inOccupancy_other": "{{shown}} photos have no site yet and are not in these occupancy figures.",
       "inRates_one": "{{shown}} photo has no site yet and is not in these rates.",
       "inRates_other": "{{shown}} photos have no site yet and are not in these rates.",
-      "inTrapDayRate_one": "{{shown}} photo has no site yet and is not in this rate per 100 trap-days.",
-      "inTrapDayRate_other": "{{shown}} photos have no site yet and are not in this rate per 100 trap-days.",
+      "inTrapNightRate_one": "{{shown}} photo has no site yet and is not in this rate per 100 trap nights.",
+      "inTrapNightRate_other": "{{shown}} photos have no site yet and are not in this rate per 100 trap nights.",
       "link": "Set their site",
       "onMap_one": "{{shown}} photo has no site yet and is not on this map.",
       "onMap_other": "{{shown}} photos have no site yet and are not on this map.",
@@ -3112,7 +3113,7 @@
     "sheet": {
       "add": "Add report",
       "delete": "Delete report",
-      "description": "Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap-days, and detections per 100 trap-days. Only you receive your reports.",
+      "description": "Get an email with the numbers for your selected species at the end of every week, month, or quarter. The report shows the total with the change since the previous period and a per-site table with counts, trap nights, and detections per 100 trap nights. Only you receive your reports.",
       "edit": "Edit report",
       "empty": "No species reports yet.",
       "pause": "Pause report",
@@ -3331,12 +3332,12 @@
     "titleNew": "Needs attention, {{new}} new"
   },
   "trend": {
-    "axis": "Detections per 100 trap-days",
+    "axis": "Detections per 100 trap nights",
     "how": {
       "dashboard": "The average of the site rates differs from the single rate on the dashboard when sites ran for different lengths of time. Here every site weighs the same.",
       "interval": "Then the mean and standard deviation across the n sites, and the 95% confidence interval = mean ± t × SD / √n, with t from Student's distribution for n − 1 degrees of freedom, the method of New Zealand's camera trap catch index (Sweetapple & Hickling 2024). The lower bound stops at zero. With few sites the interval is wide and rough, so read the number of sites next to it.",
       "periods": "A site counts in a week or month when it was active on at least 80% of its days, so a camera that started or stopped partway does not distort the period. A period without such a site is a gap, not a zero, and so is a week or month the date range cuts short. Photos without a site are left out.",
-      "rate": "Per site, rate = detections / trap-days × 100. A detection counts individuals, the largest group seen in each independent event. A trap-day is one day a camera stood at the site, so two cameras at one site are two trap-days a day. A site with trap-days and no detections is a rate of zero. Sites in a merged group count as one site."
+      "rate": "Per site, rate = detections / trap nights × 100. A detection counts individuals, the largest group seen in each independent event. A trap night is one day a camera stood at the site, so two cameras at one site are two trap nights a day. A site with trap nights and no detections is a rate of zero. Sites in a merged group count as one site."
     },
     "interval": "95% interval {{low}} to {{high}}",
     "lines": {
@@ -3362,7 +3363,7 @@
       "month": "Monthly",
       "week": "Weekly"
     },
-    "rate": "{{name}} {{rate}} per 100 trap-days",
+    "rate": "{{name}} {{rate}} per 100 trap nights",
     "sites_one": "{{count}} site",
     "sites_other": "{{count}} sites",
     "what": {

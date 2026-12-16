@@ -110,7 +110,7 @@ FIRST_SETTABLE_DAY = date(2000, 1, 1)
 async def check_days(db: AsyncSession, from_date: date, until_date: Optional[date]) -> None:
     """No day after today. A deployment that starts later would count as
     where the camera stands now (the current deployment is the one that
-    started last), and a last day still to come would count trap-nights
+    started last), and a last day still to come would count trap nights
     that have not happened."""
     today = await server_today(db)
     for day in (from_date, until_date):

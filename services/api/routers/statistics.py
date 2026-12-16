@@ -492,10 +492,10 @@ class SiteFeatureProperties(BaseModel):
     deployment_count: int  # how many deployments pooled into this point
     first_date: str  # earliest deployment start, YYYY-MM-DD
     last_date: Optional[str]  # latest deployment end, or null if any is active
-    trap_days: int  # summed across the site's deployments
+    trap_nights: int  # summed across the site's deployments
     detection_count: int
-    detection_rate: float  # detections per trap-day
-    detection_rate_per_100: float  # detections per 100 trap-days (for display)
+    detection_rate: float  # detections per trap night
+    detection_rate_per_100: float  # detections per 100 trap nights (for display)
     # Pooled count per species (lowercased) or detector category, only entries
     # actually seen at the site. Feeds the richness and diversity map metrics;
     # summing the values gives detection_count.
@@ -529,7 +529,7 @@ def pool_map_rows(rows, indep_counts: Optional[dict] = None) -> dict:
     rows come from the detection-rate-map query, one row per deployment and
     species; species is None for deployments with no detections (LEFT JOIN).
     Collapsing happens in two passes so a deployment with several species
-    still contributes its trap_days and deployment count exactly once.
+    still contributes its trap_nights and deployment count exactly once.
 
     indep_counts optionally maps (camera_id, deployment_number) to a
     {species: event_count} dict; when given it replaces each deployment's
@@ -556,7 +556,7 @@ def pool_map_rows(rows, indep_counts: Optional[dict] = None) -> dict:
                 "end_date": row.end_date,
                 "lon": row.lon,
                 "lat": row.lat,
-                "trap_days": row.trap_days,
+                "trap_nights": row.trap_nights,
                 "species_counts": {},
             }
             deployments[row.deployment_id] = d
@@ -586,7 +586,7 @@ def pool_map_rows(rows, indep_counts: Optional[dict] = None) -> dict:
                 "site_name": d["site_name"],
                 "lon": d["lon"],
                 "lat": d["lat"],
-                "trap_days": 0,
+                "trap_nights": 0,
                 "deployments": 0,
                 "first": d["start_date"],
                 "last_end": None,
@@ -595,7 +595,7 @@ def pool_map_rows(rows, indep_counts: Optional[dict] = None) -> dict:
             }
             buckets[d["site_id"]] = b
 
-        b["trap_days"] += d["trap_days"]
+        b["trap_nights"] += d["trap_nights"]
         b["deployments"] += 1
         for species, count in counts.items():
             b["species_counts"][species] = b["species_counts"].get(species, 0) + count
@@ -622,7 +622,7 @@ async def fetch_site_buckets(
     end_date: Optional[date] = None,
 ) -> dict:
     """
-    One bucket per site at the site location: pooled trap days, deployment
+    One bucket per site at the site location: pooled trap nights, deployment
     count, and per-species detection counts under the label source, with the
     thresholds and the independence interval applied. See pool_map_rows for
     the bucket shape.
@@ -769,7 +769,7 @@ async def fetch_site_buckets(
                 s.name as site_name,
                 ST_X(s.location::geometry) as lon,
                 ST_Y(s.location::geometry) as lat,
-                {trap_days} as trap_days
+                {trap_nights} as trap_nights
             FROM deployments cdp
             INNER JOIN cameras c ON cdp.camera_id = c.id
             INNER JOIN sites s ON s.id = cdp.site_id
@@ -788,7 +788,7 @@ async def fetch_site_buckets(
             di.end_date,
             di.lon,
             di.lat,
-            di.trap_days,
+            di.trap_nights,
             cc.species,
             COALESCE(cc.detection_count, 0) as detection_count
         FROM deployment_info di
@@ -801,7 +801,7 @@ async def fetch_site_buckets(
     result = await db.execute(
         text((counts_sql + deployments_sql).format(
             verified_scope=scope.verified_sql, ai_scope=scope.ai_sql,
-            trap_days=effort.days_sql("cdp", "CAST(:start_date AS date)", "CAST(:end_date AS date)"),
+            trap_nights=effort.days_sql("cdp", "CAST(:start_date AS date)", "CAST(:end_date AS date)"),
         )),
         {
             "species_list": species_list,
@@ -829,7 +829,7 @@ async def fetch_site_buckets(
         )
 
     # Pool the per-(deployment, species) rows into one point per site.
-    # Detection counts and trap-days sum across the site's deployments, so
+    # Detection counts and trap nights sum across the site's deployments, so
     # the rate stays effort-corrected. See pool_map_rows.
     return pool_map_rows(rows, indep_counts)
 
@@ -859,7 +859,7 @@ async def get_detection_rate_map(
     Get detection rate map data as GeoJSON.
 
     Returns one point per SITE with its pooled detection rate (detections per
-    trap-day). Each site's deployments are summed together, so a place with
+    trap night). Each site's deployments are summed together, so a place with
     several deployments (relocations, or more than one camera) is a single point
     instead of overlapping points. Deployments with no site are excluded.
 
@@ -872,8 +872,8 @@ async def get_detection_rate_map(
 
     Detection rate calculation:
     - detections = count of detections in deployment period (optionally filtered by species/dates)
-    - trap_days = end_date - start_date + 1 (or today - start_date + 1 for active deployments)
-    - detection_rate = detections / trap_days
+    - trap_nights = end_date - start_date + 1 (or today - start_date + 1 for active deployments)
+    - detection_rate = detections / trap_nights
     - Shows 0.0 for deployments with no detections
     """
     accessible_project_ids = narrow_to_project(accessible_project_ids, project_id)
@@ -897,7 +897,7 @@ async def get_detection_rate_map(
 
     features = []
     for site_id, b in buckets.items():
-        det_rate = b["detections"] / b["trap_days"] if b["trap_days"] > 0 else 0.0
+        det_rate = b["detections"] / b["trap_nights"] if b["trap_nights"] > 0 else 0.0
         features.append(
             SiteFeature(
                 id=f"site-{site_id}",
@@ -908,7 +908,7 @@ async def get_detection_rate_map(
                     deployment_count=b["deployments"],
                     first_date=b["first"].isoformat(),
                     last_date=None if b["has_active"] else b["last_end"].isoformat(),
-                    trap_days=b["trap_days"],
+                    trap_nights=b["trap_nights"],
                     detection_count=b["detections"],
                     detection_rate=round(det_rate, 4),
                     detection_rate_per_100=round(det_rate * 100, 2),
@@ -1249,7 +1249,7 @@ async def get_detection_trend(
 
 
 class RateTrendPeriod(BaseModel):
-    """One week or month of a Trend line. Rates are per 100 trap-nights.
+    """One week or month of a Trend line. Rates are per 100 trap nights.
     mean is null for a gap: no place ran long enough in the period."""
     period: str  # "2024-W03" or "2024-01"
     start: date
@@ -1395,7 +1395,7 @@ async def get_trap_effort(
     Daily count of cameras that were deployed on each calendar day.
 
     Used by the Detection trend chart to normalise raw counts into a
-    relative-abundance index (detections per 100 trap-nights). With no
+    relative-abundance index (detections per 100 trap nights). With no
     date range the range spans the project's earliest deployment to
     today, so the response aligns with the trend chart's default
     all-time x-axis.
@@ -2110,7 +2110,7 @@ class TimelineSite(BaseModel):
     site_name: str
     deployments: List[TimelineDeployment]
     # Per-site image-observed segments (pooled across the site's cameras). One
-    # source of truth for the solid bars the chart draws and for the trap-nights
+    # source of truth for the solid bars the chart draws and for the trap nights
     # metric. Computed across deployments so CDP boundaries do not look silent.
     intervals: List[TrapNightInterval] = []
     last_image_day: Optional[date] = None

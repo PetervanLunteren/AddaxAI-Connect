@@ -18,7 +18,7 @@ if _api not in sys.path:
 DepRow = namedtuple(
     "DepRow",
     "id camera_id camera_name site_id site_name deployment_number "
-    "start_date end_date lon lat site_lon site_lat trap_days "
+    "start_date end_date lon lat site_lon site_lat trap_nights "
     "detection_count detection_rate_per_100",
 )
 
@@ -37,20 +37,20 @@ def _dep_row(dep_id=1, site_id=10, camera_name="CAM-1", end=date(2026, 4, 10)):
         lat=50.01,
         site_lon=5.0,
         site_lat=50.0,
-        trap_days=100,
+        trap_nights=100,
         detection_count=8,
         detection_rate_per_100=8.0,
     )
 
 
-def _bucket(site_name="site 10", trap_days=100, species_counts=None,
+def _bucket(site_name="site 10", trap_nights=100, species_counts=None,
             has_active=False, last_end=date(2026, 4, 10)):
     counts = species_counts if species_counts is not None else {"red deer": 5}
     return {
         "site_name": site_name,
         "lon": 5.0,
         "lat": 50.0,
-        "trap_days": trap_days,
+        "trap_nights": trap_nights,
         "deployments": 2,
         "first": date(2026, 1, 1),
         "last_end": last_end,
@@ -88,7 +88,7 @@ class TestBuildSpatialLayers:
         p = layers["sites"][0]["properties"]
         assert p["site_id"] == 10
         assert p["deployment_count"] == 2
-        assert p["trap_days"] == 100
+        assert p["trap_nights"] == 100
         assert p["detection_count"] == 5
         assert p["detection_rate_per_100"] == 5.0
         assert p["first_date"] == "2026-01-01"
@@ -108,8 +108,8 @@ class TestBuildSpatialLayers:
         assert p["species_richness"] == 2
         assert p["detection_count"] == 10
 
-    def test_zero_trap_days_gives_zero_rate(self):
-        layers = _build(buckets={10: _bucket(trap_days=0)})
+    def test_zero_trap_nights_gives_zero_rate(self):
+        layers = _build(buckets={10: _bucket(trap_nights=0)})
         assert layers["sites"][0]["properties"]["detection_rate_per_100"] == 0.0
 
     def test_species_summary_matches_taxonomy_case_insensitively(self):
@@ -163,12 +163,12 @@ class TestSerializers:
         Row = namedtuple(
             "Row",
             "deployment_id site_id site_name camera_id deployment_number "
-            "start_date end_date lon lat trap_days species detection_count",
+            "start_date end_date lon lat trap_nights species detection_count",
         )
         buckets = pool_map_rows([Row(
             deployment_id=1, site_id=10, site_name="site 10", camera_id=1,
             deployment_number=1, start_date=date(2026, 1, 1),
-            end_date=date(2026, 4, 10), lon=5.0, lat=50.0, trap_days=100,
+            end_date=date(2026, 4, 10), lon=5.0, lat=50.0, trap_nights=100,
             species="red deer", detection_count=Decimal("5"),
         )])
         layers = _build(buckets=buckets)

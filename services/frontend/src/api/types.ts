@@ -279,10 +279,10 @@ export interface SiteFeatureProperties {
   deployment_count: number;  // deployments pooled into this point
   first_date: string;  // earliest deployment start, YYYY-MM-DD
   last_date: string | null;  // latest deployment end, or null if any active
-  trap_days: number;  // summed across the site's deployments
+  trap_nights: number;  // summed across the site's deployments
   detection_count: number;
-  detection_rate: number;  // detections per trap-day
-  detection_rate_per_100: number;  // detections per 100 trap-days
+  detection_rate: number;  // detections per trap night
+  detection_rate_per_100: number;  // detections per 100 trap nights
   /** Pooled count per species (lowercased) or detector category, only entries
    *  actually seen at the site. Summing the values gives detection_count.
    *  Feeds the richness and diversity map metrics. */
@@ -671,7 +671,7 @@ export interface RateTrendPeriod {
   start: string;   // YYYY-MM-DD
   end: string;
   n_sites: number;
-  // Per 100 trap-days. mean is null for a gap: no site ran long enough.
+  // Per 100 trap nights. mean is null for a gap: no site ran long enough.
   mean: number | null;
   sd: number | null;
   ci_low: number | null;

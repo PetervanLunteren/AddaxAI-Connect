@@ -143,10 +143,10 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   insightsHref,
 }) => {
   const { t } = useTranslation();
-  // Photos without a site are not in this rate: trap-days need a site.
+  // Photos without a site are not in this rate: trap nights need a site.
   const noSite = useNoSiteText(
     projectId,
-    noSiteSentence.inTrapDayRate,
+    noSiteSentence.inTrapNightRate,
     siteIds !== undefined,
   );
   // Effective span = user filter when set, else the project's full
@@ -180,7 +180,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   });
 
   // Daily active-camera counts. Always fetched so the user can toggle
-  // to per-100-trap-days without a wait, and so the bucketed series
+  // to per-100-trap-nights without a wait, and so the bucketed series
   // stays aligned with the detection series.
   const { data: trapEffort } = useQuery({
     queryKey: ['statistics', 'trap-effort', projectId, dateRange.startDate, dateRange.endDate, siteIds],
@@ -193,7 +193,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     enabled: projectId !== undefined,
   });
 
-  // Bucket detections AND trap-days to the same key set, zero-filled
+  // Bucket detections AND trap nights to the same key set, zero-filled
   // across the effective span so days/weeks/months without detections
   // still appear on the chart.
   const data = useMemo(() => {
@@ -268,7 +268,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
   };
 
   // Always show the relative-abundance index (detections per 100
-  // trap-days). This is the standard wildlife camera-trap metric
+  // trap nights). This is the standard wildlife camera-trap metric
   // and the only view people care about, so a toggle would add UI
   // noise without adding insight.
   const displayValues = useMemo(() => {
@@ -286,7 +286,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     labels: data?.map((d) => formatLabel(d.key)) ?? [],
     datasets: [
       {
-        label: t('dashboard.trend.rate', 'Detections per 100 trap-days'),
+        label: t('dashboard.trend.rate', 'Detections per 100 trap nights'),
         data: displayValues,
         borderColor: lineColor,
         backgroundColor: (context) => {
@@ -352,7 +352,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
             const value = formatDecimals(val, 2);
             // The second dataset is the rolling average
             if (context.datasetIndex === 1) return `${smoothingLabel}: ${value}`;
-            return t('dashboard.trend.value', '{{value}} per 100 trap-days', { value });
+            return t('dashboard.trend.value', '{{value}} per 100 trap nights', { value });
           },
         },
       },
@@ -383,21 +383,21 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
       ? t('dashboard.trend.averageDays', {
           count: periodCount,
           rate: averageRate,
-          defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} day',
-          defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} days',
+          defaultValue_one: 'Average {{rate}} detections per 100 trap nights across {{count}} day',
+          defaultValue_other: 'Average {{rate}} detections per 100 trap nights across {{count}} days',
         })
       : granularity === 'week'
         ? t('dashboard.trend.averageWeeks', {
             count: periodCount,
             rate: averageRate,
-            defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} week',
-            defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} weeks',
+            defaultValue_one: 'Average {{rate}} detections per 100 trap nights across {{count}} week',
+            defaultValue_other: 'Average {{rate}} detections per 100 trap nights across {{count}} weeks',
           })
         : t('dashboard.trend.averageMonths', {
             count: periodCount,
             rate: averageRate,
-            defaultValue_one: 'Average {{rate}} detections per 100 trap-days across {{count}} month',
-            defaultValue_other: 'Average {{rate}} detections per 100 trap-days across {{count}} months',
+            defaultValue_one: 'Average {{rate}} detections per 100 trap nights across {{count}} month',
+            defaultValue_other: 'Average {{rate}} detections per 100 trap nights across {{count}} months',
           });
 
   return (

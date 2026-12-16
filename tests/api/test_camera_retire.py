@@ -5,7 +5,7 @@ What this guards:
 1. The retire helper stamps retired_at, rebuilds the camera's deployments
    and removes the open service tasks. The rebuild closes the open
    deployment at the day of the last photo (tests/shared/test_deployment_build.py,
-   closed_at). Without the close the old project keeps counting trap days for
+   closed_at). Without the close the old project keeps counting trap nights for
    a camera that left.
 
 2. Storage cleanup goes per image, never by camera prefix. A retired camera

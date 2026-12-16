@@ -1186,7 +1186,7 @@
       "photos": "Fotos",
       "site": "Sitio",
       "status": "Estado",
-      "trapDays": "Días-trampa"
+      "trapNights": "Días-trampa"
     },
     "correction": {
       "days": "{{site}}, del {{from}} al {{to}}",
@@ -1306,7 +1306,7 @@
       "absent": "Días sin aparecer",
       "absentHint": "Avisar solo cuando la etiqueta no se haya detectado en ningún lugar del proyecto durante al menos este número de días. Útil para visitantes poco frecuentes que vuelven tras una larga ausencia.",
       "cooldown": "Tiempo de espera en minutos",
-      "cooldownHint": "No se repite la alerta de la misma etiqueta en el mismo sitio durante este número de minutos. Así, una secuencia de alimentación da un solo mensaje.",
+      "cooldownHint": "",
       "groupSize": "Tamaño mínimo del grupo",
       "groupSizeHint": "Avisar solo cuando la foto muestre al menos este número de individuos de la etiqueta.",
       "off": "Desactivado",
@@ -1688,6 +1688,7 @@
     "notes": {
       "add": "+ Añadir notas",
       "done": "Listo",
+      "failed": "",
       "label": "Notas",
       "placeholder": "Añade notas sobre esta foto..."
     },
@@ -2079,7 +2080,7 @@
     "sitesShown_many": "{{count}} de sitios visibles",
     "sitesShown_other": "{{count}} sitios visibles",
     "thisArea": "Esta zona",
-    "trapDays": "Días-trampa",
+    "trapNights": "Días-trampa",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar"
   },
@@ -2228,7 +2229,7 @@
     },
     "rule": {
       "add": "Añadir regla",
-      "allSitesHint": "Déjalo vacío para vigilar todos los sitios del proyecto.",
+      "allSitesHint": "",
       "create": "Crear regla",
       "delete": "Eliminar regla",
       "edit": "Editar regla",
@@ -3178,9 +3179,9 @@
       "inRates_one": "{{shown}} foto aún no tiene sitio y no está en estas tasas.",
       "inRates_many": "{{shown}} de fotos aún no tienen sitio y no están en estas tasas.",
       "inRates_other": "{{shown}} fotos aún no tienen sitio y no están en estas tasas.",
-      "inTrapDayRate_one": "{{shown}} foto aún no tiene sitio y no está en esta tasa por 100 días-trampa.",
-      "inTrapDayRate_many": "{{shown}} de fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
-      "inTrapDayRate_other": "{{shown}} fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
+      "inTrapNightRate_one": "{{shown}} foto aún no tiene sitio y no está en esta tasa por 100 días-trampa.",
+      "inTrapNightRate_many": "{{shown}} de fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
+      "inTrapNightRate_other": "{{shown}} fotos aún no tienen sitio y no están en esta tasa por 100 días-trampa.",
       "link": "Asignar sitio",
       "onMap_one": "{{shown}} foto aún no tiene sitio y no está en este mapa.",
       "onMap_many": "{{shown}} de fotos aún no tienen sitio y no están en este mapa.",

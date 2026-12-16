@@ -39,10 +39,10 @@ def report_cameras(problems):
 def species_block(**changes):
     return {**dict(
         label="Wolf", total=12, delta=3, sites_detected=1, active_sites=2, unassigned_count=2,
-        zero_sites=1, zero_sites_trap_days=1400,
+        zero_sites=1, zero_sites_trap_nights=1400,
         rows=[
-            dict(site_name=SITE, count=10, trap_days=7, rate_per_100=142.9),
-            dict(site_name=SITE, count=2, trap_days=0, rate_per_100=None),
+            dict(site_name=SITE, count=10, trap_nights=7, rate_per_100=142.9),
+            dict(site_name=SITE, count=2, trap_nights=0, rate_per_100=None),
         ],
     ), **changes}
 
@@ -57,7 +57,7 @@ def species_report(interval_minutes, no_prior_effort):
             species_block(active_sites=0),
         ],
         methods=dict(
-            interval_minutes=interval_minutes, trap_days_total=1400, prev_trap_days_total=700,
+            interval_minutes=interval_minutes, trap_nights_total=1400, prev_trap_nights_total=700,
             effort_change_pct=12.5, effort_warning=not no_prior_effort,
             no_prior_effort=no_prior_effort, inactive_sites=1,
         ),
