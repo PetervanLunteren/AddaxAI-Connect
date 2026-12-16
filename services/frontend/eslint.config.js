@@ -62,7 +62,7 @@ export default [
             // A colour code, and one word in capitals such as 'POST' or 'UTC'
             '#[0-9a-fA-F]+',
             '[A-Z]+',
-            // Names that are never translated, see glossary.csv
+            // Names that are never translated, see the glossary
             'AddaxAI Connect|EarthRanger|Sensing Clues|WildlifeNL',
           ],
         },

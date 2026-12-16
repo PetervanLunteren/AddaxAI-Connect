@@ -9,7 +9,6 @@ on:
       - 'mkdocs.yml'
       # What the Languages page shows, see scripts/docs_translations.py
       - 'scripts/docs_translations.py'
-      - 'glossary.csv'
       - 'services/frontend/src/languages.ts'
       - 'services/frontend/src/locales/**'
       - 'shared/shared/locales/**'

@@ -10,7 +10,7 @@ Issues labelled [help wanted](https://github.com/PetervanLunteren/AddaxAI-Connec
 
 Your own idea is welcome too. Open an issue first, so we agree on it before you build it.
 
-A better translation needs no issue first. Change the word in `glossary.csv`, or the text in the translation files, and send a pull request. Where the files are is under "Translations" in [DEVELOPERS.md](DEVELOPERS.md).
+A better translation needs no issue first. Change the text in the translation files and send a pull request. A word of the field, such as deployment, is in [the glossary](https://github.com/PetervanLunteren/AddaxAI/blob/main/glossary.csv) that this app shares with AddaxAI. Change it there. Where the files are is under "Translations" in [DEVELOPERS.md](DEVELOPERS.md).
 
 ## Take an issue
 

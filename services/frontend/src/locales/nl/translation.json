@@ -976,22 +976,22 @@
     },
     "species": {
       "abundance": "Abundantie",
-      "acrossEvents_one": "in {{shown}} onafhankelijke waarneming, {{mean}} per waarneming",
-      "acrossEvents_other": "in {{shown}} onafhankelijke waarnemingen, {{mean}} per waarneming",
+      "acrossEvents_one": "in {{shown}} onafhankelijke gebeurtenis, {{mean}} per gebeurtenis",
+      "acrossEvents_other": "in {{shown}} onafhankelijke gebeurtenissen, {{mean}} per gebeurtenis",
       "countedAxis": "Getelde dieren",
       "countedCaption": "Dieren geteld per foto, dus één dier op tien foto's telt tien keer.",
       "countedShare": "{{shown}} geteld, {{share}}% van het totaal",
-      "eventsAxis": "Onafhankelijke waarnemingen",
+      "eventsAxis": "Onafhankelijke gebeurtenissen",
       "eventsCaption": "Aparte bezoeken, dus vijf dieren op één foto tellen als één.",
-      "eventsShare_one": "{{shown}} onafhankelijke waarneming, {{share}}% van alle waarnemingen",
-      "eventsShare_other": "{{shown}} onafhankelijke waarnemingen, {{share}}% van alle waarnemingen",
+      "eventsShare_one": "{{shown}} onafhankelijke gebeurtenis, {{share}}% van alle gebeurtenissen",
+      "eventsShare_other": "{{shown}} onafhankelijke gebeurtenissen, {{share}}% van alle gebeurtenissen",
       "frequency": "Frequentie",
       "individuals_one": "{{shown}} individu",
       "individuals_other": "{{shown}} individuen",
       "individualsAxis": "Individuen",
       "individualsCaption": "Geziene individuen, dus vijf dieren op één foto tellen als vijf.",
-      "individualsPerEvent_one": "{{shown}} individu, {{mean}} per waarneming",
-      "individualsPerEvent_other": "{{shown}} individuen, {{mean}} per waarneming",
+      "individualsPerEvent_one": "{{shown}} individu, {{mean}} per gebeurtenis",
+      "individualsPerEvent_other": "{{shown}} individuen, {{mean}} per gebeurtenis",
       "individualsShare_one": "{{shown}} individu, {{share}}% van alle getelde dieren",
       "individualsShare_other": "{{shown}} individuen, {{share}}% van alle getelde dieren",
       "none": "Nog geen dieren gedetecteerd in deze selectie",
@@ -1001,12 +1001,12 @@
     "tiles": {
       "detections": "Totaal aantal detecties",
       "detectionsNote": "Elke detectie in deze selectie",
-      "events": "Onafhankelijke waarnemingen",
-      "eventsNote": "Dezelfde soort op één plek, na meer dan {{minutes}} min begint een nieuwe waarneming",
+      "events": "Onafhankelijke gebeurtenissen",
+      "eventsNote": "Dezelfde soort op één plek, na meer dan {{minutes}} min begint een nieuwe gebeurtenis",
       "groupSize": "Gemiddelde groepsgrootte",
       "individuals_one": "{{shown}} individu geteld",
       "individuals_other": "{{shown}} individuen geteld",
-      "noGrouping": "Niet gegroepeerd, elke foto is een eigen waarneming",
+      "noGrouping": "Niet gegroepeerd, elke foto is een eigen gebeurtenis",
       "sites": "Actieve locaties",
       "sitesNote": "Locaties met een geplaatste camera in deze periode",
       "vsPreviousWeek": "{{change}}% vergeleken met vorige week"
@@ -1473,18 +1473,18 @@
   },
   "groupSize": {
     "allSpecies": "Alle geselecteerde soorten",
-    "compareHelp": "De balken tonen per soort het aandeel van de eigen waarnemingen, zodat je soorten met heel verschillende totalen kunt vergelijken.",
-    "events": "waarnemingen",
-    "eventsAxis": "Waarnemingen",
-    "eventShare_one": "{{count}} waarneming ({{pct}}%)",
-    "eventShare_other": "{{count}} waarnemingen ({{pct}}%)",
+    "compareHelp": "De balken tonen per soort het aandeel van de eigen gebeurtenissen, zodat je soorten met heel verschillende totalen kunt vergelijken.",
+    "events": "gebeurtenissen",
+    "eventsAxis": "Gebeurtenissen",
+    "eventShare_one": "{{count}} gebeurtenis ({{pct}}%)",
+    "eventShare_other": "{{count}} gebeurtenissen ({{pct}}%)",
     "how": {
-      "events": "Opeenvolgende foto's van dezelfde soort op dezelfde plek binnen het onafhankelijkheidsinterval van het project worden gegroepeerd tot één waarneming. De groepsgrootte van een waarneming is de MaxN, het hoogste aantal individuen op één foto van die waarneming (O'Brien et al. 2003). Dit is de gebruikelijke aanpak bij cameravallen, en de andere statistieken groeperen op dezelfde manier.",
+      "events": "Opeenvolgende foto's van dezelfde soort op dezelfde plek binnen het onafhankelijkheidsinterval van het project worden gegroepeerd tot één gebeurtenis. De groepsgrootte van een gebeurtenis is de MaxN, het hoogste aantal individuen op één foto van die gebeurtenis (O'Brien et al. 2003). Dit is de gebruikelijke aanpak bij cameravallen, en de andere statistieken groeperen op dezelfde manier.",
       "labels": "Standaard telt elke foto mee. Bij een gecontroleerde foto telt het aantal dat een persoon heeft ingevuld, bij een niet gecontroleerde foto telt elk detectiekader als één. Met het filter Labels onder Meer kies je <em>Alleen gecontroleerd</em>, dan vallen de niet gecontroleerde foto's weg, of <em>Alleen AI</em>, dan telt elk detectiekader als één op elke foto, ook op gecontroleerde foto's."
     },
-    "individuals": "Individuen per waarneming",
-    "lowSample_one": "Slechts {{count}} waarneming, trek hier niet te snel conclusies uit",
-    "lowSample_other": "Slechts {{count}} waarnemingen, trek hier niet te snel conclusies uit",
+    "individuals": "Individuen per gebeurtenis",
+    "lowSample_one": "Slechts {{count}} gebeurtenis, trek hier niet te snel conclusies uit",
+    "lowSample_other": "Slechts {{count}} gebeurtenissen, trek hier niet te snel conclusies uit",
     "max": "max.",
     "mean": "gemiddeld",
     "min": "min.",
@@ -1492,8 +1492,8 @@
       "charts": "Grafieken",
       "combined": "Alles in één grafiek",
       "excluded": "Persoon, voertuig en leeg tellen niet mee",
-      "loading": "Detecties groeperen tot onafhankelijke waarnemingen",
-      "none": "Geen waarnemingen in deze selectie.",
+      "loading": "Detecties groeperen tot onafhankelijke gebeurtenissen",
+      "none": "Geen gebeurtenissen in deze selectie.",
       "pick": "Kies hierboven een of meer soorten om de grafieken te laden.",
       "pickSpecies": "Kies soorten",
       "separate": "Eén per soort",
@@ -1501,11 +1501,11 @@
       "title": "Groepsgrootte",
       "verifiedOnly": "Alleen gecontroleerde foto's tellen mee, dus controleer er eerst een paar."
     },
-    "shareAxis": "Aandeel van de waarnemingen van die soort (%)",
+    "shareAxis": "Aandeel van de gebeurtenissen van die soort (%)",
     "size": "Groepsgrootte {{size}}",
-    "speciesShare": "{{name}}: {{pct}}% ({{events}} van {{total}} waarnemingen)",
+    "speciesShare": "{{name}}: {{pct}}% ({{events}} van {{total}} gebeurtenissen)",
     "what": {
-      "bars": "Per soort zie je hoeveel individuen samen zijn gezien. De balken tonen hoe vaak elke groepsgrootte voorkwam. De regel boven elke grafiek geeft het gemiddelde, de kleinste en grootste groep, en op hoeveel onafhankelijke waarnemingen de cijfers zijn gebaseerd."
+      "bars": "Per soort zie je hoeveel individuen samen zijn gezien. De balken tonen hoe vaak elke groepsgrootte voorkwam. De regel boven elke grafiek geeft het gemiddelde, de kleinste en grootste groep, en op hoeveel onafhankelijke gebeurtenissen de cijfers zijn gebaseerd."
     }
   },
   "health": {
@@ -1725,7 +1725,7 @@
   "insights": {
     "caption": {
       "interval": "Onafhankelijkheidsinterval {{minutes}} min",
-      "noInterval": "Geen onafhankelijkheidsinterval, elke foto telt als eigen waarneming"
+      "noInterval": "Geen onafhankelijkheidsinterval, elke foto telt als eigen gebeurtenis"
     },
     "filter": {
       "allSpecies": "Alle soorten",
@@ -2390,12 +2390,12 @@
     "effect": {
       "detections": "Detecties",
       "detectionsHelp": "Alle detecties boven de drempelwaarde",
-      "events": "Onafhankelijke waarnemingen",
-      "eventsHelp": "Aparte waarnemingen na het groeperen met het onafhankelijkheidsinterval",
+      "events": "Onafhankelijke gebeurtenissen",
+      "eventsHelp": "Aparte gebeurtenissen na het groeperen met het onafhankelijkheidsinterval",
       "hideBreakdown_one": "Details verbergen ({{count}} soort veranderd)",
       "hideBreakdown_other": "Details verbergen ({{count}} soorten veranderd)",
       "observations": "Getelde individuen",
-      "observationsHelp": "Hoogste aantal individuen per waarneming, opgeteld over de waarnemingen",
+      "observationsHelp": "Hoogste aantal individuen per gebeurtenis, opgeteld over de gebeurtenissen",
       "showBreakdown_one": "Details tonen ({{count}} soort veranderd)",
       "showBreakdown_other": "Details tonen ({{count}} soorten veranderd)",
       "title": "Effect op de statistieken",
@@ -2408,7 +2408,7 @@
     },
     "interval": {
       "disabled": "Uitgeschakeld",
-      "help": "Opeenvolgende detecties van dezelfde soort bij dezelfde camera binnen deze tijd worden samengevoegd tot één onafhankelijke waarneming. Het aantal per waarneming is de MaxN, het hoogste aantal individuen op één foto van die waarneming. Zo worden dieren niet dubbel geteld over meerdere foto's. Dit geldt ook met terugwerkende kracht voor alle statistieken.",
+      "help": "Opeenvolgende detecties van dezelfde soort bij dezelfde camera binnen deze tijd worden samengevoegd tot één onafhankelijke gebeurtenis. Het aantal per gebeurtenis is de MaxN, het hoogste aantal individuen op één foto van die gebeurtenis. Zo worden dieren niet dubbel geteld over meerdere foto's. Dit geldt ook met terugwerkende kracht voor alle statistieken.",
       "minutes_one": "{{count}} minuut",
       "minutes_other": "{{count}} minuten",
       "title": "Onafhankelijkheidsinterval"
@@ -3336,7 +3336,7 @@
       "dashboard": "Het gemiddelde van de detectiegraden per locatie verschilt van de ene detectiegraad op het dashboard als locaties niet even lang hebben gelopen. Hier weegt elke locatie even zwaar.",
       "interval": "Daarna volgen het gemiddelde en de standaardafwijking over de n locaties, en het 95%-betrouwbaarheidsinterval = gemiddelde ± t × SD / √n, met t uit de Student-verdeling met n − 1 vrijheidsgraden. Dit is de methode van de Nieuw-Zeelandse vangstindex voor cameravallen (Sweetapple & Hickling 2024). De ondergrens stopt bij nul. Met weinig locaties is het interval breed en grof, dus kijk ook naar het aantal locaties ernaast.",
       "periods": "Een locatie telt mee in een week of maand als die op minstens 80% van de dagen actief was, zodat een camera die halverwege begon of stopte de periode niet vertekent. Een periode zonder zo'n locatie is een gat en geen nul. Dat geldt ook voor een week of maand die door de gekozen periode wordt afgekapt. Foto's zonder locatie tellen niet mee.",
-      "rate": "Per locatie is de detectiegraad = detecties / cameradagen × 100. Een detectie telt individuen, de grootste groep die in elke onafhankelijke waarneming is gezien. Een cameradag is één dag dat een camera op de locatie stond, dus twee camera's op één locatie zijn twee cameradagen per dag. Een locatie met cameradagen en zonder detecties heeft een detectiegraad van nul. Samengevoegde locaties tellen als één locatie."
+      "rate": "Per locatie is de detectiegraad = detecties / cameradagen × 100. Een detectie telt individuen, de grootste groep die in elke onafhankelijke gebeurtenis is gezien. Een cameradag is één dag dat een camera op de locatie stond, dus twee camera's op één locatie zijn twee cameradagen per dag. Een locatie met cameradagen en zonder detecties heeft een detectiegraad van nul. Samengevoegde locaties tellen als één locatie."
     },
     "interval": "95%-interval {{low}} tot {{high}}",
     "lines": {

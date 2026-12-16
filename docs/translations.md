@@ -14,9 +14,9 @@ Species names are set for the whole project, not per user, so everyone in a proj
 
 I don't speak most of these languages, so an AI did the translating. You may find words that nobody in the field would use. If you do, please tell me, and everyone who uses the app in your language is helped.
 
-The best place to start is the glossary below. It holds the words of the field, such as deployment and trap-day, and all texts are based on it, so one better word there improves the whole app. Under All texts you find every sentence of the app, the emails and the Telegram messages. Saw something strange on your screen? Type a few words of it in the search box.
+The best place to start is the glossary below. It holds the words of the field, such as deployment and independent event, and all texts are based on it, so one better word there improves the whole app. Under All texts you find every sentence of the app, the emails and the Telegram messages. Saw something strange on your screen? Type a few words of it in the search box.
 
-Send me what you find in any way you like, at [peter@addaxdatascience.com](mailto:peter@addaxdatascience.com). One word or a whole list, a screenshot or copied text, it's all fine, as long as I can see what it says now and what it should say. If you know GitHub, you can also send a pull request. The words are in [the glossary file](https://github.com/PetervanLunteren/AddaxAI-Connect/blob/main/glossary.csv) and the texts in [one folder per language](https://github.com/PetervanLunteren/AddaxAI-Connect/tree/main/services/frontend/src/locales).
+Send me what you find in any way you like, at [peter@addaxdatascience.com](mailto:peter@addaxdatascience.com). One word or a whole list, a screenshot or copied text, it's all fine, as long as I can see what it says now and what it should say. If you know GitHub, you can also send a pull request. The words are in [the glossary file](https://github.com/PetervanLunteren/AddaxAI/blob/main/glossary.csv) and the texts in [one folder per language](https://github.com/PetervanLunteren/AddaxAI-Connect/tree/main/services/frontend/src/locales).
 
 <div id="translations"></div>
 

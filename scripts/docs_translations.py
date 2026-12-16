@@ -1,8 +1,9 @@
 """Make what the Languages page of the docs shows, one file per language.
 
-It comes from the files the app itself uses: the glossary, the list of
-languages, the texts of the web app and those of the emails and Telegram
-messages. So nobody updates the page by hand. docs/assets/translations.js
+It comes from the files the app itself uses: the list of languages, the texts
+of the web app and those of the emails and Telegram messages. And from the
+glossary, which this app shares with AddaxAI and which is in that repo. So
+nobody updates the page by hand. docs/assets/translations.js
 shows it.
 
 Run before `mkdocs serve` or `mkdocs build` (.github/workflows/deploy-docs.yml
@@ -10,16 +11,19 @@ does). It needs nothing but mkdocs-material, which brings Babel. A script and
 not an MkDocs hook, so it keeps working with another docs tool.
 """
 import csv
+import io
 import json
 import re
 from pathlib import Path
 from typing import Iterator
+from urllib.request import urlopen
 
 from babel.messages.pofile import read_po
 
 REPO = Path(__file__).resolve().parent.parent
 FRONTEND = REPO / "services/frontend/src"
 OUT = REPO / "docs/assets/translations"
+GLOSSARY = "https://raw.githubusercontent.com/PetervanLunteren/AddaxAI/main/glossary.csv"
 
 Pair = tuple[str, str]  # English, translation
 
@@ -71,8 +75,8 @@ def message_pairs(code: str) -> Iterator[Pair]:
 
 
 def main() -> None:
-    with (REPO / "glossary.csv").open(encoding="utf-8", newline="") as handle:
-        glossary = list(csv.DictReader(handle))
+    with urlopen(GLOSSARY, timeout=30) as response:
+        glossary = list(csv.DictReader(io.StringIO(response.read().decode("utf-8"), newline="")))
     english = app_texts("en")
     names = languages()
 

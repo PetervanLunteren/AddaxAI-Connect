@@ -2069,7 +2069,8 @@ browser's, else English.
   normal work. `scripts/update-translation-files.sh` does that before a
   release, run by the `translation-partner` skill, so the files change in one
   commit and a changed English text is found again.
-- Words for the field (site, deployment, trap-day) are in `glossary.csv`.
+- Words for the field (site, deployment) are in [`glossary.csv`](https://github.com/PetervanLunteren/AddaxAI/blob/main/glossary.csv) of the
+  AddaxAI repo. The two apps share them, so there is one file.
 
 **Not translated:** server error messages (`detail=`), log lines, stored
 labels, export columns, the public API, text users typed, text that is
@@ -2187,13 +2188,13 @@ a test of its own.
 
 The Languages page shows the glossary and all texts beside the English. The
 deploy makes that data with `scripts/docs_translations.py`, also after a change
-in the glossary or a translation file. To see it locally:
+in a translation file. A change in the glossary alone shows at the next deploy. To see it locally:
 `pip install mkdocs-material`, then
 `python scripts/docs_translations.py && mkdocs serve`.
 
 ### Adding a language
 
-First the words, then the texts. Add a column to `glossary.csv` with the field
+First the words, then the texts. Add a column to the glossary with the field
 words, and in the rows in brackets the tone (form of address, buttons, writing
 rules). Let a speaker look at it before anything is translated, because every
 text is built on it. The `translation-partner` skill does both, one run each.

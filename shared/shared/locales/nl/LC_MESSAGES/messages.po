@@ -971,7 +971,7 @@ msgstr "Over deze cijfers"
 #: shared/shared/templates/scheduled_species_report.html
 #, python-format
 msgid "Counted as independent events with a %(minutes)s minute interval."
-msgstr "Geteld als onafhankelijke waarnemingen met een interval van %(minutes)s minuten."
+msgstr "Geteld als onafhankelijke gebeurtenissen met een interval van %(minutes)s minuten."
 
 #: shared/shared/templates/scheduled_species_report.html
 msgid "Counted as raw detections without an independence interval."
