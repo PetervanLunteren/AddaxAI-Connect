@@ -42,7 +42,6 @@ USED = {
         ("project_id", "page", "limit", "wildlife_only", "liked", "species", "start_date"),
         ("total", "pages", "items.uuid", "items.captured_at", "items.is_liked",
          "items.is_verified", "items.observed_species", "items.thumbnail_url",
-         "items.image_width", "items.image_height", "items.detections.bbox",
          "items.detections.category", "items.detections.confidence",
          "items.detections.classifications.species",
          "items.detections.classifications.confidence"),
