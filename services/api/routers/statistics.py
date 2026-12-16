@@ -314,35 +314,40 @@ async def get_overview(
 )
 async def get_images_timeline(
     project_id: Optional[int] = Query(None, description="Filter to a single project"),
-    days: Optional[int] = Query(None, description="Number of days to look back (default: 30, use 0 for all time)"),
+    days: int = Query(30, ge=1, description="Number of days to look back"),
     site_ids: Optional[str] = Query(None, description="Comma-separated site IDs"),
     accessible_project_ids: List[int] = Depends(get_accessible_project_ids),
     db: AsyncSession = Depends(get_async_session),
     current_user: User = Depends(current_verified_user),
 ):
     """
-    Get images uploaded over time (filtered by accessible projects)
+    Images per day up to today, filtered by accessible projects.
+
+    Every day is in the list, with 0 for a day without images, so "the last
+    seven" are the last seven days and not the last seven that had images. A
+    day after today, from a camera with a wrong clock, is left out.
 
     Args:
-        days: Number of days to look back (None/30 = last 30 days, 0 = all time)
+        days: Number of days to look back, today not counted
         site_ids: Restrict to images taken at these sites, via their deployment
         accessible_project_ids: Project IDs accessible to user
         db: Database session
         current_user: Current authenticated user
 
     Returns:
-        List of data points with date and count
+        One data point per day, oldest first
     """
     accessible_project_ids = narrow_to_project(accessible_project_ids, project_id)
     # Calculate date range in the server's local calendar day (matches naive captured_at).
-    end_date = (await _server_now(db)).replace(hour=0, minute=0, second=0, microsecond=0)
-    num_days = days if days is not None else 30
-    start_date = end_date - timedelta(days=num_days) if num_days > 0 else None
+    today = (await _server_now(db)).replace(hour=0, minute=0, second=0, microsecond=0)
+    start_date = today - timedelta(days=days)
 
     # Query images grouped by date (filtered by project via camera)
-    conditions = [Camera.project_id.in_(accessible_project_ids), Image.is_hidden == False]
-    if start_date is not None:
-        conditions.append(Image.captured_at >= start_date)
+    conditions = [
+        Camera.project_id.in_(accessible_project_ids),
+        Image.is_hidden == False,
+        Image.captured_at >= start_date,
+    ]
     # Resolved through the deployment so an image counts for the site its camera
     # stood at when it was taken, matching every other site filter in this file.
     site_id_list = await _scoped_site_ids(current_user, project_id, db, site_ids)
@@ -361,21 +366,13 @@ async def get_images_timeline(
         .join(Camera)
         .where(and_(*conditions))
         .group_by(func.date(Image.captured_at))
-        .order_by(func.date(Image.captured_at))
     )
 
     result = await db.execute(query)
-    rows = result.all()
+    counts = {row.date: row.count for row in result.all()}
 
-    # Convert to response format
-    data_points = []
-    for row in rows:
-        data_points.append(TimelineDataPoint(
-            date=row.date.isoformat(),
-            count=row.count,
-        ))
-
-    return data_points
+    calendar = [(start_date + timedelta(days=n)).date() for n in range(days + 1)]
+    return [TimelineDataPoint(date=day.isoformat(), count=counts.get(day, 0)) for day in calendar]
 
 
 @router.get(
