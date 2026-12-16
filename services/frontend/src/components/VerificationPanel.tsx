@@ -146,14 +146,11 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
   );
 }
 
-// Expose methods for parent components (keyboard shortcuts, bbox linking, notes)
+// Expose methods for parent components (keyboard shortcuts, bbox linking)
 export interface VerificationPanelRef {
   save: (onComplete?: () => void) => void;
-  saveNotes: () => void;
   noAnimals: (onComplete?: () => void) => void;
   highlightSpecies: (species: string) => void;
-  getNotes: () => string;
-  setNotes: (notes: string) => void;
   focusNext: () => void;
   focusPrevious: () => void;
   deleteFocused: () => void;
@@ -195,7 +192,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
 
   // Local state for form
   const [observations, setObservations] = useState<ObservationRow[]>([]);
-  const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [highlightedRowId, setHighlightedRowId] = useState<string | null>(null);
   // Observation ids whose sex/age/behaviour dropdowns are expanded on
@@ -307,10 +303,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
     }
   }, [savedRowsKey, aiPredictions]);
 
-  useEffect(() => {
-    setNotes(imageDetail.verification.notes || '');
-  }, [imageDetail.verification.notes]);
-
   // Handle highlighting from bbox clicks
   useEffect(() => {
     if (highlightedSpecies) {
@@ -325,8 +317,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
 
   // Round-trip the saved observations unchanged. Every save replaces all
   // observations of the image, so a payload that drops sex / life_stage /
-  // behavior erases them. Edit (unverify) and the notes save resend the
-  // stored rows as-is, so they must map every field.
+  // behavior erases them. Edit (unverify) resends the stored rows as-is, so
+  // it must map every field.
   const savedObservationsAsInput = (): HumanObservationInput[] =>
     imageDetail.human_observations.map(obs => ({
       species: obs.species,
@@ -351,8 +343,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
     },
   });
 
-  // Unverify (Edit on a verified image) and notes. Both resend the stored
-  // rows as they are.
+  // Unverify (Edit on a verified image), with the stored rows as they are
   const resaveMutation = useMutation({
     mutationFn: sendVerification,
     onSuccess: (_data, { uuid }) => invalidateAfterVerification(uuid),
@@ -363,7 +354,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
   const verify = (rows: HumanObservationInput[], onSaved?: () => void) => {
     if (verifyMutation.isPending) return;
     verifyMutation.mutate(
-      { uuid: imageUuid, payload: { is_verified: true, notes: notes || null, observations: rows } },
+      { uuid: imageUuid, payload: { is_verified: true, observations: rows } },
       { onSuccess: () => onSaved?.() },
     );
   };
@@ -390,18 +381,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         onSaved?.();
       }
     },
-    saveNotes: () => {
-      if (!resaveMutation.isPending) {
-        resaveMutation.mutate({
-          uuid: imageUuid,
-          payload: {
-            is_verified: imageDetail.verification.is_verified,
-            notes: notes || null,
-            observations: savedObservationsAsInput(),
-          },
-        });
-      }
-    },
     noAnimals: (onSaved?: () => void) => verify([], onSaved),
     highlightSpecies: (species: string) => {
       const row = observations.find(obs => obs.species?.value === species);
@@ -410,8 +389,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
         setTimeout(() => setHighlightedRowId(null), 1500);
       }
     },
-    getNotes: () => notes,
-    setNotes: (newNotes: string) => setNotes(newNotes),
     focusNext: () => {
       if (observations.length > 0) {
         setFocusedIndex(prev => (prev + 1) % observations.length);
@@ -606,11 +583,8 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
       .sort()
       .join(',');
 
-    return (
-      currentObs !== savedRowsKey ||
-      notes !== (imageDetail.verification.notes || '')
-    );
-  }, [observations, notes, imageDetail, savedRowsKey]);
+    return currentObs !== savedRowsKey;
+  }, [observations, imageDetail, savedRowsKey]);
 
 
   // Read-only view for verified images
@@ -674,7 +648,6 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                   uuid: imageUuid,
                   payload: {
                     is_verified: false,
-                    notes: imageDetail.verification.notes || null,
                     observations: savedObservationsAsInput(),
                   },
                 });

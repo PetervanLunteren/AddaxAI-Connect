@@ -221,7 +221,6 @@ class HumanObservationInput(BaseModel):
 class SaveVerificationRequest(BaseModel):
     """Request body for saving verification"""
     is_verified: bool
-    notes: Optional[str] = None
     observations: List[HumanObservationInput]
 
 
@@ -266,6 +265,11 @@ class SetTagsResponse(BaseModel):
     tags: List[str]
 
 
+class ImageNotes(BaseModel):
+    """The note of an image, null for none. Request and response."""
+    notes: Optional[str]
+
+
 async def _check_image_in_scope(
     db: AsyncSession,
     current_user: User,
@@ -292,6 +296,35 @@ async def _check_image_in_scope(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Image not found",
         )
+
+
+async def _image_of_member(
+    uuid: str,
+    accessible_project_ids: List[int],
+    db: AsyncSession,
+    current_user: User,
+) -> Image:
+    """The image, for a route any project member may use. 404 when it does
+    not exist or lies outside the sites of the user, 403 for another project."""
+    result = await db.execute(
+        select(Image, Camera.project_id)
+        .join(Camera, Image.camera_id == Camera.id)
+        .where(Image.uuid == uuid)
+    )
+    row = result.first()
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Image not found",
+        )
+    image, project_id = row
+    if project_id not in accessible_project_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have access to this image",
+        )
+    await _check_image_in_scope(db, current_user, image, project_id)
+    return image
 
 
 @router.get(
@@ -1246,11 +1279,10 @@ async def save_verification(
     This endpoint allows users to:
     - Add/update human observations (species + count at image level)
     - Mark the image as verified
-    - Add verification notes
 
     Args:
         uuid: Image UUID
-        request: Verification data (observations, is_verified, notes)
+        request: Verification data (observations, is_verified)
         accessible_project_ids: Project IDs accessible to user
         db: Database session
         current_user: Current authenticated user
@@ -1318,7 +1350,6 @@ async def save_verification(
 
     # Update verification fields on image
     image.is_verified = request.is_verified
-    image.verification_notes = request.notes
 
     if request.is_verified:
         image.verified_at = now
@@ -1390,26 +1421,7 @@ async def set_like(
     """
     from datetime import datetime, timezone
 
-    result = await db.execute(
-        select(Image).join(Camera, Image.camera_id == Camera.id).where(Image.uuid == uuid)
-    )
-    image = result.scalar_one_or_none()
-
-    if not image:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Image not found",
-        )
-
-    camera_result = await db.execute(select(Camera).where(Camera.id == image.camera_id))
-    camera = camera_result.scalar_one_or_none()
-    if not camera or camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this image",
-        )
-
-    await _check_image_in_scope(db, current_user, image, camera.project_id)
+    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
     image.is_liked = request.is_liked
     if request.is_liked:
@@ -1449,26 +1461,7 @@ async def set_needs_review(
     """
     from datetime import datetime, timezone
 
-    result = await db.execute(
-        select(Image).join(Camera, Image.camera_id == Camera.id).where(Image.uuid == uuid)
-    )
-    image = result.scalar_one_or_none()
-
-    if not image:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Image not found",
-        )
-
-    camera_result = await db.execute(select(Camera).where(Camera.id == image.camera_id))
-    camera = camera_result.scalar_one_or_none()
-    if not camera or camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this image",
-        )
-
-    await _check_image_in_scope(db, current_user, image, camera.project_id)
+    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
     image.needs_review = request.needs_review
     if request.needs_review:
@@ -1507,27 +1500,7 @@ async def set_image_tags(
     "predation event") so cases can be retrieved later. Normalized
     lowercase on save so the vocabulary cannot split on casing.
     """
-    result = await db.execute(
-        select(Image, Camera)
-        .join(Camera, Image.camera_id == Camera.id)
-        .where(Image.uuid == uuid)
-    )
-    row = result.first()
-
-    if not row:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Image not found",
-        )
-    image, camera = row
-
-    if camera.project_id not in accessible_project_ids:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have access to this image",
-        )
-
-    await _check_image_in_scope(db, current_user, image, camera.project_id)
+    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
     if error := tag_length_error(request.tags, image.tags):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
@@ -1535,6 +1508,30 @@ async def set_image_tags(
     await db.commit()
 
     return SetTagsResponse(tags=image.tags or [])
+
+
+@router.put(
+    "/{uuid}/notes",
+    response_model=ImageNotes,
+)
+async def set_image_notes(
+    uuid: str,
+    request: ImageNotes,
+    accessible_project_ids: List[int] = Depends(get_accessible_project_ids),
+    db: AsyncSession = Depends(get_async_session),
+    current_user: User = Depends(current_verified_user),
+):
+    """
+    Replace an image's note.
+
+    Anyone with project access can write one. Apart from the verification,
+    so a note never changes who verified the image, or when.
+    """
+    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    image.verification_notes = request.notes
+    await db.commit()
+
+    return ImageNotes(notes=image.verification_notes)
 
 
 def removed_suffix(image: Image) -> str:

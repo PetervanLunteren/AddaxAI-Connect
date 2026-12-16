@@ -61,6 +61,7 @@ import { useToast } from './ui/Toaster';
 import { apiErrorMessage } from '../api/client';
 import { imagesApi } from '../api/images';
 import { drawDetectionOverlay } from '../utils/detection-overlay';
+import { ImageNote } from './ImageNote';
 import { VerificationPanel, VerificationPanelRef } from './VerificationPanel';
 import { PopoverLink, ShortcutRow } from './ui/PopoverLink';
 import { DetailRow } from './ui/DetailRow';
@@ -161,12 +162,10 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   const digitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [highlightedSpecies, setHighlightedSpecies] = useState<string | null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
-  const [notesExpanded, setNotesExpanded] = useState(false);
   // Details and raw EXIF close again on every new image on purpose. A popover
   // left open would cover the next photo's verification form.
   const [showDetails, setShowDetails] = useState(false);
   const [exifExpanded, setExifExpanded] = useState(false);
-  const [localNotes, setLocalNotes] = useState('');
   const [brightness, setBrightness] = useState(50);
   const [contrast, setContrast] = useState(50);
   const [adjustOpen, setAdjustOpen] = useState(false);
@@ -215,20 +214,13 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
     enabled: isOpen && selectedProject?.id !== undefined,
   });
 
-  // Sync notes from verification panel when image changes
+  // Close the details again when the image changes
   useEffect(() => {
     if (imageDetail) {
-      setLocalNotes(imageDetail.verification.notes || '');
-      setNotesExpanded(false);
       setShowDetails(false);
       setExifExpanded(false);
     }
   }, [imageDetail?.uuid]);
-
-  // Update verification panel when local notes change
-  useEffect(() => {
-    verificationPanelRef.current?.setNotes(localNotes);
-  }, [localNotes]);
 
   // Close brightness/contrast popover on outside click
   useEffect(() => {
@@ -1149,45 +1141,8 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               onVerificationSaved={handleVerificationSaved}
             />
 
-            {/* Collapsible Notes Section */}
             <div className="mt-3">
-              {notesExpanded ? (
-                <div className="border border-input rounded-md p-3 bg-background">
-                  <textarea
-                    value={localNotes}
-                    onChange={(e) => setLocalNotes(e.target.value)}
-                    placeholder={t('imageDetail.notes.placeholder', 'Add notes about this image...')}
-                    className="w-full h-20 px-2 py-1.5 text-sm border-0 bg-transparent resize-none focus:outline-none"
-                    autoFocus
-                  />
-                  <div className="flex justify-end">
-                    <button
-                      onClick={() => {
-                        verificationPanelRef.current?.saveNotes();
-                        setNotesExpanded(false);
-                      }}
-                      className="text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      {t('imageDetail.notes.done', 'Done')}
-                    </button>
-                  </div>
-                </div>
-              ) : localNotes ? (
-                <button
-                  onClick={() => setNotesExpanded(true)}
-                  className="w-full text-left p-2 rounded-md border border-input bg-muted/30 hover:bg-muted/50 transition-colors"
-                >
-                  <p className="text-xs text-muted-foreground mb-0.5">{t('imageDetail.notes.label', 'Notes')}</p>
-                  <p className="text-sm line-clamp-2">{localNotes}</p>
-                </button>
-              ) : (
-                <button
-                  onClick={() => setNotesExpanded(true)}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {t('imageDetail.notes.add', '+ Add notes')}
-                </button>
-              )}
+              <ImageNote key={imageDetail.uuid} imageUuid={imageDetail.uuid} note={imageDetail.verification.notes} />
             </div>
 
             {/* Image tags, user-assigned flags for events of interest.

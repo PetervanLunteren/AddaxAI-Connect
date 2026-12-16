@@ -132,6 +132,17 @@ export const imagesApi = {
   },
 
   /**
+   * Replace an image's note, null for none
+   */
+  setNote: async (uuid: string, notes: string | null): Promise<{ notes: string | null }> => {
+    const response = await apiClient.put<{ notes: string | null }>(
+      `/api/images/${uuid}/notes`,
+      { notes },
+    );
+    return response.data;
+  },
+
+  /**
    * All unique image tags in the project, for TagInput autocomplete
    */
   getTags: async (projectId?: number): Promise<string[]> => {

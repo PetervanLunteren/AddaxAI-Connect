@@ -163,7 +163,6 @@ export interface HumanObservationInput {
 
 export interface SaveVerificationRequest {
   is_verified: boolean;
-  notes: string | null;
   observations: HumanObservationInput[];
 }
 
