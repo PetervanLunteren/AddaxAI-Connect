@@ -231,23 +231,17 @@ export const ManageImagesPage: React.FC = () => {
   // from the two resets below.
   const filterKey = JSON.stringify(filterParams);
 
-  // Reset page on filter changes
+  // Back to the first page when the list changes
   useEffect(() => {
     setPage(1);
-  }, [filterKey, sort]);
+  }, [projectId, filterKey, sort]);
 
-  // Drop the all-matching mode whenever the filter set or project
-  // changes, so the user doesn't unintentionally delete across a
-  // different selection than the one they confirmed.
+  // Drop the selection whenever the filter set or project changes, so a
+  // delete never takes images the user no longer sees in the list.
   useEffect(() => {
     setSelectAllMatching(false);
-  }, [projectId, filterKey]);
-
-  // Reset selection on project change
-  useEffect(() => {
     setSelectedUuids(new Set());
-    setPage(1);
-  }, [projectId]);
+  }, [projectId, filterKey]);
 
   // Sort column mapping for backend
   const sortByMap: Record<SortColumn, string> = {
