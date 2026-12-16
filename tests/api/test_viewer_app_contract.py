@@ -1,9 +1,8 @@
 """
 What a separate app for project viewers reads from the API.
 
-The garden app of Zoogdieren onthuld (private repo
-zoogdieren-onthuld-dashboard) uses the routes of the web app, see "An app for
-viewers" in DEVELOPERS.md. Those routes may change with the web app, and
+Such an app lives in a repo of its own and uses the routes of the web app, see
+"An app for viewers" in DEVELOPERS.md. Those routes may change with the web app, and
 nobody would notice that the other app broke. This test fails first.
 
 When it fails: keep the old name next to the new one, or change the other

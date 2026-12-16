@@ -94,7 +94,7 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     calls = []
 
     class Sender:
-        async def send_password_reset_email(self, *args, viewer):
+        async def send_password_reset_email(self, *args):
             calls.append(args)
 
         async def send_verification_email(self, *args):
@@ -105,7 +105,7 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     manager = user_manager_module.UserManager(None)
     await manager.on_after_forgot_password(user, "token")
     await manager.on_after_request_verify(user, "token")
-    assert calls == [(EMAIL, "token", "nl")] * 2
+    assert [call[:3] for call in calls] == [(EMAIL, "token", "nl")] * 2
 
 
 @pytest.mark.parametrize("module, call, language", [

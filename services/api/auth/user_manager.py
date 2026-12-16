@@ -7,6 +7,7 @@ Implements:
 - Password reset
 """
 from typing import Optional
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, IntegerIDMixin, exceptions
@@ -96,19 +97,6 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
                 event="user_registration",
             )
 
-    async def _only_a_viewer(self, user: User) -> bool:
-        """True for an account that administers nothing, so its links go to
-        the viewer app. Not asked on a server without one."""
-        if not settings.viewer_app_url or user.is_superuser:
-            return False
-        administers = await self.user_db.session.execute(
-            select(ProjectMembership.id).where(
-                ProjectMembership.user_id == user.id,
-                ProjectMembership.role != "project-viewer",
-            ).limit(1)
-        )
-        return administers.first() is None
-
     async def on_after_forgot_password(
         self,
         user: User,
@@ -134,9 +122,10 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
         try:
             email_sender = get_email_sender()
-            await email_sender.send_password_reset_email(
-                user.email, token, user.language, viewer=await self._only_a_viewer(user),
-            )
+            # Back to the app it was asked in. The request only picks between
+            # two fixed addresses, it never becomes part of the link.
+            viewer = request is not None and request.url.hostname == urlsplit(settings.viewer_app_url).hostname
+            await email_sender.send_password_reset_email(user.email, token, user.language, viewer)
 
             logger.info(
                 "Password reset email sent successfully",

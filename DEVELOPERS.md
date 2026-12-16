@@ -2035,20 +2035,19 @@ plain http and the link would not open (issue #83).
 ### An app for viewers
 
 A server can have a second, simpler web app for its project viewers, next to
-the normal one and on its own address. The first is the garden app of
-Zoogdieren onthuld, in a private repo. Such an app holds only screens. It
+the normal one and on its own address. Such an app holds only screens. It
 logs in with the accounts of Connect and uses the same API routes as the web
 app, so access rules stay here.
 
-- **`VIEWER_APP_URL`** (`viewer_app_url` in host_vars) is its address. The
-  invitation, project and password emails to a viewer then link to it,
-  through `settings.viewer_url("/path")`. Empty, the default, changes
-  nothing. Other emails keep linking to the web app.
-- **Who is a viewer**: the role the email is about. For a password reset,
-  an account that administers no project and not the server
-  (`_only_a_viewer` in `services/api/auth/user_manager.py`).
-- **The app has the same paths** `/login`, `/register` and
-  `/reset-password`.
+- **`VIEWER_APP_URL`** (`viewer_app_url` in host_vars) is its address. Empty,
+  the default, changes nothing.
+- **The invitation and project emails** link to it when the role they are
+  about is project viewer, through `settings.app_url("/path", viewer=True)`.
+- **The password email** links to the app it was asked in, whatever the role.
+  The address of the request only picks between the two, it never ends up in
+  the link.
+- **All other emails** link to the web app.
+- **The app has the same paths** `/login`, `/register` and `/reset-password`.
 - **The routes are not a promise**, unlike `/api/v1`.
   `tests/api/test_viewer_app_contract.py` lists what such an app uses and
   fails when a change here would break it.

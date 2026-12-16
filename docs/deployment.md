@@ -107,7 +107,6 @@ Everything runs on a single Ubuntu server. You configure a few variables, run on
     | Variable | Example | Description |
     |---------|---------|-------------|
     | `domain_name` | `"cam.example.com"` | Your domain. You need access to its DNS records. |
-    | `viewer_app_url` | `"https://viewers.example.com"` | Optional. The address of a separate app for project viewers, if you run one. Their invitation and password emails then link to it. |
     | `letsencrypt_email` | `"you@example.com"` | Email for SSL certificate registration |
     | `letsencrypt_staging` | `false` | Set to `true` during testing to avoid rate limits, `false` for real certificates |
     | `ftps_require_tls` | `true` | Optional. Cameras must log in over TLS. Set `false` only for cameras that cannot do FTPS. The shared camera password can then cross the network unencrypted. |

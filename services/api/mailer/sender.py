@@ -46,13 +46,10 @@ TWO_FACTOR_NOTICES = {
     ),
 }
 
-# The role whose links may go to a separate app (Settings.viewer_url).
-VIEWER = "project-viewer"
-
 # What a project role is called in a sentence, as in the web app.
 ROLE_NAMES = {
     "project-admin": N_("project admin"),
-    VIEWER: N_("project viewer"),
+    "project-viewer": N_("project viewer"),
 }
 
 
@@ -72,10 +69,6 @@ class EmailSender:
         """
         self.settings = get_settings()
         self._smtp_kwargs: Optional[dict] = None
-
-    def _url(self, path: str, viewer: bool) -> str:
-        """A link for this receiver: a viewer may have an app of their own."""
-        return self.settings.viewer_url(path) if viewer else self.settings.app_url(path)
 
     def _validate_config(self) -> dict:
         """
@@ -228,7 +221,7 @@ class EmailSender:
         Args:
             email: User's email address
             token: Password reset token
-            viewer: True for an account that is only a project viewer
+            viewer: True when it was asked for in the viewer app
 
         Raises:
             aiosmtplib.SMTPException: If email sending fails
@@ -239,7 +232,7 @@ class EmailSender:
             token_length=len(token) if token else 0,
         )
 
-        reset_url = self._url(f"/reset-password?token={token}", viewer)
+        reset_url = self.settings.app_url(f"/reset-password?token={token}", viewer=viewer)
 
         html_content, text_content = render_email(
             "password_reset.html",
@@ -295,7 +288,7 @@ class EmailSender:
         _ = translations(language).gettext
 
         # Registration link with secure token
-        registration_url = self._url(f"/register?token={token}", role == VIEWER)
+        registration_url = self.settings.app_url(f"/register?token={token}", viewer=role == "project-viewer")
 
         html_content, text_content = render_email(
             "project_invitation.html",
@@ -352,7 +345,7 @@ class EmailSender:
         _ = translations(language).gettext
 
         # Login link
-        login_url = self._url("/login", role == VIEWER)
+        login_url = self.settings.app_url("/login", viewer=role == "project-viewer")
 
         html_content, text_content = render_email(
             "project_assignment.html",
@@ -519,7 +512,7 @@ class EmailSender:
         _ = translations(language).gettext
 
         # Login link
-        login_url = self._url("/login", new_role == VIEWER)
+        login_url = self.settings.app_url("/login", viewer=new_role == "project-viewer")
 
         html_content, text_content = render_email(
             "project_role_change.html",

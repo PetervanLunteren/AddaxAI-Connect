@@ -54,9 +54,8 @@ class Settings(BaseSettings):
     # False on a server deployed with enable_ssl: false. Decides http or
     # https in every link the server sends. See app_url.
     enable_ssl: bool = True
-    # The address of a separate app for project viewers, "https://..." without
-    # a path. Empty on a normal server, where viewers use the web app too.
-    # See viewer_url.
+    # The address of a separate app for project viewers, "https://...". Empty
+    # on a normal server, where viewers use the web app too. See app_url.
     viewer_app_url: str = ""
 
     # Sensing Clues (API and notifications-sensingclues). One address per
@@ -93,21 +92,16 @@ class Settings(BaseSettings):
         """CORS_ORIGINS as a list, without blanks. Empty when unset."""
         return [o.strip() for o in (self.cors_origins or "").split(",") if o.strip()]
 
-    def app_url(self, path: str = "") -> str:
+    def app_url(self, path: str = "", viewer: bool = False) -> str:
         """Address of a page in the web app, for emails and messages.
-        The one place that builds such a link."""
+        The one place that builds such a link. For a project viewer it is in
+        the viewer app, when the server has one."""
+        if viewer and self.viewer_app_url:
+            return f"{self.viewer_app_url.rstrip('/')}{path}"
         if not self.domain_name:
             raise ValueError("DOMAIN_NAME is not set, cannot build a link to the web app")
         scheme = "https" if self.enable_ssl else "http"
         return f"{scheme}://{self.domain_name}{path}"
-
-    def viewer_url(self, path: str = "") -> str:
-        """Address of a page for a project viewer: in the viewer app when the
-        server has one (VIEWER_APP_URL), else in the web app. Only for pages
-        the viewer app has too: /login, /register and /reset-password."""
-        if self.viewer_app_url:
-            return f"{self.viewer_app_url.rstrip('/')}{path}"
-        return self.app_url(path)
 
     class Config:
         env_file = ".env"

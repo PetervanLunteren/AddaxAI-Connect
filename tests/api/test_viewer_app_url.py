@@ -1,9 +1,10 @@
 """
-Where the links in the account emails go (Settings.viewer_url).
+Where the links in the account emails go (Settings.app_url).
 
 A server can have a separate app for project viewers, VIEWER_APP_URL. Their
-emails then link to that app. Everyone else, and every server without the
-setting, keeps the links to the web app.
+emails then link to that app, and a password email links to the app it was
+asked in. Everyone else, and every server without the setting, keeps the links
+to the web app.
 """
 import os
 import sys
@@ -14,6 +15,8 @@ import pytest
 _API = os.path.join(os.path.dirname(__file__), "..", "..", "services", "api")
 if _API not in sys.path:
     sys.path.insert(0, _API)
+
+from fastapi import Request  # noqa: E402
 
 from auth import user_manager as user_manager_module  # noqa: E402
 from mailer.sender import EmailSender  # noqa: E402
@@ -86,30 +89,25 @@ async def test_without_the_setting_everyone_gets_the_web_app(monkeypatch, method
     assert WEB + path in await _text_of(monkeypatch, "", method, values)
 
 
-class _Memberships:
-    """Stands in for the database: the admin membership the query finds, if any."""
-
-    def __init__(self, admin_membership):
-        self.admin_membership = admin_membership
-        self.asked = 0
-
-    async def execute(self, _query):
-        self.asked += 1
-        return SimpleNamespace(first=lambda: self.admin_membership)
-
-
 @pytest.mark.asyncio
-@pytest.mark.parametrize("viewer_app_url, is_superuser, admin_membership, viewer, asked", [
-    (VIEWER_APP, False, None, True, 1),
-    (VIEWER_APP, False, (7,), False, 1),  # admin of one project, viewer of another
-    (VIEWER_APP, True, None, False, 0),
-    ("", False, None, False, 0),
+@pytest.mark.parametrize("viewer_app_url, host, viewer", [
+    (VIEWER_APP, "gardens.example.org", True),
+    (VIEWER_APP, "connect.example.org", False),
+    (VIEWER_APP, "evil.example.org", False),
+    ("", "connect.example.org", False),
 ])
-async def test_who_counts_as_only_a_viewer(
-    monkeypatch, viewer_app_url, is_superuser, admin_membership, viewer, asked,
-):
+async def test_a_new_password_is_set_in_the_app_it_was_asked_in(monkeypatch, viewer_app_url, host, viewer):
+    sent = []
+
+    async def send(email, token, language, viewer):
+        sent.append(viewer)
+
     monkeypatch.setattr(user_manager_module.settings, "viewer_app_url", viewer_app_url)
-    session = _Memberships(admin_membership)
-    manager = user_manager_module.UserManager(SimpleNamespace(session=session))
-    assert await manager._only_a_viewer(SimpleNamespace(id=1, is_superuser=is_superuser)) is viewer
-    assert session.asked == asked
+    monkeypatch.setattr(
+        user_manager_module, "get_email_sender", lambda: SimpleNamespace(send_password_reset_email=send),
+    )
+    request = Request({"type": "http", "scheme": "http", "path": "/", "server": ("x", 80),
+                       "query_string": b"", "headers": [(b"host", host.encode())]})
+    user = SimpleNamespace(id=1, email="b@example.org", language="nl")
+    await user_manager_module.UserManager(None).on_after_forgot_password(user, "t", request)
+    assert sent == [viewer]
