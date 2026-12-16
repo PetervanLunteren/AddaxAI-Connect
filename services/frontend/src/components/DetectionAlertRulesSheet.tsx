@@ -413,7 +413,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
               placeholder={t('images.filter.allSites', 'All sites')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project.')}
+              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project, also sites added later.')}
             </p>
           </div>
           {!fixedChannels && (
@@ -528,7 +528,7 @@ const DetectionRuleEditDialog: React.FC<DetectionRuleEditDialogProps> = ({
                   className="w-full px-3 py-2 border rounded-md text-sm mt-1"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t('detectionAlerts.conditions.cooldownHint', 'No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message.')}
+                  {t('detectionAlerts.conditions.cooldownHint', 'No repeat alert for the same label at the same site within this many minutes. Turns a feeding sequence into one message. Leave empty for no cooldown.')}
                 </p>
               </div>
               <div>

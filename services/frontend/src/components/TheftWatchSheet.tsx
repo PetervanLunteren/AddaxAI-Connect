@@ -341,7 +341,7 @@ const TheftWatchEditDialog: React.FC<TheftWatchEditDialogProps> = ({
               placeholder={t('images.filter.allSites', 'All sites')}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project.')}
+              {t('notifications.rule.allSitesHint', 'Leave empty to watch all sites of the project, also sites added later.')}
             </p>
           </div>
           {!fixedChannels && (
