@@ -54,7 +54,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({ project, ope
       // Update project metadata
       await projectsApi.update(project.id, {
         name,
-        description: description || undefined,
+        description,
       });
 
       // Handle image changes
