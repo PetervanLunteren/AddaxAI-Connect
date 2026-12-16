@@ -184,7 +184,8 @@ addaxai-connect/
 │   │   ├── fixed_model.py             # Fixed-class models through their own inference.py (the desktop contract)
 │   │   ├── speciesnet_model.py        # SpeciesNet through the speciesnet package, rollup and the label CSV
 │   │   ├── records.py                 # DetectionInfo, Classification, ProjectConfig
-│   │   ├── annotated_image.py         # Generates annotated images with boxes, labels, privacy blur
+│   │   ├── live_alerts.py             # What a live photo shows, as events for notifications, with the blurred alert photo
+│   │   ├── annotated_image.py         # Draws the boxes and labels on the alert photo
 │   │   ├── config.py
 │   │   ├── db_operations.py
 │   │   └── storage_operations.py

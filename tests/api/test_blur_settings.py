@@ -3,9 +3,8 @@ import inspect
 import os
 import sys
 
-# Add API service and repo root to path so modules import directly
+# Add API service to path so modules import directly
 _api = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "services", "api"))
-_repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if _api not in sys.path:
     sys.path.insert(0, _api)
 
@@ -65,16 +64,3 @@ class TestConsumersUseTheHelper:
         src = inspect.getsource(export)
         assert "blur_categories()" in src
         assert "blur_people_vehicles" not in src
-
-    def test_the_worker_uses_the_helper(self):
-        # The worker imports torch, so check its source text directly
-        for service in ("classification",):
-            path = os.path.join(_repo, "services", service, "worker.py")
-            src = open(path).read()
-            assert "blur_categories()" in src, service
-            assert "blur_people_vehicles" not in src, service
-            # The blur query must filter on the configured categories, and
-            # the notification trigger must keep firing for both categories
-            # regardless of blur settings
-            assert "DetectionModel.category.in_(blur_cats)" in src, service
-            assert "d.category in ('person', 'vehicle')" in src, service

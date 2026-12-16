@@ -14,7 +14,6 @@ from shared.queue import (
     RedisQueue,
     QUEUE_DETECTION_COMPLETE,
     QUEUE_DETECTION_COMPLETE_BULK,
-    QUEUE_NOTIFICATION_EVENTS,
     HEARTBEAT_KEY_CLASSIFICATION,
     DEVICE_KEY_CLASSIFICATION,
     MODELS_KEY_CLASSIFICATION,
@@ -22,16 +21,10 @@ from shared.queue import (
 from config import get_settings
 import torch
 from shared.device import select_device
-from shared.label_names import label_names
 from registry import ModelRegistry, available_memory_mb
 from storage_operations import download_image_from_minio
 from db_operations import get_detections_for_image, insert_classifications, update_image_status, models_in_use
-from annotated_image import (
-    generate_annotated_image,
-    upload_annotated_image_to_minio,
-    Detection as AnnotatedDetection,
-    Classification as AnnotatedClassification
-)
+from live_alerts import publish_person_vehicle_events, send_live_alerts
 
 # Enable PIL to load truncated images from camera traps
 from PIL import ImageFile
@@ -63,62 +56,6 @@ def tier_bulk_raw_cold(image_uuid: str) -> None:
             logger.info("Tagged bulk raw image for cold tier", image_uuid=image_uuid)
     except Exception as e:
         logger.warning("Failed to tag bulk image cold", image_uuid=image_uuid, error=str(e))
-
-
-def event_location_and_timestamp(image_record, fallback_timestamp):
-    """Where and when for a species_detection event.
-
-    GPS is the photo's own reading (images.gps_lat and gps_lon), never the
-    camera row, and never the raw EXIF: an invalid reading such as (0, 0) is
-    stored as empty there, so it is not sent on. The timestamp is
-    DateTimeOriginal, or the queue message's timestamp when the photo carries
-    none.
-    """
-    metadata = image_record.image_metadata or {}
-    location = None
-    if image_record.gps_lat is not None:
-        location = {"lat": image_record.gps_lat, "lon": image_record.gps_lon}
-    timestamp = metadata.get('DateTimeOriginal') or fallback_timestamp
-    return location, timestamp
-
-
-def publish_person_vehicle_events(camera, image_record, image_uuid, pv_dets,
-                                  annotated_minio_path, fallback_timestamp) -> None:
-    """Publish one species_detection event per person/vehicle category.
-
-    pv_dets are the person and vehicle detections at or above the project
-    threshold. annotated_minio_path is None when there is no photo to attach
-    (privacy removal, or the annotation failed); the delivery workers then
-    send text only.
-    """
-    location, timestamp = event_location_and_timestamp(image_record, fallback_timestamp)
-    notification_queue = RedisQueue(QUEUE_NOTIFICATION_EVENTS)
-    for category in sorted(set(d.category for d in pv_dets)):
-        best_det = max(
-            (d for d in pv_dets if d.category == category),
-            key=lambda d: d.confidence
-        )
-        notification_queue.publish({
-            "event_type": "species_detection",
-            "project_id": camera.project_id,
-            "image_uuid": image_uuid,
-            "camera_id": camera.id,
-            "camera_name": camera.device_id,
-            "camera_location": location,
-            "species": category,
-            "confidence": best_det.confidence,
-            "detection_confidence": best_det.confidence,
-            "detection_count": len(pv_dets),
-            "species_count": sum(1 for d in pv_dets if d.category == category),
-            "annotated_minio_path": annotated_minio_path,
-            "timestamp": timestamp
-        })
-        logger.info(
-            "Published person/vehicle detection notification",
-            species=category,
-            confidence=best_det.confidence,
-            annotated_minio_path=annotated_minio_path
-        )
 
 
 def remove_private_image(image_uuid: str, detections, message: dict, is_bulk: bool) -> bool:
@@ -244,93 +181,12 @@ def process_detection_complete(message: dict, registry: ModelRegistry) -> None:
             )
             update_image_status(image_uuid, "classified")
 
-            # Check for above-threshold person/vehicle detections to send notifications
-            from shared.database import get_db_session
-            from shared.models import Image as ImageModel, Camera, Project, Detection as DetectionModel
-            with get_db_session() as db:
-                image_record = db.query(ImageModel).filter(ImageModel.uuid == image_uuid).first()
-                camera = db.query(Camera).filter(Camera.id == image_record.camera_id).first() if image_record else None
-                project = db.query(Project).filter(Project.id == camera.project_id).first() if camera else None
-
-                if image_record and camera and project:
-                    det_threshold = project.detection_threshold
-                    pv_dets = [d for d in detections
-                               if d.category in ('person', 'vehicle') and d.confidence >= det_threshold]
-
-                    # Bulk uploads suppress all live notifications.
-                    if pv_dets and not is_bulk:
-                        try:
-                            # Download image for annotation
-                            image_path = download_image_from_minio(image_record.storage_path)
-                            temp_files.append(image_path)
-
-                            # Apply privacy blur to the categories the
-                            # project blurs (people and vehicles are
-                            # independently configurable)
-                            blur_dets = [d for d in pv_dets
-                                         if d.category in project.blur_categories()]
-                            if blur_dets:
-                                from PIL import Image as PILImage
-                                from PIL import ImageFilter
-                                img = PILImage.open(image_path)
-                                if img.mode != 'RGB':
-                                    img = img.convert('RGB')
-                                img_w, img_h = img.size
-                                for det in blur_dets:
-                                    normalized = det.bbox_normalized
-                                    if not normalized or len(normalized) != 4:
-                                        continue
-                                    x_min_n, y_min_n, width_n, height_n = normalized
-                                    x1 = max(0, int(x_min_n * img_w))
-                                    y1 = max(0, int(y_min_n * img_h))
-                                    x2 = min(img_w, int((x_min_n + width_n) * img_w))
-                                    y2 = min(img_h, int((y_min_n + height_n) * img_h))
-                                    if x2 > x1 and y2 > y1:
-                                        region = img.crop((x1, y1, x2, y2))
-                                        region = region.filter(ImageFilter.GaussianBlur(radius=25))
-                                        img.paste(region, (x1, y1))
-                                img.save(image_path, format='JPEG', quality=90)
-
-                            # Generate annotated image with person/vehicle boxes
-                            annotated_minio_path = None
-                            try:
-                                detection_classification_pairs = []
-                                for det in pv_dets:
-                                    bbox_n = det.bbox_normalized
-                                    pixel_bbox = {
-                                        'x': int(bbox_n[0] * det.image_width),
-                                        'y': int(bbox_n[1] * det.image_height),
-                                        'width': int(bbox_n[2] * det.image_width),
-                                        'height': int(bbox_n[3] * det.image_height)
-                                    }
-                                    ann_det = AnnotatedDetection(bbox=pixel_bbox, category=det.category, confidence=det.confidence)
-                                    ann_class = AnnotatedClassification(
-                                        species=det.category, confidence=det.confidence
-                                    )
-                                    detection_classification_pairs.append((ann_det, ann_class))
-
-                                if detection_classification_pairs:
-                                    annotated_bytes = generate_annotated_image(
-                                        image_path=image_path,
-                                        detections=detection_classification_pairs,
-                                        names=label_names(project.classification_model, project.label_language),
-                                    )
-                                    annotated_minio_path = upload_annotated_image_to_minio(
-                                        image_bytes=annotated_bytes,
-                                        image_uuid=image_uuid
-                                    )
-                            except Exception as e:
-                                logger.warning(
-                                    "Failed to generate annotated image for pv notifications",
-                                    error=str(e)
-                                )
-
-                            publish_person_vehicle_events(
-                                camera, image_record, image_uuid, pv_dets,
-                                annotated_minio_path, message.get("timestamp")
-                            )
-                        except Exception as e:
-                            logger.error("Failed to publish pv notification event", error=str(e))
+            # Bulk uploads never alert. A failed publish loses the alert, not the image.
+            if not is_bulk:
+                try:
+                    send_live_alerts(image_uuid, detections, [], message.get("timestamp"))
+                except Exception as e:
+                    logger.error("Failed to publish notification event", error=str(e))
 
             logger.info("Image processing complete (no animals)", image_uuid=image_uuid)
             return
@@ -370,189 +226,10 @@ def process_detection_complete(message: dict, registry: ModelRegistry) -> None:
         # Step 6: Update image status to classified
         update_image_status(image_uuid, "classified")
 
-        # Step 6.5: Publish notification events for each unique species detected.
-        # Suppressed for bulk uploads: an SD-card import would otherwise
-        # fire thousands of stale species_detection alerts at once.
-        if classifications and not is_bulk:
+        # Step 7: Publish the notification events. Same rule as above.
+        if not is_bulk:
             try:
-                # Build detection confidence lookup for threshold filtering
-                detection_confidence = {d.detection_id: d.confidence for d in detections}
-
-                # Get camera info from image record
-                from shared.database import get_db_session
-                from shared.models import Image, Camera
-                with get_db_session() as db:
-                    image = db.query(Image).filter(Image.uuid == image_uuid).first()
-                    camera = db.query(Camera).filter(Camera.id == image.camera_id).first() if image else None
-
-                    if image and camera:
-                        # Generate annotated image and upload to MinIO for secure delivery
-                        # Image is deleted after Telegram sends it (no public URLs)
-                        annotated_minio_path = None
-
-                        # Apply privacy blur to person/vehicle regions before annotation
-                        from shared.models import Project, Detection as DetectionModel
-                        project = db.query(Project).filter(Project.id == camera.project_id).first()
-
-                        # Filter classifications by parent detection confidence vs project threshold
-                        det_threshold = project.detection_threshold if project else 0
-                        species_map = {}
-                        species_counts = {}
-                        for classification in classifications:
-                            det_conf = detection_confidence.get(classification.detection_id, 0)
-                            if det_conf < det_threshold:
-                                continue
-                            species = classification.species
-                            species_counts[species] = species_counts.get(species, 0) + 1
-                            if species not in species_map or classification.confidence > species_map[species].confidence:
-                                species_map[species] = classification
-
-                        if not species_map:
-                            logger.info(
-                                "All detections below threshold, skipping notifications",
-                                image_uuid=image_uuid,
-                                detection_threshold=det_threshold
-                            )
-                        else:
-                            blur_cats = project.blur_categories() if project else []
-                            if blur_cats:
-                                pv_dets = db.query(DetectionModel).filter(
-                                    DetectionModel.image_id == image.id,
-                                    DetectionModel.category.in_(blur_cats),
-                                    DetectionModel.confidence >= project.detection_threshold,
-                                ).all()
-                                if pv_dets:
-                                    from PIL import Image as PILImage
-                                    from PIL import ImageFilter
-                                    img = PILImage.open(image_path)
-                                    if img.mode != 'RGB':
-                                        img = img.convert('RGB')
-                                    img_w, img_h = img.size
-                                    for det in pv_dets:
-                                        normalized = det.bbox.get('normalized')
-                                        if not normalized or len(normalized) != 4:
-                                            continue
-                                        x_min_n, y_min_n, width_n, height_n = normalized
-                                        x1 = max(0, int(x_min_n * img_w))
-                                        y1 = max(0, int(y_min_n * img_h))
-                                        x2 = min(img_w, int((x_min_n + width_n) * img_w))
-                                        y2 = min(img_h, int((y_min_n + height_n) * img_h))
-                                        if x2 > x1 and y2 > y1:
-                                            region = img.crop((x1, y1, x2, y2))
-                                            region = region.filter(ImageFilter.GaussianBlur(radius=25))
-                                            img.paste(region, (x1, y1))
-                                    img.save(image_path, format='JPEG', quality=90)
-                                    logger.info("Applied privacy blur", image_uuid=image_uuid, num_blurred=len(pv_dets))
-
-                            # Collect above-threshold person/vehicle detections for annotation + notification
-                            pv_above = [d for d in detections
-                                        if d.category in ('person', 'vehicle') and d.confidence >= det_threshold]
-
-                            try:
-                                # Build detection/classification pairs for annotation
-                                # Only include detections above the detection threshold
-                                detection_classification_pairs = []
-                                for classification in classifications:
-                                    # Find matching detection
-                                    matching_det = next(
-                                        (d for d in detections if d.detection_id == classification.detection_id),
-                                        None
-                                    )
-                                    if matching_det and matching_det.confidence >= det_threshold:
-                                        # Convert normalized bbox to pixel coordinates
-                                        bbox_n = matching_det.bbox_normalized
-                                        pixel_bbox = {
-                                            'x': int(bbox_n[0] * matching_det.image_width),
-                                            'y': int(bbox_n[1] * matching_det.image_height),
-                                            'width': int(bbox_n[2] * matching_det.image_width),
-                                            'height': int(bbox_n[3] * matching_det.image_height)
-                                        }
-                                        ann_det = AnnotatedDetection(
-                                            bbox=pixel_bbox,
-                                            category=matching_det.category,
-                                            confidence=matching_det.confidence
-                                        )
-                                        ann_class = AnnotatedClassification(
-                                            species=classification.species,
-                                            confidence=classification.confidence
-                                        )
-                                        detection_classification_pairs.append((ann_det, ann_class))
-
-                                # Include person/vehicle detections in annotation
-                                for det in pv_above:
-                                    bbox_n = det.bbox_normalized
-                                    pixel_bbox = {
-                                        'x': int(bbox_n[0] * det.image_width),
-                                        'y': int(bbox_n[1] * det.image_height),
-                                        'width': int(bbox_n[2] * det.image_width),
-                                        'height': int(bbox_n[3] * det.image_height)
-                                    }
-                                    ann_det = AnnotatedDetection(bbox=pixel_bbox, category=det.category, confidence=det.confidence)
-                                    ann_class = AnnotatedClassification(
-                                        species=det.category, confidence=det.confidence
-                                    )
-                                    detection_classification_pairs.append((ann_det, ann_class))
-
-                                if detection_classification_pairs:
-                                    # Generate and upload annotated image
-                                    annotated_bytes = generate_annotated_image(
-                                        image_path=image_path,
-                                        detections=detection_classification_pairs,
-                                        names=label_names(project.classification_model, project.label_language) if project else {},
-                                    )
-                                    annotated_minio_path = upload_annotated_image_to_minio(
-                                        image_bytes=annotated_bytes,
-                                        image_uuid=image_uuid
-                                    )
-                                    logger.info(
-                                        "Generated annotated image for notifications",
-                                        image_uuid=image_uuid,
-                                        minio_path=annotated_minio_path
-                                    )
-                            except Exception as e:
-                                logger.warning(
-                                    "Failed to generate annotated image, notifications will be sent without image",
-                                    error=str(e)
-                                )
-
-                            # Where and when from the photo's own EXIF, not the camera row
-                            location, timestamp = event_location_and_timestamp(
-                                image, message.get("timestamp")
-                            )
-
-                            notification_queue = RedisQueue(QUEUE_NOTIFICATION_EVENTS)
-
-                            # Publish one notification per unique species
-                            for species, classification in species_map.items():
-                                notification_queue.publish({
-                                    "event_type": "species_detection",
-                                    "project_id": camera.project_id,
-                                    "image_uuid": image_uuid,
-                                    "camera_id": camera.id,
-                                    "camera_name": camera.device_id,
-                                    "camera_location": location,
-                                    "species": species,
-                                    "confidence": classification.confidence,
-                                    "detection_confidence": detection_confidence.get(classification.detection_id, 0),
-                                    "detection_count": len(classifications),
-                                    "species_count": species_counts[species],
-                                    "annotated_minio_path": annotated_minio_path,
-                                    "timestamp": timestamp
-                                })
-                                logger.info(
-                                    "Published species detection notification",
-                                    species=species,
-                                    confidence=classification.confidence,
-                                    total_species_count=len(species_map),
-                                    annotated_minio_path=annotated_minio_path
-                                )
-
-                            # Also publish notifications for person/vehicle detections
-                            if pv_above:
-                                publish_person_vehicle_events(
-                                    camera, image, image_uuid, pv_above,
-                                    annotated_minio_path, message.get("timestamp")
-                                )
+                send_live_alerts(image_uuid, detections, classifications, message.get("timestamp"))
             except Exception as e:
                 logger.error("Failed to publish notification event", error=str(e))
 

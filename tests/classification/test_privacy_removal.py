@@ -60,17 +60,14 @@ class TestHook:
         assert "except Exception as e:" in src[publish:]
 
 
-@pytest.mark.parametrize("worker", sorted(WORKERS))
 class TestOnePublishPath:
-    """The person/vehicle event is built in one function; the hook and both
-    branches call it, so the payload cannot drift between them."""
+    """The events are built in live_alerts.py only. The hook and both routes
+    call it, so the payload cannot drift between them."""
 
-    def test_the_event_loop_exists_once(self, worker):
-        assert _source(worker).count("Published person/vehicle detection notification") == 1
+    def test_the_worker_publishes_no_event_itself(self):
+        assert "QUEUE_NOTIFICATION_EVENTS" not in _source("classification")
 
-    def test_called_from_the_hook_and_both_branches(self, worker):
-        src = _source(worker)
-        # the def plus three calls
-        assert src.count("publish_person_vehicle_events(") == 4
-        assert "publish_person_vehicle_events(" in _function(src, "remove_private_image")
-
+    def test_both_routes_send_live_alerts_and_never_for_bulk(self):
+        src = _function(_source("classification"), "process_detection_complete")
+        assert src.count("send_live_alerts(") == 2
+        assert src.count("if not is_bulk:") == 2

@@ -1,291 +1,223 @@
-"""
-Tests for detection threshold filtering in notification pipeline.
+"""Which events and which photo a live image gives.
 
-Verifies that notifications and annotated images only include detections
-with confidence >= project.detection_threshold.
-
-Migrated from services/classification/test_worker_notifications.py.
+These run the real send_live_alerts, with stand-ins for the database, the
+storage and the queue only. An earlier version tested copies of the code, and
+a person next to a weak animal box went without an alert unnoticed.
 """
+from contextlib import contextmanager
+from io import BytesIO
+from types import SimpleNamespace
+
 import pytest
+from PIL import Image, ImageChops
+
+import live_alerts
+from records import Classification, DetectionInfo
+
+WIDTH, HEIGHT = 400, 300
+LEFT = [0.1, 0.1, 0.3, 0.5]
+RIGHT = [0.6, 0.1, 0.3, 0.5]
 
 
-# ---------------------------------------------------------------------------
-# Lightweight stand-ins for domain classes used inside the worker
-# ---------------------------------------------------------------------------
-
-class FakeDetectionInfo:
-    def __init__(self, detection_id, category, confidence, bbox_normalized, image_width, image_height):
-        self.detection_id = detection_id
-        self.category = category
-        self.confidence = confidence
-        self.bbox_normalized = bbox_normalized
-        self.image_width = image_width
-        self.image_height = image_height
+def _noise_photo() -> bytes:
+    """Noise, so a blur is easy to see."""
+    buffer = BytesIO()
+    Image.effect_noise((WIDTH, HEIGHT), 80).convert("RGB").save(buffer, "JPEG", quality=95)
+    return buffer.getvalue()
 
 
-class FakeClassification:
-    def __init__(self, detection_id, species, confidence):
-        self.detection_id = detection_id
-        self.species = species
-        self.confidence = confidence
+PHOTO = _noise_photo()
 
 
-# ---------------------------------------------------------------------------
-# Helpers – extract the pure filtering logic from the worker so we can test
-# it without mocking the entire DB/queue/MinIO stack.
-# ---------------------------------------------------------------------------
-
-def filter_species_map(classifications, detection_confidence, det_threshold):
-    """
-    Reproduce the species_map filtering logic from worker.py.
-    Returns a dict of {species: classification} for above-threshold detections.
-    """
-    species_map = {}
-    for classification in classifications:
-        det_conf = detection_confidence.get(classification.detection_id, 0)
-        if det_conf < det_threshold:
-            continue
-        species = classification.species
-        if species not in species_map or classification.confidence > species_map[species].confidence:
-            species_map[species] = classification
-    return species_map
+def _box(detection_id, category, confidence, bbox=LEFT):
+    return DetectionInfo(detection_id, category, confidence, bbox, WIDTH, HEIGHT)
 
 
-def filter_annotation_pairs(classifications, detections, det_threshold):
-    """
-    Reproduce the annotation pair filtering logic from worker.py.
-    Returns list of (detection, classification) tuples for above-threshold detections.
-    """
-    pairs = []
-    for classification in classifications:
-        matching_det = next(
-            (d for d in detections if d.detection_id == classification.detection_id),
-            None
-        )
-        if matching_det and matching_det.confidence >= det_threshold:
-            pairs.append((matching_det, classification))
-    return pairs
-
-
-def build_notification_payload(species, classification, detection_confidence, camera_project_id=1):
-    """
-    Reproduce the notification event payload from worker.py.
-    Only checks the fields relevant to threshold filtering.
-    """
-    return {
-        "event_type": "species_detection",
-        "project_id": camera_project_id,
-        "species": species,
-        "confidence": classification.confidence,
-        "detection_confidence": detection_confidence.get(classification.detection_id, 0),
+@pytest.fixture
+def alerts(monkeypatch):
+    """send(detections, classifications) gives the published events. What the
+    drawing got is in alerts.drawn, the photo it drew on in alerts.photo."""
+    project = SimpleNamespace(
+        id=1, detection_threshold=0.5, classification_model="EUR-DF-v1-4", label_language="en",
+        blur_categories=lambda: ["person", "vehicle"],
+    )
+    rows = {
+        "Image": SimpleNamespace(
+            uuid="img-1", camera_id=3, storage_path="cam/img-1.jpg", gps_lat=52.1, gps_lon=5.2,
+            image_metadata={"DateTimeOriginal": "2026:12:01 10:00:00"},
+        ),
+        "Camera": SimpleNamespace(id=3, project_id=1, device_id="CAM-3"),
+        "Project": project,
     }
+    state = SimpleNamespace(project=project, rows=rows, drawn=None, photo=None, events=[])
 
+    @contextmanager
+    def session():
+        yield SimpleNamespace(query=lambda model: SimpleNamespace(
+            filter=lambda *_: SimpleNamespace(first=lambda: rows[model.__name__])
+        ))
 
-# ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
+    def draw(image_path, detections, names):
+        state.photo = Image.open(image_path).convert("RGB")
+        state.drawn = [(d.category, c.species, d.bbox) for d, c in detections]
+        return b"drawn"
 
-@pytest.fixture
-def high_confidence_detection():
-    """Detection well above a 0.5 threshold."""
-    return FakeDetectionInfo(
-        detection_id=1, category="animal", confidence=0.92,
-        bbox_normalized=[0.1, 0.2, 0.3, 0.4], image_width=1920, image_height=1080,
+    def send(detections, classifications=()):
+        state.events.clear()
+        live_alerts.send_live_alerts("img-1", detections, list(classifications), "queue time")
+        return state.events
+
+    monkeypatch.setattr(live_alerts, "get_db_session", session)
+    monkeypatch.setattr(live_alerts, "StorageClient", lambda: SimpleNamespace(
+        download_fileobj=lambda bucket, path: PHOTO
+    ))
+    monkeypatch.setattr(live_alerts, "generate_annotated_image", draw)
+    monkeypatch.setattr(
+        live_alerts, "upload_annotated_image_to_minio",
+        lambda image_bytes, image_uuid: f"annotated/{image_uuid}.jpg",
     )
-
-
-@pytest.fixture
-def low_confidence_detection():
-    """Detection below a 0.5 threshold."""
-    return FakeDetectionInfo(
-        detection_id=2, category="animal", confidence=0.15,
-        bbox_normalized=[0.5, 0.5, 0.2, 0.2], image_width=1920, image_height=1080,
+    monkeypatch.setattr(
+        live_alerts, "RedisQueue", lambda name: SimpleNamespace(publish=state.events.append)
     )
+    state.send = send
+    return state
 
 
-@pytest.fixture
-def borderline_detection():
-    """Detection exactly at the 0.5 threshold."""
-    return FakeDetectionInfo(
-        detection_id=3, category="animal", confidence=0.50,
-        bbox_normalized=[0.3, 0.3, 0.1, 0.1], image_width=1920, image_height=1080,
+def _species(events):
+    return [event["species"] for event in events]
+
+
+# --- Which events -----------------------------------------------------------
+
+@pytest.mark.parametrize("category", ["person", "vehicle"])
+def test_a_weak_animal_box_does_not_silence_a_person_or_vehicle(alerts, category):
+    events = alerts.send(
+        [_box(1, category, 0.93), _box(2, "animal", 0.20, RIGHT)],
+        [Classification(2, "roe_deer", 0.9)],
     )
+    assert _species(events) == [category]
+    assert [category for category, *_ in alerts.drawn] == [category]
 
 
-# ---------------------------------------------------------------------------
-# Tests – species_map filtering
-# ---------------------------------------------------------------------------
-
-class TestSpeciesMapFiltering:
-    """Tests for the species_map threshold filter in the notification section."""
-
-    def test_high_confidence_detection_included(self, high_confidence_detection):
-        classifications = [FakeClassification(detection_id=1, species="fox", confidence=0.88)]
-        det_conf = {1: high_confidence_detection.confidence}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert "fox" in result
-        assert result["fox"].confidence == 0.88
-
-    def test_low_confidence_detection_excluded(self, low_confidence_detection):
-        classifications = [FakeClassification(detection_id=2, species="fox", confidence=0.88)]
-        det_conf = {2: low_confidence_detection.confidence}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert result == {}
-
-    def test_borderline_detection_at_threshold_included(self, borderline_detection):
-        """Detection confidence exactly equal to threshold should pass (>=)."""
-        classifications = [FakeClassification(detection_id=3, species="deer", confidence=0.75)]
-        det_conf = {3: borderline_detection.confidence}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert "deer" in result
-
-    def test_mixed_detections_only_above_threshold_included(
-        self, high_confidence_detection, low_confidence_detection
-    ):
-        classifications = [
-            FakeClassification(detection_id=1, species="fox", confidence=0.88),
-            FakeClassification(detection_id=2, species="badger", confidence=0.91),
-        ]
-        det_conf = {
-            1: high_confidence_detection.confidence,  # 0.92 – above
-            2: low_confidence_detection.confidence,    # 0.15 – below
-        }
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert "fox" in result
-        assert "badger" not in result
-
-    def test_highest_classification_confidence_wins_per_species(self, high_confidence_detection):
-        """When two classifications map to the same species, keep the highest."""
-        classifications = [
-            FakeClassification(detection_id=1, species="fox", confidence=0.70),
-            FakeClassification(detection_id=4, species="fox", confidence=0.95),
-        ]
-        det_conf = {1: 0.92, 4: 0.80}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert result["fox"].confidence == 0.95
-
-    def test_missing_detection_id_defaults_to_zero(self):
-        """If detection_id not in the map, confidence defaults to 0 (below any threshold)."""
-        classifications = [FakeClassification(detection_id=999, species="fox", confidence=0.88)]
-        det_conf = {}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0.5)
-
-        assert result == {}
-
-    def test_empty_classifications_returns_empty(self):
-        result = filter_species_map([], {}, det_threshold=0.5)
-        assert result == {}
-
-    def test_zero_threshold_includes_everything(self, low_confidence_detection):
-        classifications = [FakeClassification(detection_id=2, species="fox", confidence=0.88)]
-        det_conf = {2: low_confidence_detection.confidence}
-
-        result = filter_species_map(classifications, det_conf, det_threshold=0)
-
-        assert "fox" in result
+def test_a_photo_without_animals_alerts(alerts):
+    events = alerts.send([_box(1, "vehicle", 0.8), _box(2, "person", 0.93, RIGHT)])
+    assert _species(events) == ["person", "vehicle"]
 
 
-# ---------------------------------------------------------------------------
-# Tests – annotation pair filtering
-# ---------------------------------------------------------------------------
-
-class TestAnnotationPairFiltering:
-    """Tests for detection/classification pair filtering used for annotated images."""
-
-    def test_above_threshold_detection_produces_pair(self, high_confidence_detection):
-        classifications = [FakeClassification(detection_id=1, species="fox", confidence=0.88)]
-        detections = [high_confidence_detection]
-
-        pairs = filter_annotation_pairs(classifications, detections, det_threshold=0.5)
-
-        assert len(pairs) == 1
-        assert pairs[0][0].detection_id == 1
-
-    def test_below_threshold_detection_excluded(self, low_confidence_detection):
-        classifications = [FakeClassification(detection_id=2, species="fox", confidence=0.88)]
-        detections = [low_confidence_detection]
-
-        pairs = filter_annotation_pairs(classifications, detections, det_threshold=0.5)
-
-        assert pairs == []
-
-    def test_mixed_detections_only_above_threshold_annotated(
-        self, high_confidence_detection, low_confidence_detection
-    ):
-        classifications = [
-            FakeClassification(detection_id=1, species="fox", confidence=0.88),
-            FakeClassification(detection_id=2, species="badger", confidence=0.91),
-        ]
-        detections = [high_confidence_detection, low_confidence_detection]
-
-        pairs = filter_annotation_pairs(classifications, detections, det_threshold=0.5)
-
-        assert len(pairs) == 1
-        assert pairs[0][0].detection_id == 1
-
-    def test_no_matching_detection_skipped(self):
-        classifications = [FakeClassification(detection_id=999, species="fox", confidence=0.88)]
-        detections = []
-
-        pairs = filter_annotation_pairs(classifications, detections, det_threshold=0.5)
-
-        assert pairs == []
-
-    def test_borderline_detection_included(self, borderline_detection):
-        classifications = [FakeClassification(detection_id=3, species="deer", confidence=0.75)]
-        detections = [borderline_detection]
-
-        pairs = filter_annotation_pairs(classifications, detections, det_threshold=0.5)
-
-        assert len(pairs) == 1
+def test_an_animal_and_a_person_both_alert(alerts):
+    events = alerts.send(
+        [_box(1, "person", 0.93), _box(2, "animal", 0.81, RIGHT)],
+        [Classification(2, "roe_deer", 0.9)],
+    )
+    assert _species(events) == ["roe_deer", "person"]
 
 
-# ---------------------------------------------------------------------------
-# Tests – notification payload
-# ---------------------------------------------------------------------------
-
-class TestNotificationPayload:
-    """Tests that the notification event carries both confidence values."""
-
-    def test_payload_includes_detection_confidence(self):
-        classification = FakeClassification(detection_id=1, species="fox", confidence=0.88)
-        det_conf = {1: 0.92}
-
-        payload = build_notification_payload("fox", classification, det_conf)
-
-        assert payload["confidence"] == 0.88
-        assert payload["detection_confidence"] == 0.92
-
-    def test_payload_detection_confidence_defaults_to_zero(self):
-        classification = FakeClassification(detection_id=999, species="fox", confidence=0.88)
-        det_conf = {}
-
-        payload = build_notification_payload("fox", classification, det_conf)
-
-        assert payload["detection_confidence"] == 0
+def test_a_weak_person_does_not_alert_next_to_an_animal(alerts):
+    events = alerts.send(
+        [_box(1, "person", 0.2), _box(2, "animal", 0.81, RIGHT)],
+        [Classification(2, "roe_deer", 0.9)],
+    )
+    assert _species(events) == ["roe_deer"]
+    assert [category for category, *_ in alerts.drawn] == ["animal"]
 
 
-# ---------------------------------------------------------------------------
-# Tests – DetectionInfo confidence field
-# ---------------------------------------------------------------------------
+def test_only_weak_boxes_give_no_event_and_no_photo(alerts):
+    events = alerts.send(
+        [_box(1, "person", 0.49), _box(2, "animal", 0.2)], [Classification(2, "fox", 0.9)]
+    )
+    assert events == []
+    assert alerts.photo is None
 
-class TestDetectionInfoConfidence:
-    """Verify DetectionInfo carries the confidence attribute."""
 
-    def test_detection_info_stores_confidence(self):
-        info = FakeDetectionInfo(
-            detection_id=1, category="animal", confidence=0.75,
-            bbox_normalized=[0.1, 0.2, 0.3, 0.4], image_width=1920, image_height=1080,
-        )
-        assert info.confidence == 0.75
+def test_a_box_on_the_threshold_counts(alerts):
+    assert _species(alerts.send([_box(1, "animal", 0.5)], [Classification(1, "fox", 0.9)])) == ["fox"]
+    assert _species(alerts.send([_box(1, "person", 0.5)])) == ["person"]
+
+
+# --- What an event holds ----------------------------------------------------
+
+def test_one_event_per_species_from_its_best_box(alerts):
+    events = alerts.send(
+        [_box(1, "animal", 0.92), _box(2, "animal", 0.80), _box(3, "animal", 0.3)],
+        [Classification(1, "fox", 0.70), Classification(2, "fox", 0.95), Classification(3, "fox", 0.99)],
+    )
+    assert events == [{
+        "event_type": "species_detection",
+        "project_id": 1,
+        "image_uuid": "img-1",
+        "camera_id": 3,
+        "camera_name": "CAM-3",
+        "camera_location": {"lat": 52.1, "lon": 5.2},
+        "species": "fox",
+        "confidence": 0.95,
+        "detection_confidence": 0.80,
+        "detection_count": 3,
+        "species_count": 2,
+        "annotated_minio_path": "annotated/img-1.jpg",
+        "timestamp": "2026:12:01 10:00:00",
+    }]
+
+
+def test_a_person_event_holds_the_same_fields(alerts):
+    animal, = alerts.send([_box(1, "animal", 0.9)], [Classification(1, "fox", 0.9)])
+    person, = alerts.send([_box(1, "person", 0.7), _box(2, "person", 0.9, RIGHT)])
+    assert person.keys() == animal.keys()
+    assert (person["confidence"], person["detection_confidence"]) == (0.9, 0.9)
+    assert (person["detection_count"], person["species_count"]) == (2, 2)
+    assert person["annotated_minio_path"] == "annotated/img-1.jpg"
+
+
+def test_a_photo_without_gps_or_time_sends_no_place_and_the_queue_time(alerts):
+    alerts.rows["Image"].gps_lat = None
+    alerts.rows["Image"].image_metadata = None
+    event, = alerts.send([_box(1, "person", 0.9)])
+    assert (event["camera_location"], event["timestamp"]) == (None, "queue time")
+
+
+# --- The photo --------------------------------------------------------------
+
+def _changed(alerts, bbox) -> float:
+    """How much the photo differs from the original inside a box, 0 to 255."""
+    area = (int(bbox[0] * WIDTH), int(bbox[1] * HEIGHT),
+            int((bbox[0] + bbox[2]) * WIDTH), int((bbox[1] + bbox[3]) * HEIGHT))
+    original = Image.open(BytesIO(PHOTO)).convert("RGB")
+    difference = ImageChops.difference(original, alerts.photo).crop(area).convert("L")
+    values = difference.histogram()
+    return sum(level * count for level, count in enumerate(values)) / sum(values)
+
+
+def test_a_person_is_blurred_and_an_animal_is_not(alerts):
+    alerts.send(
+        [_box(1, "person", 0.93, LEFT), _box(2, "animal", 0.81, RIGHT)],
+        [Classification(2, "roe_deer", 0.9)],
+    )
+    assert _changed(alerts, LEFT) > 20
+    assert _changed(alerts, RIGHT) < 10
+
+
+def test_only_the_categories_the_project_blurs_are_blurred(alerts):
+    alerts.project.blur_categories = lambda: ["vehicle"]
+    alerts.send([_box(1, "person", 0.93, LEFT), _box(2, "vehicle", 0.9, RIGHT)])
+    assert _changed(alerts, LEFT) < 10
+    assert _changed(alerts, RIGHT) > 20
+
+
+def test_boxes_are_drawn_in_pixels(alerts):
+    alerts.send([_box(1, "person", 0.93, [0.25, 0.5, 0.5, 0.25])])
+    assert alerts.drawn == [("person", "person", {"x": 100, "y": 150, "width": 200, "height": 75})]
+
+
+@pytest.mark.parametrize("step", [
+    "StorageClient", "_blur", "generate_annotated_image", "upload_annotated_image_to_minio",
+])
+def test_a_failing_photo_costs_the_photo_not_the_alert(alerts, monkeypatch, step):
+    def fail(*_, **__):
+        raise RuntimeError("no photo")
+
+    monkeypatch.setattr(live_alerts, step, fail)
+    events = alerts.send(
+        [_box(1, "person", 0.93), _box(2, "animal", 0.81, RIGHT)],
+        [Classification(2, "roe_deer", 0.9)],
+    )
+    assert _species(events) == ["roe_deer", "person"]
+    assert [event["annotated_minio_path"] for event in events] == [None, None]

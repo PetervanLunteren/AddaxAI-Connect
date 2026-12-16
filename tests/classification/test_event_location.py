@@ -1,10 +1,9 @@
 """Alerts and integrations get the photo's GPS from the columns, never from the
 raw EXIF.
 
-A photo with an invalid reading such as (0, 0) is accepted. Its gps_lat and gps_lon are empty, but its EXIF still
-holds the (0, 0), which EarthRanger and Sensing Clues would take as a real
-place. Read from the source, because the worker needs the ML packages to
-import.
+A photo with an invalid reading such as (0, 0) is accepted. Its gps_lat and
+gps_lon are empty, but its EXIF still holds the (0, 0), which EarthRanger and
+Sensing Clues would take as a real place.
 """
 import ast
 from pathlib import Path
@@ -21,7 +20,7 @@ def _function_source(path: Path, name: str) -> str:
 
 
 def test_the_event_location_reads_the_gps_columns():
-    body = _function_source(REPO / "services" / "classification" / "worker.py", "event_location_and_timestamp")
+    body = _function_source(REPO / "services" / "classification" / "live_alerts.py", "event_location_and_timestamp")
     assert "gps_lat" in body and "gps_lon" in body
     assert "gps_decimal" not in body
 

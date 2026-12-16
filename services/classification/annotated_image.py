@@ -7,7 +7,7 @@ Creates visualization images for notifications by drawing:
 - Label pills with color dot + two-line text layout
 """
 from PIL import Image, ImageDraw, ImageFont
-from typing import Dict, List, Optional, Tuple
+from typing import BinaryIO, Dict, List, Optional, Tuple
 from io import BytesIO
 
 from shared.label_names import display_name
@@ -86,7 +86,7 @@ def _label_texts(
 
 
 def generate_annotated_image(
-    image_path: str,
+    image_path: str | BinaryIO,
     detections: List[Tuple[Detection, Classification]],
     names: Dict[str, str],
     max_width: int = 1920
@@ -95,7 +95,7 @@ def generate_annotated_image(
     Generate annotated image with bounding boxes and species labels.
 
     Args:
-        image_path: Path to local image file
+        image_path: Path to a local image file, or an open one
         detections: List of (detection, classification) tuples
         names: The project's names per label (shared.label_names.label_names)
         max_width: Deprecated, not used (images are resized to 1280px internally)
