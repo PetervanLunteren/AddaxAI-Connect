@@ -7,6 +7,12 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      # What the Languages page shows, see scripts/docs_translations.py
+      - 'scripts/docs_translations.py'
+      - 'glossary.csv'
+      - 'services/frontend/src/languages.ts'
+      - 'services/frontend/src/locales/**'
+      - 'shared/shared/locales/**'
 
 permissions:
   contents: write
@@ -20,4 +26,5 @@ jobs:
         with:
           python-version: 3.x
       - run: pip install mkdocs-material
+      - run: python scripts/docs_translations.py
       - run: mkdocs gh-deploy --force

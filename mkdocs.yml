@@ -43,6 +43,9 @@ markdown_extensions:
 extra_css:
   - assets/custom.css
 
+extra_javascript:
+  - assets/translations.js
+
 nav:
   - Home: index.md
   - Security and privacy:

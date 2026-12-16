@@ -14,11 +14,13 @@ Species names are set for the whole project, not per user, so everyone in a proj
 
 I don't speak most of these languages, so an AI did the translating. You may find words that nobody in the field would use. If you do, please tell me, and everyone who uses the app in your language is helped.
 
-The best place to start is the [glossary](https://github.com/PetervanLunteren/AddaxAI-Connect/blob/main/glossary.csv). It's one table with about 100 words, such as deployment and trap-day, and a column per language. All texts are based on it, so one better word there improves the whole app. After that, every wrong sentence is welcome too. Send me what it says now, what it should say, and a screenshot if you can.
+The best place to start is the glossary below. It holds the words of the field, such as deployment and trap-day, and all texts are based on it, so one better word there improves the whole app. Under All texts you find every sentence of the app, the emails and the Telegram messages. Saw something strange on your screen? Type a few words of it in the search box.
 
-Want to go through a whole language? [All texts of the app](https://github.com/PetervanLunteren/AddaxAI-Connect/tree/main/services/frontend/src/locales) are on GitHub, with one folder per language. The English is in the folder `en`, with the same names in front of each text. Change only the text, and leave everything between `{{ }}` and `< >` as it is.
+Send me what you find in any way you like, at [peter@addaxdatascience.com](mailto:peter@addaxdatascience.com). One word or a whole list, a screenshot or copied text, it's all fine, as long as I can see what it says now and what it should say. If you know GitHub, you can also send a pull request. The words are in [the glossary file](https://github.com/PetervanLunteren/AddaxAI-Connect/blob/main/glossary.csv) and the texts in [one folder per language](https://github.com/PetervanLunteren/AddaxAI-Connect/tree/main/services/frontend/src/locales).
 
-Email [peter@addaxdatascience.com](mailto:peter@addaxdatascience.com), or [open an issue](https://github.com/PetervanLunteren/AddaxAI-Connect/issues) or send a pull request on GitHub.
+<div id="translations"></div>
+
+A grey word, such as <span class="tr-value">count</span>, is a place where the app fills in a number or a name.
 
 ## Ask for a new language
 

@@ -58,3 +58,100 @@
   height: auto;
   min-width: 0;
 }
+
+/* The table on the Languages page, made by translations.js */
+.tr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tr-field,
+.tr-tabs {
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.7rem;
+}
+
+.tr-field,
+.tr-tab {
+  padding: 0.4rem 0.6rem;
+}
+
+/* One control with two halves, the chosen one filled */
+.tr-tabs {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.tr-search {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.tr-tab {
+  cursor: pointer;
+}
+
+.tr-tab[aria-pressed="true"] {
+  background: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+
+.md-typeset .tr-count {
+  margin: 0.6rem 0;
+}
+
+.md-typeset .tr-count,
+.md-typeset .tr-meaning {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.64rem;
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.7rem;
+}
+
+.md-typeset .tr-table th,
+.md-typeset .tr-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tr-copy {
+  width: 2.4rem;
+}
+
+/* The copy button of the theme, a bit darker than on a code block: a phone
+   has no pointer to bring it out */
+.tr-table .md-clipboard {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.tr-table tr:hover .md-clipboard {
+  color: var(--md-accent-fg-color);
+}
+
+/* In the glossary the word stands out from its explanation */
+.tr-words td {
+  font-weight: 700;
+}
+
+.tr-words .tr-meaning {
+  font-weight: 400;
+}
+
+.tr-value {
+  padding: 0 0.3em;
+  border-radius: 0.1rem;
+  background: var(--md-default-fg-color--lightest);
+  font-size: 0.9em;
+}

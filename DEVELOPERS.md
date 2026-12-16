@@ -2183,6 +2183,14 @@ The tests find a forgotten text. The `fake_language` fixture
 values in `tests/shared/test_email_templates.py`, and a new `*_texts` function
 a test of its own.
 
+### On the docs site
+
+The Languages page shows the glossary and all texts beside the English. The
+deploy makes that data with `scripts/docs_translations.py`, also after a change
+in the glossary or a translation file. To see it locally:
+`pip install mkdocs-material`, then
+`python scripts/docs_translations.py && mkdocs serve`.
+
 ### Adding a language
 
 First the words, then the texts. Add a column to `glossary.csv` with the field

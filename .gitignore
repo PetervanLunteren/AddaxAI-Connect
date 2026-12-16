@@ -132,6 +132,8 @@ email_previews/
 
 # MkDocs build output
 site/
+# Made by scripts/docs_translations.py
+docs/assets/translations/
 
 # Claude stuff
 .claude
