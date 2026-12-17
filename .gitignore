@@ -125,11 +125,6 @@ services/api/alembic/versions/*.pyc
 # Debug stuff
 debug-evidence/*
 
-# Email template preview
-email_preview.html
-email_verification_preview.html
-email_previews/
-
 # MkDocs build output
 site/
 # Made by scripts/docs_translations.py
@@ -150,6 +145,3 @@ sparrow-shopping-list.md
 
 # Working notes for the EarthRanger integration, not tracked
 GUNDI_INTEGRATION.md
-
-# Plan for the app in several languages, not tracked
-TRANSLATION_PLAN.md

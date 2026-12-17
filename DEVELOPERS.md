@@ -153,8 +153,8 @@ account and "Require two-factor login" off in every project on the dev server.
 
 ## Repository structure
 
-Each service directory also contains a `Dockerfile` and `requirements.txt`, and
-most contain a `README.md`. Those are omitted below to keep the tree readable.
+Each service directory also contains a `Dockerfile` and `requirements.txt`,
+omitted below to keep the tree readable.
 
 ```
 addaxai-connect/
@@ -441,7 +441,6 @@ addaxai-connect/
 │   ├── two-factor.md
 │   └── architecture.md
 │
-├── email_previews/                    # HTML previews of all email templates
 ├── docker-compose.yml                 # All services (profiles: full, demo)
 ├── docker-compose.gpu.yml             # Override: GPU for the ML workers, applied via COMPOSE_FILE in .env
 ├── mkdocs.yml                         # Docs site config
