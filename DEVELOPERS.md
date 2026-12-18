@@ -19,12 +19,12 @@
 Three-tier system:
 - **server-admin** has full access to all projects and manages all users
 - **project-admin** manages specific projects, can invite users to their projects, and can create a new project (becoming its admin); deleting a project stays server-admin only
-- **project-viewer** has read-only access to specific projects
+- **project-viewer** sees specific projects and can verify, tag, like and flag photos, set their own notifications and complete the service tasks assigned to them. Those routes ask for membership only. Every other write needs an admin
 
 Users can have different roles in different projects (e.g., admin of Project A, viewer of Project B).
 
 ### Permission model
-- `users.is_server_admin` boolean flag for server admins
+- `users.is_superuser` boolean flag for server admins
 - `project_memberships` table maps users to projects with roles
 - No role = no access to that project
 
@@ -63,7 +63,7 @@ that touches per-site data must apply the scope through these helpers.
 
 Both take an email address. An existing account is added at once, a new one gets an invitation, made by `create_invitation` in `services/api/auth/invitations.py`.
 
-User must have at least one project membership to register (enforced at registration).
+Registration needs an invitation. A project invitation makes the membership at registration, a server admin invitation makes none.
 
 ## Two-factor login
 
@@ -448,7 +448,6 @@ addaxai-connect/
 ├── pyproject.toml                     # Pytest config
 ├── CONVENTIONS.md                     # Code conventions
 ├── DEVELOPERS.md                      # This file
-├── TODO.md                            # Active task tracker
 ├── VERSION                            # Current version, written before each release tag
 ├── LICENSE                            # MIT
 └── README.md                          # User-facing project description
@@ -503,7 +502,7 @@ Queue names (defined in `shared/shared/queue.py`):
 - **`full`** is the whole stack. `deepfaune` and `speciesnet` are aliases
   from before projects picked their own model; servers deployed then still
   have one of them in `.env` until Ansible rewrites it.
-- **`demo`** runs only the API, database, and frontend (no ML workers)
+- **`demo`** runs the API, the database, Redis, MinIO and the frontend (no ML workers)
 
 ## Classification models
 
@@ -673,7 +672,7 @@ follows from it; a server that never sets it runs exactly as before.
   13 runtime (which is most of their size). That also sets the host floor:
   CUDA 13 needs the 580 driver branch or newer.
 - **Compose.** `docker-compose.gpu.yml` adds `gpus: all` and `USE_GPU=true`
-  to the three ML services and nothing else; `docker-compose.yml` is not
+  to the detection and classification workers and nothing else; `docker-compose.yml` is not
   touched. Ansible writes `COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml`
   into `.env` when `use_gpu` is true, and compose reads that from `.env`,
   so no script needs a `-f`. The flag lives in the override on purpose: one
@@ -1084,8 +1083,7 @@ setting, and the current list can be downloaded as the same two-column CSV.
   is missing. There are no startup waits, so a fresh server is healthy
   before any project exists.
 - **Scientific names.** For SpeciesNet labels they come from the project's
-  CSV, only when a label has exactly one row (`scientific_names`). Never from
-  `species_taxonomy`, which holds DeepFaune names.
+  CSV, only when a label has exactly one row (`scientific_names`).
 
 ## Labels that mean nothing is here
 
@@ -1948,7 +1946,7 @@ logger.error("Processing failed", error=str(e), exc_info=True)
 
 ```typescript
 // Frontend (TypeScript)
-import { logger } from '@/utils/logger';
+import { logger } from '../utils/logger';  // a relative path, there is no @ alias
 logger.info('Component mounted');
 logger.error('API call failed', { component: 'Dashboard', status: 500 });
 ```
@@ -2348,16 +2346,13 @@ those and not resource timing.
 ```bash
 # Run the tests of one folder. The whole tree in one run fails at
 # collection, and the database tests need scripts/test-db.sh.
-pytest tests/api -m "not ml" -v
+pytest tests/api -v
 
 # Run tests for one service
 pytest tests/ingestion/ -v
 
 # Run a specific test file
 pytest tests/ingestion/test_daily_report_parser.py -v
-
-# Skip ML-dependent tests (used in CI)
-pytest tests/ -m "not ml"
 
 # The database tests, against a throwaway PostGIS (needs Docker)
 bash scripts/test-db.sh
