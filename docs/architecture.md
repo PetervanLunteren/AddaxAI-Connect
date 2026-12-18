@@ -38,7 +38,7 @@ Classification service (the species model of the image's project)
     → classifies species
     → generates annotated images with boxes and labels
     → applies privacy blur to people and vehicles
-    → publishes to "classification-complete" queue
+    → publishes to "notification-events" queue
          ↓
 Notifications service
     → evaluates per-user notification preferences
@@ -76,6 +76,7 @@ Ingestion also groups photos into cameras, sites and deployments from their GPS.
 
 ### Workers
 - **Ingestion** watches the FTPS upload directory for new files
+- **Bulk-upload** takes in the photos of an SD card upload
 - **Detection** runs MegaDetector object detection
 - **Classification** identifies species with the model each project picked at creation. One worker serves every model and loads each one on its first image
 - **Notifications** evaluates rules and runs scheduled jobs
@@ -84,6 +85,7 @@ Ingestion also groups photos into cameras, sites and deployments from their GPS.
 - **Notifications-earthranger** posts events to an EarthRanger site through Gundi
 - **Notifications-sensingclues** posts observations into a Sensing Clues group through Central
 - **Notifications-wildlifenl** posts detections to the WildlifeNL API
+- **Minio-tier-watchdog** moves the oldest raw images to the cold storage tier when the local ones grow past their budget
 
 ## Docker Compose profiles
 

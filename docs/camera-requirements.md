@@ -18,7 +18,7 @@ Most consumer 4G trail cameras, such as Browning, Spypoint, Tactacam, Moultrie, 
 **Nice to have:**
 
 - **GPS location** in each image. The app uses it to place the camera on a site and to notice when it moves. Without it you set the site by hand, see [a camera without GPS](sites-and-deployments.md#a-camera-without-gps).
-- **Recurrent status reports** with information like signal strength, battery percentage, SD card usage, camera location, number of images on SD, etc. These are shown on the camera health page. If the camera does not send this information, those fields simply won't be populated, but the system works fine without them.
+- **Recurrent status reports** with information like signal strength, battery percentage, SD card usage, camera location, number of images on SD, etc. These show in the camera's panel on the Cameras page. If the camera does not send this information, those fields simply won't be populated, but the system works fine without them.
 
 ## Supported cameras
 
@@ -38,7 +38,7 @@ Configure your camera to upload via FTPS with these settings:
 
 | Setting | Value |
 |---------|-------|
-| Host | `your_vm_ipv4` from `ansible/inventory.yml` |
+| Host | `ansible_host` from `ansible/inventory.yml` |
 | Port | `21` |
 | Username | `camera` |
 | Password | `ftps_password` from `ansible/host_vars/<server>.yml` |

@@ -41,8 +41,8 @@ Everything runs on a single Ubuntu server. You configure a few variables, run on
     | Variable | Example | Description |
     |---------|---------|-------------|
     | `myserver` | `cam-01` | Name of your server. The `host_vars` file must match it. |
-    | `your_vm_ipv4` | `123.456.789.01` | IPv4 address of your server |
-    | `your_ssh_key` | `~/.ssh/id_rsa` | Path to your private SSH key |
+    | `ansible_host` | `192.0.2.10` | IPv4 address of your server |
+    | `ansible_ssh_private_key_file` | `~/.ssh/id_rsa` | Path to your private SSH key |
 
     ??? tip "Not connecting as root?"
 
@@ -170,7 +170,7 @@ Everything runs on a single Ubuntu server. You configure a few variables, run on
 6.  **Add server to known_hosts**
 
     ```bash
-    ssh-keyscan -H <your_vm_ipv4> >> ~/.ssh/known_hosts
+    ssh-keyscan -H <ansible_host> >> ~/.ssh/known_hosts
     ```
 
 7.  **Test the connection**
@@ -197,7 +197,7 @@ Everything runs on a single Ubuntu server. You configure a few variables, run on
 
     | Type | Name | Value |
     |------|------|-------|
-    | A | `<domain_name>` | `<your_vm_ipv4>` |
+    | A | `<domain_name>` | `<ansible_host>` |
 
     DNS propagation can take a few minutes. Open a new terminal window and verify it with:
 

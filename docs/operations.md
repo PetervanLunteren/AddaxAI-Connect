@@ -2,6 +2,15 @@
 
 Once your server is running, here is how to check that everything is healthy and diagnose issues.
 
+Run the commands on this page on the server, in `/opt/addaxai-connect`. Some use a value from `.env`, like `$REDIS_PASSWORD`. Read those into your shell first:
+
+```bash
+cd /opt/addaxai-connect
+for name in REDIS_PASSWORD MINIO_ROOT_USER MINIO_ROOT_PASSWORD BACKUP_BUCKET; do
+  export "$name=$(grep "^$name=" .env | cut -d= -f2-)"
+done
+```
+
 ## System health page
 
 The web interface has a built-in health page, System health in the account menu (server admins only). It checks connectivity to all infrastructure services (PostgreSQL, Redis, MinIO), verifies that the API and frontend are responding, and shows queue depth for each worker. The depth on the detection and classification rows includes images from an SD-card upload, so a large upload shows there as a backlog while the worker stays healthy.
@@ -51,11 +60,13 @@ Images flow through the pipeline in order: ingestion, detection, classification,
 # Check how many messages are waiting in each queue
 docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN image-ingested
 docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN detection-complete
+docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN image-ingested-bulk
+docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN detection-complete-bulk
 docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN notification-events
 docker compose exec redis redis-cli -a "$REDIS_PASSWORD" LLEN failed-jobs
 ```
 
-A growing `image-ingested` queue means detection is falling behind or stuck. A growing `detection-complete` queue means classification is the bottleneck. The `failed-jobs` queue collects messages that could not be processed after repeated failures.
+A growing `image-ingested` queue means detection is falling behind or stuck. A growing `detection-complete` queue means classification is the bottleneck. The two `-bulk` queues hold the photos of an SD card upload, which wait until the camera photos are done. The `failed-jobs` queue collects messages that could not be processed after repeated failures.
 
 ## File management
 

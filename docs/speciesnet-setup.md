@@ -1,6 +1,6 @@
 # SpeciesNet setup
 
-SpeciesNet knows more than 2,000 species, and about 400 groups above them. When it is not sure which species it sees, it names a group instead, so the same wolf can come back as "grey wolf", "canis species", "canine family", "carnivorous mammal" or "mammal". AddaxAI Connect sends alerts and runs rules on labels, and a wolf alert that has to list five names for one animal is hard to set up. It works better with a short, fixed list of labels that you choose yourself. A SpeciesNet project gets that list from a CSV file, which turns every answer of SpeciesNet into one of your labels.
+SpeciesNet knows more than 2,000 species, and about 1,400 groups above them. When it is not sure which species it sees, it names a group instead, so the same wolf can come back as "grey wolf", "canis species", "canine family", "carnivorous mammal" or "mammal". AddaxAI Connect sends alerts and runs rules on labels, and a wolf alert that has to list five names for one animal is hard to set up. It works better with a short, fixed list of labels that you choose yourself. A SpeciesNet project gets that list from a CSV file, which turns every answer of SpeciesNet into one of your labels.
 
 Making that list by hand is hard. Every name must be spelled exactly as in SpeciesNet's own list of 3,500 names, and every row changes what the other rows catch. One row too many or too few and a fox ends up as "mammal", or a wolf alert stays silent. That is why there is the AI taxonomist, an AI assistant that makes the list with you.
 
