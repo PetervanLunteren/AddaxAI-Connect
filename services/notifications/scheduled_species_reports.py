@@ -41,7 +41,7 @@ from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EMAIL
 from shared.config import get_settings
 from shared.email_renderer import render_email
 from shared.i18n import ENGLISH, N_, translations
-from shared.classification_threshold import CLASSIFICATION_THRESHOLD_FILTER_SQL
+from shared.classification_visibility import visible_classification_sql
 from shared.independence_filter import get_independent_site_species_counts_sync
 
 from db_operations import (
@@ -351,7 +351,7 @@ def get_raw_site_species_counts(
               AND i.is_hidden = FALSE
               AND i.is_verified = false
               AND d.confidence >= p.detection_threshold
-              AND {CLASSIFICATION_THRESHOLD_FILTER_SQL.strip()}
+              AND {visible_classification_sql()}
               AND LOWER(cl.species) = ANY(CAST(:species_list AS text[]))
               AND i.captured_at >= :start_dt AND i.captured_at <= :end_dt
           UNION ALL

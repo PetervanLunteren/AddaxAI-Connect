@@ -16,6 +16,7 @@ from shared.database import get_db_session
 from shared.label_names import label_names
 from shared.logger import get_logger
 from shared.models import Camera, Image, Project
+from shared.nothing_here import is_nothing_here
 from shared.privacy import PRIVACY_CATEGORIES
 from shared.queue import RedisQueue, QUEUE_NOTIFICATION_EVENTS
 from shared.storage import StorageClient, BUCKET_RAW_IMAGES
@@ -108,7 +109,12 @@ def send_live_alerts(
 
         # The boxes the app shows. Detection stores everything from 0.1 up.
         visible = {d.detection_id: d for d in detections if d.confidence >= project.detection_threshold}
-        animals = [c for c in classifications if c.detection_id in visible]
+        # A box the species model saw no animal in is no animal: no event,
+        # and no label on the alert photo.
+        animals = [
+            c for c in classifications
+            if c.detection_id in visible and not is_nothing_here(c.species)
+        ]
         pv_dets = [d for d in visible.values() if d.category in PRIVACY_CATEGORIES]
         if not animals and not pv_dets:
             logger.info(

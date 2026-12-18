@@ -14,10 +14,10 @@ from sqlalchemy import select, func, and_, desc, text, exists
 from pydantic import BaseModel
 
 from shared.models import User, Image, Camera, Detection, Classification, Project, HumanObservation, ServerSettings, Deployment, Site
-from shared.classification_threshold import (
-    classification_passes_threshold,
-    CLASSIFICATION_THRESHOLD_FILTER_SQL,
-    effective_classification_threshold,
+from shared.classification_visibility import (
+    visible_classification,
+    visible_classification_sql,
+    is_visible_classification,
 )
 from shared import effort
 from shared.database import get_async_session
@@ -673,11 +673,7 @@ async def fetch_site_buckets(
                 COUNT(d.id) FILTER (WHERE
                     d.id IS NOT NULL
                     AND d.confidence >= p.detection_threshold
-                    AND cl.confidence >= COALESCE(
-                        (p.classification_thresholds->'overrides'->>cl.species)::float,
-                        (p.classification_thresholds->>'default')::float,
-                        0.0
-                    )
+                    AND {visible_classification}
                     AND (CAST(:species_list AS text[]) IS NULL OR LOWER(cl.species) = ANY(CAST(:species_list AS text[])))
                     AND (CAST(:start_date AS date) IS NULL OR i.captured_at::date >= CAST(:start_date AS date))
                     AND (CAST(:end_date AS date) IS NULL OR i.captured_at::date <= CAST(:end_date AS date))
@@ -801,6 +797,7 @@ async def fetch_site_buckets(
     result = await db.execute(
         text((counts_sql + deployments_sql).format(
             verified_scope=scope.verified_sql, ai_scope=scope.ai_sql,
+            visible_classification=visible_classification_sql(),
             trap_nights=effort.days_sql("cdp", "CAST(:start_date AS date)", "CAST(:end_date AS date)"),
         )),
         {
@@ -2420,11 +2417,7 @@ async def get_pipeline_status(
                         WHERE d.image_id = s.id
                           AND d.category = 'animal'
                           AND d.confidence >= s.detection_threshold
-                          AND cl.confidence >= COALESCE(
-                              (s.classification_thresholds->'overrides'->>cl.species)::float,
-                              (s.classification_thresholds->>'default')::float,
-                              0.0
-                          )
+                          AND {visible_classification_sql("s")}
                     ))
                 ) AS has_animal
             FROM scope s
@@ -2767,7 +2760,7 @@ async def get_verification_progress(
                     .where(
                         func.lower(Classification.species) == effective_label.lower(),
                         Detection.confidence >= Project.detection_threshold,
-                        classification_passes_threshold(),
+                        visible_classification(),
                     )
                 ),
             ),
@@ -2893,7 +2886,7 @@ async def get_verification_progress_all(
             *base_filters,
             Image.is_verified == False,
             Detection.confidence >= Project.detection_threshold,
-            classification_passes_threshold(),
+            visible_classification(),
         ))
     )
     species_source = union_all(verified_species_src, unverified_species_src).subquery()
@@ -3063,8 +3056,8 @@ def pair_verified_images(
             image_human[obs.species] = image_human.get(obs.species, 0) + obs.count
 
         # ----- AI side: one label per visible detection -----
-        # "Visible" = passes detection_threshold AND (for animals) passes the
-        # per-species classification_threshold. Mirrors images.py:785-808.
+        # "Visible" = passes detection_threshold AND (for animals) has a
+        # species answer that shows (shared.classification_visibility).
         image_ai: List[str] = []
         for d in image.detections:
             if d.confidence < detection_threshold:
@@ -3073,10 +3066,7 @@ def pair_verified_images(
                 image_ai.append(d.category)
             elif d.category == "animal" and d.classifications:
                 cls = d.classifications[0]
-                cls_thresh = effective_classification_threshold(
-                    classification_thresholds, cls.species,
-                )
-                if cls.confidence >= cls_thresh:
+                if is_visible_classification(classification_thresholds, cls.species, cls.confidence):
                     image_ai.append(cls.species)
 
         cases[(

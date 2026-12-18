@@ -24,7 +24,7 @@ from auth.project_access import (
 )
 from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
-from shared.classification_threshold import classification_passes_threshold, effective_classification_threshold
+from shared.classification_visibility import visible_classification
 from shared.independence_filter import NON_WILDLIFE_LABELS
 from shared.label_names import display_name, label_names, name_order
 from utils.image_filters import (
@@ -39,6 +39,7 @@ from utils.detection_filtering import (
     has_visible_animal,
     has_visible_person_or_vehicle,
     strongest_hidden_detection,
+    visible_detections,
 )
 from utils.sun_time import day_or_night
 from utils.tags import normalize_tags, tag_length_error
@@ -141,7 +142,7 @@ class HiddenDetectionResponse(BaseModel):
     confidence: float
     species: Optional[str] = None
     species_confidence: Optional[float] = None
-    hidden_by: str  # 'detection_threshold' | 'classification_threshold'
+    hidden_by: str  # 'detection_threshold' | 'nothing_here' | 'classification_threshold'
 
 
 class ImageDetailResponse(BaseModel):
@@ -377,7 +378,7 @@ async def get_species(
                 Image.is_verified == False,
                 Camera.project_id.in_(accessible_project_ids),
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .distinct()
@@ -793,7 +794,7 @@ async def list_images(
             ).where(
                 Detection.category == "animal",
                 Classification.species == label,
-                classification_passes_threshold(),
+                visible_classification(),
             )
 
         if human_has == "empty":
@@ -853,7 +854,7 @@ async def list_images(
         best_confidence_filters = [
             Detection.image_id == Image.id,
             Detection.confidence >= Project.detection_threshold,
-            classification_passes_threshold(),
+            visible_classification(),
         ]
         if species_filter:
             best_confidence_filters.append(Classification.species.in_(species_filter))
@@ -919,19 +920,7 @@ async def list_images(
         site_name_by_deployment = {dep_id: name for dep_id, name in site_rows.all()}
 
     for image, camera, project in rows:
-        # Filter detections by project thresholds (detection + classification)
-        visible_detections = []
-        for d in image.detections:
-            if d.confidence < project.detection_threshold:
-                continue
-            if d.category == 'animal' and d.classifications:
-                cls = d.classifications[0]
-                cls_thresh = effective_classification_threshold(
-                    project.classification_thresholds, cls.species,
-                )
-                if cls.confidence < cls_thresh:
-                    continue
-            visible_detections.append(d)
+        shown_detections = visible_detections(image.detections, project)
 
         # For verified images: use human observations
         # For unverified images: use AI detections
@@ -954,9 +943,9 @@ async def list_images(
                 observed_species = [obs.species for obs in observations]
         else:
             # Use AI detections for unverified images
-            detection_count = len(visible_detections)
-            if visible_detections:
-                for detection in visible_detections:
+            detection_count = len(shown_detections)
+            if shown_detections:
+                for detection in shown_detections:
                     if detection.classifications:
                         for classification in detection.classifications:
                             if max_confidence is None or classification.confidence > max_confidence:
@@ -969,7 +958,7 @@ async def list_images(
         # Build detections response (only visible detections — sub-threshold
         # detections were already filtered above)
         detections_response = []
-        for detection in visible_detections:
+        for detection in shown_detections:
             classifications_response = [
                 ClassificationResponse(
                     id=cls.id,
@@ -1093,30 +1082,14 @@ async def get_image(
 
     await _check_image_in_scope(db, current_user, image, camera.project_id)
 
-    # Filter detections by project thresholds. A detection is hidden when:
-    # - its confidence is below the detection threshold, OR
-    # - it is an animal with a classification below the per-species
-    #   classification threshold (removes false positives such as a branch
-    #   that the model always predicts as "bird 81%").
-    visible_detections = []
-    for d in image.detections:
-        if d.confidence < project.detection_threshold:
-            continue
-        if d.category == 'animal' and d.classifications:
-            cls = d.classifications[0]
-            cls_thresh = effective_classification_threshold(
-                project.classification_thresholds, cls.species,
-            )
-            if cls.confidence < cls_thresh:
-                continue
-        visible_detections.append(d)
+    shown_detections = visible_detections(image.detections, project)
 
     # Generate full image URL using the streaming endpoint
     full_image_url = f"/api/images/{image.uuid}/full{removed_suffix(image)}"
 
     # Build detections response (only visible detections)
     detections_response = []
-    for detection in visible_detections:
+    for detection in shown_detections:
         classifications_response = [
             ClassificationResponse(
                 id=cls.id,
@@ -1146,7 +1119,7 @@ async def get_image(
     # For an image with no visible detections, report the strongest hidden
     # detection so the user can see how close it came to the thresholds.
     hidden = None
-    if not visible_detections:
+    if not shown_detections:
         hidden = strongest_hidden_detection(image.detections, project.detection_threshold)
 
     # Build verification info

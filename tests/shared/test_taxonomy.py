@@ -1,6 +1,8 @@
 """The SpeciesNet taxonomy mapping helpers in shared/taxonomy.py."""
+from shared.nothing_here import is_nothing_here
 from shared.taxonomy import (
     ALWAYS_PRESENT_LABELS,
+    BLANK as BLANK_LABEL,
     UNKNOWN_ANIMAL,
     apply_taxonomy_walkup,
     normalize_taxon,
@@ -12,6 +14,7 @@ FOX = "uuid;mammalia;carnivora;canidae;vulpes;vulpes;red fox"
 CANID_FAMILY = "uuid;mammalia;carnivora;canidae;;;canidae family"
 GREAT_TIT = "uuid;aves;passeriformes;paridae;parus;major;great tit"
 BLANK = "uuid;;;;;;blank"
+ANIMAL = "uuid;;;;;;animal"
 # The pinned model writes the even-toed order two ways.
 ROE_DEER = "uuid;mammalia;cetartiodactyla;cervidae;capreolus;capreolus;european roe deer"
 DOMESTIC_PIG = "uuid;mammalia;artiodactyla;suidae;sus;scrofa scrofa;domestic pig"
@@ -34,8 +37,18 @@ class TestWalkup:
         assert apply_taxonomy_walkup(FOX, {"aves": "bird"}) == UNKNOWN_ANIMAL
 
     def test_label_without_taxonomy_is_the_fallback(self):
-        assert apply_taxonomy_walkup(BLANK, {"aves": "bird"}) == UNKNOWN_ANIMAL
+        assert apply_taxonomy_walkup(ANIMAL, {"aves": "bird"}) == UNKNOWN_ANIMAL
         assert apply_taxonomy_walkup("not a label", {"aves": "bird"}) == UNKNOWN_ANIMAL
+
+    def test_speciesnets_blank_keeps_its_own_word(self):
+        # "No animal in this box" is not an animal nobody could name. No row
+        # of the label list can catch it, and none is needed.
+        assert apply_taxonomy_walkup(BLANK, {"aves": "bird"}) == BLANK_LABEL
+        assert apply_taxonomy_walkup("uuid;;;;;; Blank ", {"mammalia": "mammal"}) == BLANK_LABEL
+        assert is_nothing_here(BLANK_LABEL)
+
+    def test_blank_is_not_a_label_a_project_can_pick(self):
+        assert BLANK_LABEL not in ALWAYS_PRESENT_LABELS
 
     def test_fallback_is_not_the_detection_category(self):
         assert UNKNOWN_ANIMAL == "unknown animal"

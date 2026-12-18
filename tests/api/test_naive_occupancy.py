@@ -14,6 +14,7 @@ _api = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "serv
 if _api not in sys.path:
     sys.path.insert(0, _api)
 
+from shared.classification_visibility import visible_classification_sql
 from utils.preferred_counts import (
     _NAIVE_OCCUPANCY_SQL,
     _scoped_sql,
@@ -55,10 +56,12 @@ class TestNaiveOccupancySql:
     def test_unverified_path_gates_on_detection_threshold(self):
         assert "d.confidence >= p.detection_threshold" in _NAIVE_OCCUPANCY_SQL
 
-    def test_unverified_path_gates_on_classification_threshold(self):
-        # Mirrors the COALESCE pattern in /detection-rate-map and other endpoints.
-        assert "p.classification_thresholds->'overrides'->>cl.species" in _NAIVE_OCCUPANCY_SQL
-        assert "p.classification_thresholds->>'default'" in _NAIVE_OCCUPANCY_SQL
+    def test_unverified_path_shows_what_every_other_view_shows(self):
+        # The one rule of shared/classification_visibility.py, filled in by
+        # _scoped_sql, never a copy of its SQL.
+        assert "{visible_classification}" in _NAIVE_OCCUPANCY_SQL
+        assert "classification_thresholds" not in _NAIVE_OCCUPANCY_SQL
+        assert visible_classification_sql() in _scoped_sql(_NAIVE_OCCUPANCY_SQL, "merged")
 
     def test_no_person_vehicle_detections_in_unverified_path(self):
         # The unverified path joins through Classification, which only exists for

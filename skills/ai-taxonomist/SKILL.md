@@ -34,6 +34,7 @@ AddaxAI Connect is an open-source platform for camera traps. MegaDetector finds 
 - Alerts and statistics run on labels. A label that mixes wolves and dogs makes a wolf alert useless.
 - A group label is right much more often than a species label. "Mustelid" is nearly always right, "pine marten" is often a guess.
 - `person` and `vehicle` come from the detector. Never use these two as labels, and never "unknown animal".
+- Connect keeps "blank", "empty", "false_detection" and "vide" for a box without an animal. It refuses a list with one of these as a label.
 
 ## The taxonomy file
 
@@ -185,7 +186,7 @@ Go through this check before you give the list, in this order. Do steps 1 and 2 
 2. No `latin` appears twice.
 3. Every family with species labels holds its domestic relatives and its "unknown" row.
 4. The catch-alls are there.
-5. No label is "person", "vehicle" or "unknown animal".
+5. No label is "person", "vehicle", "unknown animal", "blank", "empty", "false_detection" or "vide".
 
 Fix what fails and go through all five again. Then tell the user in one line that the list passed the five checks, or which one you could not do.
 

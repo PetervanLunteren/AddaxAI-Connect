@@ -21,6 +21,7 @@ from PIL import Image
 
 from shared.classification_models import ClassificationModel, class_labels, normalise_label
 from shared.logger import get_logger
+from shared.nothing_here import is_nothing_here
 
 from records import Classification, DetectionInfo, ProjectConfig
 
@@ -44,13 +45,18 @@ def load_inference(model_dir: Path, weights_file: str) -> Any:
 def pick_species(probabilities: Dict[str, float], included_species: Optional[List[str]]) -> tuple[str, float]:
     """The top-1 label and its probability renormalised over the project's
     included species. With no list every label counts. A list that leaves
-    nothing falls back to every label, so a crop always gets an answer."""
+    nothing falls back to every label, so a crop always gets an answer.
+
+    The model's "nothing here" classes always count, a species list cannot
+    leave them out: without them a box the model rejects would get the next
+    best animal of the list."""
     allowed = {
         label: p for label, p in probabilities.items()
         if included_species is None or label in included_species
     }
     if not allowed:
         allowed = probabilities
+    allowed = {**allowed, **{label: p for label, p in probabilities.items() if is_nothing_here(label)}}
     label = max(allowed, key=allowed.get)
     total = sum(allowed.values())
     return label, (allowed[label] / total if total > 0 else 0.0)

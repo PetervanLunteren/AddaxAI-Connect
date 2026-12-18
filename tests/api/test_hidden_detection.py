@@ -8,7 +8,9 @@ _api = os.path.abspath(_api)
 if _api not in sys.path:
     sys.path.insert(0, _api)
 
-from utils.detection_filtering import strongest_hidden_detection
+from types import SimpleNamespace
+
+from utils.detection_filtering import strongest_hidden_detection, visible_detections
 
 
 class StubClassification:
@@ -83,3 +85,49 @@ class TestStrongestHiddenDetection:
         ]
         result = strongest_hidden_detection(detections, 0.5)
         assert result["hidden_by"] == "classification_threshold"
+
+    def test_a_box_the_species_model_saw_no_animal_in(self):
+        # The detector was sure of its box, and the species model was sure
+        # there is no animal in it. No threshold hid this box.
+        detections = [
+            StubDetection("animal", 0.61, [StubClassification("blank", 0.97)]),
+        ]
+        result = strongest_hidden_detection(detections, 0.5)
+        assert result["confidence"] == 0.61
+        assert result["hidden_by"] == "nothing_here"
+
+    def test_a_weak_box_is_hidden_by_the_detection_threshold_first(self):
+        detections = [
+            StubDetection("animal", 0.3, [StubClassification("blank", 0.97)]),
+        ]
+        assert strongest_hidden_detection(detections, 0.5)["hidden_by"] == "detection_threshold"
+
+
+class TestVisibleDetections:
+    project = SimpleNamespace(
+        detection_threshold=0.5,
+        classification_thresholds={"default": 0.3, "overrides": {"bird": 0.8}},
+    )
+
+    def _shown(self, *detections):
+        return [d.classifications[0].species if d.classifications else d.category
+                for d in visible_detections(detections, self.project)]
+
+    def test_the_two_thresholds(self):
+        assert self._shown(
+            StubDetection("animal", 0.9, [StubClassification("fox", 0.4)]),
+            StubDetection("animal", 0.4, [StubClassification("fox", 0.9)]),
+            StubDetection("animal", 0.9, [StubClassification("bird", 0.7)]),
+            StubDetection("person", 0.5),
+            StubDetection("vehicle", 0.2),
+        ) == ["fox", "person"]
+
+    def test_a_box_without_an_animal_never_shows(self):
+        assert self._shown(
+            StubDetection("animal", 0.9, [StubClassification("blank", 0.99)]),
+            StubDetection("animal", 0.9, [StubClassification("false_detection", 0.99)]),
+            StubDetection("animal", 0.9, [StubClassification("hare", 0.9)]),
+        ) == ["hare"]
+
+    def test_an_animal_box_without_a_species_answer_shows(self):
+        assert self._shown(StubDetection("animal", 0.9)) == ["animal"]

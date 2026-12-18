@@ -95,7 +95,7 @@ async def load_saves(db) -> List[Save]:
     in another project."""
     from sqlalchemy import select
 
-    from shared.classification_threshold import effective_classification_threshold
+    from shared.classification_visibility import is_visible_classification
     from shared.models import Camera, Classification, Detection, HumanObservation, Image, Project
 
     verified = (Image.is_verified.is_(True), Image.verified_at.isnot(None),
@@ -144,8 +144,8 @@ async def load_saves(db) -> List[Save]:
                 labels.add(category)
             if species is None:
                 continue
-            if first_guess and category == "animal" and species_confidence < effective_classification_threshold(
-                image.classification_thresholds, species,
+            if first_guess and category == "animal" and not is_visible_classification(
+                image.classification_thresholds, species, species_confidence,
             ):
                 hidden.add(detection_id)
             if detection_id not in hidden:

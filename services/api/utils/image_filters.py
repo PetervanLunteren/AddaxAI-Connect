@@ -16,7 +16,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import and_, cast, or_, select
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TEXT
 
-from shared.classification_threshold import classification_passes_threshold
+from shared.classification_visibility import visible_classification
 from shared.models import Camera, Classification, Deployment, Detection, HumanObservation, Image, Project, Site
 from utils.detection_filtering import has_visible_animal, has_visible_person_or_vehicle
 
@@ -129,7 +129,7 @@ def confidence_range_clauses(
     animals = (
         _visible_detections()
         .join(Classification, Classification.detection_id == Detection.id)
-        .where(Detection.category == "animal", classification_passes_threshold())
+        .where(Detection.category == "animal", visible_classification())
     )
     animals = _in_range(animals, Detection.confidence, min_detection, max_detection)
     animals = _in_range(animals, Classification.confidence, min_classification, max_classification)
@@ -171,7 +171,7 @@ def label_clause(names: List[str], empty: bool):
                 Image.id.in_(
                     _visible_detections()
                     .join(Classification, Classification.detection_id == Detection.id)
-                    .where(Classification.species.in_(names), classification_passes_threshold())
+                    .where(Classification.species.in_(names), visible_classification())
                 ),
             ),
             and_(

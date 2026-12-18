@@ -46,3 +46,5 @@ Say your file holds `vulpes vulpes` as red fox, `canidae` as unknown canid and `
 | northern raccoon | `mammalia` | mammal |
 
 A row catches everything at its level and below it, never above. When no row matches, the label is "unknown animal".
+
+Sometimes SpeciesNet answers that a box holds no animal at all, for example on a stone or a moving branch. Such a box is not shown and not counted, and a photo with only such boxes is an empty photo. You need no row for this.

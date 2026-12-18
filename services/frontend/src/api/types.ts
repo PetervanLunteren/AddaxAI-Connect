@@ -199,7 +199,7 @@ export interface HiddenDetection {
   confidence: number;
   species: string | null;
   species_confidence: number | null;
-  hidden_by: 'detection_threshold' | 'classification_threshold';
+  hidden_by: 'detection_threshold' | 'nothing_here' | 'classification_threshold';
 }
 
 export interface ImageDetail {

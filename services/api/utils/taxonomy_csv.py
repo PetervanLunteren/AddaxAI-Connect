@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from shared.classification_models import speciesnet_taxa
 from shared.models import TaxonomyMapping
+from shared.nothing_here import is_nothing_here
 from shared.taxonomy import normalize_taxon
 
 
@@ -27,6 +28,9 @@ def parse_taxonomy_csv(text: str) -> list[tuple[str, str]]:
     writes it, the walk-up matches on that. The label users see is
     'original_common' when the row has one, else 'common', kept as written,
     the same convention as MegaDetector's restrict_to_taxa_list.
+
+    A label that means "no animal in this box" (shared.nothing_here) is
+    refused: every animal of that row would be hidden as an empty box.
 
     Every latin must be a name SpeciesNet knows. A name it does not know
     would be stored and then never match a prediction, without any error.
@@ -60,6 +64,10 @@ def parse_taxonomy_csv(text: str) -> list[tuple[str, str]]:
             raise ValueError(f"Row {i}: empty 'latin' value")
         if not common:
             raise ValueError(f"Row {i}: empty 'common' value")
+        if is_nothing_here(common.lower()):
+            raise ValueError(
+                f"Row {i}: '{common}' cannot be a label, it is the word for a box without an animal"
+            )
         if latin in seen_latin:
             raise ValueError(f"Row {i}: duplicate latin value '{latin}'")
         if len(latin) > MAX_LABEL_LENGTH or len(common) > MAX_LABEL_LENGTH:

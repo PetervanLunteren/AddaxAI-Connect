@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, union_all, literal, text
 
 from shared import effort
-from shared.classification_threshold import classification_passes_threshold
+from shared.classification_visibility import visible_classification, visible_classification_sql
 from shared.counted_images import ai_image_filters, branch_filters, site_image_clause
 from shared.label_source import DEFAULT_LABEL_SOURCE, LabelScope, label_scope
 
@@ -27,9 +27,13 @@ def _union_for_scope(scope: LabelScope, verified_query, *ai_queries):
 
 
 def _scoped_sql(sql: str, source: str) -> str:
-    """Fill the {verified_scope} and {ai_scope} slots of a raw SQL template."""
+    """Fill the {verified_scope}, {ai_scope} and {visible_classification}
+    slots of a raw SQL template."""
     scope = label_scope(source)
-    return sql.format(verified_scope=scope.verified_sql, ai_scope=scope.ai_sql)
+    return sql.format(
+        verified_scope=scope.verified_sql, ai_scope=scope.ai_sql,
+        visible_classification=visible_classification_sql(),
+    )
 
 
 async def get_preferred_species_counts(
@@ -87,7 +91,7 @@ async def get_preferred_species_counts(
             and_(
                 *unverified_filters,
                 Detection.confidence >= min_confidence,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(Classification.species)
@@ -171,7 +175,7 @@ async def get_preferred_unique_species(
             and_(
                 *unverified_filters,
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .distinct()
@@ -264,7 +268,7 @@ async def get_preferred_hourly_activity(
             and_(
                 *unverified_filters,
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(func.extract('hour', Image.captured_at))
@@ -350,7 +354,7 @@ async def get_preferred_species_first_dates(
             and_(
                 *unverified_filters,
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(Classification.species)
@@ -443,7 +447,7 @@ async def get_preferred_daily_trend(
             and_(
                 *unverified_filters,
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(func.date(Image.captured_at))
@@ -544,7 +548,7 @@ async def get_preferred_species_detection_times(
                 Image.is_hidden == False,
                 Camera.project_id.in_(project_ids),
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
                 func.lower(Classification.species) == sp,
             )
         )
@@ -650,11 +654,7 @@ unverified_presence AS (
       AND i.captured_at >= CAST(:start_dt AS timestamp)
       AND i.captured_at <= CAST(:end_dt AS timestamp)
       AND d.confidence >= p.detection_threshold
-      AND cl.confidence >= COALESCE(
-          (p.classification_thresholds->'overrides'->>cl.species)::float,
-          (p.classification_thresholds->>'default')::float,
-          0.0
-      )
+      AND {visible_classification}
 ),
 all_presence AS (
     SELECT site_id, species FROM verified_presence
@@ -762,11 +762,7 @@ FROM (
       AND i.captured_at >= CAST(:start_dt AS timestamp)
       AND i.captured_at <= CAST(:end_dt AS timestamp)
       AND d.confidence >= p.detection_threshold
-      AND cl.confidence >= COALESCE(
-          (p.classification_thresholds->'overrides'->>cl.species)::float,
-          (p.classification_thresholds->>'default')::float,
-          0.0
-      )
+      AND {visible_classification}
 ) obs
 INNER JOIN deployments dep ON obs.deployment_id = dep.id
 WHERE dep.site_id IS NOT NULL

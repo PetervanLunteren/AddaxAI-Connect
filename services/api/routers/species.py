@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel
 
-from shared.classification_models import SPECIESNET, class_labels, get_model
+from shared.classification_models import SPECIESNET, get_model, species_labels
 from shared.models import User, Project, TaxonomyMapping
 from shared.database import get_async_session
 from shared.taxonomy import UNKNOWN_ANIMAL
@@ -37,7 +37,8 @@ async def get_available_species(
     """
     Get the label list of a project for its classification model.
 
-    A fixed-class model's labels come from the catalog. A SpeciesNet
+    A fixed-class model's labels come from the catalog, without its
+    "nothing here" classes, which are no species. A SpeciesNet
     project's labels are the distinct common names of its taxonomy mapping,
     plus the fallback label every prediction that matches no row gets, so
     rules and filters can target it too.
@@ -56,6 +57,6 @@ async def get_available_species(
         )
         species = sorted({row[0] for row in result.all()} | {UNKNOWN_ANIMAL})
     else:
-        species = class_labels(model.id)
+        species = species_labels(model.id)
 
     return AvailableSpeciesResponse(model=model.id, kind=model.kind, species=species)

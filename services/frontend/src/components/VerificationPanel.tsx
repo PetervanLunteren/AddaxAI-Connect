@@ -121,9 +121,11 @@ function EmptyReasonHint({ imageDetail }: { imageDetail: ImageDetail }) {
             ? t('verification.empty.vehicle', 'Empty because of the detection threshold. The detector saw a possible vehicle at {{confidence}}.', { confidence })
             : t('verification.empty.animal', 'Empty because of the detection threshold. The detector saw a possible animal at {{confidence}}.', { confidence });
     }
+  } else if (hidden.hidden_by === 'nothing_here') {
+    text = t('verification.empty.nothingHere', 'Empty because the species model saw no animal. The detector drew a box at {{confidence}}.', { confidence: formatPercent(hidden.confidence) });
   } else {
     // Effective species threshold, mirroring the backend coalesce of
-    // overrides[species] then default (shared/classification_threshold.py).
+    // overrides[species] then default (shared/classification_visibility.py).
     const thresholds = selectedProject?.classification_thresholds;
     const speciesThreshold = hidden.species !== null
       ? thresholds?.overrides?.[hidden.species] ?? thresholds?.default ?? null

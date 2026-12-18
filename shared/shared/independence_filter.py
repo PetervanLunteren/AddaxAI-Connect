@@ -13,7 +13,7 @@ from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 
-from shared.classification_threshold import CLASSIFICATION_THRESHOLD_FILTER_SQL
+from shared.classification_visibility import visible_classification_sql
 from shared.label_source import DEFAULT_LABEL_SOURCE, label_scope
 
 
@@ -136,7 +136,7 @@ def _build_unverified_branches(
     return _UNVERIFIED_BRANCHES.format(
         unverified_filters=unverified_filters,
         pv_filters=pv_filters,
-        classification_filter=CLASSIFICATION_THRESHOLD_FILTER_SQL.strip(),
+        classification_filter=visible_classification_sql(),
         ai_scope=ai_scope,
     )
 

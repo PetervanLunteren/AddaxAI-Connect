@@ -7,7 +7,8 @@ from typing import Optional
 
 from sqlalchemy import select
 from shared.models import Detection, Image, Classification, Project
-from shared.classification_threshold import classification_passes_threshold
+from shared.classification_visibility import is_visible_classification, visible_classification
+from shared.nothing_here import is_nothing_here
 
 
 def apply_detection_threshold_filter(query, project_threshold_expr=None):
@@ -36,6 +37,24 @@ def apply_detection_threshold_filter(query, project_threshold_expr=None):
         return query.where(Detection.confidence >= Project.detection_threshold)
 
 
+def visible_detections(detections, project) -> list:
+    """The detections of one image that the app shows: at or above the
+    project's detection threshold, and for an animal with a species answer
+    that shows (shared.classification_visibility). `detections` are
+    Detection ORM rows with classifications loaded."""
+    return [
+        d for d in detections
+        if d.confidence >= project.detection_threshold
+        and not (
+            d.category == "animal" and d.classifications
+            and not is_visible_classification(
+                project.classification_thresholds,
+                d.classifications[0].species, d.classifications[0].confidence,
+            )
+        )
+    ]
+
+
 def strongest_hidden_detection(detections, detection_threshold: float) -> Optional[dict]:
     """
     The strongest detection on an image that shows as empty.
@@ -46,8 +65,10 @@ def strongest_hidden_detection(detections, detection_threshold: float) -> Option
     image has no detection rows at all (nothing was found above the storage
     floor at inference time).
 
-    hidden_by says which threshold hid the detection:
+    hidden_by says what hid the detection:
     - 'detection_threshold' when its confidence is under the project threshold
+    - 'nothing_here' when the detection itself passed but the species model
+      answered that the box holds no animal (shared.nothing_here)
     - 'classification_threshold' when the detection itself passed but its
       species prediction stayed under the per-species threshold
 
@@ -64,16 +85,18 @@ def strongest_hidden_detection(detections, detection_threshold: float) -> Option
 
     top = max(detections, key=lambda d: d.confidence)
     cls = top.classifications[0] if top.classifications else None
+    if top.confidence < detection_threshold:
+        hidden_by = "detection_threshold"
+    elif cls and is_nothing_here(cls.species):
+        hidden_by = "nothing_here"
+    else:
+        hidden_by = "classification_threshold"
     return {
         "category": top.category,
         "confidence": top.confidence,
         "species": cls.species if cls else None,
         "species_confidence": cls.confidence if cls else None,
-        "hidden_by": (
-            "detection_threshold"
-            if top.confidence < detection_threshold
-            else "classification_threshold"
-        ),
+        "hidden_by": hidden_by,
     }
 
 
@@ -141,7 +164,7 @@ def has_visible_animal():
             Detection.image_id == Image.id,
             Detection.confidence >= Project.detection_threshold,
             Detection.category == "animal",
-            classification_passes_threshold(),
+            visible_classification(),
         )
         .correlate(Image, Project)
         .exists()

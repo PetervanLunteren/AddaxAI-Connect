@@ -154,3 +154,41 @@ def test_a_value_for_a_column_the_standard_does_not_have_fails():
 
     with pytest.raises(ValueError, match="mediaId"):
         _camtrap_dp_table(MEDIA_COLUMNS, [{"mediaId": "1"}])
+
+
+def _box(detection_id: int, species: str, confidence: float = 0.9) -> SimpleNamespace:
+    return SimpleNamespace(
+        id=detection_id, confidence=0.9, category="animal",
+        classifications=[SimpleNamespace(species=species, confidence=confidence)],
+        bbox={"normalized": [0.1, 0.2, 0.3, 0.4]},
+    )
+
+
+def test_a_box_without_an_animal_is_no_observation():
+    """The species model saw no animal in the box. A photo with only such
+    boxes is a blank photo, and next to a real animal the box is left out."""
+    rows, species = _observations([
+        _entry("img-mound", False, detections=[_box(1, "blank")]),
+        _entry("img-both", False, detections=[_box(2, "false_detection"), _box(3, "fox")]),
+    ])
+    assert set(rows) == {"obs-blank-img-mound", "obs-ai-3"}
+    assert rows["obs-blank-img-mound"]["observationType"] == "blank"
+    assert species == {"fox"}
+
+
+def test_the_observations_table_leaves_such_a_box_out_too():
+    from routers.export import _build_observation_rows
+
+    def image(uuid, *detections):
+        return SimpleNamespace(
+            uuid=uuid, filename=f"{uuid}.jpg", captured_at=datetime(2026, 12, 7, 10, 0),
+            camera_id=1, deployment_id=None, gps_lat=None, gps_lon=None,
+            is_verified=False, tags=[], detections=list(detections), human_observations=[],
+        )
+
+    headers, rows = _build_observation_rows(
+        [image("mound", _box(1, "blank")), image("both", _box(2, "blank"), _box(3, "fox"))],
+        {1: "CAM-1"}, {}, {}, {}, "SpeciesNet", 0.5, None, ZoneInfo("Europe/Amsterdam"),
+    )
+    found = [(row[headers.index("image_uuid")], row[headers.index("species")], row[headers.index("count")]) for row in rows]
+    assert found == [("mound", "blank", ""), ("both", "fox", 1)]

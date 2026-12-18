@@ -22,7 +22,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.classification_models import SPECIESNET, class_labels, get_model
+from shared.classification_models import SPECIESNET, get_model, species_labels
 from shared.label_names import display_name
 from shared.logger import get_logger
 from shared.models import DetectionAlertRule, Project, ScheduledReportRule, TaxonomyMapping, User
@@ -63,8 +63,9 @@ class Recipient:
 
 def fixed_model_labels(model_id: str, included_species: Optional[List[str]]) -> List[str]:
     """The labels a fixed-class project can produce: its species list, or
-    every class of the model when the list is empty (which means all)."""
-    return list(included_species) if included_species else class_labels(model_id)
+    every species class of the model when the list is empty (which means
+    all)."""
+    return list(included_species) if included_species else species_labels(model_id)
 
 
 async def project_labels(db: AsyncSession, project: Project) -> List[str]:

@@ -36,6 +36,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Optional, Sequence
 
+from shared.nothing_here import is_nothing_here
 from shared.taxonomy import normalize_taxon
 
 FIXED = "fixed"
@@ -261,6 +262,13 @@ def class_labels(model_id: str) -> list[str]:
     if get_model(model_id).kind != FIXED:
         return []
     return sorted(normalise_label(row["model_class"]) for row in taxonomy_rows(model_id))
+
+
+def species_labels(model_id: str) -> list[str]:
+    """The labels of a fixed model that name an animal: what a person can
+    pick in a rule, a threshold, a species list or a verification. The
+    model's "nothing here" classes are left out."""
+    return [label for label in class_labels(model_id) if not is_nothing_here(label)]
 
 
 def _scientific(row: dict) -> tuple[Optional[str], Optional[str]]:

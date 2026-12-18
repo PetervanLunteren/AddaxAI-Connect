@@ -8,11 +8,12 @@ by email and/or Telegram. Every `species_detection` event from the
 classifiers is evaluated against the active rules of its project; each
 matching rule sends its creator one message per configured channel.
 
-Two project-level gates are applied once per event before any rule runs,
-preserved from the retired rule engine: the detection confidence must
-reach the project's detection threshold, and the classification
-confidence must reach the project's per-species threshold, so alerts
-never fire for detections hidden from every other view.
+Three project-level gates are applied once per event before any rule runs:
+the detection confidence must reach the project's detection threshold, the
+label must not be one that means "no animal in this box"
+(shared.nothing_here), and the classification confidence must reach the
+project's per-species threshold, so alerts never fire for detections hidden
+from every other view.
 
 Cooldown is keyed per species and site. A rule only counts as having
 alerted (and only stamps its cooldown) when at least one channel actually
@@ -42,10 +43,11 @@ from sqlalchemy import select
 from shared.label_names import display_name, label_names
 from shared.logger import get_logger
 from shared.database import get_sync_session
-from shared.classification_threshold import (
-    classification_passes_threshold,
+from shared.classification_visibility import (
+    visible_classification,
     effective_classification_threshold,
 )
+from shared.nothing_here import is_nothing_here
 from shared.models import (
     Camera,
     Classification,
@@ -360,7 +362,7 @@ def species_seen_in_lookback(
                 Camera.project_id == project_id,
                 Classification.species == species,
                 Detection.confidence >= Project.detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
                 Image.captured_at >= since,
                 Image.captured_at < until,
                 Image.id != exclude_image_id,
@@ -402,6 +404,9 @@ def handle_detection_event(event: Dict[str, Any]) -> None:
                 threshold=project.detection_threshold,
                 species=species,
             )
+            return
+        if is_nothing_here(species):
+            logger.debug("The species model saw no animal, skipping", species=species)
             return
         classification_confidence = event.get('confidence')
         if classification_confidence is not None:

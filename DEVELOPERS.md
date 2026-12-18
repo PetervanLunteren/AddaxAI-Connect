@@ -374,7 +374,8 @@ addaxai-connect/
 │       ├── deployment_rebuild.py      # rebuild_camera, the only writer of deployments
 │       ├── counted_images.py          # Which photos a statistic counts (project, not hidden, dates, sites), for the app and the email reports
 │       ├── independence_filter.py     # Independent-detection (capture event) filtering
-│       ├── classification_threshold.py # Per-project classification thresholds
+│       ├── classification_visibility.py # Which AI species answers are shown and counted
+│       ├── nothing_here.py            # The labels that mean "no animal in this box"
 │       └── templates/                 # Shared email templates (base + per-notification)
 │
 ├── models/                            # ML model weights (gitignored, downloaded at runtime)
@@ -1073,7 +1074,9 @@ setting, and the current list can be downloaded as the same two-column CSV.
 - **Fallback.** One label, `UNKNOWN_ANIMAL` ("unknown animal"), for a
   prediction that matches no row. Not "animal", which is MegaDetector's
   category. `/api/species/available` adds it to the project's list so rules
-  can target it. A classifier result without a top-5 is not this case: it
+  can target it. SpeciesNet's own "blank" is not this case either: it is
+  stored as the label "blank", see "Labels that mean nothing is here". A
+  classifier result without a top-5 is not this case: it
   fails the image (`read_top5`), because with the pinned speciesnet it only
   means a failure or a changed package (issue #98).
 - **No mapping, no label.** The worker reads the project's mapping right
@@ -1083,6 +1086,45 @@ setting, and the current list can be downloaded as the same two-column CSV.
 - **Scientific names.** For SpeciesNet labels they come from the project's
   CSV, only when a label has exactly one row (`scientific_names`). Never from
   `species_taxonomy`, which holds DeepFaune names.
+
+## Labels that mean nothing is here
+
+A species model can answer that the box MegaDetector drew holds no animal.
+SpeciesNet says "blank", other models have a class "false detection",
+"empty" or "vide". The design is the one of AddaxAI desktop
+(`NON_LABEL_CLASSES` there):
+
+- **The box is kept, with the model's own word as its label** and the
+  model's score. For SpeciesNet the walk-up returns `BLANK` for the blank
+  line (`shared/taxonomy.py`), a fixed model's class name is stored as it is.
+- **One list, one rule.** `NOTHING_HERE_LABELS` in `shared/nothing_here.py`
+  is the list for every model, in the stored form of the labels. The rule is
+  in `shared/classification_visibility.py`, next to the species thresholds:
+  such a classification never shows, whatever its score. Its three forms
+  (`visible_classification()`, `visible_classification_sql()`,
+  `is_visible_classification()`) are what every count, chart, filter, report
+  and alert already reads, so a photo with only such boxes is an empty photo
+  everywhere. Never write the threshold comparison out in a query of your
+  own: five copies of that SQL once stood next to the shared one.
+- **No score check and no setting.** A box the model calls blank is blank.
+  On the first SpeciesNet pilot (Namibia, December 2026) this removed 130 of
+  203 false boxes, and 15 of 142 real animals with them, mostly small birds.
+- **Not a species, so never offered.** `species_labels()`
+  (`shared/classification_models.py`) is the class list without these
+  classes, for the rules, the thresholds, the species list and the
+  verification picker. A label CSV with such a word as a label is refused.
+  A fixed-class project's species list cannot leave the class out either
+  (`pick_species`): without it a rejected box gets the next best animal of
+  the list.
+- **The exports leave such a box out.** A photo with only such boxes gets
+  the "blank" row of a photo without boxes.
+- **The user sees why.** The photo detail names the reason under an empty
+  photo (`hidden_by: nothing_here` from `strongest_hidden_detection`). To
+  overrule the model, a person verifies the photo with the right species.
+
+A new model with another word for this, such as "bait", adds it to the
+list. `tests/shared/test_nothing_here.py` names every model's word and fails
+on a model it does not know.
 
 ## Outbound integrations
 

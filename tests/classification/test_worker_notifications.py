@@ -121,6 +121,22 @@ def test_a_weak_person_does_not_alert_next_to_an_animal(alerts):
     assert [category for category, *_ in alerts.drawn] == ["animal"]
 
 
+@pytest.mark.parametrize("label", ["blank", "false_detection", "empty", "vide"])
+def test_a_box_without_an_animal_gives_no_event_and_no_photo(alerts, label):
+    events = alerts.send([_box(1, "animal", 0.9)], [Classification(1, label, 0.97)])
+    assert events == []
+    assert alerts.photo is None
+
+
+def test_a_box_without_an_animal_is_not_drawn_next_to_a_real_one(alerts):
+    events = alerts.send(
+        [_box(1, "animal", 0.9), _box(2, "animal", 0.8, RIGHT)],
+        [Classification(1, "blank", 0.97), Classification(2, "roe_deer", 0.9)],
+    )
+    assert _species(events) == ["roe_deer"]
+    assert [species for _category, species, _bbox in alerts.drawn] == ["roe_deer"]
+
+
 def test_only_weak_boxes_give_no_event_and_no_photo(alerts):
     events = alerts.send(
         [_box(1, "person", 0.49), _box(2, "animal", 0.2)], [Classification(2, "fox", 0.9)]

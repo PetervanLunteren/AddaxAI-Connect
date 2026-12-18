@@ -67,6 +67,18 @@ class TestPickSpecies:
         assert pick_species(self.probs, []) == ("red_deer", 0.5)
 
 
+    def test_a_species_list_cannot_leave_a_nothing_here_class_out(self):
+        # The model rejects the box. Without its own class the box would
+        # get the best animal of the list, at a renormalised 100%.
+        probs = {"false_detection": 0.9, "fox": 0.06, "red_deer": 0.04}
+        assert pick_species(probs, ["fox"]) == ("false_detection", pytest.approx(0.9 / 0.96))
+        assert pick_species(probs, None) == ("false_detection", 0.9)
+
+    def test_a_list_that_matches_nothing_still_falls_back_to_every_label(self):
+        probs = {"false_detection": 0.1, "fox": 0.9}
+        assert pick_species(probs, ["lynx"]) == ("fox", 0.9)
+
+
 class TestLoad:
     def test_checks_the_labels_against_the_taxonomy_csv(self, tmp_path):
         # The fake knows three of DeepFaune's 38 classes

@@ -35,7 +35,8 @@ from shared.classification_models import get_model
 from auth.users import current_verified_user
 from auth.project_access import get_accessible_project_ids, get_allowed_site_ids
 from utils.site_scope import site_image_clause, cameras_current_site_clause
-from shared.classification_threshold import effective_classification_threshold
+from shared.classification_visibility import effective_classification_threshold, visible_classification_sql
+from shared.nothing_here import is_nothing_here
 from shared.camera_status import camera_status
 from utils.camera_recency import fetch_camera_recency
 from utils.server_time import get_server_timezone
@@ -292,6 +293,10 @@ def _build_observations_csv(
 
                 if detection.category == "animal" and detection.classifications:
                     classification = detection.classifications[0]
+                    # The species model saw no animal in this box, so it is
+                    # no observation at all.
+                    if is_nothing_here(classification.species):
+                        continue
                     # Skip the species label if the classification is below the
                     # project's per-species threshold. The detection itself is
                     # still exported as a raw animal observation.
@@ -789,6 +794,8 @@ def _build_observation_rows(
 
                 if det.category == "animal" and det.classifications:
                     cls = det.classifications[0]
+                    if is_nothing_here(cls.species):
+                        continue
                     cls_threshold = effective_classification_threshold(
                         classification_thresholds, cls.species,
                     )
@@ -1744,11 +1751,7 @@ async def export_spatial(
                        d.id IS NOT NULL
                        AND (
                            d.category IN ('person', 'vehicle')
-                           OR cl.confidence >= COALESCE(
-                               (p.classification_thresholds->'overrides'->>cl.species)::float,
-                               (p.classification_thresholds->>'default')::float,
-                               0.0
-                           )
+                           OR {visible_classification_sql()}
                        )
                    ) AS det_count
             FROM dep_info di

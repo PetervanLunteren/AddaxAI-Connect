@@ -37,7 +37,8 @@ LANGUAGES = {"en": "eng", "fr": "fra", "nl": "nld"}
 
 # The labels that are in no model file: the detector's categories, the
 # fallback label, and what the screens ("empty") and the exports ("blank")
-# call a photo without detections. English has no entry, these labels are
+# call a photo without detections. "blank" is also the stored label of a box
+# SpeciesNet saw no animal in (shared.nothing_here), which no screen shows. English has no entry, these labels are
 # English already.
 FIXED_LABEL_NAMES = {
     "fr": {

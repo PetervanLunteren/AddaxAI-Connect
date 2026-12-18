@@ -26,6 +26,7 @@ _api = os.path.abspath(
 if _api not in sys.path:
     sys.path.insert(0, _api)
 
+from shared.classification_visibility import visible_classification_sql  # noqa: E402
 from shared.independence_filter import (  # noqa: E402
     NON_WILDLIFE_LABELS,
     _build_cte,
@@ -135,9 +136,9 @@ class TestMixedModeUnchanged:
             # No blank hole left where the branches were spliced in.
             assert "UNION ALL\n\n" not in sql
 
-    def test_unverified_branches_carry_the_classification_threshold(self):
+    def test_unverified_branches_show_what_every_other_view_shows(self):
         rendered = _build_unverified_branches("", "")
-        assert "cl.confidence >= COALESCE(" in rendered
+        assert visible_classification_sql() in rendered
         assert "{" not in rendered and "}" not in rendered
 
 

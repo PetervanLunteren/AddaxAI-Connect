@@ -15,6 +15,11 @@ from typing import Iterable
 # returned nothing. Not "animal", which is MegaDetector's detection category.
 UNKNOWN_ANIMAL = "unknown animal"
 
+# SpeciesNet's own answer for a box without an animal, stored as the label.
+# It is one of shared.nothing_here.NOTHING_HERE_LABELS, so it is never shown
+# as a species and never in a project's label list.
+BLANK = "blank"
+
 # Labels that exist in every project whatever its CSV says: the two
 # detection-level categories and the fallback.
 ALWAYS_PRESENT_LABELS = frozenset({"person", "vehicle", UNKNOWN_ANIMAL})
@@ -47,7 +52,8 @@ def apply_taxonomy_walkup(raw_prediction: str, taxonomy_map: dict[str, str]) -> 
       4. "{order}"
       5. "{class}"
     First match in taxonomy_map returns that entry's common value.
-    No match returns UNKNOWN_ANIMAL.
+    No match returns UNKNOWN_ANIMAL. SpeciesNet's blank line, which has no
+    taxon and the name "blank", returns BLANK.
 
     Args:
         raw_prediction: Full SpeciesNet semicolon-delimited label
@@ -67,6 +73,9 @@ def apply_taxonomy_walkup(raw_prediction: str, taxonomy_map: dict[str, str]) -> 
     family = normalize_taxon(parts[3])
     genus = normalize_taxon(parts[4])
     species = parts[5].strip().lower()
+
+    if not any(part.strip() for part in parts[1:6]) and parts[6].strip().lower() == BLANK:
+        return BLANK
 
     # Build candidates from most specific to least specific
     candidates = []

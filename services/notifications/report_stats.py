@@ -18,7 +18,7 @@ from shared.models import (
 from shared.camera_names import shown_name
 from shared.camera_status import camera_status, is_low_battery, is_sd_nearly_full
 from shared.counted_images import branch_filters, counted_image_filters
-from shared.classification_threshold import classification_passes_threshold
+from shared.classification_visibility import visible_classification
 from sqlalchemy import union_all
 from shared.logger import get_logger
 
@@ -111,7 +111,7 @@ def get_overview_stats(
             and_(
                 *unverified_filters,
                 Detection.confidence >= detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(Classification.species)
@@ -212,7 +212,7 @@ def get_species_distribution(
             and_(
                 *unverified_filters,
                 Detection.confidence >= detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(Classification.species)
@@ -423,7 +423,7 @@ def get_notable_detections(
             and_(
                 *counted_image_filters([project_id], start_dt, end_dt),
                 Detection.confidence >= detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .order_by(desc(Classification.confidence))
@@ -512,7 +512,7 @@ def get_activity_summary(
             and_(
                 *unverified_filters,
                 Detection.confidence >= detection_threshold,
-                classification_passes_threshold(),
+                visible_classification(),
             )
         )
         .group_by(func.extract('hour', Image.captured_at))

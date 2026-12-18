@@ -52,6 +52,9 @@ def photos(admin):
     p["weak person"] = make_image(cam, at_home, at(7))
     make_detection(p["weak person"], category="person", confidence=0.2)
     p["nothing"] = make_image(cam, at_pond, at(9, hour=14))
+    # The detector was sure of its box, the species model saw no animal in it.
+    p["mound"] = make_image(cam, at_home, at(8))
+    make_detection(p["mound"], species="blank", species_confidence=0.97)
     return p
 
 
@@ -85,12 +88,13 @@ async def in_curation(session, project, **filters) -> set[str]:
     ({"species": "fox"}, {"fox", "checked fox"}),
     ({"species": "deer"}, {"overruled fox"}),
     ({"species": "person"}, {"person"}),
-    ({"species": "empty"}, {"weak fox", "weak person", "nothing"}),
-    ({"species": "fox,empty"}, {"fox", "checked fox", "weak fox", "weak person", "nothing"}),
+    ({"species": "empty"}, {"weak fox", "weak person", "nothing", "mound"}),
+    ({"species": "blank"}, set()),
+    ({"species": "fox,empty"}, {"fox", "checked fox", "weak fox", "weak person", "nothing", "mound"}),
     ({"verified": "true"}, {"overruled fox", "checked fox"}),
     ({"verified": "false", "species": "fox"}, {"fox"}),
     ({"tags": "wet"}, {"nothing"}),
-    ({"start_date": "2026-03-06", "end_date": "2026-03-09"}, {"person", "weak person", "nothing"}),
+    ({"start_date": "2026-03-06", "end_date": "2026-03-09"}, {"person", "weak person", "nothing", "mound"}),
     ({"min_detection_confidence": 0.8}, {"fox", "person"}),
     ({"max_detection_confidence": 0.8}, set()),
     ({"min_classification_confidence": 0.8}, {"fox"}),

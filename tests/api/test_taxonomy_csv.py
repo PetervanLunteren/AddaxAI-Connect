@@ -71,6 +71,12 @@ class TestParseTaxonomyCsv:
             ("aves", "bird"),
         ]
 
+    @pytest.mark.parametrize("label", ["blank", "Blank", "empty", "false_detection", "vide"])
+    def test_a_word_for_no_animal_cannot_be_a_label(self, label):
+        # Every bird would be an empty box, without any error.
+        with pytest.raises(ValueError, match="Row 3: .* cannot be a label"):
+            parse_taxonomy_csv(f"latin,common\ncanis lupus,wolf\naves,{label}\n")
+
     def test_one_label_on_several_rows_is_fine(self):
         text = "latin,common\naccipitridae,bird of prey\nfalconidae,bird of prey\n"
         assert len(parse_taxonomy_csv(text)) == 2
@@ -212,6 +218,16 @@ class TestAvailableSpecies:
         )
         assert response.kind == "fixed"
         assert "red_deer" in response.species and len(response.species) == 38
+
+    @pytest.mark.asyncio
+    async def test_a_fixed_model_does_not_offer_its_nothing_here_class(self):
+        from routers import species
+
+        db = _Db(_Result("HWI-ADS-v1"))
+        response = await species.get_available_species(
+            project_id=3, accessible_project_ids=[3], db=db, current_user=None,
+        )
+        assert "false_detection" not in response.species and len(response.species) == 14
 
     @pytest.mark.asyncio
     async def test_other_projects_are_refused(self, monkeypatch):
