@@ -230,14 +230,14 @@ export const ServerSettingsPage: React.FC = () => {
               ? (
                 <Trans
                   i18nKey="serverSettings.telegram.active"
-                  defaults="Bot <bot/> is active. Users link their own chat from project settings. <picture>Add a profile picture</picture>."
+                  defaults="Bot <bot/> is active. Users link their own chat on the Notifications page of a project. <picture>Add a profile picture</picture>."
                   components={{
                     bot: <code className="text-xs bg-muted px-1 py-0.5 rounded">@{telegramConfig.bot_username}</code>,
                     picture: <button onClick={() => setShowProfilePicModal(true)} className="text-primary hover:underline" />,
                   }}
                 />
               )
-              : t('serverSettings.telegram.help', 'Send alerts to Telegram. One bot per server. Users link their own chat from project settings.')}
+              : t('serverSettings.telegram.help', 'Send alerts to Telegram. One bot per server. Users link their own chat on the Notifications page of a project.')}
           >
             {telegramLoading ? (
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />

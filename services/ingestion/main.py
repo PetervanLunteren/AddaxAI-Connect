@@ -427,7 +427,7 @@ def process_image(filepath: str, held: Optional[HeldCopy] = None) -> None:
             _reject(
                 filepath,
                 "unknown_camera",
-                f"Camera not registered. Device ID: {device_id}. Please create camera in Camera Management before uploading files.",
+                f"Camera not registered. Device ID: {device_id}. Add the camera on the Cameras page of its project before uploading files.",
                 exif=exif,
                 device_id=device_id,
                 captured_at=captured_at,
@@ -713,7 +713,7 @@ def process_daily_report(filepath: str) -> None:
             _reject(
                 filepath,
                 "unknown_camera",
-                f"Camera not registered. Device ID: {device_id}. Please create camera in Camera Management before uploading files.",
+                f"Camera not registered. Device ID: {device_id}. Add the camera on the Cameras page of its project before uploading files.",
                 device_id=device_id,
             )
             return

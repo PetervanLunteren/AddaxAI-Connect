@@ -200,7 +200,8 @@ def parse_instar_path(relative_path: str) -> dict:
     lon = float(path_match.group("lon"))
 
     # device_id is the lat-lon directory segment, verbatim. This is what the
-    # admin types into Camera Management, so it must round-trip exactly.
+    # admin types as the Camera ID on the Cameras page, so it must round-trip
+    # exactly.
     latlon_segment = relative_path.split("/")[1]
 
     filename = relative_path.rsplit("/", 1)[-1]
