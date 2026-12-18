@@ -12,7 +12,7 @@ If you are running multiple AddaxAI servers, the link may open a cached version 
 
 ## Configure server settings
 
-When you first log in, a warning asks for the camera timezone. Click it and set the timezone your cameras use.
+At your first login the app takes the camera timezone from your browser. Open Server settings in the account menu, the circle with your letter in the top right, and check Camera clock timezone. It must be the timezone your cameras are set to, not the one you are in.
 
 Choose the default language of the server here too. New users and invitations follow it, and everyone can pick their own on the Account page.
 
@@ -20,7 +20,7 @@ Choose the default language of the server here too. New users and invitations fo
 
 ## Create a project
 
-Once those are set, you can create your first project.
+Once those are right, you can create your first project.
 
 1. Go to the home page and click Add project
 2. Enter a project name and optionally a description and image
@@ -79,10 +79,9 @@ If you add a Camera ID that is still in service elsewhere, the app refuses with 
 
 ## Invite users
 
-You can invite other people to your projects. There are two project roles:
+You can invite other people to your projects, as a project admin or as a project viewer.
 
-- **Project admin** can manage a specific project (cameras, users, settings)
-- **Project viewer** has read-only access to a specific project and can set their own notifications
+A project admin manages one project: its cameras, sites, users and settings. A project admin can also create a new project, but only a server admin can delete one. A project viewer sees the project, or only some of its sites. A viewer can verify, tag, like and flag photos, set their own notifications and mark their own service tasks done, but can't change cameras, sites, users or settings.
 
 To invite someone (project admins and server admins only):
 
@@ -94,11 +93,11 @@ To invite someone (project admins and server admins only):
 
 Users can have different roles across different projects. For example, someone can be an admin of one project and a viewer of another.
 
-To add a server admin (full access to all projects and system settings), go to Server admins in the account menu, the circle with your letter in the top right.
+To add a server admin (full access to all projects and system settings), go to Server admins in the account menu.
 
 ## Set up notifications
 
-Users can configure their notification preferences in the project settings.
+Every user sets their own notifications on the Notifications page of each project.
 
 ![Notification settings](https://github.com/user-attachments/assets/b25b5dd1-ce01-4402-a668-d61b0de5f127)
 

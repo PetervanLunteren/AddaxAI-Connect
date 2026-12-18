@@ -49,13 +49,13 @@ Until you delete it. Photos are never deleted automatically. Files that a camera
 
 ## Who can see the photos?
 
-Only people with an account, and only for the projects they are invited to. A project viewer can only look, and can be limited to some sites. A project admin also manages the project and its users. A server admin sees all projects. There are no public links to photos. Each account has its own login. How logins are protected is on the [security](security.md) page.
+Only people with an account, and only for the projects they are invited to. A project viewer sees the photos and can verify, tag, like and flag them, but can't change cameras, sites, users or settings. A viewer can be limited to some sites. A project admin also manages the project and its users. The full list per role is in the [setup guide](setup-guide.md#invite-users). A server admin sees all projects. There are no public links to photos. Each account has its own login. How logins are protected is on the [security](security.md) page.
 
 ## Does data go to other parties?
 
 Out of the box, no photos leave the server. Notifications are off for every user until they switch them on, and no integration is connected. Two kinds of email are always sent: account emails, like invitations and password resets, and alerts to the server admins about the server itself, like a failed backup or a full disk. These contain no photos.
 
-You can switch on notifications by email and Telegram, and connect EarthRanger or Sensing Clues. Email notifications contain text and links, never photos. Telegram notifications contain a photo, its time and a map link. EarthRanger and Sensing Clues receive each detection with its time, location and photo. The app has no analytics or tracking. Once a day the server asks GitHub what the latest version of AddaxAI Connect is, so it can tell the server admins about an update. It sends no data with that question.
+You can switch on notifications by email and Telegram, and connect EarthRanger, Sensing Clues or WildlifeNL. Email notifications contain text and links, never photos. Telegram notifications contain a photo, its time and a map link. EarthRanger and Sensing Clues receive each detection with its time, location and photo. WildlifeNL receives the species, the number of animals, the time, the camera ID and the camera location of each detection a rule selects, never the photo. WildlifeNL shares what it receives as open data. The app has no analytics or tracking. Once a day the server asks GitHub what the latest version of AddaxAI Connect is, so it can tell the server admins about an update. It sends no data with that question.
 
 ## How do I delete data?
 

@@ -46,6 +46,9 @@ Notifications service
     → routes to delivery channels:
          → notification-email queue → Email worker (SMTP)
          → notification-telegram queue → Telegram worker (Bot API)
+         → notification-earthranger queue → EarthRanger worker (Gundi)
+         → notification-sensingclues queue → Sensing Clues worker (Central)
+         → notification-wildlifenl queue → WildlifeNL worker
     → runs scheduled jobs:
          → daily battery digests
          → daily/weekly/monthly email reports
@@ -80,6 +83,7 @@ Ingestion also groups photos into cameras, sites and deployments from their GPS.
 - **Notifications-telegram** delivers messages via Telegram Bot API
 - **Notifications-earthranger** posts events to an EarthRanger site through Gundi
 - **Notifications-sensingclues** posts observations into a Sensing Clues group through Central
+- **Notifications-wildlifenl** posts detections to the WildlifeNL API
 
 ## Docker Compose profiles
 
@@ -107,10 +111,4 @@ How the system and its backups are protected is on the [security](security.md) p
 
 ## User roles
 
-Three levels of access:
-
-- **Server admin** has full access to all projects and manages all users
-- **Project admin** manages specific projects, can invite users to their projects, and can create a new project (becoming its admin). Deleting a project stays with the server admin.
-- **Project viewer** has read-only access to assigned projects
-
-Users can have different roles across different projects. The initial server admin is created during deployment. Other users are invited through the web interface.
+There are three roles: server admin, project admin and project viewer. A server admin has full access to all projects and manages all users. What the two project roles can do is in the [setup guide](setup-guide.md#invite-users). The first server admin is created during deployment, everyone else is invited in the app.

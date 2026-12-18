@@ -40,4 +40,4 @@ Use "Log visit" for work you did without a plan.
 
 ## Who can do what
 
-Project admins plan and change everything. Viewers can see both tabs for their sites, including the notes and who did the work.
+Project admins plan and change everything. Viewers can see both tabs for their sites, including the notes and who did the work, and can mark a task done that is assigned to them.
