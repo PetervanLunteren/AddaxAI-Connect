@@ -3452,6 +3452,7 @@
       "label": "Leeg",
       "noGuess": "Leeg vanwege de drempelwaarde voor soorten. Er is een dier gedetecteerd met {{confidence}} zekerheid, maar de voorspelde soort bleef onder de drempelwaarde.",
       "nothing": "De detector heeft niets gevonden op deze foto, ook geen zwakke detectie.",
+      "nothingHere": "Leeg omdat het soortmodel geen dier zag. De detector tekende een kader met {{confidence}} zekerheid.",
       "person": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijke persoon met {{confidence}} zekerheid.",
       "personThreshold": "Leeg vanwege de drempelwaarde voor detectie. De detector zag een mogelijke persoon met {{confidence}} zekerheid, en de drempelwaarde is {{threshold}}.",
       "species": "Leeg vanwege de drempelwaarde voor soorten. Er is een dier gedetecteerd met {{confidence}} zekerheid, maar de voorspelde soort ({{species}} met {{speciesConfidence}}) bleef onder de drempelwaarde.",

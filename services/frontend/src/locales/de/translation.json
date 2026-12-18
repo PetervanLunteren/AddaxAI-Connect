@@ -3452,6 +3452,7 @@
       "label": "Leer",
       "noGuess": "Leer wegen des Schwellenwerts der Klassifikation. Ein Tier wurde mit {{confidence}} detektiert, aber die vermutete Art blieb darunter.",
       "nothing": "Der Detektor hat in diesem Foto nichts gefunden, nicht einmal eine schwache Detektion.",
+      "nothingHere": "Leer, weil das Klassifikationsmodell kein Tier gesehen hat. Der Detektor hat einen Begrenzungsrahmen mit {{confidence}} gezeichnet.",
       "person": "Leer wegen des Schwellenwerts der Detektion. Der Detektor sah einen möglichen Menschen mit {{confidence}}.",
       "personThreshold": "Leer wegen des Schwellenwerts der Detektion. Der Detektor sah einen möglichen Menschen mit {{confidence}}, der Schwellenwert ist {{threshold}}.",
       "species": "Leer wegen des Schwellenwerts der Klassifikation. Ein Tier wurde mit {{confidence}} detektiert, aber die vermutete Art ({{species}} mit {{speciesConfidence}}) blieb darunter.",

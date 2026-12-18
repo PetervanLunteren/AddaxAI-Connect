@@ -3265,6 +3265,7 @@
       "label": "空拍",
       "noGuess": "因物种阈值而标为空拍。检测到动物，置信度为 {{confidence}}，但物种猜测低于阈值。",
       "nothing": "检测器在此照片中没有发现任何内容，连低置信度的检测也没有。",
+      "nothingHere": "因物种识别模型没有看到动物而标为空拍。检测器画出了一个边界框，置信度为 {{confidence}}。",
       "person": "因检测阈值而标为空拍。检测器发现了可能的人员，置信度为 {{confidence}}。",
       "personThreshold": "因检测阈值而标为空拍。检测器发现了可能的人员，置信度为 {{confidence}}，而阈值为 {{threshold}}。",
       "species": "因物种阈值而标为空拍。检测到动物，置信度为 {{confidence}}，但物种猜测（{{species}}，{{speciesConfidence}}）低于阈值。",

@@ -3639,6 +3639,7 @@
       "label": "Em branco",
       "noGuess": "Em branco por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ficou abaixo dele.",
       "nothing": "O detector não encontrou nada nesta foto, nem mesmo uma detecção fraca.",
+      "nothingHere": "Em branco porque o modelo de classificação não viu nenhum animal. O detector desenhou uma caixa delimitadora com {{confidence}}.",
       "person": "Em branco por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}.",
       "personThreshold": "Em branco por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}, e o limiar é {{threshold}}.",
       "species": "Em branco por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ({{species}} com {{speciesConfidence}}) ficou abaixo dele.",

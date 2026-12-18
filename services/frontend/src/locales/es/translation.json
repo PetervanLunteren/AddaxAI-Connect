@@ -3639,6 +3639,7 @@
       "label": "En blanco",
       "noGuess": "En blanco por el umbral de especie. Se detectó un animal con {{confidence}}, pero la especie propuesta quedó por debajo del umbral.",
       "nothing": "El detector no encontró nada en esta foto, ni siquiera una detección débil.",
+      "nothingHere": "En blanco porque el modelo de especies no vio ningún animal. El detector dibujó un cuadro delimitador con {{confidence}}.",
       "person": "En blanco por el umbral de detección. El detector vio una posible persona con {{confidence}}.",
       "personThreshold": "En blanco por el umbral de detección. El detector vio una posible persona con {{confidence}}, y el umbral es {{threshold}}.",
       "species": "En blanco por el umbral de especie. Se detectó un animal con {{confidence}}, pero la especie propuesta ({{species}} con {{speciesConfidence}}) quedó por debajo del umbral.",

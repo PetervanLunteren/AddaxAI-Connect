@@ -3639,6 +3639,7 @@
       "label": "Vide",
       "noGuess": "Vide à cause du seuil d’espèce. Un animal a été détecté à {{confidence}}, mais l’estimation de l’espèce est restée sous ce seuil.",
       "nothing": "Le détecteur n’a rien trouvé sur cette photo, pas même une détection faible.",
+      "nothingHere": "Vide, car le modèle de classification n’a vu aucun animal. Le détecteur a tracé un cadre à {{confidence}}.",
       "person": "Vide à cause du seuil de détection. Le détecteur a vu une possible personne à {{confidence}}.",
       "personThreshold": "Vide à cause du seuil de détection. Le détecteur a vu une possible personne à {{confidence}}, et le seuil est de {{threshold}}.",
       "species": "Vide à cause du seuil d’espèce. Un animal a été détecté à {{confidence}}, mais l’estimation de l’espèce ({{species}} à {{speciesConfidence}}) est restée sous ce seuil.",

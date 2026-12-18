@@ -3452,6 +3452,7 @@
       "label": "Empty",
       "noGuess": "Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess stayed under it.",
       "nothing": "The detector found nothing in this image, not even a weak detection.",
+      "nothingHere": "Empty because the species model saw no animal. The detector drew a box at {{confidence}}.",
       "person": "Empty because of the detection threshold. The detector saw a possible person at {{confidence}}.",
       "personThreshold": "Empty because of the detection threshold. The detector saw a possible person at {{confidence}}, and the threshold is {{threshold}}.",
       "species": "Empty because of the species threshold. An animal was detected at {{confidence}}, but the species guess ({{species}} at {{speciesConfidence}}) stayed under it.",
