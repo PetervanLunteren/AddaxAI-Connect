@@ -2730,8 +2730,8 @@
       "username": "Wähle den Benutzernamen <username/>"
     },
     "telegram": {
-      "active": "Der Bot <bot/> ist aktiv. Benutzer verknüpfen ihren eigenen Chat in den Projekteinstellungen. <picture>Profilbild hinzufügen</picture>.",
-      "help": "Meldungen an Telegram senden. Ein Bot pro Server. Benutzer verknüpfen ihren eigenen Chat in den Projekteinstellungen.",
+      "active": "Der Bot <bot/> ist aktiv. Benutzer verknüpfen ihren eigenen Chat auf der Seite Benachrichtigungen eines Projekts. <picture>Profilbild hinzufügen</picture>.",
+      "help": "Meldungen an Telegram senden. Ein Bot pro Server. Benutzer verknüpfen ihren eigenen Chat auf der Seite Benachrichtigungen eines Projekts.",
       "title": "Telegram-Benachrichtigungen"
     },
     "timezone": {

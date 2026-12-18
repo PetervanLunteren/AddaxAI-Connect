@@ -2595,8 +2595,8 @@
       "username": "将用户名设为 <username/>"
     },
     "telegram": {
-      "active": "机器人 <bot/> 已启用。用户可在项目设置中关联自己的聊天。<picture>添加头像</picture>。",
-      "help": "将预警发送到 Telegram。每台服务器一个机器人。用户可在项目设置中关联自己的聊天。",
+      "active": "机器人 <bot/> 已启用。用户可在项目的“通知”页面关联自己的聊天。<picture>添加头像</picture>。",
+      "help": "将预警发送到 Telegram。每台服务器一个机器人。用户可在项目的“通知”页面关联自己的聊天。",
       "title": "Telegram 通知"
     },
     "timezone": {

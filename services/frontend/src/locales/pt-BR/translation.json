@@ -2865,8 +2865,8 @@
       "username": "Escolha o nome de usuário <username/>"
     },
     "telegram": {
-      "active": "O bot <bot/> está ativo. Cada usuário vincula seu próprio chat nas configurações do projeto. <picture>Adicionar uma foto de perfil</picture>.",
-      "help": "Envie alertas para o Telegram. Um bot por servidor. Cada usuário vincula seu próprio chat nas configurações do projeto.",
+      "active": "O bot <bot/> está ativo. Cada usuário vincula seu próprio chat na página Notificações de um projeto. <picture>Adicionar uma foto de perfil</picture>.",
+      "help": "Envie alertas para o Telegram. Um bot por servidor. Cada usuário vincula seu próprio chat na página Notificações de um projeto.",
       "title": "Notificações do Telegram"
     },
     "timezone": {

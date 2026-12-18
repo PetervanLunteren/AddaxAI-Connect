@@ -2730,8 +2730,8 @@
       "username": "Kies de gebruikersnaam <username/>"
     },
     "telegram": {
-      "active": "Bot <bot/> is actief. Gebruikers koppelen hun eigen chat in de projectinstellingen. <picture>Een profielfoto toevoegen</picture>.",
-      "help": "Stuur meldingen naar Telegram. Eén bot per server. Gebruikers koppelen hun eigen chat in de projectinstellingen.",
+      "active": "Bot <bot/> is actief. Gebruikers koppelen hun eigen chat op de pagina Notificaties van een project. <picture>Een profielfoto toevoegen</picture>.",
+      "help": "Stuur meldingen naar Telegram. Eén bot per server. Gebruikers koppelen hun eigen chat op de pagina Notificaties van een project.",
       "title": "Telegram-notificaties"
     },
     "timezone": {
