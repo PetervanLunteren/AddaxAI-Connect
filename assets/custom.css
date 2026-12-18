@@ -1,0 +1,157 @@
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0a6063;
+  --md-primary-fg-color--light: #0a6063;
+  --md-primary-fg-color--dark: #084e50;
+  --md-accent-fg-color: #0a6063;
+}
+
+.md-header__button.md-logo img {
+  border: 2px solid white;
+  border-radius: 4px;
+  padding: 1px;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0a6063;
+  --md-primary-fg-color--light: #0a6063;
+  --md-primary-fg-color--dark: #084e50;
+  --md-accent-fg-color: #0a6063;
+}
+
+/* Screenshots. Their white background melts into the page, so give them a
+   hairline border, soft corners, and a light shadow. */
+.screenshot {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+[data-md-color-scheme="slate"] .screenshot {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Every image in a page is at most as high as a normal full-width
+   screenshot (16:10 in the content column), whatever its shape. A tall one,
+   like a dialog, then gets narrower instead of filling the screen, and is
+   centred. One rule for all, so no image needs a class for its size.
+   `.md-typeset img` is the selector Material sets max-width on; a plain
+   class loses to it, which is why the earlier width cap never applied. */
+.md-typeset img {
+  max-height: 420px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Row of screenshots at one shared height. Give each image a percentage
+   width proportional to its aspect ratio (widths summing to ~100%), then
+   the heights come out equal and the row scales with the page instead of
+   scrolling. */
+.screenshot-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.screenshot-row img {
+  height: auto;
+  min-width: 0;
+}
+
+/* The table on the Languages page, made by translations.js */
+.tr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tr-field,
+.tr-tabs {
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.7rem;
+}
+
+.tr-field,
+.tr-tab {
+  padding: 0.4rem 0.6rem;
+}
+
+/* One control with two halves, the chosen one filled */
+.tr-tabs {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.tr-search {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.tr-tab {
+  cursor: pointer;
+}
+
+.tr-tab[aria-pressed="true"] {
+  background: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+
+.md-typeset .tr-count {
+  margin: 0.6rem 0;
+}
+
+.md-typeset .tr-count,
+.md-typeset .tr-meaning {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.64rem;
+}
+
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.7rem;
+}
+
+.md-typeset .tr-table th,
+.md-typeset .tr-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tr-copy {
+  width: 2.4rem;
+}
+
+/* The copy button of the theme, a bit darker than on a code block: a phone
+   has no pointer to bring it out */
+.tr-table .md-clipboard {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.tr-table tr:hover .md-clipboard {
+  color: var(--md-accent-fg-color);
+}
+
+/* In the glossary the word stands out from its explanation */
+.tr-words td {
+  font-weight: 700;
+}
+
+.tr-words .tr-meaning {
+  font-weight: 400;
+}
+
+.tr-value {
+  padding: 0 0.3em;
+  border-radius: 0.1rem;
+  background: var(--md-default-fg-color--lightest);
+  font-size: 0.9em;
+}
