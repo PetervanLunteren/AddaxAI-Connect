@@ -24,7 +24,9 @@ from auth.project_access import (
 )
 from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
+from shared.classification_models import normalise_label
 from shared.classification_visibility import visible_classification
+from shared.nothing_here import is_nothing_here
 from shared.independence_filter import NON_WILDLIFE_LABELS
 from shared.label_names import display_name, label_names, name_order
 from utils.image_filters import (
@@ -1297,6 +1299,19 @@ async def save_verification(
         )
 
     await _check_image_in_scope(db, current_user, image, camera.project_id)
+
+    # The species field takes free text. A word for "no animal in this box"
+    # is no species: saved here it would count as an animal in every chart
+    # and export. An empty photo is verified without observations.
+    for observation in request.observations:
+        if is_nothing_here(normalise_label(observation.species)):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    f"'{observation.species}' cannot be a species. "
+                    "To record an empty photo, verify it without observations."
+                ),
+            )
 
     # Delete existing human observations for this image
     from sqlalchemy import delete

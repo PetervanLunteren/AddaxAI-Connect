@@ -118,7 +118,7 @@ def send_live_alerts(
         pv_dets = [d for d in visible.values() if d.category in PRIVACY_CATEGORIES]
         if not animals and not pv_dets:
             logger.info(
-                "All detections below threshold, skipping notifications",
+                "Nothing to alert on, skipping notifications",
                 image_uuid=image_uuid,
                 detection_threshold=project.detection_threshold
             )

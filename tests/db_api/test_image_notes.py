@@ -82,6 +82,32 @@ async def test_a_verification_leaves_the_note_as_it_was(session, setup):
         assert answer.verification.notes == "limping"
 
 
+@pytest.mark.parametrize("word", ["blank", "Blank", "empty", "False detection", "vide"])
+async def test_a_word_for_no_animal_cannot_be_saved_as_a_species(session, setup, word):
+    """The species field takes free text. Saved, such a word would count as
+    an animal in every chart and export. Nothing is written, also not the
+    rows next to it."""
+    user = member(setup.project)
+    before = stored(setup.image)
+    rows = [
+        HumanObservationInput(species=species, count=1, sex="unknown", life_stage="unknown", behavior="unknown")
+        for species in ("fox", word)
+    ]
+    with pytest.raises(HTTPException) as refused:
+        await call(images.save_verification, session, user, setup.image, SaveVerificationRequest(
+            is_verified=True, observations=rows,
+        ))
+    assert refused.value.status_code == 400 and word in refused.value.detail
+    assert stored(setup.image) == before
+
+
+async def test_an_empty_photo_is_verified_without_observations(session, setup):
+    answer = await call(images.save_verification, session, member(setup.project), setup.image, SaveVerificationRequest(
+        is_verified=True, observations=[],
+    ))
+    assert answer.verification.is_verified and answer.human_observations == []
+
+
 async def test_a_note_must_be_sent():
     with pytest.raises(ValidationError):
         ImageNotes()

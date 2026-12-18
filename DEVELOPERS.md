@@ -1112,7 +1112,9 @@ SpeciesNet says "blank", other models have a class "false detection",
 - **Not a species, so never offered.** `species_labels()`
   (`shared/classification_models.py`) is the class list without these
   classes, for the rules, the thresholds, the species list and the
-  verification picker. A label CSV with such a word as a label is refused.
+  verification picker. A label CSV with such a word as a label is refused,
+  and so is a verification with such a word typed as a species
+  (`save_verification`): an empty photo is verified without observations.
   A fixed-class project's species list cannot leave the class out either
   (`pick_species`): without it a rejected box gets the next best animal of
   the list.

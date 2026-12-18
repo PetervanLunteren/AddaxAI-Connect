@@ -10,7 +10,7 @@ import io
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.classification_models import speciesnet_taxa
+from shared.classification_models import normalise_label, speciesnet_taxa
 from shared.models import TaxonomyMapping
 from shared.nothing_here import is_nothing_here
 from shared.taxonomy import normalize_taxon
@@ -64,7 +64,7 @@ def parse_taxonomy_csv(text: str) -> list[tuple[str, str]]:
             raise ValueError(f"Row {i}: empty 'latin' value")
         if not common:
             raise ValueError(f"Row {i}: empty 'common' value")
-        if is_nothing_here(common.lower()):
+        if is_nothing_here(normalise_label(common)):
             raise ValueError(
                 f"Row {i}: '{common}' cannot be a label, it is the word for a box without an animal"
             )

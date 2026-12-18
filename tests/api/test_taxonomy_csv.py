@@ -71,7 +71,7 @@ class TestParseTaxonomyCsv:
             ("aves", "bird"),
         ]
 
-    @pytest.mark.parametrize("label", ["blank", "Blank", "empty", "false_detection", "vide"])
+    @pytest.mark.parametrize("label", ["blank", "Blank", "empty", "false_detection", "False detection", "vide"])
     def test_a_word_for_no_animal_cannot_be_a_label(self, label):
         # Every bird would be an empty box, without any error.
         with pytest.raises(ValueError, match="Row 3: .* cannot be a label"):
