@@ -1322,9 +1322,12 @@ and in the account menu for a server admin
 or not at all. An update takes a `snapshot` of the row first and passes
 `changed(before, row)`, the old and new value of each field that differs. An
 update that changed nothing leaves no line. A field in `SECRET_FIELDS` is named
-as changed without its value, also inside a JSON config. An action on many
-things is one line, per project, with the count and the first 100 names in
-`target_label` (`listed`), so the search finds them.
+as changed without its value, also inside a JSON config. A secret is known by
+its name only, so `tests/api/test_activity.py` lists the columns of the tables
+that get a snapshot, and a new column fails there until it is looked at. An action on many
+things passes `names` instead of `target`: one line, with the count and the
+first 100 names in `target_label`, so the search finds them. Things of several
+projects get a line per project (`record_per_project`).
 
 ```python
 before = snapshot(site)
