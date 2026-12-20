@@ -17,6 +17,7 @@ from shared.config import get_settings
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from auth.project_access import get_accessible_project_ids
+from utils.activity import record_activity
 from utils.image_processing import (
     PROJECT_IMAGES_DIR,
     delete_uploaded_images,
@@ -138,6 +139,7 @@ async def upload_project_image(
     # A new image can get the name of the old one, and then no column changes.
     # Set it by hand, the image's URL carries it (version_suffix).
     project.updated_at = func.now()
+    await record_activity(db, current_user, "project.image_add", project_id=project_id, target=file.filename)
     await db.commit()
     await db.refresh(project)
 
@@ -202,6 +204,7 @@ async def delete_project_image(
     # Update project record
     project.image_path = None
     project.thumbnail_path = None
+    await record_activity(db, current_user, "project.image_delete", project_id=project_id)
     await db.commit()
     await db.refresh(project)
 

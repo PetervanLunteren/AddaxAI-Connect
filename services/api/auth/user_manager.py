@@ -20,6 +20,7 @@ from shared.database import get_async_session
 from shared.config import get_settings
 from shared.logger import get_logger
 from mailer.sender import get_email_sender
+from utils.activity import record_activity
 from utils.language import get_server_language
 from .stamps import now_stamp
 
@@ -325,6 +326,10 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
 
         # Mark invitation as used (keep for audit trail, don't delete)
         invitation.used = True
+        await record_activity(
+            db, created_user, "member.join", project_id=invitation.project_id,
+            target=created_user.email, details={"role": invitation.role},
+        )
         await db.commit()
 
         logger.info(

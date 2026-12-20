@@ -22,6 +22,7 @@ from shared.database import get_async_session
 from shared.logger import get_logger
 from shared.models import ApiKey, User
 from auth.api_keys import hash_key, key_status, new_key, scopes_error
+from utils.activity import record_activity
 from auth.permissions import require_project_admin_access, require_server_admin
 
 logger = get_logger("api.api_keys")
@@ -114,6 +115,10 @@ async def _create(db: AsyncSession, project_id: Optional[int], body: ApiKeyCreat
         expires_at=now + timedelta(days=body.expires_in_days) if body.expires_in_days else None,
     )
     db.add(key)
+    await record_activity(
+        db, user, "integration.key_create", project_id=project_id, target=name,
+        details={"scopes": key.scopes, "expires_at": key.expires_at},
+    )
     await db.commit()
     await db.refresh(key)
     logger.info("API key created", api_key_id=key.id, name=name, project_id=project_id,
@@ -127,6 +132,7 @@ async def _revoke(db: AsyncSession, project_id: Optional[int], key_id: int, user
     if key is None or key.project_id != project_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="API key not found")
     await db.delete(key)
+    await record_activity(db, user, "integration.key_revoke", project_id=project_id, target=key.name)
     await db.commit()
     # The row is gone, so this line is the record that the key existed.
     logger.info("API key revoked", api_key_id=key_id, name=key.name, project_id=project_id, user_id=user.id)

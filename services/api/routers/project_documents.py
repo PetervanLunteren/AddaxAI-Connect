@@ -16,6 +16,7 @@ from shared.database import get_async_session
 from shared.storage import StorageClient, BUCKET_PROJECT_DOCUMENTS
 from shared.logger import get_logger
 from auth.permissions import require_project_access, require_project_admin_access
+from utils.activity import record_activity
 
 router = APIRouter(prefix="/api/projects/{project_id}/documents", tags=["project-documents"])
 logger = get_logger("api.project_documents")
@@ -99,6 +100,7 @@ async def upload_document(
         uploaded_by_user_id=user.id,
     )
     db.add(doc)
+    await record_activity(db, user, "project.document_add", project_id=project_id, target=original_filename)
     await db.commit()
     await db.refresh(doc)
 
@@ -192,6 +194,7 @@ async def delete_document(
 
     # Delete from database
     await db.delete(doc)
+    await record_activity(db, user, "project.document_delete", project_id=project_id, target=doc.original_filename)
     await db.commit()
 
     logger.info(

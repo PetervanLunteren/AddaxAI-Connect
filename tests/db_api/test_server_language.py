@@ -19,7 +19,7 @@ from utils.language import get_server_language
 
 pytestmark = pytest.mark.asyncio
 
-ADMIN = SimpleNamespace(email="admin@example.org")
+ADMIN = SimpleNamespace(id=1, email="admin@example.org")
 
 
 @pytest.fixture(autouse=True)

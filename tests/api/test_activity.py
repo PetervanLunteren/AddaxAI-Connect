@@ -33,14 +33,28 @@ def test_nothing_differs_is_no_changes():
 
 
 def test_a_secret_field_is_named_without_its_value():
-    result = changes({"api_key": "old-secret", "url": "a"}, {"api_key": "new-secret", "url": "b"}, secret=["api_key"])
+    result = changes({"api_key": "old-secret", "url": "a"}, {"api_key": "new-secret", "url": "b"})
 
     assert result == {"changes": {"api_key": None, "url": ["a", "b"]}}
     assert "secret" not in str(result)
 
 
+def test_a_secret_inside_a_config_is_named_without_its_value():
+    before = {"config": {"username": "fleur", "password": "old-secret", "group_id": 1}}
+    after = {"config": {"username": "fleur", "password": "new-secret", "group_id": 2}}
+
+    result = changes(before, after)
+
+    assert result == {"changes": {"config.group_id": [1, 2], "config.password": None}}
+    assert "secret" not in str(result)
+
+
 def test_a_secret_that_did_not_change_is_not_listed():
-    assert changes({"api_key": "same"}, {"api_key": "same"}, secret=["api_key"]) == NO_CHANGES
+    assert changes({"api_key": "same"}, {"api_key": "same"}) == NO_CHANGES
+
+
+def test_a_field_that_is_gone_counts_as_changed():
+    assert changes({"group_name": "North"}, {}) == {"changes": {"group_name": ["North", None]}}
 
 
 def test_a_snapshot_holds_what_json_can_hold():

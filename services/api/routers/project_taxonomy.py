@@ -36,6 +36,7 @@ from utils.label_changes import (
     confirm_or_refuse,
     send_label_change_emails,
 )
+from utils.activity import record_activity
 from utils.taxonomy_csv import parse_taxonomy_csv, replace_project_taxonomy
 
 router = APIRouter(prefix="/api/projects", tags=["project-taxonomy"])
@@ -138,6 +139,7 @@ async def upload_project_taxonomy(
     labels = [common for _, common in rows]
     await confirm_or_refuse(db, project, labels, current_user, confirmed=confirm)
 
+    old_labels = {entry.common for entry in await _entries(db, project_id)}
     await replace_project_taxonomy(db, project_id, rows)
 
     # Relabel this project's unverified classifications, batched for memory.
@@ -168,6 +170,15 @@ async def upload_project_taxonomy(
     project_name = project.name
     names = label_names(project.classification_model, project.label_language)
 
+    await record_activity(
+        db, current_user, "project.taxonomy", project_id=project_id, target=file.filename,
+        details={
+            "labels": len(set(labels)),
+            "labels_added": sorted(set(labels) - old_labels),
+            "labels_removed": sorted(old_labels - set(labels)),
+            "photos_relabelled": reprocessed_count,
+        },
+    )
     await db.commit()
     await send_label_change_emails(project_id, project_name, names, recipients)
 

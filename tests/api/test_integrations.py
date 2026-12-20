@@ -368,7 +368,7 @@ class TestSensingCluesGroupName:
         self._accept(monkeypatch)
         saved = {}
 
-        async def capture(db, kind, project_id, config):
+        async def capture(db, user, kind, project_id, config):
             saved.update(config)
             return _row(config)
 
@@ -384,7 +384,7 @@ class TestSensingCluesGroupName:
         self._accept(monkeypatch)
         saved = {}
 
-        async def capture(db, kind, project_id, config):
+        async def capture(db, user, kind, project_id, config):
             saved.update(config)
             return _row(config)
 
@@ -502,7 +502,7 @@ class TestWildlifeNL:
                 self._call("species_names")
                 return rec.known
 
-        async def save(db, kind, project_id, config):
+        async def save(db, user, kind, project_id, config):
             rec.saved.append((kind, project_id, config))
             return SimpleNamespace(
                 config=config, is_enabled=True, health_status=None, last_health_check=None,

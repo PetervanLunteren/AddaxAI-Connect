@@ -44,6 +44,9 @@ class _Db:
     async def execute(self, query):
         return SimpleNamespace(scalar_one_or_none=lambda: self.invitation)
 
+    def add(self, row):
+        """The membership and the activity log line."""
+
     async def commit(self):
         pass
 

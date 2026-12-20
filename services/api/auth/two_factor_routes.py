@@ -28,6 +28,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mailer.sender import get_email_sender
+from utils.activity import record_activity
 from shared.config import get_settings
 from shared.database import get_async_session
 from shared.logger import get_logger
@@ -135,12 +136,15 @@ async def send_notice(email: str, event: str, language: str) -> None:
 
 async def reset_two_factor(
     db: AsyncSession, user_id: int, admin: User, background_tasks: BackgroundTasks,
+    project_id: Optional[int] = None,
 ) -> User:
     """Switch two-factor login off for another user, as an admin.
 
     The caller has checked that this admin may act on this user. Used by the
     project route (routers/projects.py) and the server admin route
-    (routers/admin.py), so both follow the same rules and send the same notice.
+    (routers/admin.py), so both follow the same rules, send the same notice
+    and leave the same line in the activity log. project_id is the project
+    the project admin acted from, None for the server admin.
 
     Never for yourself. Your own two-factor is switched off with a code
     (POST /auth/two-factor/disable). Without this rule a stolen login of an
@@ -161,6 +165,7 @@ async def reset_two_factor(
         )
 
     user.clear_two_factor()
+    await record_activity(db, admin, "member.two_factor_reset", project_id=project_id, target=user.email)
     await db.commit()
     await clear_two_factor_failures(user.id)
     logger.info("Two-factor login reset by an admin", user_id=user.id, admin_user_id=admin.id)

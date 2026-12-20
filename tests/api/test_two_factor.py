@@ -467,10 +467,18 @@ class FakeDb:
         self.outside = outside
         self.commits = 0
         self.statements = []
+        self.added = []
 
     async def execute(self, statement):
         self.statements.append(sql(statement))
         return FakeResult(self.user)
+
+    def add(self, row):
+        """The activity log line of a reset."""
+        self.added.append(row)
+
+    async def get(self, model, key):
+        return None
 
     async def scalar(self, statement):
         text = sql(statement)

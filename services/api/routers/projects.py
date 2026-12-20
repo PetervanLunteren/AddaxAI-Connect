@@ -15,6 +15,7 @@ from shared.database import get_async_session
 from shared.storage import StorageClient, BUCKET_PROJECT_DOCUMENTS
 from shared.logger import get_logger
 from auth.users import current_verified_user
+from utils.activity import changed, changes, record_activity, snapshot
 from auth.invitations import create_invitation, invitation_message, told_by_email_message
 from auth.two_factor_routes import reset_two_factor
 from auth.permissions import (
@@ -193,6 +194,12 @@ async def _resolve_site_names(
         )
     )
     return sorted(name for (name,) in rows.all())
+
+
+async def _access(db: AsyncSession, project_id: int, role: str, site_ids: Optional[List[int]]) -> dict:
+    """The role and the sites of a member or an invitation, for the activity
+    log. The sites by name, None when the user sees every site."""
+    return {"role": role, "sites": await _resolve_site_names(db, project_id, site_ids)}
 
 
 @router.get(
@@ -380,6 +387,10 @@ async def create_project(
             added_by_user_id=current_user.id,
         ))
 
+    await record_activity(
+        db, current_user, "project.create", project_id=project.id, target=project.name,
+        details={"model": project.classification_model},
+    )
     await db.commit()
     await db.refresh(project)
 
@@ -452,6 +463,7 @@ async def update_project(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found",
         )
+    before = snapshot(project)
 
     # A new species list changes the labels of a fixed-class project. A
     # SpeciesNet project takes its labels from its CSV and ignores the list.
@@ -533,6 +545,10 @@ async def update_project(
     if new_labels is not None:
         _, recipients = await clean_gone_labels(db, project, new_labels, current_user, apply=True)
 
+    await record_activity(
+        db, current_user, "project.update", project_id=project.id, target=project.name,
+        details=changed(before, project),
+    )
     await db.commit()
     await db.refresh(project)
     await send_label_change_emails(
@@ -670,6 +686,12 @@ async def delete_project(
     # delete below is Core SQL and goes straight to the database, so without
     # this flush it hits cameras.project_id, which has no ON DELETE rule.
     await db.flush()
+
+    # The log keeps the line: it points at no project row.
+    await record_activity(
+        db, current_user, "project.delete", project_id=project_id, target=project.name,
+        details={"cameras": deleted_cameras},
+    )
 
     # Step 3: Delete the project itself. Memberships, invitations, reminders,
     # rules and any remaining bulk-upload jobs cascade at the DB level.
@@ -880,8 +902,13 @@ async def update_project_user_role(
 
     # Update role and site scope
     old_role = membership.role
+    was = await _access(db, project_id, membership.role, membership.site_ids)
     membership.role = request.role
     membership.site_ids = request.site_ids
+    await record_activity(
+        db, current_user, "member.role", project_id=project_id, target=user.email,
+        details=changes(was, await _access(db, project_id, membership.role, membership.site_ids)),
+    )
     await db.commit()
 
     logger.info(
@@ -989,7 +1016,7 @@ async def reset_project_user_two_factor(
             detail="This user is also in a project you do not manage. Ask a server admin to reset their two-factor login",
         )
 
-    user = await reset_two_factor(db, user_id, current_user, background_tasks)
+    user = await reset_two_factor(db, user_id, current_user, background_tasks, project_id=project_id)
     return {"message": f"Two-factor login of {user.email} is reset"}
 
 
@@ -1060,6 +1087,10 @@ async def remove_user_from_project(
         )
 
     await db.delete(membership)
+    await record_activity(
+        db, current_user, "member.remove", project_id=project_id, target=user.email,
+        details=await _access(db, project_id, membership.role, membership.site_ids),
+    )
     await db.commit()
 
     logger.info(
@@ -1117,6 +1148,7 @@ async def cancel_project_invitation(
 
     email = invitation.email
     await db.delete(invitation)
+    await record_activity(db, current_user, "member.invitation_cancel", project_id=project_id, target=email)
     await db.commit()
 
     logger.info(
@@ -1188,8 +1220,13 @@ async def update_project_invitation(
 
     await check_site_scope_or_400(db, project_id, request.role, request.site_ids)
 
+    was = await _access(db, project_id, invitation.role, invitation.site_ids)
     invitation.role = request.role
     invitation.site_ids = request.site_ids
+    await record_activity(
+        db, current_user, "member.invitation_update", project_id=project_id, target=invitation.email,
+        details=changes(was, await _access(db, project_id, invitation.role, invitation.site_ids)),
+    )
     await db.commit()
 
     logger.info(
@@ -1309,6 +1346,10 @@ async def add_project_user_by_email(
             added_by_user_id=current_user.id,
         )
         db.add(membership)
+        await record_activity(
+            db, current_user, "member.add", project_id=project_id, target=data.email,
+            details=await _access(db, project_id, data.role, data.site_ids),
+        )
         await db.commit()
 
         logger.info(
@@ -1382,6 +1423,10 @@ async def add_project_user_by_email(
         )
         invite_token = invitation.token
         expires_at = invitation.expires_at
+        await record_activity(
+            db, current_user, "member.invite", project_id=project_id, target=data.email,
+            details=await _access(db, project_id, data.role, data.site_ids),
+        )
         await db.commit()
 
         logger.info(

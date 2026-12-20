@@ -60,6 +60,10 @@ NO_CHANGES: dict = {"changes": {}}
 # Columns that change by themselves and say nothing about what a person did.
 _NOT_COMPARED = frozenset({"created_at", "updated_at"})
 
+# Fields whose value the log never holds, wherever they are: it only says
+# that they changed. One list for every table and integration config.
+SECRET_FIELDS = frozenset({"api_key", "password", "token", "bot_token", "key_hash", "totp_secret"})
+
 # How many names a line of a bulk action keeps. The count is always the full number.
 MAX_NAMES = 100
 
@@ -92,22 +96,27 @@ def snapshot(row: Any) -> dict:
     }
 
 
-def changes(before: dict, after: dict, secret: Iterable[str] = ()) -> dict:
-    """The fields that differ, as {"changes": {field: [old, new]}}. A secret
-    field (a password, a token) is listed with None: it changed, and the log
-    never holds its value."""
-    secret = set(secret)
-    differing = {
-        field: None if field in secret else [before.get(field), new]
-        for field, new in after.items()
-        if before.get(field) != new
-    }
-    return {"changes": differing}
+def changes(before: dict, after: dict) -> dict:
+    """The fields that differ, as {"changes": {field: [old, new]}}. A field
+    in SECRET_FIELDS is listed with None: it changed, and the log never
+    holds its value. A dict (a JSON column, an integration config) is
+    compared field by field, so a secret inside it stays out too."""
+    differing = {}
+    for field in before.keys() | after.keys():
+        old, new = before.get(field), after.get(field)
+        if old == new:
+            continue
+        if isinstance(old, dict) and isinstance(new, dict) and (old.keys() | new.keys()) & SECRET_FIELDS:
+            for key, pair in changes(old, new)["changes"].items():
+                differing[f"{field}.{key}"] = pair
+        else:
+            differing[field] = None if field in SECRET_FIELDS else [old, new]
+    return {"changes": dict(sorted(differing.items()))}
 
 
-def changed(before: dict, row: Any, secret: Iterable[str] = ()) -> dict:
+def changed(before: dict, row: Any) -> dict:
     """What differs between an earlier snapshot of a row and the row now."""
-    return changes(before, snapshot(row), secret)
+    return changes(before, snapshot(row))
 
 
 def listed(first_names: Iterable[str], count: Optional[int] = None) -> tuple[str, dict]:

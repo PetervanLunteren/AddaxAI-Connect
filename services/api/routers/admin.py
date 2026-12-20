@@ -32,6 +32,7 @@ from auth.invitations import create_invitation, invitation_message, told_by_emai
 from auth.users import current_verified_user
 from auth.two_factor_routes import reset_two_factor
 from mailer.sender import send_best_effort
+from utils.activity import changed, record_activity, snapshot
 from utils.language import check_language_or_400, get_server_language
 
 settings = get_settings()
@@ -204,6 +205,7 @@ async def add_server_admin(
 
         # Promote user to server admin
         existing_user.is_superuser = True
+        await record_activity(db, current_user, "member.server_admin_add", target=data.email)
         await db.commit()
 
         email_sent = await send_best_effort(
@@ -242,6 +244,7 @@ async def add_server_admin(
         )
         invite_token = invitation.token
         expires_at = invitation.expires_at
+        await record_activity(db, current_user, "member.invite", target=data.email, details={"role": "server-admin"})
         await db.commit()
 
         logger.info(
@@ -322,6 +325,9 @@ async def cancel_invitation(
 
     # Delete invitation
     await db.delete(invitation)
+    await record_activity(
+        db, current_user, "member.invitation_cancel", project_id=invitation.project_id, target=invitation.email,
+    )
     await db.commit()
 
     logger.info(
@@ -409,6 +415,7 @@ async def remove_server_admin(
 
     # Demote user to regular user (keep project memberships)
     target_user.is_superuser = False
+    await record_activity(db, current_user, "member.server_admin_remove", target=target_user.email)
     await db.commit()
 
     logger.info(
@@ -595,6 +602,7 @@ async def configure_telegram(
         )
         db.add(config)
 
+    await record_activity(db, current_user, "server.telegram_set", target=data.bot_username)
     await db.commit()
     await db.refresh(config)
 
@@ -624,6 +632,7 @@ async def unconfigure_telegram(
 
     if config:
         await db.delete(config)
+        await record_activity(db, current_user, "server.telegram_remove", target=config.bot_username)
         await db.commit()
 
     return {"message": "Telegram bot configuration removed"}
@@ -770,8 +779,13 @@ async def update_project_detection_threshold(
 
     # Update threshold
     old_threshold = project.detection_threshold
+    before = snapshot(project)
     project.detection_threshold = request.detection_threshold
 
+    await record_activity(
+        db, current_user, "project.update", project_id=project_id, target=project.name,
+        details=changed(before, project),
+    )
     await db.commit()
     await db.refresh(project)
 
@@ -855,10 +869,15 @@ async def update_project_classification_thresholds(
             detail=f"Project {project_id} not found",
         )
 
+    before = snapshot(project)
     project.classification_thresholds = {
         "default": request.default,
         "overrides": request.overrides,
     }
+    await record_activity(
+        db, current_user, "project.update", project_id=project_id, target=project.name,
+        details=changed(before, project),
+    )
     await db.commit()
     await db.refresh(project)
 
@@ -970,6 +989,7 @@ async def update_server_settings(
     if not settings:
         settings = ServerSettings()
         db.add(settings)
+    before = snapshot(settings)
 
     if data.timezone is not None:
         settings.timezone = data.timezone
@@ -985,6 +1005,7 @@ async def update_server_settings(
     if data.notify_security_failures is not None:
         settings.notify_security_failures = data.notify_security_failures
 
+    await record_activity(db, current_user, "server.settings", details=changed(before, settings))
     await db.commit()
 
     logger.info("Server settings updated", updated_by=current_user.email)

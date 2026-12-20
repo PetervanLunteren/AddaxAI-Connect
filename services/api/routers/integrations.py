@@ -65,6 +65,7 @@ from shared.sensingclues import (
     new_observation_id,
 )
 from auth.permissions import require_project_admin_access
+from utils.activity import NO_CHANGES, changes, record_activity
 from utils.taxonomy_lookup import named_labels
 
 
@@ -204,7 +205,7 @@ async def load_integration(db: AsyncSession, kind: str, project_id: int) -> Opti
 
 
 async def save_config(
-    db: AsyncSession, kind: str, project_id: int, config: Dict[str, Any]
+    db: AsyncSession, user: User, kind: str, project_id: int, config: Dict[str, Any]
 ) -> ProjectIntegration:
     """Upsert the row, enable it, and reset the recorded health: the next
     event or test tells whether the new setting works."""
@@ -212,6 +213,12 @@ async def save_config(
     if integration is None:
         integration = ProjectIntegration(project_id=project_id, kind=kind, config={})
         db.add(integration)
+    # Every save is a line, also one with the same setting: it reconnects.
+    differs = changes({"config": integration.config}, {"config": config})
+    await record_activity(
+        db, user, "integration.configure", project_id=project_id, target=kind,
+        details=differs if differs != NO_CHANGES else None,
+    )
     integration.config = config
     integration.is_enabled = True
     integration.health_status = None
@@ -288,6 +295,7 @@ async def remove_integration(
     integration = await load_integration(db, kind, project_id)
     if integration is not None:
         await db.delete(integration)
+        await record_activity(db, user, "integration.remove", project_id=project_id, target=kind)
         await db.commit()
 
 
@@ -314,7 +322,7 @@ async def configure_earthranger(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="API key contains spaces, copy it with the copy button in the Gundi portal",
         )
-    integration = await save_config(db, EARTHRANGER, project_id, {"api_key": api_key})
+    integration = await save_config(db, user, EARTHRANGER, project_id, {"api_key": api_key})
     return status_of(EARTHRANGER, integration)
 
 
@@ -466,7 +474,7 @@ async def configure_sensingclues(
     except SensingCluesError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=user_detail(e))
 
-    integration = await save_config(db, SENSINGCLUES, project_id, config)
+    integration = await save_config(db, user, SENSINGCLUES, project_id, config)
     await ensure_default_sensingclues_rule(db, project_id, user.id)
     return status_of(SENSINGCLUES, integration)
 
@@ -619,7 +627,7 @@ async def configure_wildlifenl(
         )
     await require_can_send(credential["token"])
     integration = await save_config(
-        db, WILDLIFENL, project_id, {"email": email, "token": credential["token"]},
+        db, user, WILDLIFENL, project_id, {"email": email, "token": credential["token"]},
     )
     return status_of(WILDLIFENL, integration)
 

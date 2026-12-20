@@ -77,19 +77,6 @@ NOT_YET_LOGGED = {
     "routers/theft_watch_rules.py::delete_theft_watch_rule",
     "routers/theft_watch_rules.py::update_theft_watch_rule",
     # Still to do.
-    "routers/admin.py::add_server_admin",
-    "routers/admin.py::cancel_invitation",
-    "routers/admin.py::configure_telegram",
-    "routers/admin.py::remove_server_admin",
-    "routers/admin.py::reset_user_two_factor",
-    "routers/admin.py::unconfigure_telegram",
-    "routers/admin.py::update_project_classification_thresholds",
-    "routers/admin.py::update_project_detection_threshold",
-    "routers/admin.py::update_server_settings",
-    "routers/api_keys.py::create_project_key",
-    "routers/api_keys.py::create_server_key",
-    "routers/api_keys.py::revoke_project_key",
-    "routers/api_keys.py::revoke_server_key",
     "routers/bulk_upload.py::cancel_bulk_upload",
     "routers/bulk_upload.py::create_bulk_upload_job",
     "routers/bulk_upload.py::delete_bulk_upload_images",
@@ -113,24 +100,6 @@ NOT_YET_LOGGED = {
     "routers/ingestion_monitoring.py::delete_rejected_files",
     "routers/ingestion_monitoring.py::delete_upload_file",
     "routers/ingestion_monitoring.py::reprocess_rejected_files",
-    "routers/integrations.py::configure_earthranger",
-    "routers/integrations.py::configure_sensingclues",
-    "routers/integrations.py::configure_wildlifenl",
-    "routers/integrations.py::remove_integration",
-    "routers/project_documents.py::delete_document",
-    "routers/project_documents.py::upload_document",
-    "routers/project_images.py::delete_project_image",
-    "routers/project_images.py::upload_project_image",
-    "routers/project_taxonomy.py::upload_project_taxonomy",
-    "routers/projects.py::add_project_user_by_email",
-    "routers/projects.py::cancel_project_invitation",
-    "routers/projects.py::create_project",
-    "routers/projects.py::delete_project",
-    "routers/projects.py::remove_user_from_project",
-    "routers/projects.py::reset_project_user_two_factor",
-    "routers/projects.py::update_project",
-    "routers/projects.py::update_project_invitation",
-    "routers/projects.py::update_project_user_role",
     "routers/service.py::assign_tasks",
     "routers/service.py::cancel_tasks",
     "routers/service.py::complete_tasks",
@@ -175,33 +144,56 @@ def _is_write_route(function: ast.AST) -> bool:
     )
 
 
-def _calls(function: ast.AST) -> set[str]:
-    return {_name(node.func) for node in ast.walk(function) if isinstance(node, ast.Call)} - {None}
+def _module(path: Path) -> str:
+    """routers/projects.py as the API imports it, routers.projects."""
+    return ".".join(path.relative_to(API_ROOT).with_suffix("").parts)
 
 
 def _write_routes() -> dict[str, bool]:
-    """Every write route as "file::handler", with whether it records."""
-    found = {}
-    for path in sorted(API_ROOT.rglob("*.py")):
-        if "alembic" in path.parts:
-            continue
-        tree = ast.parse(path.read_text())
-        functions = {node.name: node for node in ast.walk(tree) if isinstance(node, _FUNCTIONS)}
-        calls = {name: _calls(node) for name, node in functions.items()}
+    """Every write route as "file::handler", with whether it records.
 
-        def records(name: str, seen: frozenset = frozenset()) -> bool:
-            if "record_activity" in calls[name]:
-                return True
-            return any(
-                records(called, seen | {name})
-                for called in calls[name]
-                if called in calls and called not in seen and called != name
-            )
+    A call is followed to a function of the same file, and to a function
+    that the file imports from another API module (reset_two_factor), so a
+    shared helper that records counts for every route that uses it."""
+    files = [path for path in sorted(API_ROOT.rglob("*.py")) if "alembic" not in path.parts]
+    trees = {_module(path): ast.parse(path.read_text()) for path in files}
 
-        for name, node in functions.items():
+    # What each function calls, as (module, name) where the callee is known.
+    calls: dict[tuple[str, str], set] = {}
+    routes: dict[tuple[str, str], str] = {}
+    for path in files:
+        module, tree = _module(path), trees[_module(path)]
+        own = {node.name for node in ast.walk(tree) if isinstance(node, _FUNCTIONS)}
+        imported = {
+            alias.asname or alias.name: (node.module, alias.name)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module in trees
+            for alias in node.names
+        }
+        for node in ast.walk(tree):
+            if not isinstance(node, _FUNCTIONS):
+                continue
+            called = set()
+            for call in ast.walk(node):
+                name = _name(call.func) if isinstance(call, ast.Call) else None
+                if name == "record_activity":
+                    called.add(("", "record_activity"))
+                elif name in own and name != node.name:
+                    called.add((module, name))
+                elif name in imported:
+                    called.add(imported[name])
+            calls[(module, node.name)] = called
             if _is_write_route(node):
-                found[f"{path.relative_to(API_ROOT).as_posix()}::{name}"] = records(name)
-    return found
+                routes[(module, node.name)] = f"{path.relative_to(API_ROOT).as_posix()}::{node.name}"
+
+    def records(function: tuple, seen: frozenset = frozenset()) -> bool:
+        return any(
+            callee == ("", "record_activity")
+            or (callee in calls and callee not in seen and records(callee, seen | {function}))
+            for callee in calls.get(function, ())
+        )
+
+    return {route: records(function) for function, route in routes.items()}
 
 
 ROUTES = _write_routes()

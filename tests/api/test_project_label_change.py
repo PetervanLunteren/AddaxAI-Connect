@@ -72,10 +72,15 @@ def update(monkeypatch):
     async def project_labels(db, project):
         return ["wolf", "fox", "badger"]
 
+    # The activity log is tested on its own, against a real database.
+    async def record_activity(*args, **kwargs):
+        pass
+
     for name, stand_in in (
         ("can_admin_project", can_admin_project), ("confirm_or_refuse", confirm_or_refuse),
         ("clean_gone_labels", clean_gone_labels), ("send_label_change_emails", send_label_change_emails),
-        ("project_labels", project_labels),
+        ("project_labels", project_labels), ("record_activity", record_activity),
+        ("snapshot", lambda row: {}), ("changed", lambda before, row: {}),
     ):
         monkeypatch.setattr(projects, name, stand_in)
 
