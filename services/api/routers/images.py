@@ -22,6 +22,7 @@ from auth.project_access import (
     get_allowed_site_ids,
     get_site_scope_or_400,
 )
+from utils.activity import changes, record_activity
 from utils.site_scope import image_site_filter, site_image_clause, site_in_scope
 from shared.logger import get_logger
 from shared.classification_models import normalise_label
@@ -306,9 +307,10 @@ async def _image_of_member(
     accessible_project_ids: List[int],
     db: AsyncSession,
     current_user: User,
-) -> Image:
-    """The image, for a route any project member may use. 404 when it does
-    not exist or lies outside the sites of the user, 403 for another project."""
+) -> tuple[Image, int]:
+    """The image and its project, for a route any project member may use.
+    404 when it does not exist or lies outside the sites of the user, 403
+    for another project."""
     result = await db.execute(
         select(Image, Camera.project_id)
         .join(Camera, Image.camera_id == Camera.id)
@@ -327,7 +329,7 @@ async def _image_of_member(
             detail="You do not have access to this image",
         )
     await _check_image_in_scope(db, current_user, image, project_id)
-    return image
+    return image, project_id
 
 
 @router.get(
@@ -1237,6 +1239,27 @@ async def get_image(
     )
 
 
+def _verification_state(verified_by: Optional[str], observations) -> dict:
+    """What a verification says, for the activity log: who verified the
+    photo, None when nobody did, and the animals counted. A sex, age or
+    behaviour nobody filled in is left out."""
+    return {
+        "verified_by": verified_by,
+        "observations": [
+            {
+                "species": observation.species,
+                "count": observation.count,
+                **{
+                    field: getattr(observation, field)
+                    for field in ("sex", "life_stage", "behavior")
+                    if getattr(observation, field) not in (None, "unknown")
+                },
+            }
+            for observation in observations
+        ],
+    }
+
+
 @router.put(
     "/{uuid}/verification",
     response_model=SaveVerificationResponse,
@@ -1313,6 +1336,9 @@ async def save_verification(
                 ),
             )
 
+    verifier = await db.get(User, image.verified_by_user_id) if image.is_verified else None
+    was = _verification_state(verifier.email if verifier else None, image.human_observations)
+
     # Delete existing human observations for this image
     from sqlalchemy import delete
     await db.execute(
@@ -1346,6 +1372,14 @@ async def save_verification(
         # If unmarking as verified, clear the timestamp but keep the user for audit
         image.verified_at = None
 
+    await record_activity(
+        db, current_user,
+        "verification.remove" if was["verified_by"] and not image.is_verified else "verification.save",
+        project_id=camera.project_id, target=image.filename,
+        details={"photo": image.uuid, **changes(was, _verification_state(
+            current_user.email if image.is_verified else None, new_observations,
+        ))},
+    )
     await db.commit()
 
     # Refresh to get created IDs and relationships
@@ -1409,7 +1443,7 @@ async def set_like(
     """
     from datetime import datetime, timezone
 
-    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    image, _ = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
     image.is_liked = request.is_liked
     if request.is_liked:
@@ -1449,8 +1483,9 @@ async def set_needs_review(
     """
     from datetime import datetime, timezone
 
-    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    image, project_id = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
+    was = {"needs_review": image.needs_review}
     image.needs_review = request.needs_review
     if request.needs_review:
         image.needs_review_at = datetime.now(timezone.utc)
@@ -1459,6 +1494,10 @@ async def set_needs_review(
         image.needs_review_at = None
         # Keep needs_review_by_user_id for audit, matching how verified_by is preserved.
 
+    await record_activity(
+        db, current_user, "photo.review", project_id=project_id, target=image.filename,
+        details={"photo": image.uuid, **changes(was, {"needs_review": image.needs_review})},
+    )
     await db.commit()
     await db.refresh(image)
 
@@ -1488,11 +1527,16 @@ async def set_image_tags(
     "predation event") so cases can be retrieved later. Normalized
     lowercase on save so the vocabulary cannot split on casing.
     """
-    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    image, project_id = await _image_of_member(uuid, accessible_project_ids, db, current_user)
 
     if error := tag_length_error(request.tags, image.tags):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
+    was = {"tags": image.tags or []}
     image.tags = normalize_tags(request.tags)
+    await record_activity(
+        db, current_user, "photo.tags", project_id=project_id, target=image.filename,
+        details={"photo": image.uuid, **changes(was, {"tags": image.tags or []})},
+    )
     await db.commit()
 
     return SetTagsResponse(tags=image.tags or [])
@@ -1515,8 +1559,13 @@ async def set_image_notes(
     Anyone with project access can write one. Apart from the verification,
     so a note never changes who verified the image, or when.
     """
-    image = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    image, project_id = await _image_of_member(uuid, accessible_project_ids, db, current_user)
+    was = {"notes": image.verification_notes}
     image.verification_notes = request.notes
+    await record_activity(
+        db, current_user, "photo.notes", project_id=project_id, target=image.filename,
+        details={"photo": image.uuid, **changes(was, {"notes": image.verification_notes})},
+    )
     await db.commit()
 
     return ImageNotes(notes=image.verification_notes)

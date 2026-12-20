@@ -10,8 +10,8 @@ row first and records what differs afterwards:
     await record_activity(db, user, "site.update", project_id=project_id,
                           target=site.name, details=changed(before, site))
 
-record_activity writes nothing when details is NO_CHANGES, so an update that
-changed nothing leaves no line.
+record_activity writes nothing when details holds an empty "changes", so an
+update that changed nothing leaves no line.
 
 Only actions of people and API keys are logged, never the work of the
 pipeline. tests/api/test_activity_guard.py fails when a write route neither
@@ -54,7 +54,7 @@ ACTIONS = frozenset({
 })
 GROUPS = frozenset(action.split(".")[0] for action in ACTIONS)
 
-# What changed(...) returns when nothing differs. record_activity skips it.
+# What changes(...) returns when nothing differs.
 NO_CHANGES: dict = {"changes": {}}
 
 # Columns that change by themselves and say nothing about what a person did.
@@ -110,11 +110,12 @@ def changed(before: dict, row: Any, secret: Iterable[str] = ()) -> dict:
     return changes(before, snapshot(row), secret)
 
 
-def listed(all_names: Iterable[str]) -> tuple[str, dict]:
+def listed(first_names: Iterable[str], count: Optional[int] = None) -> tuple[str, dict]:
     """The target and the details of an action on many things: the first
-    names in one text, so the search finds them, and the full count."""
-    every = [str(name) for name in all_names]
-    return ", ".join(every[:MAX_NAMES]), {"count": len(every)}
+    names in one text, so the search finds them, and the full count. Pass
+    count when first_names is not all of them."""
+    every = [str(name) for name in first_names]
+    return ", ".join(every[:MAX_NAMES]), {"count": len(every) if count is None else count}
 
 
 async def record_activity(
@@ -135,7 +136,7 @@ async def record_activity(
     """
     if action not in ACTIONS:
         raise ValueError(f"Unknown activity action {action!r}, add it to ACTIONS")
-    if details == NO_CHANGES:
+    if details is not None and details.get("changes") == {}:
         return
 
     project_name = None

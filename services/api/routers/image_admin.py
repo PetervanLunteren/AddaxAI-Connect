@@ -29,6 +29,7 @@ from shared.logger import get_logger
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from routers.images import blur_regions_for_images, needs_full_blur, removed_suffix
+from utils.activity import MAX_NAMES, listed, record_activity
 from utils.deployment_edits import rebuild, site_is_used
 from utils.image_delete import ImageFiles, delete_image_files, delete_image_rows
 from utils.image_filters import (
@@ -467,6 +468,23 @@ async def list_all_images(
     )
 
 
+async def _record_photos(
+    db: AsyncSession, user: User, action: str, project_id: int,
+    body: BulkImageActionRequest, image_ids: List[int],
+) -> None:
+    """One line in the activity log for an action on many photos: how many,
+    the first file names, and the filter when the photos were chosen by one."""
+    first_names = (await db.execute(
+        select(Image.filename).where(Image.id.in_(image_ids)).order_by(Image.id).limit(MAX_NAMES)
+    )).scalars().all()
+    target, details = listed(first_names, count=len(image_ids))
+    if body.filters is not None:
+        details["filters"] = body.filters.model_dump(exclude_defaults=True)
+    if body.keep_records:
+        details["keep_records"] = True
+    await record_activity(db, user, action, project_id=project_id, target=target, details=details)
+
+
 @router.post(
     "/hide",
     response_model=BulkImageActionResponse,
@@ -481,7 +499,7 @@ async def bulk_hide_images(
     if not await can_admin_project(current_user, project_id, db):
         raise HTTPException(status_code=403, detail="Project admin access required")
 
-    _, valid_uuids, errors = await _resolve_target_image_ids(db, project_id, body)
+    image_ids, valid_uuids, errors = await _resolve_target_image_ids(db, project_id, body)
     requested_count = (
         len(body.image_uuids) if body.image_uuids is not None else len(valid_uuids)
     )
@@ -495,6 +513,7 @@ async def bulk_hide_images(
             .where(Image.uuid.in_(valid_uuids))
             .values(is_hidden=True)
         )
+        await _record_photos(db, current_user, "photo.hide", project_id, body, image_ids)
         await db.commit()
 
     return BulkImageActionResponse(
@@ -518,7 +537,7 @@ async def bulk_unhide_images(
     if not await can_admin_project(current_user, project_id, db):
         raise HTTPException(status_code=403, detail="Project admin access required")
 
-    _, valid_uuids, errors = await _resolve_target_image_ids(db, project_id, body)
+    image_ids, valid_uuids, errors = await _resolve_target_image_ids(db, project_id, body)
     requested_count = (
         len(body.image_uuids) if body.image_uuids is not None else len(valid_uuids)
     )
@@ -529,6 +548,7 @@ async def bulk_unhide_images(
             .where(Image.uuid.in_(valid_uuids))
             .values(is_hidden=False)
         )
+        await _record_photos(db, current_user, "photo.unhide", project_id, body, image_ids)
         await db.commit()
 
     return BulkImageActionResponse(
@@ -653,6 +673,10 @@ async def bulk_delete_images(
     if len(image_ids) > BULK_DELETE_MAX_IMAGES:
         image_ids = image_ids[:BULK_DELETE_MAX_IMAGES]
         requested_count = len(image_ids)
+
+    # Saved by the commit of the delete or the replace below. The page
+    # repeats this call for a larger selection, so that leaves more lines.
+    await _record_photos(db, current_user, "photo.delete", project_id, body, image_ids)
 
     if body.keep_records:
         project = (await db.execute(select(Project).where(Project.id == project_id))).scalar_one()

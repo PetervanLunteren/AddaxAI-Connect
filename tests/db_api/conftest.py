@@ -33,5 +33,5 @@ async def session():
 
 @pytest.fixture
 def admin():
-    """Only the id is read by the routes under test."""
-    return SimpleNamespace(id=make_user())
+    """The routes under test read the id, and the email for the activity log."""
+    return SimpleNamespace(id=make_user(), email="admin@example.org")
