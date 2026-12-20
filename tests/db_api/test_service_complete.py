@@ -20,7 +20,7 @@ TODAY = date.today()
 
 
 def person(project, role="project-viewer", email="viewer@example.org"):
-    return SimpleNamespace(id=make_member(project, role, None, email), is_superuser=False)
+    return SimpleNamespace(id=make_member(project, role, None, email), is_superuser=False, email=email)
 
 
 async def done(session, user, project, task, performed_by=None):
@@ -73,7 +73,7 @@ async def test_an_admin_closes_any_task_for_anyone(session):
 
 async def test_a_server_admin_closes_any_task(session):
     project = make_project()
-    server_admin = SimpleNamespace(id=make_user(), is_superuser=True)
+    server_admin = SimpleNamespace(id=make_user(), is_superuser=True, email="admin@example.org")
     task = make_task(make_camera("CAM", project))
     await done(session, server_admin, project, task)
     assert rows("SELECT 1 FROM camera_service_tasks") == []

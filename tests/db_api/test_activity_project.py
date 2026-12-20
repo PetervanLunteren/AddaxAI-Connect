@@ -4,7 +4,6 @@ A settings save keeps the old and the new value of each field it changed.
 A secret, such as an integration password, is named as changed without its
 value. Users are named by their email, sites by their name.
 """
-from types import SimpleNamespace
 
 import pytest
 import pytest_asyncio

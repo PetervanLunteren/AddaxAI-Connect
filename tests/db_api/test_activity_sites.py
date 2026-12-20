@@ -3,7 +3,6 @@
 An action on many cameras leaves one line per project, with the camera ids.
 An edit keeps the old and new value of each field it changed.
 """
-from types import SimpleNamespace
 
 import pytest
 from fastapi import BackgroundTasks
