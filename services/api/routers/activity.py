@@ -55,7 +55,7 @@ class Filters:
         until: Optional[datetime] = Query(None),
         before_id: Optional[int] = Query(None, description="Only lines older than this one"),
         limit: int = Query(PAGE_SIZE, ge=1, le=PAGE_SIZE),
-    ):
+    ) -> None:
         if group is not None and group not in GROUPS:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown type of action '{group}'")
         self.group = group
@@ -110,7 +110,7 @@ async def list_project_activity(
     filters: Filters = Depends(),
     user: User = Depends(require_project_admin_access),
     db: AsyncSession = Depends(get_async_session),
-):
+) -> ActivityPage:
     """The activity log of this project, for its admins."""
     return await _page(db, project_id, filters)
 
@@ -121,6 +121,6 @@ async def list_server_activity(
     filters: Filters = Depends(),
     user: User = Depends(require_server_admin),
     db: AsyncSession = Depends(get_async_session),
-):
+) -> ActivityPage:
     """Every line on the server: the server events and those of all projects."""
     return await _page(db, project_id, filters)
