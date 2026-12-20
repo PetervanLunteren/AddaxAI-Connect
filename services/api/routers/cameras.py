@@ -24,6 +24,7 @@ from shared.camera_status import (
     camera_status as _camera_status, counts_for_health, is_low_battery, is_rejecting, is_sd_nearly_full,
     is_sim_expiring,
 )
+from utils.activity import changed, listed, record_activity, snapshot
 from utils.csv_upload import read_csv_upload
 from utils.camera_recency import fetch_camera_recency
 from utils.deployment_edits import camera_deployment_rows, rebuild
@@ -620,6 +621,19 @@ async def _load_bulk_cameras(
     return cameras
 
 
+async def _record_cameras(
+    db: AsyncSession, user: User, action: str, cameras: List[Camera], details: Optional[dict] = None,
+) -> None:
+    """One line in the activity log per project of the selection, with the
+    cameras of that project, for an action on many cameras."""
+    by_project: dict = {}
+    for camera in cameras:
+        by_project.setdefault(camera.project_id, []).append(camera.device_id)
+    for project_id, device_ids in by_project.items():
+        target, counted = listed(device_ids)
+        await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **(details or {})})
+
+
 async def _verify_admin_on_all_projects(
     user: User, cameras: List[Camera], db: AsyncSession,
 ) -> None:
@@ -658,6 +672,7 @@ async def bulk_add_tags(
         merged = list(camera.tags or []) + incoming
         camera.tags = normalize_tags(merged)
 
+    await _record_cameras(db, current_user, "camera.tags_add", cameras, {"tags": incoming})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(cameras))
 
@@ -683,6 +698,7 @@ async def bulk_remove_tags(
     for camera in cameras:
         camera.tags = [t for t in (camera.tags or []) if t not in to_remove]
 
+    await _record_cameras(db, current_user, "camera.tags_remove", cameras, {"tags": sorted(to_remove)})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(cameras))
 
@@ -700,6 +716,7 @@ async def bulk_set_sim_expiry(
     for camera in cameras:
         camera.sim_expiry_date = request.sim_expiry_date
 
+    await _record_cameras(db, current_user, "camera.sim_expiry", cameras, {"sim_expiry_date": request.sim_expiry_date})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(cameras))
 
@@ -718,6 +735,7 @@ async def bulk_set_notes(
     for camera in cameras:
         camera.notes = request.notes
 
+    await _record_cameras(db, current_user, "camera.notes", cameras, {"notes": request.notes})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(cameras))
 
@@ -760,6 +778,7 @@ async def bulk_delete(
         deleted_tasks = 0
         for camera in cameras:
             deleted_tasks += await _retire_camera(db, camera)
+        await _record_cameras(db, current_user, "camera.retire", cameras)
         await db.commit()
         return BulkDeleteResponse(
             deleted_cameras=0,
@@ -770,6 +789,8 @@ async def bulk_delete(
             deleted_tasks=deleted_tasks,
         )
 
+    # Before the cascade, which deletes the cameras from the session.
+    await _record_cameras(db, current_user, "camera.delete", cameras)
     totals = {"images": 0, "detections": 0, "classifications": 0}
     files: List[ImageFiles] = []
     for camera in cameras:
@@ -1115,6 +1136,7 @@ async def create_camera(
     )
 
     db.add(camera)
+    await record_activity(db, current_user, "camera.create", project_id=camera.project_id, target=camera.device_id)
     await db.commit()
     await db.refresh(camera)
 
@@ -1164,6 +1186,8 @@ async def update_camera(
             detail=f"Project admin access required for project {camera.project_id}",
         )
 
+    before = snapshot(camera)
+
     # Update fields if provided
     if request.custom_fields is not None:
         camera.custom_fields = request.custom_fields
@@ -1180,6 +1204,10 @@ async def update_camera(
     if 'sim_expiry_date' in request.model_fields_set:
         camera.sim_expiry_date = request.sim_expiry_date
 
+    await record_activity(
+        db, current_user, "camera.update", project_id=camera.project_id, target=camera.device_id,
+        details=changed(before, camera),
+    )
     await db.commit()
     await db.refresh(camera)
 
@@ -1352,8 +1380,10 @@ async def delete_camera(
     await _assert_no_live_bulk_jobs(db, [camera])
     if keep_data:
         await _retire_camera(db, camera)
+        await _record_cameras(db, current_user, "camera.retire", [camera])
         await db.commit()
         return
+    await _record_cameras(db, current_user, "camera.delete", [camera])
     _, files = await _delete_camera_cascade(db, camera)
     await db.commit()
     background_tasks.add_task(delete_image_files, files)
@@ -1500,6 +1530,11 @@ async def import_cameras_csv(
 
     # Commit all successful creates
     if success_count > 0:
+        target, counted = listed(row.device_id for row in results if row.success)
+        await record_activity(
+            db, current_user, "camera.import", project_id=project_id, target=target,
+            details={**counted, "file": file.filename},
+        )
         await db.commit()
     else:
         await db.rollback()

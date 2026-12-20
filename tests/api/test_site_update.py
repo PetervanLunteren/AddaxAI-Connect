@@ -31,8 +31,14 @@ def _update(monkeypatch, **body):
     async def build_detail(db, project_id, site_id):
         return None
 
+    async def record_activity(*args, **kwargs):
+        """The activity log is tested against a real database."""
+
     monkeypatch.setattr(sites, "_site_in_project", site_in_project)
     monkeypatch.setattr(sites, "_build_detail", build_detail)
+    monkeypatch.setattr(sites, "record_activity", record_activity)
+    monkeypatch.setattr(sites, "snapshot", lambda row: {})
+    monkeypatch.setattr(sites, "changed", lambda before, row: {})
     asyncio.run(sites.update_site(4, 14, sites.UpdateSiteRequest(**body), user=None, db=_Db()))
     return site
 

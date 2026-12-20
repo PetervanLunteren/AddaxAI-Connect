@@ -32,6 +32,7 @@ from auth.project_access import get_site_scope
 from shared.camera_names import SHOWN_NAME_SQL
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
 from shared.geo import RECOMPUTE_SITE_LOCATION_SQL
+from utils.activity import changed, listed, record_activity, snapshot
 from utils.csv_upload import read_csv_upload
 from utils.deployment_edits import rebuild, site_is_used
 from utils.site_scope import site_in_scope
@@ -301,6 +302,7 @@ async def create_site(
         notes=body.notes,
     )
     db.add(site)
+    await record_activity(db, user, "site.create", project_id=project_id, target=site.name)
     try:
         await db.commit()
     except IntegrityError:
@@ -385,6 +387,11 @@ async def import_sites_csv(
         await db.flush()
         taken.add(name.lower())
         results.append(SiteImportRow(row_number=number, name=name, success=True, site_id=site.id))
+    if any(row.success for row in results):
+        target, counted = listed(row.name for row in results if row.success)
+        await record_activity(
+            db, user, "site.import", project_id=project_id, target=target, details={**counted, "file": file.filename},
+        )
     await db.commit()
     added = sum(r.success for r in results)
     logger.info("Imported sites from CSV", project_id=project_id, added=added, failed=len(results) - added)
@@ -470,6 +477,7 @@ async def bulk_add_tags(
     for site in sites:
         site.tags = normalize_tags(list(site.tags or []) + incoming)
 
+    await _record_sites(db, user, "site.tags_add", project_id, sites, {"tags": incoming})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -494,6 +502,7 @@ async def bulk_remove_tags(
     for site in sites:
         site.tags = [t for t in (site.tags or []) if t not in to_remove]
 
+    await _record_sites(db, user, "site.tags_remove", project_id, sites, {"tags": sorted(to_remove)})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -505,6 +514,17 @@ class RenameTagRequest(BaseModel):
 
 class DeleteTagRequest(BaseModel):
     tag: str
+
+
+async def _record_sites(
+    db: AsyncSession, user: User, action: str, project_id: int, sites: List[Site], details: dict,
+) -> None:
+    """One line in the activity log for an action on many sites. Nothing
+    when no site was touched."""
+    if not sites:
+        return
+    target, counted = listed(site.name for site in sites)
+    await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **details})
 
 
 async def _sites_with_tags(db: AsyncSession, project_id: int) -> List[Site]:
@@ -536,12 +556,14 @@ async def rename_site_tag(
     if error := tag_length_error(new):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
 
-    updated = 0
+    renamed = []
     for site in await _sites_with_tags(db, project_id):
         if old[0] in (site.tags or []):
             site.tags = rename_tag_in_list(site.tags, old[0], new[0])
-            updated += 1
+            renamed.append(site)
+    updated = len(renamed)
 
+    await _record_sites(db, user, "site.tag_rename", project_id, renamed, {"changes": {"tag": [old[0], new[0]]}})
     await db.commit()
     logger.info(
         "Renamed site tag", project_id=project_id,
@@ -566,12 +588,14 @@ async def delete_site_tag(
             detail="A tag is required",
         )
 
-    updated = 0
+    untagged = []
     for site in await _sites_with_tags(db, project_id):
         if norm[0] in (site.tags or []):
             site.tags = [t for t in site.tags if t != norm[0]]
-            updated += 1
+            untagged.append(site)
+    updated = len(untagged)
 
+    await _record_sites(db, user, "site.tag_delete", project_id, untagged, {"tag": norm[0]})
     await db.commit()
     logger.info(
         "Deleted site tag", project_id=project_id,
@@ -593,6 +617,7 @@ async def bulk_set_notes(
     for site in sites:
         site.notes = request.notes or None
 
+    await _record_sites(db, user, "site.notes", project_id, sites, {"notes": request.notes or None})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -609,6 +634,7 @@ async def bulk_set_habitat(
     for site in sites:
         site.habitat_type = request.habitat_type.strip() or None
 
+    await _record_sites(db, user, "site.habitat", project_id, sites, {"habitat_type": request.habitat_type.strip() or None})
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -638,6 +664,7 @@ async def update_site(
 ):
     """Rename a site or edit its habitat type / notes / tags."""
     site = await _site_in_project(db, project_id, site_id)
+    before = snapshot(site)
     if body.name is not None:
         site.name = body.name.strip()
     if 'habitat_type' in body.model_fields_set:
@@ -648,6 +675,9 @@ async def update_site(
         if error := tag_length_error(body.tags, site.tags):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
         site.tags = normalize_tags(body.tags)
+    await record_activity(
+        db, user, "site.update", project_id=project_id, target=site.name, details=changed(before, site),
+    )
     try:
         await db.commit()
     except IntegrityError:
@@ -753,6 +783,10 @@ async def merge_site(
         .values(site_id=target.id)
     )
     await _remove_site_from_scopes(db, project_id, source.id, replacement_id=target.id)
+    await record_activity(
+        db, user, "site.merge", project_id=project_id, target=source.name,
+        details={"into": target.name, "cameras": len(camera_ids)},
+    )
     await db.delete(source)
     await db.flush()
     await rebuild(db, camera_ids)
@@ -789,5 +823,6 @@ async def delete_site(
         )
     await _remove_site_from_scopes(db, project_id, site_id)
     await db.delete(site)
+    await record_activity(db, user, "site.delete", project_id=project_id, target=site.name)
     await db.commit()
     logger.info("Deleted site", site_id=site_id, project_id=project_id)

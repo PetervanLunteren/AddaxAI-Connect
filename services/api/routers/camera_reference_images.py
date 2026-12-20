@@ -19,6 +19,7 @@ from shared.database import get_async_session
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from auth.project_access import get_accessible_project_ids
+from utils.activity import record_activity
 from utils.image_processing import (
     REFERENCE_IMAGES_DIR,
     delete_uploaded_images,
@@ -108,6 +109,9 @@ async def upload_camera_reference_image(
     # A new photo can get the name of the old one, and then no column changes.
     # Set it by hand, the photo's URL carries it (version_suffix).
     camera.updated_at = func.now()
+    await record_activity(
+        db, current_user, "camera.reference_add", project_id=camera.project_id, target=camera.device_id,
+    )
     await db.commit()
     await db.refresh(camera)
 
@@ -147,6 +151,9 @@ async def delete_camera_reference_image(
 
     camera.reference_image_path = None
     camera.reference_thumbnail_path = None
+    await record_activity(
+        db, current_user, "camera.reference_delete", project_id=camera.project_id, target=camera.device_id,
+    )
     await db.commit()
     await db.refresh(camera)
 

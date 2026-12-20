@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from shared.models import User, Site, SiteGroup
 from shared.database import get_async_session
 from auth.permissions import require_project_admin_access
+from utils.activity import changes, record_activity
 
 
 router = APIRouter(prefix="/api/projects/{project_id}/site-groups", tags=["site-groups"])
@@ -53,6 +54,13 @@ async def _get_group_or_404(
     if not group:
         raise HTTPException(status_code=404, detail="Site group not found")
     return group
+
+
+async def _site_names(db: AsyncSession, site_ids: List[int]) -> List[str]:
+    """The names of the sites, sorted, for the activity log."""
+    if not site_ids:
+        return []
+    return sorted((await db.execute(select(Site.name).where(Site.id.in_(site_ids)))).scalars().all())
 
 
 async def _validate_site_ids(
@@ -148,6 +156,10 @@ async def create_site_group(
         for site in result.scalars().all():
             site.site_group_id = group.id
 
+    await record_activity(
+        db, user, "site.group_create", project_id=project_id, target=group.name,
+        details={"sites": await _site_names(db, body.site_ids or [])},
+    )
     await db.commit()
     await db.refresh(group, ["sites"])
     return _group_to_out(group)
@@ -174,7 +186,12 @@ async def rename_site_group(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="A group with this name already exists")
 
+    was = group.name
     group.name = body.name
+    await record_activity(
+        db, user, "site.group_rename", project_id=project_id, target=group.name,
+        details=changes({"name": was}, {"name": group.name}),
+    )
     await db.commit()
     await db.refresh(group, ["sites"])
     return _group_to_out(group)
@@ -189,6 +206,7 @@ async def delete_site_group(
 ):
     group = await _get_group_or_404(db, group_id, project_id)
     await db.delete(group)
+    await record_activity(db, user, "site.group_delete", project_id=project_id, target=group.name)
     await db.commit()
 
 
@@ -209,7 +227,9 @@ async def set_group_sites(
     result = await db.execute(
         select(Site).where(Site.site_group_id == group_id)
     )
+    was = []
     for site in result.scalars().all():
+        was.append(site.name)
         site.site_group_id = None
 
     # Assign new sites
@@ -220,6 +240,10 @@ async def set_group_sites(
         for site in result.scalars().all():
             site.site_group_id = group_id
 
+    await record_activity(
+        db, user, "site.group_sites", project_id=project_id, target=group.name,
+        details=changes({"sites": sorted(was)}, {"sites": await _site_names(db, body.site_ids)}),
+    )
     await db.commit()
     await db.refresh(group, ["sites"])
     return _group_to_out(group)
