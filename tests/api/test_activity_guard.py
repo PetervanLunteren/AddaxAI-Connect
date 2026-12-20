@@ -76,27 +76,6 @@ NOT_YET_LOGGED = {
     "routers/theft_watch_rules.py::create_theft_watch_rule",
     "routers/theft_watch_rules.py::delete_theft_watch_rule",
     "routers/theft_watch_rules.py::update_theft_watch_rule",
-    # Still to do.
-    "routers/bulk_upload.py::cancel_bulk_upload",
-    "routers/bulk_upload.py::create_bulk_upload_job",
-    "routers/bulk_upload.py::delete_bulk_upload_images",
-    "routers/bulk_upload.py::discard_bulk_upload_job",
-    "routers/bulk_upload.py::finalize_bulk_upload",
-    "routers/deployments.py::not_moved",
-    "routers/deployments.py::remove_statement",
-    "routers/deployments.py::set_checked",
-    "routers/deployments.py::set_deployment",
-    "routers/ingestion_monitoring.py::delete_rejected_files",
-    "routers/ingestion_monitoring.py::delete_upload_file",
-    "routers/ingestion_monitoring.py::reprocess_rejected_files",
-    "routers/service.py::assign_tasks",
-    "routers/service.py::cancel_tasks",
-    "routers/service.py::complete_tasks",
-    "routers/service.py::delete_visits",
-    "routers/service.py::log_visits",
-    "routers/service.py::plan_tasks",
-    "routers/service.py::update_task",
-    "v1.py::add_cameras",
 }
 
 
@@ -149,13 +128,18 @@ def _write_routes() -> dict[str, bool]:
                 continue
             called = set()
             for call in ast.walk(node):
-                name = _name(call.func) if isinstance(call, ast.Call) else None
-                if name == "record_activity":
+                if not isinstance(call, ast.Call):
+                    continue
+                if _name(call.func) == "record_activity":
                     called.add(("", "record_activity"))
-                elif name in own and name != node.name:
-                    called.add((module, name))
-                elif name in imported:
-                    called.add(imported[name])
+                # Only a plain name is followed: module.set_deployment(...)
+                # is another function than the route set_deployment here.
+                elif not isinstance(call.func, ast.Name):
+                    continue
+                elif call.func.id in own and call.func.id != node.name:
+                    called.add((module, call.func.id))
+                elif call.func.id in imported:
+                    called.add(imported[call.func.id])
             calls[(module, node.name)] = called
             if _is_write_route(node):
                 routes[(module, node.name)] = f"{path.relative_to(API_ROOT).as_posix()}::{node.name}"

@@ -22,6 +22,7 @@ from shared.config import get_settings
 from shared.database import get_async_session
 from shared.logger import get_logger
 from auth.permissions import require_server_admin
+from utils.activity import listed, record_activity
 
 
 router = APIRouter(prefix="/api/ingestion-monitoring", tags=["ingestion-monitoring"])
@@ -225,6 +226,7 @@ async def delete_rejected_files(
     found = {row.id for row in rows}
     errors = [f"Rejection {rid} not found" for rid in request.ids if rid not in found]
     success_count = 0
+    done: List[Rejection] = []
 
     for row in rows:
         filepath = Path(row.disk_path)
@@ -239,6 +241,7 @@ async def delete_rejected_files(
             _remove_legacy_sidecar(filepath)
 
             await db.delete(row)
+            done.append(row)
             success_count += 1
 
         except Exception as e:
@@ -249,6 +252,7 @@ async def delete_rejected_files(
             )
             errors.append(f"{filepath.name}: {str(e)}")
 
+    await _record_rejections(db, current_user, "server.rejected_delete", done)
     await db.commit()
 
     return BulkActionResponse(
@@ -256,6 +260,17 @@ async def delete_rejected_files(
         failed_count=len(errors),
         errors=errors
     )
+
+
+async def _record_rejections(db: AsyncSession, user: User, action: str, rows: List[Rejection]) -> None:
+    """One line in the activity log per project of the files, and one for
+    the files that belong to no project."""
+    by_project: dict = {}
+    for row in rows:
+        by_project.setdefault(row.project_id, []).append(row.filename)
+    for project_id, filenames in by_project.items():
+        target, counted = listed(filenames)
+        await record_activity(db, user, action, project_id=project_id, target=target, details=counted)
 
 
 @router.post(
@@ -278,6 +293,7 @@ async def reprocess_rejected_files(
     found = {row.id for row in rows}
     errors = [f"Rejection {rid} not found" for rid in request.ids if rid not in found]
     success_count = 0
+    done: List[Rejection] = []
     upload_root = _upload_root()
 
     for row in rows:
@@ -305,6 +321,7 @@ async def reprocess_rejected_files(
             )
 
             await db.delete(row)
+            done.append(row)
             success_count += 1
 
         except Exception as e:
@@ -315,6 +332,7 @@ async def reprocess_rejected_files(
             )
             errors.append(f"{filepath.name}: {str(e)}")
 
+    await _record_rejections(db, current_user, "server.rejected_reprocess", done)
     await db.commit()
 
     return BulkActionResponse(
@@ -515,6 +533,7 @@ async def get_uploads_tree(
 async def delete_upload_file(
     request: DeleteUploadFileRequest,
     current_user: User = Depends(require_server_admin),
+    db: AsyncSession = Depends(get_async_session),
 ):
     """
     Delete a single file from the uploads directory (server admin only).
@@ -553,6 +572,8 @@ async def delete_upload_file(
         logger.info("Deleted upload file via admin", filepath=str(target), user=current_user.email)
     except OSError as e:
         raise HTTPException(status_code=500, detail=f"Failed to delete file: {e}")
+    await record_activity(db, current_user, "server.upload_file_delete", target=str(rel))
+    await db.commit()
 
     # Prune empty parent directories up to (but not including) the upload root
     current = target.parent

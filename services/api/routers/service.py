@@ -36,6 +36,7 @@ from auth.permissions import can_admin_project, require_project_access, require_
 from auth.project_access import get_site_scope
 from mailer.sender import get_email_sender
 from routers.cameras import _camera_label
+from utils.activity import changes, listed, record_activity
 from utils.site_scope import site_of_camera
 from utils.server_time import server_today
 
@@ -158,6 +159,33 @@ def _not_found(detail: str) -> HTTPException:
 # Database helpers
 # ---------------------------------------------------------------------------
 
+
+
+async def _record(
+    db: AsyncSession, user: User, action: str, project_id: int, camera_ids: List[int], **details,
+) -> None:
+    """One line in the activity log for a service action on some cameras.
+    A person in the details (who did it, who it is for) is named by email."""
+    device_ids = (await db.execute(
+        select(Camera.device_id).where(Camera.id.in_(camera_ids)).order_by(Camera.device_id)
+    )).scalars().all()
+    for field in ("performed_by", "assigned_to"):
+        if details.get(field) is not None:
+            person = await db.get(User, details[field])
+            details[field] = person.email if person else None
+    target, counted = listed(device_ids)
+    await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **details})
+
+
+async def _task_state(db: AsyncSession, task: CameraServiceTask) -> dict:
+    """What a task asks, for the activity log, with the assignee by email."""
+    assignee = await db.get(User, task.assigned_to_user_id) if task.assigned_to_user_id else None
+    return {
+        "actions": task.action_types,
+        "note": task.note,
+        "due": task.due_date,
+        "assigned_to": assignee.email if assignee else None,
+    }
 
 
 async def _check_member(db: AsyncSession, user_id: Optional[int], project_id: int, who: str) -> None:
@@ -438,6 +466,10 @@ async def log_visits(
             note=request.note or None,
             created_by_user_id=user.id,
         ))
+    await _record(
+        db, user, "service.visits_add", project_id, [camera.id for camera in cameras],
+        date=request.event_date, actions=request.action_types, performed_by=request.performed_by_user_id,
+    )
     await db.commit()
     return CountResponse(count=len(cameras))
 
@@ -463,6 +495,7 @@ async def delete_visits(
         raise _not_found(gone_message("Service visit", missing, "deleted"))
     for visit in visits:
         await db.delete(visit)
+    await _record(db, user, "service.visits_delete", project_id, [visit.camera_id for visit in visits])
     await db.commit()
 
 
@@ -530,6 +563,10 @@ async def plan_tasks(
     db.add_all(tasks)
     await db.flush()
     task_ids = [t.id for t in tasks]
+    await _record(
+        db, user, "service.tasks_plan", project_id, [camera.id for camera in cameras],
+        actions=request.action_types, due=request.due_date, assigned_to=request.assigned_to_user_id,
+    )
     await db.commit()
 
     if _should_email(request.notify, request.assigned_to_user_id, user):
@@ -548,11 +585,13 @@ async def update_task(
     """Replace a task's fields. Any project admin may edit any task."""
     [task] = await _load_tasks(db, project_id, [task_id])
     await _validate_task_fields(db, project_id, request)
+    before = await _task_state(db, task)
 
     task.action_types = request.action_types
     task.note = request.note or None
     task.due_date = request.due_date
     task.assigned_to_user_id = request.assigned_to_user_id
+    await _record(db, user, "service.task_update", project_id, [task.camera_id], **changes(before, await _task_state(db, task)))
     await db.commit()
 
     if _should_email(request.notify, request.assigned_to_user_id, user):
@@ -571,6 +610,10 @@ async def assign_tasks(
     await _check_member(db, request.assigned_to_user_id, project_id, "Assignee")
     for task in tasks:
         task.assigned_to_user_id = request.assigned_to_user_id
+    await _record(
+        db, user, "service.tasks_assign", project_id, [task.camera_id for task in tasks],
+        assigned_to=request.assigned_to_user_id,
+    )
     await db.commit()
 
     if _should_email(request.notify, request.assigned_to_user_id, user):
@@ -585,8 +628,10 @@ async def cancel_tasks(
     db: AsyncSession = Depends(get_async_session),
 ):
     """Cancel the selected tasks. They never happened, so nothing is kept."""
-    for task in await _load_tasks(db, project_id, request.task_ids):
+    tasks = await _load_tasks(db, project_id, request.task_ids)
+    for task in tasks:
         await db.delete(task)
+    await _record(db, user, "service.tasks_cancel", project_id, [task.camera_id for task in tasks])
     await db.commit()
 
 
@@ -630,4 +675,8 @@ async def complete_tasks(
             created_by_user_id=user.id,
         ))
         await db.delete(task)
+    await _record(
+        db, user, "service.tasks_complete", project_id, [task.camera_id for task in tasks],
+        date=request.event_date, performed_by=request.performed_by_user_id,
+    )
     await db.commit()

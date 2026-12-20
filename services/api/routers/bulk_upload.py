@@ -44,6 +44,7 @@ from shared.storage import BUCKET_BULK_UPLOAD_STAGING, StorageClient
 from auth.permissions import require_project_admin_access
 from routers.cameras import device_id_in_use_detail
 from routers.image_admin import delete_images_by_ids
+from utils.activity import record_activity
 from utils.camera_recency import fetch_camera_recency
 from utils.image_delete import delete_image_files
 from utils.spreadsheet import SafeCsvWriter
@@ -697,6 +698,15 @@ async def _camera_for_site_upload(db: AsyncSession, project_id: int, camera_id: 
     return camera
 
 
+async def _record(db: AsyncSession, user: User, action: str, job: BulkUploadJob, **details) -> None:
+    """One line in the activity log about a bulk upload: its folder, its
+    number on the uploads page, and what else the action says."""
+    await record_activity(
+        db, user, action, project_id=job.project_id, target=job.original_filename,
+        details={"upload": job.number, **details},
+    )
+
+
 @router.post("/jobs", status_code=status.HTTP_201_CREATED, response_model=BulkUploadJobResponse)
 async def create_bulk_upload_job(
     project_id: int,
@@ -781,6 +791,7 @@ async def create_bulk_upload_job(
         time_offset_seconds=body.time_offset_seconds,
     )
     db.add(job)
+    await _record(db, user, "upload.create", job, camera=camera.device_id, files=body.total_files)
     await db.commit()
     await db.refresh(job)
 
@@ -931,6 +942,7 @@ async def finalize_bulk_upload(
     job.total_files = body.expected_files
     job.status = "processing"
     job.started_at = datetime.now(timezone.utc)
+    await _record(db, user, "upload.finalize", job, files=job.total_files)
     await db.commit()
     await db.refresh(job)
 
@@ -991,6 +1003,7 @@ async def cancel_bulk_upload(
     job.status = "cancelled"
     job.error_message = None
     job.finished_at = datetime.now(timezone.utc)
+    await _record(db, user, "upload.cancel", job)
     await db.commit()
     await db.refresh(job)
 
@@ -1040,6 +1053,9 @@ async def delete_bulk_upload_images(
             )
         ).all()
     ]
+    if image_ids:
+        # Saved by the commit inside delete_images_by_ids.
+        await _record(db, user, "upload.photos_delete", job, count=len(image_ids))
     deleted, files, _emptied_sites = await delete_images_by_ids(db, image_ids)
     background_tasks.add_task(delete_image_files, files)
     logger.info("Deleted bulk upload images", job_uuid=job_uuid, deleted=deleted, user_id=user.id)
@@ -1078,6 +1094,7 @@ async def discard_bulk_upload_job(
         _delete_staging(job.staged_object_key)
 
     await db.delete(job)
+    await _record(db, user, "upload.discard", job)
     await db.commit()
     logger.info(
         "Discarded bulk upload job",

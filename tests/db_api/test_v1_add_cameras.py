@@ -22,7 +22,7 @@ pytestmark = pytest.mark.asyncio
 def key(project=None):
     """What the route reads of a key. That it has cameras:add is checked
     before the route (require_scope)."""
-    return SimpleNamespace(id=1, project_id=project, scopes=[CAMERAS_ADD])
+    return SimpleNamespace(id=1, name="Fleet platform", project_id=project, scopes=[CAMERAS_ADD])
 
 
 async def add(session, api_key, *camera_ids, project_id=None, **fields):

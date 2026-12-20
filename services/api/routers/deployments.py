@@ -24,6 +24,7 @@ from shared.models import Camera, Deployment, DeploymentStatement, Image, Site, 
 from auth.permissions import require_project_access, require_project_admin_access
 from auth.project_access import get_site_scope
 from utils import deployment_edits
+from utils.activity import record_activity
 from utils.deployment_edits import camera_deployment_rows
 from routers.cameras import CameraDeploymentResponse
 from utils.site_scope import site_in_scope
@@ -208,6 +209,19 @@ async def list_statements(
     ]
 
 
+async def _record(
+    db: AsyncSession, user: User, action: str, project_id: int, camera_id: int, site_id: Optional[int], **details,
+) -> None:
+    """A line in the activity log about where a camera stood: the camera is
+    the target, the site and the days are the details."""
+    camera = await db.get(Camera, camera_id)
+    site = await db.get(Site, site_id) if site_id is not None else None
+    await record_activity(
+        db, user, action, project_id=project_id, target=camera.device_id if camera else None,
+        details={"site": site.name if site else None, **details},
+    )
+
+
 async def _apply(db: AsyncSession, project_id: int, request: SetDeploymentRequest, user_id: int) -> int:
     return await deployment_edits.set_deployment(
         db, project_id, request.camera_id, request.site_id, request.from_date, request.until_date,
@@ -229,6 +243,10 @@ async def set_deployment(
     the past all go through here.
     """
     statement_id = await _apply(db, project_id, request, user.id)
+    await _record(
+        db, user, "deployment.statement_add", project_id, request.camera_id, request.site_id,
+        **{"from": request.from_date, "until": request.until_date},
+    )
     await db.commit()
     logger.info(
         "Set deployment", project_id=project_id, camera_id=request.camera_id,
@@ -272,7 +290,10 @@ async def remove_statement(
     user: User = Depends(require_project_admin_access),
 ):
     """Undo of one correction."""
+    statement = await db.get(DeploymentStatement, statement_id)
     await deployment_edits.remove_statement(db, project_id, statement_id, user.id)
+    # remove_statement refused a statement of another project with a 404.
+    await _record(db, user, "deployment.statement_remove", project_id, statement.camera_id, statement.site_id)
     await db.commit()
     logger.info("Removed a correction", project_id=project_id, statement_id=statement_id)
 
@@ -299,6 +320,9 @@ async def set_checked(
     deployment = await deployment_edits.deployment_in_project(db, project_id, deployment_id)
     deployment.checked_at = func.now() if request.checked else None
     deployment.checked_by_user_id = user.id if request.checked else None
+    await _record(
+        db, user, "deployment.checked", project_id, deployment.camera_id, deployment.site_id, checked=request.checked,
+    )
     await db.commit()
     logger.info("Set deployment checked", project_id=project_id, deployment_id=deployment_id,
                 checked=request.checked)
@@ -314,6 +338,7 @@ async def not_moved(
     """"Wrong, it stayed": take back a move the GPS saw (take_back_move)."""
     deployment = await deployment_edits.deployment_in_project(db, project_id, deployment_id)
     statement_id = await deployment_edits.take_back_move(db, deployment, user.id)
+    await _record(db, user, "deployment.not_moved", project_id, deployment.camera_id, deployment.site_id)
     await db.commit()
     logger.info("It did not move", project_id=project_id, deployment_id=deployment_id)
     return SetDeploymentResponse(statement_id=statement_id)
