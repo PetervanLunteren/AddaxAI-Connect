@@ -11,7 +11,8 @@ row first and records what differs afterwards:
                           target=site.name, details=changed(before, site))
 
 record_activity writes nothing when details holds an empty "changes", so an
-update that changed nothing leaves no line.
+update that changed nothing leaves no line. An action on many things passes
+their names instead of a target.
 
 Only actions of people and API keys are logged, never the work of the
 pipeline. tests/api/test_activity_guard.py fails when a write route neither
@@ -53,9 +54,6 @@ ACTIONS = frozenset({
     "upload.create", "upload.finalize", "upload.cancel", "upload.photos_delete", "upload.discard",
 })
 GROUPS = frozenset(action.split(".")[0] for action in ACTIONS)
-
-# What changes(...) returns when nothing differs.
-NO_CHANGES: dict = {"changes": {}}
 
 # Columns that change by themselves and say nothing about what a person did.
 _NOT_COMPARED = frozenset({"created_at", "updated_at"})
@@ -119,14 +117,6 @@ def changed(before: dict, row: Any) -> dict:
     return changes(before, snapshot(row))
 
 
-def listed(first_names: Iterable[str], count: Optional[int] = None) -> tuple[str, dict]:
-    """The target and the details of an action on many things: the first
-    names in one text, so the search finds them, and the full count. Pass
-    count when first_names is not all of them."""
-    every = [str(name) for name in first_names]
-    return ", ".join(every[:MAX_NAMES]), {"count": len(every) if count is None else count}
-
-
 async def record_activity(
     db: AsyncSession,
     actor: Any,
@@ -134,6 +124,8 @@ async def record_activity(
     *,
     project_id: Optional[int] = None,
     target: Optional[str] = None,
+    names: Optional[Iterable[str]] = None,
+    count: Optional[int] = None,
     details: Optional[dict] = None,
 ) -> None:
     """
@@ -142,11 +134,24 @@ async def record_activity(
 
     actor is the User, or the ApiKey of a call on the public API. project_id
     None is a server event.
+
+    An action on one thing names it with target. An action on many things
+    passes names: the line keeps the first MAX_NAMES in one text, so the
+    search finds them, and the full count. Pass count when names is not all
+    of them. No names, no line: nothing was touched.
+
+    Nothing is written either when details holds an empty "changes".
     """
     if action not in ACTIONS:
         raise ValueError(f"Unknown activity action {action!r}, add it to ACTIONS")
     if details is not None and details.get("changes") == {}:
         return
+    if names is not None:
+        every = [str(name) for name in names]
+        if not every:
+            return
+        target = ", ".join(every[:MAX_NAMES])
+        details = {"count": len(every) if count is None else count, **(details or {})}
 
     project_name = None
     if project_id is not None:
@@ -163,3 +168,17 @@ async def record_activity(
         target_label=target,
         details=_plain(details) if details is not None else None,
     ))
+
+
+async def record_per_project(
+    db: AsyncSession, actor: Any, action: str, named: Iterable[tuple[Optional[int], str]],
+    details: Optional[dict] = None,
+) -> None:
+    """One line per project for an action on things of several projects.
+    named holds the project and the name of each thing. A thing without a
+    project lands on a server line."""
+    by_project: dict = {}
+    for project_id, name in named:
+        by_project.setdefault(project_id, []).append(name)
+    for project_id, names in by_project.items():
+        await record_activity(db, actor, action, project_id=project_id, names=names, details=details)

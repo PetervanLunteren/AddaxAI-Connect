@@ -9,6 +9,8 @@
  * breaks the page.
  */
 import { t } from 'i18next';
+import { formatDate, formatDateTime } from '../utils/datetime';
+import { formatNumber } from '../utils/numbers';
 
 // One text per action code of the server, in the order of ACTIONS there.
 const ACTION_TEXT: Record<string, string> = {
@@ -193,11 +195,18 @@ export const groupOptions = (withServer: boolean): Array<{ value: string; label:
     .filter(([group]) => withServer || group !== 'server')
     .map(([value, label]) => ({ value, label }));
 
-/** A stored value as text. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+/** A stored value as text, with numbers and dates as the rest of the app writes them. */
 export function valueText(value: unknown): string {
   if (value === null || value === undefined || value === '') return t('activity.value.empty', 'Empty');
   if (value === true) return t('common.yes', 'Yes');
   if (value === false) return t('common.no', 'No');
+  if (typeof value === 'number') return formatNumber(value);
+  // The server writes a day as 2026-03-02 and a moment with its time after it.
+  if (typeof value === 'string' && ISO_DAY.test(value)) return formatDate(value);
+  if (typeof value === 'string' && ISO_MOMENT.test(value)) return formatDateTime(value);
   if (Array.isArray(value)) {
     return value.length === 0 ? t('activity.value.empty', 'Empty') : value.map(valueText).join(', ');
   }

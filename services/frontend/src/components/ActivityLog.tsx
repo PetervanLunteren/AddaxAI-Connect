@@ -10,21 +10,20 @@
  * lib/activity-texts.ts. Lines are never changed, so there are no actions.
  */
 import React, { useState } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { activityApi, activityKeys, type ActivityFilters } from '../api/activity';
-import { projectsApi } from '../api/projects';
 import type { ActivityEvent } from '../api/types';
+import { useProject } from '../contexts/ProjectContext';
 import { actionText, fieldText, groupOptions, valueText } from '../lib/activity-texts';
 import type { FilterSchema } from '../lib/filter-url';
 import { imageHref } from '../lib/panel-links';
 import { useStringFilters } from '../lib/use-persisted-filter-params';
 import { formatDateTime, formatDateTimeSeconds } from '../utils/datetime';
-import { formatNumber } from '../utils/numbers';
 import { Button } from './ui/Button';
 import { Card, CardContent } from './ui/Card';
 import { Clip } from './ui/Clip';
@@ -66,11 +65,8 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
   });
   const events = data?.pages.flatMap((page) => page.events) ?? [];
 
-  const { data: projects } = useQuery({
-    queryKey: ['projects'],
-    queryFn: projectsApi.getAll,
-    enabled: onServer,
-  });
+  // Every project for a server admin, the only one who gets the project filter.
+  const { projects } = useProject();
 
   const fields: FilterFieldDef[] = [
     { kind: 'select', key: 'group', label: t('activity.filter.type', 'Type'), options: groupOptions(onServer) },
@@ -194,9 +190,7 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }>
               </Link>
             )}
             {Object.entries(facts).map(([field, value]) => (
-              <DetailRow key={field} label={fieldText(field)}>
-                {typeof value === 'number' ? formatNumber(value) : valueText(value)}
-              </DetailRow>
+              <DetailRow key={field} label={fieldText(field)}>{valueText(value)}</DetailRow>
             ))}
           </div>
 

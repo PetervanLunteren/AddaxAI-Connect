@@ -14,7 +14,7 @@ from deployment_db import execute, make_member, make_project, make_user, rows
 from auth.permissions import require_project_admin_access
 from routers.activity import Filters, list_project_activity, list_server_activity
 from shared.models import User
-from utils.activity import NO_CHANGES, record_activity
+from utils.activity import MAX_NAMES, record_activity, record_per_project
 
 pytestmark = pytest.mark.asyncio
 
@@ -68,9 +68,38 @@ async def test_a_line_is_not_saved_when_the_change_is_rolled_back(session, fleur
 
 
 async def test_an_update_that_changed_nothing_leaves_no_line(session, fleur):
-    await write(session, fleur, "server.settings", details=NO_CHANGES)
+    await write(session, fleur, "server.settings", details={"changes": {}})
 
     assert rows("SELECT * FROM activity_events") == []
+
+
+async def test_an_action_on_many_keeps_the_full_count_and_the_first_names(session, fleur):
+    project = make_project()
+    many = [f"IMG_{n:04}.JPG" for n in range(MAX_NAMES + 50)]
+
+    await write(session, fleur, "photo.hide", project_id=project, names=many, details={"keep_records": True})
+    # A caller that read only the first names says how many there are.
+    await write(session, fleur, "photo.delete", project_id=project, names=many[:3], count=4200)
+    # No names: nothing was touched, no line.
+    await write(session, fleur, "photo.unhide", project_id=project, names=[])
+
+    hidden, deleted = rows("SELECT * FROM activity_events ORDER BY id")
+    assert hidden["target_label"].split(", ") == many[:MAX_NAMES]
+    assert hidden["details"] == {"count": MAX_NAMES + 50, "keep_records": True}
+    assert (deleted["target_label"], deleted["details"]) == ("IMG_0000.JPG, IMG_0001.JPG, IMG_0002.JPG", {"count": 4200})
+
+
+async def test_things_of_several_projects_are_a_line_per_project(session, fleur):
+    griend, texel = make_project("Griend"), make_project("Texel")
+
+    await record_per_project(
+        session, fleur, "server.rejected_delete", [(griend, "a.jpg"), (texel, "b.jpg"), (griend, "c.jpg"), (None, "d.jpg")],
+    )
+    await session.commit()
+
+    assert [(line["project_name"], line["target_label"]) for line in rows("SELECT * FROM activity_events ORDER BY id")] == [
+        ("Griend", "a.jpg, c.jpg"), ("Texel", "b.jpg"), (None, "d.jpg"),
+    ]
 
 
 async def test_an_unknown_action_is_refused(session, fleur):

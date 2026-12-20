@@ -32,7 +32,7 @@ from auth.project_access import get_site_scope
 from shared.camera_names import SHOWN_NAME_SQL
 from shared.deployment_queries import CURRENT_DEPLOYMENTS_SQL
 from shared.geo import RECOMPUTE_SITE_LOCATION_SQL
-from utils.activity import changed, listed, record_activity, snapshot
+from utils.activity import changed, record_activity, snapshot
 from utils.csv_upload import read_csv_upload
 from utils.deployment_edits import rebuild, site_is_used
 from utils.site_scope import site_in_scope
@@ -387,11 +387,10 @@ async def import_sites_csv(
         await db.flush()
         taken.add(name.lower())
         results.append(SiteImportRow(row_number=number, name=name, success=True, site_id=site.id))
-    if any(row.success for row in results):
-        target, counted = listed(row.name for row in results if row.success)
-        await record_activity(
-            db, user, "site.import", project_id=project_id, target=target, details={**counted, "file": file.filename},
-        )
+    await record_activity(
+        db, user, "site.import", project_id=project_id,
+        names=[row.name for row in results if row.success], details={"file": file.filename},
+    )
     await db.commit()
     added = sum(r.success for r in results)
     logger.info("Imported sites from CSV", project_id=project_id, added=added, failed=len(results) - added)
@@ -519,12 +518,10 @@ class DeleteTagRequest(BaseModel):
 async def _record_sites(
     db: AsyncSession, user: User, action: str, project_id: int, sites: List[Site], details: dict,
 ) -> None:
-    """One line in the activity log for an action on many sites. Nothing
-    when no site was touched."""
-    if not sites:
-        return
-    target, counted = listed(site.name for site in sites)
-    await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **details})
+    """One line in the activity log for an action on many sites."""
+    await record_activity(
+        db, user, action, project_id=project_id, names=[site.name for site in sites], details=details,
+    )
 
 
 async def _sites_with_tags(db: AsyncSession, project_id: int) -> List[Site]:

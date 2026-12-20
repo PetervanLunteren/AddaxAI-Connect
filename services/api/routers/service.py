@@ -36,7 +36,7 @@ from auth.permissions import can_admin_project, require_project_access, require_
 from auth.project_access import get_site_scope
 from mailer.sender import get_email_sender
 from routers.cameras import _camera_label
-from utils.activity import changes, listed, record_activity
+from utils.activity import changes, record_activity
 from utils.site_scope import site_of_camera
 from utils.server_time import server_today
 
@@ -173,8 +173,7 @@ async def _record(
         if details.get(field) is not None:
             person = await db.get(User, details[field])
             details[field] = person.email if person else None
-    target, counted = listed(device_ids)
-    await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **details})
+    await record_activity(db, user, action, project_id=project_id, names=device_ids, details=details)
 
 
 async def _task_state(db: AsyncSession, task: CameraServiceTask) -> dict:

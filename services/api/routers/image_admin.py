@@ -29,7 +29,7 @@ from shared.logger import get_logger
 from auth.users import current_verified_user
 from auth.permissions import can_admin_project
 from routers.images import blur_regions_for_images, needs_full_blur, removed_suffix
-from utils.activity import MAX_NAMES, listed, record_activity
+from utils.activity import MAX_NAMES, record_activity
 from utils.deployment_edits import rebuild, site_is_used
 from utils.image_delete import ImageFiles, delete_image_files, delete_image_rows
 from utils.image_filters import (
@@ -477,12 +477,14 @@ async def _record_photos(
     first_names = (await db.execute(
         select(Image.filename).where(Image.id.in_(image_ids)).order_by(Image.id).limit(MAX_NAMES)
     )).scalars().all()
-    target, details = listed(first_names, count=len(image_ids))
+    details = {}
     if body.filters is not None:
         details["filters"] = body.filters.model_dump(exclude_defaults=True)
     if body.keep_records:
         details["keep_records"] = True
-    await record_activity(db, user, action, project_id=project_id, target=target, details=details)
+    await record_activity(
+        db, user, action, project_id=project_id, names=first_names, count=len(image_ids), details=details,
+    )
 
 
 @router.post(

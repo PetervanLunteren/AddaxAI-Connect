@@ -26,7 +26,7 @@ from shared.logger import get_logger
 from shared.models import ApiKey, Camera, Project
 from auth.api_keys import CAMERAS_ADD, CAMERAS_READ, LOCATIONS_READ, require_scope
 from routers.cameras import camera_in_service, camera_responses, device_id_in_use_detail, new_camera
-from utils.activity import listed, record_activity
+from utils.activity import record_activity
 from utils.tags import MAX_TAG_LENGTH
 
 logger = get_logger("api.v1")
@@ -264,11 +264,11 @@ async def add_cameras(
                 reason=await device_id_in_use_detail(db, existing, None, project_id),
             ))
 
-    added = [result.camera_id for result in results if result.result == "added"]
-    if added:
-        # The key is who did it: it belongs to a platform, not to a person.
-        target, counted = listed(added)
-        await record_activity(db, key, "camera.create", project_id=project_id, target=target, details=counted)
+    # The key is who did it: it belongs to a platform, not to a person.
+    await record_activity(
+        db, key, "camera.create", project_id=project_id,
+        names=[result.camera_id for result in results if result.result == "added"],
+    )
     await db.commit()
     logger.info(
         "Cameras added with an API key", api_key_id=key.id, project_id=project_id,

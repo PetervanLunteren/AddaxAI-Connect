@@ -22,7 +22,7 @@ from shared.config import get_settings
 from shared.database import get_async_session
 from shared.logger import get_logger
 from auth.permissions import require_server_admin
-from utils.activity import listed, record_activity
+from utils.activity import record_activity, record_per_project
 
 
 router = APIRouter(prefix="/api/ingestion-monitoring", tags=["ingestion-monitoring"])
@@ -252,7 +252,9 @@ async def delete_rejected_files(
             )
             errors.append(f"{filepath.name}: {str(e)}")
 
-    await _record_rejections(db, current_user, "server.rejected_delete", done)
+    await record_per_project(
+        db, current_user, "server.rejected_delete", [(row.project_id, row.filename) for row in done],
+    )
     await db.commit()
 
     return BulkActionResponse(
@@ -260,17 +262,6 @@ async def delete_rejected_files(
         failed_count=len(errors),
         errors=errors
     )
-
-
-async def _record_rejections(db: AsyncSession, user: User, action: str, rows: List[Rejection]) -> None:
-    """One line in the activity log per project of the files, and one for
-    the files that belong to no project."""
-    by_project: dict = {}
-    for row in rows:
-        by_project.setdefault(row.project_id, []).append(row.filename)
-    for project_id, filenames in by_project.items():
-        target, counted = listed(filenames)
-        await record_activity(db, user, action, project_id=project_id, target=target, details=counted)
 
 
 @router.post(
@@ -332,7 +323,9 @@ async def reprocess_rejected_files(
             )
             errors.append(f"{filepath.name}: {str(e)}")
 
-    await _record_rejections(db, current_user, "server.rejected_reprocess", done)
+    await record_per_project(
+        db, current_user, "server.rejected_reprocess", [(row.project_id, row.filename) for row in done],
+    )
     await db.commit()
 
     return BulkActionResponse(

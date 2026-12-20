@@ -24,7 +24,7 @@ from shared.camera_status import (
     camera_status as _camera_status, counts_for_health, is_low_battery, is_rejecting, is_sd_nearly_full,
     is_sim_expiring,
 )
-from utils.activity import changed, listed, record_activity, snapshot
+from utils.activity import changed, record_activity, record_per_project, snapshot
 from utils.csv_upload import read_csv_upload
 from utils.camera_recency import fetch_camera_recency
 from utils.deployment_edits import camera_deployment_rows, rebuild
@@ -626,12 +626,9 @@ async def _record_cameras(
 ) -> None:
     """One line in the activity log per project of the selection, with the
     cameras of that project, for an action on many cameras."""
-    by_project: dict = {}
-    for camera in cameras:
-        by_project.setdefault(camera.project_id, []).append(camera.device_id)
-    for project_id, device_ids in by_project.items():
-        target, counted = listed(device_ids)
-        await record_activity(db, user, action, project_id=project_id, target=target, details={**counted, **(details or {})})
+    await record_per_project(
+        db, user, action, [(camera.project_id, camera.device_id) for camera in cameras], details,
+    )
 
 
 async def _verify_admin_on_all_projects(
@@ -1530,10 +1527,9 @@ async def import_cameras_csv(
 
     # Commit all successful creates
     if success_count > 0:
-        target, counted = listed(row.device_id for row in results if row.success)
         await record_activity(
-            db, current_user, "camera.import", project_id=project_id, target=target,
-            details={**counted, "file": file.filename},
+            db, current_user, "camera.import", project_id=project_id,
+            names=[row.device_id for row in results if row.success], details={"file": file.filename},
         )
         await db.commit()
     else:

@@ -14,7 +14,7 @@ if _api not in sys.path:
     sys.path.insert(0, _api)
 
 from shared.models import Project, Site
-from utils.activity import ACTIONS, GROUPS, MAX_NAMES, NO_CHANGES, changed, changes, listed, snapshot
+from utils.activity import ACTIONS, GROUPS, changed, changes, snapshot
 
 
 def test_only_the_fields_that_differ_are_kept():
@@ -29,7 +29,7 @@ def test_only_the_fields_that_differ_are_kept():
 
 def test_nothing_differs_is_no_changes():
     same = {"name": "Griend"}
-    assert changes(same, dict(same)) == NO_CHANGES
+    assert changes(same, dict(same)) == {"changes": {}}
 
 
 def test_a_secret_field_is_named_without_its_value():
@@ -50,7 +50,7 @@ def test_a_secret_inside_a_config_is_named_without_its_value():
 
 
 def test_a_secret_that_did_not_change_is_not_listed():
-    assert changes({"api_key": "same"}, {"api_key": "same"}) == NO_CHANGES
+    assert changes({"api_key": "same"}, {"api_key": "same"}) == {"changes": {}}
 
 
 def test_a_field_that_is_gone_counts_as_changed():
@@ -81,15 +81,6 @@ def test_changed_compares_a_row_with_its_earlier_snapshot():
 
 def test_a_date_is_written_as_text():
     assert changes({"sim": None}, {"sim": date(2027, 1, 31).isoformat()}) == {"changes": {"sim": [None, "2027-01-31"]}}
-
-
-def test_a_bulk_action_keeps_the_full_count_and_the_first_names():
-    many = [f"IMG_{n:04}.JPG" for n in range(MAX_NAMES + 50)]
-
-    target, details = listed(many)
-
-    assert details == {"count": MAX_NAMES + 50}
-    assert target.split(", ") == many[:MAX_NAMES]
 
 
 def test_every_action_is_group_dot_what():

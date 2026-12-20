@@ -65,7 +65,7 @@ from shared.sensingclues import (
     new_observation_id,
 )
 from auth.permissions import require_project_admin_access
-from utils.activity import NO_CHANGES, changes, record_activity
+from utils.activity import changes, record_activity
 from utils.taxonomy_lookup import named_labels
 
 
@@ -217,7 +217,7 @@ async def save_config(
     differs = changes({"config": integration.config}, {"config": config})
     await record_activity(
         db, user, "integration.configure", project_id=project_id, target=kind,
-        details=differs if differs != NO_CHANGES else None,
+        details=differs if differs["changes"] else None,
     )
     integration.config = config
     integration.is_enabled = True
