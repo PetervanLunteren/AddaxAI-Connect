@@ -38,6 +38,8 @@ import { FileManagementPage } from './pages/server/FileManagementPage';
 import { ServerSettingsPage } from './pages/server/ServerSettingsPage';
 import { HealthPage } from './pages/server/HealthPage';
 import { ServerApiKeysPage } from './pages/server/ServerApiKeysPage';
+import { ServerActivityLogPage } from './pages/server/ServerActivityLogPage';
+import { ActivityLogPage } from './pages/ActivityLogPage';
 import { ApiKeysPage } from './pages/ApiKeysPage';
 import { ProjectUsersPage } from './pages/ProjectUsersPage';
 import { ProjectSettingsPage } from './pages/admin/ProjectSettingsPage';
@@ -136,6 +138,14 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/server/activity"
+                element={
+                  <ProtectedRoute>
+                    <RequireServerAdmin><ServerActivityLogPage /></RequireServerAdmin>
+                  </ProtectedRoute>
+                }
+              />
 <Route
                 path="/account"
                 element={
@@ -206,6 +216,7 @@ function App() {
                 <Route path="integrations/sensingclues" element={<RequireProjectAdmin><SensingCluesPage /></RequireProjectAdmin>} />
                 <Route path="integrations/wildlifenl" element={<RequireProjectAdmin><WildlifeNLPage /></RequireProjectAdmin>} />
                 <Route path="api-keys" element={<RequireProjectAdmin><ApiKeysPage /></RequireProjectAdmin>} />
+                <Route path="activity" element={<RequireProjectAdmin><ActivityLogPage /></RequireProjectAdmin>} />
               </Route>
 
               {/* Redirect root to projects */}

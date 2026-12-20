@@ -9,7 +9,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen, KeyRound } from 'lucide-react';
+import { Users, Upload, Settings, Activity, LogOut, Info, BookOpen, UserRound, FolderOpen, KeyRound, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { MENU_SIZE } from './ui/menu-size';
 import { useAuth } from '../hooks/useAuth';
@@ -94,6 +94,11 @@ export const AccountMenu: React.FC = () => {
       icon: KeyRound,
       label: t('accountMenu.serverApiKeys', 'Server API keys'),
       onClick: () => handleNavigate('/server/api-keys'),
+    },
+    {
+      icon: History,
+      label: t('accountMenu.serverActivityLog', 'Server activity log'),
+      onClick: () => handleNavigate('/server/activity'),
     },
   ];
 

@@ -931,3 +931,27 @@ export interface ApiKeyCreated extends ApiKey {
 export interface ApiKeyList {
   keys: ApiKey[];
 }
+
+// The activity log: who did what, and when (services/api/utils/activity.py).
+export interface ActivityEvent {
+  id: number;
+  created_at: string;
+  actor_label: string; // the email then, or the name of an API key
+  by_api_key: boolean;
+  project_id: number | null; // null: a server event
+  project_name: string | null; // the name then, also of a project that is gone
+  action: string; // group.what, see lib/activity-texts.ts
+  target_label: string | null; // the name of the thing then
+  details: ActivityDetails | null;
+}
+
+// A changed field is [old, new], or null when the value is a secret.
+export interface ActivityDetails {
+  changes?: Record<string, [unknown, unknown] | null>;
+  [key: string]: unknown;
+}
+
+export interface ActivityPage {
+  events: ActivityEvent[];
+  has_more: boolean;
+}

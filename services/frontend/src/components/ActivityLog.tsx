@@ -1,0 +1,221 @@
+/**
+ * The body of the activity log page: who did what, and when.
+ *
+ * One component for the log of a project (projectId) and for the log of the
+ * whole server (projectId null), which adds a project column and a project
+ * filter. The two pages own the layout.
+ *
+ * A row is one line. A click opens a panel with what changed, the old and
+ * the new value of each field. The server stores codes, the words are in
+ * lib/activity-texts.ts. Lines are never changed, so there are no actions.
+ */
+import React, { useState } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
+
+import { activityApi, activityKeys, type ActivityFilters } from '../api/activity';
+import { projectsApi } from '../api/projects';
+import type { ActivityEvent } from '../api/types';
+import { actionText, fieldText, groupOptions, valueText } from '../lib/activity-texts';
+import type { FilterSchema } from '../lib/filter-url';
+import { useStringFilters } from '../lib/use-persisted-filter-params';
+import { formatDateTime, formatDateTimeSeconds } from '../utils/datetime';
+import { formatNumber } from '../utils/numbers';
+import { Button } from './ui/Button';
+import { Card, CardContent } from './ui/Card';
+import { Clip } from './ui/Clip';
+import { DetailRow } from './ui/DetailRow';
+import { FilterBar, type FilterFieldDef } from './ui/FilterBar';
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from './ui/Sheet';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/Table';
+
+const FILTER_SCHEMA: FilterSchema = { group: 'string', search: 'string', from: 'date', to: 'date', project: 'string' };
+
+/** The start of a day where the user is, as an instant. `plus` moves it on. */
+const dayStart = (day: string, plus = 0): string => {
+  const date = new Date(`${day}T00:00:00`); // eslint-disable-line i18next/no-literal-string
+  date.setDate(date.getDate() + plus);
+  return date.toISOString();
+};
+
+export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId }) => {
+  const { t } = useTranslation();
+  const onServer = projectId === null;
+  const { filters: f, values, write } = useStringFilters('activity', FILTER_SCHEMA);
+  const [opened, setOpened] = useState<ActivityEvent | null>(null);
+
+  // Only the filters that are set go to the server. The day filter is in
+  // the days of the user, the lines are stored as instants.
+  const asked: ActivityFilters = {
+    ...(f.group && { group: f.group }),
+    ...(f.search && { search: f.search }),
+    ...(f.from && { since: dayStart(f.from) }),
+    ...(f.to && { until: dayStart(f.to, 1) }),
+    ...(onServer && f.project && { project_id: f.project }),
+  };
+
+  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: activityKeys.list(projectId, asked),
+    queryFn: ({ pageParam }) => activityApi.list(projectId, asked, pageParam),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => (last.has_more ? last.events[last.events.length - 1].id : undefined),
+  });
+  const events = data?.pages.flatMap((page) => page.events) ?? [];
+
+  const { data: projects } = useQuery({
+    queryKey: ['projects'],
+    queryFn: projectsApi.getAll,
+    enabled: onServer,
+  });
+
+  const fields: FilterFieldDef[] = [
+    { kind: 'select', key: 'group', label: t('activity.filter.type', 'Type'), options: groupOptions(onServer) },
+    {
+      kind: 'search', key: 'search', label: t('common.search', 'Search'),
+      placeholder: t('activity.filter.searchHint', 'A user or a name'),
+    },
+    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('activity.filter.date', 'Date') },
+    ...(onServer
+      ? [{
+          kind: 'select' as const, key: 'project', label: t('activity.filter.project', 'Project'),
+          options: (projects ?? []).map((project) => ({ value: String(project.id), label: project.name })),
+        }]
+      : []),
+  ];
+  const isFiltered = Object.values(f).some(Boolean);
+  const columns = onServer ? 5 : 4;
+
+  return (
+    <div className="space-y-6">
+      <FilterBar
+        fields={fields}
+        values={values}
+        onChange={(patch) => write({ ...values, ...patch })}
+        onClearAll={() => write({})}
+      />
+
+      {isLoading ? (
+        <p className="py-8 text-center text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
+      ) : events.length === 0 && !isFiltered ? (
+        <p className="py-8 text-center text-muted-foreground">
+          {t('activity.table.empty', 'Nothing has been logged yet. The log starts with the first action after this page was added.')}
+        </p>
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <Table className="table-fixed min-w-[52rem]">
+                <colgroup>
+                  <col style={{ width: '11rem' }} />
+                  <col style={{ width: '15rem' }} />
+                  {onServer && <col style={{ width: '10rem' }} />}
+                  <col style={{ width: '16rem' }} />
+                  <col />
+                </colgroup>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('activity.column.when', 'When')}</TableHead>
+                    <TableHead>{t('activity.column.who', 'Who')}</TableHead>
+                    {onServer && <TableHead>{t('activity.column.project', 'Project')}</TableHead>}
+                    <TableHead>{t('activity.column.what', 'What')}</TableHead>
+                    <TableHead>{t('activity.column.item', 'On')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {events.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={columns} className="text-center py-8 text-muted-foreground">
+                        {t('activity.table.noMatch', 'No lines match your filters.')}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {events.map((event) => (
+                    <TableRow key={event.id} className="cursor-pointer" onClick={() => setOpened(event)}>
+                      <TableCell className="whitespace-nowrap">{formatDateTime(event.created_at)}</TableCell>
+                      <TableCell><Clip text={actorText(event)} /></TableCell>
+                      {onServer && <TableCell><Clip text={event.project_name ?? ''} /></TableCell>}
+                      <TableCell><Clip text={actionText(event.action)} /></TableCell>
+                      <TableCell><Clip text={event.target_label ?? ''} /></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {hasNextPage && (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+            {isFetchingNextPage && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {t('activity.table.more', 'Load more')}
+          </Button>
+        </div>
+      )}
+
+      {opened && <ActivityLineSheet event={opened} onClose={() => setOpened(null)} />}
+    </div>
+  );
+};
+
+/** Who did it. A key of another platform is said to be one. */
+const actorText = (event: ActivityEvent): string =>
+  event.by_api_key
+    ? t('activity.actor.apiKey', 'API key {{name}}', { name: event.actor_label })
+    : event.actor_label;
+
+/** Everything one line holds: the facts, then what changed. */
+const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }> = ({ event, onClose }) => {
+  const { t } = useTranslation();
+  const { changes, ...facts } = event.details ?? {};
+  const changed = Object.entries(changes ?? {});
+
+  return (
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent onClose={onClose}>
+        <SheetHeader>
+          <SheetTitle className="pr-8 break-words">{actionText(event.action)}</SheetTitle>
+        </SheetHeader>
+        <SheetBody className="space-y-4">
+          <div className="rounded-lg border p-4 space-y-3 text-sm">
+            <DetailRow label={t('activity.column.when', 'When')}>{formatDateTimeSeconds(event.created_at)}</DetailRow>
+            <DetailRow label={t('activity.column.who', 'Who')}>{actorText(event)}</DetailRow>
+            <DetailRow label={t('activity.column.project', 'Project')}>{event.project_name}</DetailRow>
+            <DetailRow label={t('activity.column.item', 'On')}>{event.target_label}</DetailRow>
+            {Object.entries(facts).map(([field, value]) => (
+              <DetailRow key={field} label={fieldText(field)}>
+                {typeof value === 'number' ? formatNumber(value) : valueText(value)}
+              </DetailRow>
+            ))}
+          </div>
+
+          {changed.length > 0 && (
+            <div>
+              <p className="text-xs text-muted-foreground">{t('activity.panel.changes', 'What changed')}</p>
+              <div className="mt-1 rounded-lg border p-4 space-y-4 text-sm">
+                {changed.map(([field, pair]) => (
+                  <div key={field}>
+                    <p className="font-medium">{fieldText(field)}</p>
+                    {pair === null ? (
+                      <p className="text-muted-foreground">
+                        {t('activity.panel.secretChanged', 'Changed. The value is secret and is not kept.')}
+                      </p>
+                    ) : (
+                      <dl className="mt-1 space-y-1">
+                        <DetailRow label={t('activity.panel.old', 'Was')}>{valueText(pair[0])}</DetailRow>
+                        <DetailRow label={t('activity.panel.new', 'Now')}>{valueText(pair[1])}</DetailRow>
+                      </dl>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </SheetBody>
+      </SheetContent>
+    </Sheet>
+  );
+};

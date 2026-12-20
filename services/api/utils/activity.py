@@ -60,7 +60,7 @@ NO_CHANGES: dict = {"changes": {}}
 # Columns that change by themselves and say nothing about what a person did.
 _NOT_COMPARED = frozenset({"created_at", "updated_at"})
 
-# How many names a bulk action keeps. The count is always the full number.
+# How many names a line of a bulk action keeps. The count is always the full number.
 MAX_NAMES = 100
 
 
@@ -110,10 +110,11 @@ def changed(before: dict, row: Any, secret: Iterable[str] = ()) -> dict:
     return changes(before, snapshot(row), secret)
 
 
-def names(all_names: Iterable[str]) -> dict:
-    """The count and the first names of a bulk action, for details."""
-    listed = list(all_names)
-    return {"count": len(listed), "names": listed[:MAX_NAMES]}
+def listed(all_names: Iterable[str]) -> tuple[str, dict]:
+    """The target and the details of an action on many things: the first
+    names in one text, so the search finds them, and the full count."""
+    every = [str(name) for name in all_names]
+    return ", ".join(every[:MAX_NAMES]), {"count": len(every)}
 
 
 async def record_activity(

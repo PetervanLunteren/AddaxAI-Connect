@@ -14,7 +14,7 @@ if _api not in sys.path:
     sys.path.insert(0, _api)
 
 from shared.models import Project, Site
-from utils.activity import ACTIONS, GROUPS, MAX_NAMES, NO_CHANGES, changed, changes, names, snapshot
+from utils.activity import ACTIONS, GROUPS, MAX_NAMES, NO_CHANGES, changed, changes, listed, snapshot
 
 
 def test_only_the_fields_that_differ_are_kept():
@@ -72,10 +72,10 @@ def test_a_date_is_written_as_text():
 def test_a_bulk_action_keeps_the_full_count_and_the_first_names():
     many = [f"IMG_{n:04}.JPG" for n in range(MAX_NAMES + 50)]
 
-    result = names(many)
+    target, details = listed(many)
 
-    assert result["count"] == MAX_NAMES + 50
-    assert result["names"] == many[:MAX_NAMES]
+    assert details == {"count": MAX_NAMES + 50}
+    assert target.split(", ") == many[:MAX_NAMES]
 
 
 def test_every_action_is_group_dot_what():

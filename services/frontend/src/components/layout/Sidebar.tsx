@@ -38,6 +38,7 @@ import {
   Rabbit,
   Wrench,
   KeyRound,
+  History,
 } from 'lucide-react';
 import { useProject } from '../../contexts/ProjectContext';
 import { cn } from '../../lib/utils';
@@ -110,6 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { to: `/projects/${projectId}/manage-images`, icon: ListChecks, label: t('nav.curation', 'Curation') },
     { to: `/projects/${projectId}/deployments`, icon: CardSim, label: t('nav.deployments', 'Deployments') },
     { to: `/projects/${projectId}/bulk-upload`, icon: Upload, label: t('nav.bulkUpload', 'Bulk upload') },
+    { to: `/projects/${projectId}/activity`, icon: History, label: t('nav.activityLog', 'Activity log') },
   ];
 
   return (
