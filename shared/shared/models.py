@@ -1244,3 +1244,29 @@ class ApiKey(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=True)  # NULL: no expiry
     last_used_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class ActivityEvent(Base):
+    """
+    One line of the activity log: who did what, and when. Written by the API
+    in the same transaction as the change (services/api/utils/activity.py).
+    Lines are only added, never changed.
+
+    No foreign keys, on purpose. The log is history: deleting a user or a
+    project must not remove or change its lines, so each line keeps the names
+    as they were at that moment.
+    """
+    __tablename__ = "activity_events"
+    __table_args__ = (
+        Index("ix_activity_events_project_id_id", "project_id", "id"),
+    )
+
+    id = Column(BigInteger, primary_key=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    actor_user_id = Column(Integer, nullable=True)  # NULL: an API key did it
+    actor_label = Column(String(320), nullable=False)  # the email then, or the name of the key
+    project_id = Column(Integer, nullable=True)  # NULL: a server event
+    project_name = Column(String(255), nullable=True)
+    action = Column(String(60), nullable=False)  # one of utils.activity.ACTIONS
+    target_label = Column(Text, nullable=True)  # the name of the thing then
+    details = Column(JSON, nullable=True)  # changes, counts, the filter of a bulk action

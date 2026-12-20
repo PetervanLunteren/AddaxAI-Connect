@@ -44,10 +44,10 @@ from shared.database import engine  # noqa: E402
 def empty_tables():
     """Every test starts from an empty project space. CASCADE takes every
     table that points at these (deployments, statements, images, health
-    reports, memberships). server_settings stays, as the
-    migrations made it."""
+    reports, memberships). The activity log points at nothing, so it is
+    named. server_settings stays, as the migrations made it."""
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE projects, cameras, users, sites RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE projects, cameras, users, sites, activity_events RESTART IDENTITY CASCADE"))
     yield
 
 

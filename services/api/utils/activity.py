@@ -1,0 +1,154 @@
+"""
+The activity log: who did what, and when.
+
+A write route calls record_activity just before its commit, so the line is
+saved with the change or not at all. An update route takes a snapshot of the
+row first and records what differs afterwards:
+
+    before = snapshot(site)
+    ...the handler changes the site...
+    await record_activity(db, user, "site.update", project_id=project_id,
+                          target=site.name, details=changed(before, site))
+
+record_activity writes nothing when details is NO_CHANGES, so an update that
+changed nothing leaves no line.
+
+Only actions of people and API keys are logged, never the work of the
+pipeline. tests/api/test_activity_guard.py fails when a write route neither
+records nor is on its list of routes that are left out.
+"""
+from datetime import date, datetime
+from decimal import Decimal
+from enum import Enum
+from typing import Any, Iterable, Optional
+
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from shared.models import ActivityEvent, Project
+
+# Every action the log knows, as group.what. The group is the type filter of
+# the page. The sentence of each is in the front end (lib/activity-texts.ts).
+ACTIONS = frozenset({
+    "verification.save", "verification.remove",
+    "photo.hide", "photo.unhide", "photo.delete", "photo.review", "photo.tags", "photo.notes",
+    "camera.create", "camera.update", "camera.delete", "camera.retire", "camera.import",
+    "camera.tags_add", "camera.tags_remove", "camera.sim_expiry", "camera.notes",
+    "camera.reference_add", "camera.reference_delete",
+    "site.create", "site.update", "site.delete", "site.merge", "site.import",
+    "site.tags_add", "site.tags_remove", "site.tag_rename", "site.tag_delete",
+    "site.notes", "site.habitat",
+    "site.group_create", "site.group_rename", "site.group_delete", "site.group_sites",
+    "deployment.statement_add", "deployment.statement_remove", "deployment.checked", "deployment.not_moved",
+    "service.visits_add", "service.visits_delete", "service.tasks_plan", "service.task_update",
+    "service.tasks_assign", "service.tasks_cancel", "service.tasks_complete",
+    "project.create", "project.update", "project.delete", "project.taxonomy",
+    "project.image_add", "project.image_delete", "project.document_add", "project.document_delete",
+    "member.add", "member.invite", "member.join", "member.role", "member.remove",
+    "member.invitation_update", "member.invitation_cancel", "member.two_factor_reset",
+    "member.server_admin_add", "member.server_admin_remove",
+    "server.settings", "server.telegram_set", "server.telegram_remove",
+    "server.rejected_delete", "server.rejected_reprocess", "server.upload_file_delete",
+    "integration.configure", "integration.remove", "integration.key_create", "integration.key_revoke",
+    "upload.create", "upload.finalize", "upload.cancel", "upload.photos_delete", "upload.discard",
+})
+GROUPS = frozenset(action.split(".")[0] for action in ACTIONS)
+
+# What changed(...) returns when nothing differs. record_activity skips it.
+NO_CHANGES: dict = {"changes": {}}
+
+# Columns that change by themselves and say nothing about what a person did.
+_NOT_COMPARED = frozenset({"created_at", "updated_at"})
+
+# How many names a bulk action keeps. The count is always the full number.
+MAX_NAMES = 100
+
+
+def _plain(value: Any) -> Any:
+    """A value as JSON can hold it."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return float(value)
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, dict):
+        return {str(key): _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_plain(item) for item in value]
+    return str(value)
+
+
+def snapshot(row: Any) -> dict:
+    """The column values of a row as they are in memory now. A column that
+    is not loaded is left out, so this never goes to the database."""
+    state = sa_inspect(row)
+    return {
+        column.key: _plain(state.dict[column.key])
+        for column in state.mapper.column_attrs
+        if column.key in state.dict and column.key not in _NOT_COMPARED
+    }
+
+
+def changes(before: dict, after: dict, secret: Iterable[str] = ()) -> dict:
+    """The fields that differ, as {"changes": {field: [old, new]}}. A secret
+    field (a password, a token) is listed with None: it changed, and the log
+    never holds its value."""
+    secret = set(secret)
+    differing = {
+        field: None if field in secret else [before.get(field), new]
+        for field, new in after.items()
+        if before.get(field) != new
+    }
+    return {"changes": differing}
+
+
+def changed(before: dict, row: Any, secret: Iterable[str] = ()) -> dict:
+    """What differs between an earlier snapshot of a row and the row now."""
+    return changes(before, snapshot(row), secret)
+
+
+def names(all_names: Iterable[str]) -> dict:
+    """The count and the first names of a bulk action, for details."""
+    listed = list(all_names)
+    return {"count": len(listed), "names": listed[:MAX_NAMES]}
+
+
+async def record_activity(
+    db: AsyncSession,
+    actor: Any,
+    action: str,
+    *,
+    project_id: Optional[int] = None,
+    target: Optional[str] = None,
+    details: Optional[dict] = None,
+) -> None:
+    """
+    Add one line to the activity log, in the session of the caller. Does not
+    commit: the line is saved by the commit that saves the change.
+
+    actor is the User, or the ApiKey of a call on the public API. project_id
+    None is a server event.
+    """
+    if action not in ACTIONS:
+        raise ValueError(f"Unknown activity action {action!r}, add it to ACTIONS")
+    if details == NO_CHANGES:
+        return
+
+    project_name = None
+    if project_id is not None:
+        project = await db.get(Project, project_id)
+        project_name = project.name if project is not None else None
+
+    is_user = hasattr(actor, "email")
+    db.add(ActivityEvent(
+        actor_user_id=actor.id if is_user else None,
+        actor_label=actor.email if is_user else actor.name,
+        project_id=project_id,
+        project_name=project_name,
+        action=action,
+        target_label=target,
+        details=_plain(details) if details is not None else None,
+    ))
