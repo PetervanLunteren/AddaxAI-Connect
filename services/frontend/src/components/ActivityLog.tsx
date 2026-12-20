@@ -14,12 +14,14 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { activityApi, activityKeys, type ActivityFilters } from '../api/activity';
 import { projectsApi } from '../api/projects';
 import type { ActivityEvent } from '../api/types';
 import { actionText, fieldText, groupOptions, valueText } from '../lib/activity-texts';
 import type { FilterSchema } from '../lib/filter-url';
+import { imageHref } from '../lib/panel-links';
 import { useStringFilters } from '../lib/use-persisted-filter-params';
 import { formatDateTime, formatDateTimeSeconds } from '../utils/datetime';
 import { formatNumber } from '../utils/numbers';
@@ -170,7 +172,8 @@ const actorText = (event: ActivityEvent): string =>
 /** Everything one line holds: the facts, then what changed. */
 const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }> = ({ event, onClose }) => {
   const { t } = useTranslation();
-  const { changes, ...facts } = event.details ?? {};
+  // The photo of a photo line is a link, not a fact to read.
+  const { changes, photo, ...facts } = event.details ?? {};
   const changed = Object.entries(changes ?? {});
 
   return (
@@ -185,6 +188,11 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }>
             <DetailRow label={t('activity.column.who', 'Who')}>{actorText(event)}</DetailRow>
             <DetailRow label={t('activity.column.project', 'Project')}>{event.project_name}</DetailRow>
             <DetailRow label={t('activity.column.item', 'On')}>{event.target_label}</DetailRow>
+            {typeof photo === 'string' && event.project_id !== null && (
+              <Link to={imageHref(event.project_id, photo)} className="inline-block text-primary hover:underline tap-target">
+                {t('activity.panel.openPhoto', 'Open the photo')}
+              </Link>
+            )}
             {Object.entries(facts).map(([field, value]) => (
               <DetailRow key={field} label={fieldText(field)}>
                 {typeof value === 'number' ? formatNumber(value) : valueText(value)}

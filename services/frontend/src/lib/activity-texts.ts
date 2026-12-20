@@ -108,9 +108,77 @@ const GROUP_TEXT: Record<string, string> = {
   server: t('activity.group.server', 'Server'),
 };
 
-// The readable name of a field in the details of a line.
+// The readable name of a field in the details of a line: the columns whose
+// changes are kept, and what an action adds of its own. A field that is not
+// here shows its database name.
 const FIELD_TEXT: Record<string, string> = {
+  // Photos
+  verified_by: t('activity.field.verifiedBy', 'Verified by'),
+  observations: t('activity.field.observations', 'Animals'),
+  needs_review: t('activity.field.needsReview', 'Needs review'),
+  tags: t('activity.field.tags', 'Tags'),
+  notes: t('activity.field.notes', 'Notes'),
+  filters: t('activity.field.filters', 'Chosen by filter'),
+  keep_records: t('activity.field.keepRecords', 'Records kept'),
   count: t('activity.field.count', 'Number'),
+  // Project
+  name: t('activity.field.name', 'Name'),
+  description: t('activity.field.description', 'Description'),
+  included_species: t('activity.field.includedSpecies', 'Species list'),
+  detection_threshold: t('activity.field.detectionThreshold', 'Detection threshold'),
+  classification_thresholds: t('activity.field.classificationThresholds', 'Species thresholds'),
+  blur_people: t('activity.field.blurPeople', 'Blur people'),
+  blur_vehicles: t('activity.field.blurVehicles', 'Blur vehicles'),
+  delete_people: t('activity.field.deletePeople', 'Delete photos of people'),
+  delete_vehicles: t('activity.field.deleteVehicles', 'Delete photos of vehicles'),
+  independence_interval_minutes: t('activity.field.independenceInterval', 'Independence interval in minutes'),
+  require_two_factor: t('activity.field.requireTwoFactor', 'Two-factor login required'),
+  label_language: t('activity.field.labelLanguage', 'Language of species names'),
+  model: t('activity.field.model', 'Model'),
+  cameras: t('activity.field.cameras', 'Cameras'),
+  labels: t('activity.field.labels', 'Labels'),
+  labels_added: t('activity.field.labelsAdded', 'Labels added'),
+  labels_removed: t('activity.field.labelsRemoved', 'Labels removed'),
+  photos_relabelled: t('activity.field.photosRelabelled', 'Photos relabelled'),
+  file: t('activity.field.file', 'File'),
+  // Users
+  role: t('activity.field.role', 'Role'),
+  sites: t('activity.field.sites', 'Sites'),
+  // Cameras and sites
+  custom_fields: t('activity.field.customFields', 'Custom fields'),
+  sim_expiry_date: t('activity.field.simExpiryDate', 'SIM end date'),
+  habitat_type: t('activity.field.habitatType', 'Habitat'),
+  into: t('activity.field.into', 'Merged into'),
+  tag: t('activity.field.tag', 'Tag'),
+  // Deployments and service
+  camera: t('activity.field.camera', 'Camera'),
+  site: t('activity.field.site', 'Site'),
+  from: t('activity.field.from', 'From'),
+  until: t('activity.field.until', 'Until'),
+  checked: t('activity.field.checked', 'Checked'),
+  date: t('activity.field.date', 'Date'),
+  due: t('activity.field.due', 'Due'),
+  actions: t('activity.field.actions', 'Work'),
+  note: t('activity.field.note', 'Note'),
+  performed_by: t('activity.field.performedBy', 'Done by'),
+  assigned_to: t('activity.field.assignedTo', 'Assigned to'),
+  upload: t('activity.field.upload', 'Upload'),
+  files: t('activity.field.files', 'Files'),
+  // Server, integrations and keys
+  timezone: t('activity.field.timezone', 'Timezone'),
+  language: t('activity.field.language', 'Language'),
+  notify_backup_failures: t('activity.field.notifyBackupFailures', 'Email when a backup fails'),
+  notify_cold_tier_failures: t('activity.field.notifyColdTierFailures', 'Email when cold storage fails'),
+  notify_security_failures: t('activity.field.notifySecurityFailures', 'Email when a security check fails'),
+  scopes: t('activity.field.scopes', 'Permissions'),
+  expires_at: t('activity.field.expiresAt', 'End date'),
+  'config.api_key': t('activity.field.apiKey', 'API key'),
+  'config.username': t('activity.field.username', 'User name'),
+  'config.password': t('activity.field.password', 'Password'),
+  'config.email': t('activity.field.email', 'Email'),
+  'config.token': t('activity.field.token', 'Access token'),
+  'config.group_id': t('activity.field.groupId', 'Group'),
+  'config.group_name': t('activity.field.groupName', 'Group name'),
 };
 
 /** What an action is called. A code this page does not know shows as it is. */
@@ -133,6 +201,13 @@ export function valueText(value: unknown): string {
   if (Array.isArray(value)) {
     return value.length === 0 ? t('activity.value.empty', 'Empty') : value.map(valueText).join(', ');
   }
-  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value === 'object') {
+    // An animal counted in a verification: "fox (2)", then what else was filled in.
+    const { species, count, ...more } = value as Record<string, unknown>;
+    if (typeof species === 'string') {
+      return [`${species} (${count})`, ...Object.values(more).map(valueText)].join(', ');
+    }
+    return Object.entries(value).map(([key, item]) => `${fieldText(key)} ${valueText(item)}`).join(', ');
+  }
   return String(value);
 }

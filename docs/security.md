@@ -16,6 +16,10 @@ Over FTPS. A camera must log in over an encrypted connection, a login without en
 
 Only with an [API key](api.md) that an admin made in the app. A key reads camera details, and their locations only when the admin allows that. It can't read photos. It can add cameras when the admin allows that, and it can't change or remove anything. A key belongs to one project, or to the whole server when a server admin made it. The server stores only a hash of the key, so nobody can read it back. Every key can have an end date and can be revoked at any moment.
 
+## Can I see who changed what?
+
+Yes, in the activity log. It lists who verified, changed, added or deleted something, and when. A settings change shows the old and the new value. Passwords, tokens and keys are named as changed, never with their value. Project admins find the log of their project under Admin tools in the sidebar. Server admins find the log of the whole server, with every project, in the account menu. Logins, a user's own account settings and their personal alerts and reports are not in it. The log starts on the day the server got this version, and its lines can't be changed or deleted in the app. It shows who did what, but it is no tamper proof record: someone with access to the database can change it.
+
 ## What can be reached from the internet?
 
 The website (ports 80 and 443, where 80 only redirects to the encrypted 443), the camera uploads (port 21 and the range 40000 to 50000), and server access over SSH (port 22). A firewall blocks everything else. The database, the message queue and the photo storage are not reachable from the internet. SSH only accepts keys, no passwords. After five failed SSH logins an address is blocked for an hour. The app pages only run the app's own scripts, so a script injected from somewhere else does not run.

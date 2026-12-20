@@ -266,6 +266,7 @@ addaxai-connect/
 │   │   ├── middleware/                # Request middleware
 │   │   │   └── logging.py             # Request logging and correlation IDs
 │   │   ├── routers/                   # API route handlers
+│   │   │   ├── activity.py            # The activity log pages, per project and for the server
 │   │   │   ├── admin.py               # Server admin endpoints
 │   │   │   ├── api_keys.py            # The API keys pages: make, list and revoke keys, per project and for the server
 │   │   │   ├── cameras.py             # Camera CRUD
@@ -1307,6 +1308,49 @@ What they share:
   pilot, point it at `https://test-api-wildlifenl.uu.nl` in host_vars.
 - No default rule is seeded on connect, unlike Sensing Clues: what goes to
   an open data platform is picked on purpose.
+
+## Activity log
+
+Who did what, and when: one line per action of a person or an API key. The
+page is under Admin tools for a project admin (`pages/ActivityLogPage.tsx`)
+and in the account menu for a server admin
+(`pages/server/ServerActivityLogPage.tsx`), with one body
+(`components/ActivityLog.tsx`) and two routers (`routers/activity.py`).
+
+**Writing a line.** A write route calls `record_activity`
+(`utils/activity.py`) before its commit, so the line is saved with the change
+or not at all. An update takes a `snapshot` of the row first and passes
+`changed(before, row)`, the old and new value of each field that differs. An
+update that changed nothing leaves no line. A field in `SECRET_FIELDS` is named
+as changed without its value, also inside a JSON config. An action on many
+things is one line, per project, with the count and the first 100 names in
+`target_label` (`listed`), so the search finds them.
+
+```python
+before = snapshot(site)
+site.name = body.name
+await record_activity(db, user, "site.update", project_id=project_id,
+                      target=site.name, details=changed(before, site))
+await db.commit()
+```
+
+**What a line holds.** Codes and values, never sentences: `action` is
+`group.what` from `ACTIONS`, and the page turns it into words in
+`lib/activity-texts.ts`, with the readable name of each field. The group is
+the type filter of the page. The actor and the project are kept by name as
+they were, and the table has no foreign keys, so deleting a user or a project
+leaves its lines readable. Lines are only added. No route changes or deletes
+one.
+
+**The guard.** `tests/api/test_activity_guard.py` reads every write route and
+fails when it neither calls `record_activity` (in its own body, a function of
+its file, or a function it imports from another API file) nor is listed there
+with a reason. A new route without either fails CI. The same test checks that
+every action code has a text in the front end.
+
+What is left out on purpose: logins and a user's own account, likes, test
+sends, read-only POSTs, the work of the pipeline, and for now the personal
+alert rules, reports, reminders and preferences (`NOT_YET_LOGGED`).
 
 ## API keys and the public API
 

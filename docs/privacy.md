@@ -22,7 +22,7 @@ People who use the app:
 
 - Their email address and role. The app asks for no names.
 - Their password, stored as a hash. Nobody can read the password itself.
-- What they did in the app, for example which photos they verified.
+- What they did in the app, for example which photos they verified. Admins see this in the [activity log](security.md#can-i-see-who-changed-what), with the email address the user had then.
 - Notes and tags they write. These are free text, so they hold whatever a user types.
 - The notifications sent to them, and their Telegram chat ID if they linked Telegram.
 - Their IP address and email address in the server logs.
@@ -45,7 +45,7 @@ Blur and Delete only act on what the AI detects. A person it misses is not blurr
 
 ## How long is data kept?
 
-Until you delete it. Photos are never deleted automatically. Files that a camera sends but the app cannot use are deleted after 30 days. When you delete a photo, its copy in the backup is gone within 90 days, and a deleted database record within 180 days. Server logs are limited by size or kept for 14 to 90 days, depending on the log.
+Until you delete it. Photos are never deleted automatically. Files that a camera sends but the app cannot use are deleted after 30 days. When you delete a photo, its copy in the backup is gone within 90 days, and a deleted database record within 180 days. Server logs are limited by size or kept for 14 to 90 days, depending on the log. The activity log is kept for as long as the server runs, also the lines of a user or a project that was deleted.
 
 ## Who can see the photos?
 

@@ -95,6 +95,8 @@ Users can have different roles across different projects. For example, someone c
 
 To add a server admin (full access to all projects and system settings), go to Server admins in the account menu.
 
+What users did in the project, such as verifying, changing settings or deleting photos, is in the Activity log under Admin tools. See [who changed what](security.md#can-i-see-who-changed-what).
+
 ## Set up notifications
 
 Every user sets their own notifications on the Notifications page of each project.
