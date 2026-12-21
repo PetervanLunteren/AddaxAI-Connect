@@ -494,7 +494,12 @@ async def delete_visits(
         raise _not_found(gone_message("Service visit", missing, "deleted"))
     for visit in visits:
         await db.delete(visit)
-    await _record(db, user, "service.visits_delete", project_id, [visit.camera_id for visit in visits])
+        # What the visit said goes with it, so the line keeps that.
+        await _record(
+            db, user, "service.visits_delete", project_id, [visit.camera_id],
+            date=visit.event_date, actions=visit.action_types, performed_by=visit.performed_by_user_id,
+            note=visit.note,
+        )
     await db.commit()
 
 

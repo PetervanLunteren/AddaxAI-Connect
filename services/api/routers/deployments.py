@@ -7,7 +7,7 @@ router serves the project-wide list, the corrections (list, set, preview,
 undo), the answers to a suspicious deployment (right, wrong) and a few
 photos of a deployment. The rules of an edit are in utils/deployment_edits.py.
 """
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -199,7 +199,7 @@ async def list_statements(
             site_id=st.site_id,
             site_name=site_name,
             from_date=st.from_at.date().isoformat(),
-            until_date=(st.until_at - timedelta(days=1)).date().isoformat() if st.until_at else None,
+            until_date=_last_day(st.until_at).isoformat() if st.until_at else None,
             source=st.source,
             created_by=email,
             created_at=st.created_at.isoformat(),
@@ -207,6 +207,11 @@ async def list_statements(
         )
         for st, camera_label, site_name, email in rows
     ]
+
+
+def _last_day(until_at: Optional[datetime]) -> Optional[date]:
+    """The last day a statement covers. It stores the start of the day after."""
+    return (until_at - timedelta(days=1)).date() if until_at else None
 
 
 async def _record(
@@ -293,7 +298,10 @@ async def remove_statement(
     statement = await db.get(DeploymentStatement, statement_id)
     await deployment_edits.remove_statement(db, project_id, statement_id, user.id)
     # remove_statement refused a statement of another project with a 404.
-    await _record(db, user, "deployment.statement_remove", project_id, statement.camera_id, statement.site_id)
+    await _record(
+        db, user, "deployment.statement_remove", project_id, statement.camera_id, statement.site_id,
+        **{"from": statement.from_at.date(), "until": _last_day(statement.until_at)},
+    )
     await db.commit()
     logger.info("Removed a correction", project_id=project_id, statement_id=statement_id)
 

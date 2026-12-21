@@ -7,7 +7,7 @@ An edit keeps the old and new value of each field it changed.
 import pytest
 from fastapi import BackgroundTasks
 
-from deployment_db import HOME, make_camera, make_project, make_site, offset, rows
+from deployment_db import HOME, at, execute, make_camera, make_image, make_project, make_site, offset, rows
 from routers import cameras, site_groups, sites
 from routers.cameras import BulkSetNotesRequest, BulkDeleteRequest, UpdateCameraRequest
 from routers.site_groups import SiteGroupCreate, SiteGroupSetSites
@@ -26,18 +26,21 @@ def boss(admin):
     return admin
 
 
-async def test_notes_on_cameras_of_two_projects_are_a_line_per_project(session, boss):
+async def test_notes_on_many_cameras_keep_each_old_note(session, boss):
     griend, texel = make_project("Griend"), make_project("Texel")
     first, second, third = make_camera("CAM-1", griend), make_camera("CAM-2", griend), make_camera("CAM-3", texel)
+    execute("UPDATE cameras SET notes = 'north side' WHERE id = :c", c=first)
+    execute("UPDATE cameras SET notes = 'battery low' WHERE id = :c", c=second)
 
     await cameras.bulk_set_notes(
         BulkSetNotesRequest(camera_ids=[first, second, third], notes="battery low"), db=session, current_user=boss,
     )
 
-    assert sorted((line["project_name"], line["target_label"], line["details"]["count"]) for line in lines()) == [
-        ("Griend", "CAM-1; CAM-2", 2), ("Texel", "CAM-3", 1),
-    ]
-    assert {line["action"] for line in lines()} == {"camera.notes"}
+    # A line per camera that changed, with the note it overwrote. CAM-2 had
+    # this note already, so it has no line.
+    assert sorted((line["project_name"], line["target_label"], line["details"]["changes"]["notes"][0])
+                  for line in lines()) == [("Griend", "CAM-1", "north side"), ("Texel", "CAM-3", None)]
+    assert {line["action"] for line in lines()} == {"camera.update"}
 
 
 async def test_a_camera_edit_keeps_old_and_new(session, boss):
@@ -55,12 +58,16 @@ async def test_a_deleted_camera_stays_in_the_log(session, boss):
     project = make_project()
     camera = make_camera("CAM-1", project)
 
+    make_image(camera, None, at(2))
+
     await cameras.bulk_delete(
         BulkDeleteRequest(camera_ids=[camera]), BackgroundTasks(), db=session, current_user=boss,
     )
 
     [line] = lines()
     assert (line["action"], line["target_label"]) == ("camera.delete", "CAM-1")
+    # What went with it.
+    assert line["details"] == {"photos": 1, "detections": 0, "classifications": 0}
     assert rows("SELECT id FROM cameras") == []
 
 

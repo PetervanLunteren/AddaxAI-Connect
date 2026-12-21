@@ -473,10 +473,11 @@ async def bulk_add_tags(
     if error := tag_length_error(request.tags):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error)
     incoming = normalize_tags(request.tags)
+    before = {site.id: snapshot(site) for site in sites}
     for site in sites:
         site.tags = normalize_tags(list(site.tags or []) + incoming)
 
-    await _record_sites(db, user, "site.tags_add", project_id, sites, {"tags": incoming})
+    await _record_edits(db, user, project_id, sites, before)
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -498,10 +499,11 @@ async def bulk_remove_tags(
 
     sites = await _load_bulk_sites(db, project_id, request.site_ids)
     to_remove = set(normalize_tags(request.tags))
+    before = {site.id: snapshot(site) for site in sites}
     for site in sites:
         site.tags = [t for t in (site.tags or []) if t not in to_remove]
 
-    await _record_sites(db, user, "site.tags_remove", project_id, sites, {"tags": sorted(to_remove)})
+    await _record_edits(db, user, project_id, sites, before)
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -515,10 +517,23 @@ class DeleteTagRequest(BaseModel):
     tag: str
 
 
+async def _record_edits(db: AsyncSession, user: User, project_id: int, sites: List[Site], before: dict) -> None:
+    """A line in the activity log for each site that an edit of many sites
+    changed, the same line as an edit of one site: the old and new value of
+    every field. `before` holds a snapshot per site id. A site the edit left
+    as it was gets no line."""
+    for site in sites:
+        await record_activity(
+            db, user, "site.update", project_id=project_id, target=site.name,
+            details=changed(before[site.id], site),
+        )
+
+
 async def _record_sites(
     db: AsyncSession, user: User, action: str, project_id: int, sites: List[Site], details: dict,
 ) -> None:
-    """One line in the activity log for an action on many sites."""
+    """One line in the activity log for an action on a tag of the project,
+    with the sites that had it."""
     await record_activity(
         db, user, action, project_id=project_id, names=[site.name for site in sites], details=details,
     )
@@ -611,10 +626,11 @@ async def bulk_set_notes(
     """Replace notes on every selected site with the given string. Empty
     string clears the field."""
     sites = await _load_bulk_sites(db, project_id, request.site_ids)
+    before = {site.id: snapshot(site) for site in sites}
     for site in sites:
         site.notes = request.notes or None
 
-    await _record_sites(db, user, "site.notes", project_id, sites, {"notes": request.notes or None})
+    await _record_edits(db, user, project_id, sites, before)
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 
@@ -628,10 +644,11 @@ async def bulk_set_habitat(
 ):
     """Set habitat_type on every selected site. Empty string clears it."""
     sites = await _load_bulk_sites(db, project_id, request.site_ids)
+    before = {site.id: snapshot(site) for site in sites}
     for site in sites:
         site.habitat_type = request.habitat_type.strip() or None
 
-    await _record_sites(db, user, "site.habitat", project_id, sites, {"habitat_type": request.habitat_type.strip() or None})
+    await _record_edits(db, user, project_id, sites, before)
     await db.commit()
     return BulkUpdateResponse(updated_count=len(sites))
 

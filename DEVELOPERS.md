@@ -1324,10 +1324,15 @@ or not at all. An update takes a `snapshot` of the row first and passes
 update that changed nothing leaves no line. A field in `SECRET_FIELDS` is named
 as changed without its value, also inside a JSON config. A secret is known by
 its name only, so `tests/api/test_activity.py` lists the columns of the tables
-that get a snapshot, and a new column fails there until it is looked at. An action on many
-things passes `names` instead of `target`: one line, with the count and the
-first 100 names in `target_label`, so the search finds them. Things of several
-projects get a line per project (`record_per_project`).
+that get a snapshot, and a new column fails there until it is looked at.
+
+An edit of many cameras or sites at once (tags, notes, habitat, SIM end date)
+writes the same line per item as an edit of one, so what it overwrote stays in
+the log. A delete keeps what went with it: the photos of a camera, the date and
+work of a visit, the period of a correction. Photos come in thousands, so an
+action on many photos passes `names` instead of `target`: one line, with the
+count and the first 100 names in `target_label`, so the search finds them.
+Things of several projects get a line per project (`record_per_project`).
 
 ```python
 before = snapshot(site)

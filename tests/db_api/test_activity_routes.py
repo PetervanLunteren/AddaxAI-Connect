@@ -123,7 +123,7 @@ async def test_thresholds_and_the_end_of_a_project(session, boss):
 
     assert logged() == [("project.update", "Griend"), ("project.update", "Griend"), ("project.delete", "Griend")]
     last = rows("SELECT * FROM activity_events ORDER BY id")[-1]
-    assert (last["project_name"], last["details"]) == ("Griend", {"cameras": 1})
+    assert (last["project_name"], last["details"]) == ("Griend", {"cameras": 1, "photos": 0})
     assert rows("SELECT id FROM projects") == []
 
 
@@ -149,18 +149,21 @@ async def test_the_site_routes(session, boss):
     await sites.bulk_set_habitat(project, BulkSetHabitatRequest(site_ids=both, habitat_type="dune"), boss, session)
     await sites.delete_site(project, made.id, boss, session)
 
+    # An edit of many sites is a line per site, as an edit of one site.
     assert logged() == [
         ("site.create", "Pond"),
         # Dune was there already and is refused, so only Ridge is named.
         ("site.import", "Ridge"),
-        ("site.tags_add", "Dune; Slufter"),
+        ("site.update", "Dune"), ("site.update", "Slufter"),
         ("site.tag_rename", "Dune; Slufter"),
-        ("site.tags_remove", "Dune"),
+        ("site.update", "Dune"),
         ("site.tag_delete", "Slufter"),
-        ("site.notes", "Dune; Slufter"),
-        ("site.habitat", "Dune; Slufter"),
+        ("site.update", "Dune"), ("site.update", "Slufter"),
+        ("site.update", "Dune"), ("site.update", "Slufter"),
         ("site.delete", "Pond"),
     ]
+    habitat = rows("SELECT details FROM activity_events WHERE action = 'site.update' ORDER BY id DESC")[0]
+    assert habitat["details"] == {"changes": {"habitat_type": [None, "dune"]}}
 
 
 async def test_a_merged_site_renamed_and_deleted(session, boss):
@@ -193,14 +196,21 @@ async def test_the_camera_routes(session, boss):
     assert logged() == [
         ("camera.create", "CAM-2"),
         ("camera.import", "CAM-3"),
-        ("camera.tags_add", "CAM-1"),
-        ("camera.tags_remove", "CAM-1"),
-        ("camera.sim_expiry", "CAM-1"),
+        # An edit of many cameras is a line per camera, as an edit of one.
+        ("camera.update", "CAM-1"),
+        ("camera.update", "CAM-1"),
+        ("camera.update", "CAM-1"),
         ("camera.retire", "CAM-1"),
         ("camera.delete", "CAM-2"),
     ]
-    sim = rows("SELECT details FROM activity_events WHERE action = 'camera.sim_expiry'")[0]["details"]
-    assert sim == {"count": 1, "sim_expiry_date": "2027-01-31"}
+    edits = [row["details"] for row in rows("SELECT details FROM activity_events WHERE action = 'camera.update' ORDER BY id")]
+    assert edits == [
+        {"changes": {"tags": [None, ["north"]]}},
+        {"changes": {"tags": [["north"], []]}},
+        {"changes": {"sim_expiry_date": [None, "2027-01-31"]}},
+    ]
+    deleted = rows("SELECT details FROM activity_events WHERE action = 'camera.delete'")[0]["details"]
+    assert deleted == {"photos": 0, "detections": 0, "classifications": 0}
 
 
 # Deployments and service
@@ -226,6 +236,9 @@ async def test_a_correction_taken_back_and_a_deployment_checked(session, boss):
     ]
     checked = rows("SELECT details FROM activity_events WHERE action = 'deployment.check'")[0]["details"]
     assert checked == {"site": "Dune"}
+    # The period of the correction that was taken back, its last day as entered.
+    removed = rows("SELECT details FROM activity_events WHERE action = 'deployment.statement_remove'")[0]["details"]
+    assert removed == {"site": "Dune", "from": "2026-03-02", "until": "2026-03-05"}
 
 
 async def test_the_service_routes(session, boss):
@@ -253,7 +266,12 @@ async def test_the_service_routes(session, boss):
         ("service.tasks_cancel", "CAM-2"),
         ("service.tasks_complete", "CAM-1"),
         ("service.visits_add", "CAM-2"),
-        ("service.visits_delete", "CAM-1; CAM-2"),
+        # A line per deleted visit, with what it said.
+        ("service.visits_delete", "CAM-1"),
+        ("service.visits_delete", "CAM-2"),
     ]
+    gone = rows("SELECT details FROM activity_events WHERE action = 'service.visits_delete' ORDER BY id")[0]["details"]
+    assert gone == {"count": 1, "date": "2026-03-01", "actions": ["battery_change"], "performed_by": "ranger@example.org",
+                    "note": None}
     done = rows("SELECT details FROM activity_events WHERE action = 'service.tasks_complete'")[0]["details"]
     assert done == {"count": 1, "date": "2026-03-01", "performed_by": "ranger@example.org"}

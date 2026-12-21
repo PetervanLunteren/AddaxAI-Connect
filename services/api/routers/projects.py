@@ -689,7 +689,7 @@ async def delete_project(
     # The log keeps the line: it points at no project row.
     await record_activity(
         db, current_user, "project.delete", project_id=project_id, target=project.name,
-        details={"cameras": deleted_cameras},
+        details={"cameras": deleted_cameras, "photos": deleted_images},
     )
 
     # Step 3: Delete the project itself. Memberships, invitations, reminders,
