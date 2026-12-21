@@ -22,7 +22,7 @@ import {
   type FilterFieldDef,
   type FilterValue,
 } from '../../components/ui/FilterBar';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { type DateRange } from '../../components/dashboard';
 import { NaiveOccupancyChart } from '../../components/dashboard/NaiveOccupancyChart';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
@@ -227,10 +227,11 @@ export const NaiveOccupancyPage: React.FC = () => {
       : null;
 
   return (
-    <InsightsPageLayout
-      title={t('naiveOccupancy.title', 'Naive occupancy')}
-      subtitle={t('naiveOccupancy.subtitle', 'Share of camera sites where each species was detected')}
-    >
+    <div className="space-y-6">
+      <PageHeader
+        title={t('naiveOccupancy.title', 'Naive occupancy')}
+        caption={t('naiveOccupancy.subtitle', 'Share of camera sites where each species was detected')}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -285,6 +286,6 @@ export const NaiveOccupancyPage: React.FC = () => {
         }
         references={REFERENCES}
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

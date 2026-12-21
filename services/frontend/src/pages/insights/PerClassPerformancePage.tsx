@@ -29,7 +29,7 @@ import {
   type FilterFieldDef,
   type FilterValue,
 } from '../../components/ui/FilterBar';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { PerformanceSummaryCards } from '../../components/performance/PerformanceSummaryCards';
 import { CardCaption } from '../../components/ui/CardCaption';
 import { PlotExplainer } from '../../components/plots/PlotExplainer';
@@ -608,10 +608,11 @@ export const PerClassPerformancePage: React.FC = () => {
   const shownClasses = (rows ?? []).filter((r) => !r.isOther).length;
 
   return (
-    <InsightsPageLayout
-      title={t('performance.page.title', 'Performance')}
-      subtitle={t('performance.page.subtitle', 'Per-class precision, recall, and F1 across the subjects in verified images')}
-    >
+    <div className="space-y-6">
+      <PageHeader
+        title={t('performance.page.title', 'Performance')}
+        caption={t('performance.page.subtitle', 'Per-class precision, recall, and F1 across the subjects in verified images')}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -719,6 +720,6 @@ export const PerClassPerformancePage: React.FC = () => {
           </p>
         }
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

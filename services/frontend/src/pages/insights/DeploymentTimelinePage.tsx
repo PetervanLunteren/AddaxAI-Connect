@@ -16,7 +16,7 @@ import { useProject } from '../../contexts/ProjectContext';
 import { sitesApi } from '../../api/sites';
 import { statisticsApi } from '../../api/statistics';
 import type { TimelineResponse, TimelineSite } from '../../api/types';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import {
   DeploymentTimelineChart,
   HEATMAP_BINS,
@@ -251,7 +251,11 @@ export const DeploymentTimelinePage: React.FC = () => {
   const subtitle = t('timeline.page.subtitle', 'Per-site activity over time, with a strip showing how many sites delivered images each day');
 
   return (
-    <InsightsPageLayout title={t('timeline.page.title', 'Timeline')} subtitle={subtitle}>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('timeline.page.title', 'Timeline')}
+        caption={subtitle}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -336,6 +340,6 @@ export const DeploymentTimelinePage: React.FC = () => {
           </p>
         }
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

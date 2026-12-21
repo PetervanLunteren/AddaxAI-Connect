@@ -29,7 +29,6 @@ The base colours (background, card, primary, muted, border) are tokens in `src/s
 - **Every page behind the login starts with `TopBar`** (`components/layout/TopBar.tsx`). Do not build another header. Its right side is always `AccountMenu`. Its left side is passed in by the layout.
 - **Every page title is a `PageHeader`** (`components/layout/PageHeader.tsx`): the title, its caption and an optional main action. Do not write a title block by hand.
 - **A page outside a project uses `ServerPageLayout`**: the top bar, then the `PageHeader`, then the page. Do not add a "Back to projects" link or a breadcrumb.
-- **A page under Insights uses `InsightsPageLayout`.**
 - **A project page can count on its project.** `AppLayout` shows the page only once the project in the address is selected, and handles loading, a failed load and "does not exist" itself. A page never writes its own "select a project" message.
 
 What goes where follows the scope of the thing:

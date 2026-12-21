@@ -26,7 +26,7 @@ import {
   type FilterFieldDef,
   type FilterValue,
 } from '../../components/ui/FilterBar';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { PerformanceSummaryCards } from '../../components/performance/PerformanceSummaryCards';
 import { CardCaption } from '../../components/ui/CardCaption';
 import { PlotExplainer } from '../../components/plots/PlotExplainer';
@@ -528,7 +528,11 @@ export const ConfusionMatrixPage: React.FC = () => {
   const subtitle = t('confusionMatrix.subtitle', 'What people recorded against what the AI predicted, subject by subject');
 
   return (
-    <InsightsPageLayout title={t('confusionMatrix.title', 'Confusion matrix')} subtitle={subtitle}>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('confusionMatrix.title', 'Confusion matrix')}
+        caption={subtitle}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -625,6 +629,6 @@ export const ConfusionMatrixPage: React.FC = () => {
           </p>
         }
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

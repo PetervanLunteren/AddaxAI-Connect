@@ -25,7 +25,7 @@ import { sitesApi } from '../../api/sites';
 import { imagesApi } from '../../api/images';
 import { statisticsApi } from '../../api/statistics';
 import type { GroupSizeResponse } from '../../api/types';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
 import {
   GroupSizeChart,
@@ -265,10 +265,11 @@ export const GroupSizePage: React.FC = () => {
   const sourceLabel = labelSourceLabel(labelSource);
 
   return (
-    <InsightsPageLayout
-      title={t('groupSize.page.title', 'Group size')}
-      subtitle={t('groupSize.page.subtitle', 'How many individuals are seen together, per species')}
-    >
+    <div className="space-y-6">
+      <PageHeader
+        title={t('groupSize.page.title', 'Group size')}
+        caption={t('groupSize.page.subtitle', 'How many individuals are seen together, per species')}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -351,6 +352,6 @@ export const GroupSizePage: React.FC = () => {
         }
         references={REFERENCES}
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

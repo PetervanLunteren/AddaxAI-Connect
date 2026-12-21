@@ -22,7 +22,7 @@ import { sitesApi } from '../../api/sites';
 import { imagesApi } from '../../api/images';
 import { statisticsApi } from '../../api/statistics';
 import type { RateTrendResponse, TrendPeriodSize } from '../../api/types';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
 import { RateTrendChart, seriesLabel, trendEmptyText } from '../../components/plots/RateTrendChart';
 import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
@@ -292,10 +292,11 @@ export const TrendPage: React.FC = () => {
   const emptyText = data ? trendEmptyText(data.series[0]?.periods ?? [], periodSize) : null;
 
   return (
-    <InsightsPageLayout
-      title={t('trend.page.title', 'Trend')}
-      subtitle={t('trend.page.subtitle', 'Detection rate over time, with its uncertainty')}
-    >
+    <div className="space-y-6">
+      <PageHeader
+        title={t('trend.page.title', 'Trend')}
+        caption={t('trend.page.subtitle', 'Detection rate over time, with its uncertainty')}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -385,6 +386,6 @@ export const TrendPage: React.FC = () => {
         }
         references={REFERENCES}
       />
-    </InsightsPageLayout>
+    </div>
   );
 };

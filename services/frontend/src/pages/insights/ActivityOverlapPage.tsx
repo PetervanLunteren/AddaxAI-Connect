@@ -25,7 +25,7 @@ import type {
   SampleSizeWarning,
   TimeAxis,
 } from '../../api/types';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { CardCaption } from '../../components/ui/CardCaption';
 import { PlotExplainer, type PlotReference } from '../../components/plots/PlotExplainer';
 import {
@@ -311,7 +311,11 @@ export const ActivityOverlapPage: React.FC = () => {
     : t('activity.page.subtitleEmpty', 'Pick a species to compare diel activity patterns');
 
   return (
-    <InsightsPageLayout title={t('activity.page.title', 'Activity overlap')} subtitle={subtitle}>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('activity.page.title', 'Activity overlap')}
+        caption={subtitle}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}
@@ -427,7 +431,7 @@ export const ActivityOverlapPage: React.FC = () => {
         }
         references={REFERENCES}
       />
-    </InsightsPageLayout>
+    </div>
   );
 };
 

@@ -14,7 +14,7 @@ import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { DetectionRateMap, type ViewMode } from '../../components/map';
-import { InsightsPageLayout } from '../../components/layout/InsightsPageLayout';
+import { PageHeader } from '../../components/layout/PageHeader';
 import { PlotExplainer } from '../../components/plots/PlotExplainer';
 import { noSiteSentence, useNoSiteText } from '../../components/sites/NoSiteNote';
 import {
@@ -249,7 +249,11 @@ export const InsightsMapPage: React.FC = () => {
   );
 
   return (
-    <InsightsPageLayout title={t('insightsMap.title', 'Map')} subtitle={SUBTITLES[metricId]}>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('insightsMap.title', 'Map')}
+        caption={SUBTITLES[metricId]}
+      />
       <div>
         <FilterBar
           fields={filterFields}
@@ -287,6 +291,6 @@ export const InsightsMapPage: React.FC = () => {
           </p>
         }
       />
-    </InsightsPageLayout>
+    </div>
   );
 };
