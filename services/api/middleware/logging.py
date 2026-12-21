@@ -9,9 +9,8 @@ import uuid
 from typing import Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.types import ASGIApp
 
-from shared.logger import get_logger, set_request_id, set_user_id, clear_context
+from shared.logger import get_logger, set_request_id, clear_context
 
 
 logger = get_logger("api.middleware")
@@ -25,8 +24,8 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
     - Generates unique request_id for each request
     - Injects request_id into log context
     - Logs request method, path, client IP
-    - Logs response status code and duration
-    - Injects user_id if authenticated
+    - Logs response status code and duration, with the user's id when the
+      route checked a login (auth/users.py puts it on the request)
     """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
@@ -35,10 +34,6 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         # Inject into log context
         set_request_id(request_id)
-
-        # Extract user ID if authenticated (FastAPI-Users stores user in request.state)
-        if hasattr(request.state, "user") and request.state.user:
-            set_user_id(str(request.state.user.id))
 
         # Start timer
         start_time = time.time()
@@ -85,6 +80,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             path=request.url.path,
             status_code=response.status_code,
             duration_ms=round(duration * 1000, 2),
+            user_id=getattr(request.state, "user_id", None),
         )
 
         # Add request_id to response headers for client-side tracking

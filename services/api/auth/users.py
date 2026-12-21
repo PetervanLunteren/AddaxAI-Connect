@@ -7,8 +7,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import jwt
-from fastapi import Depends
-from fastapi_users import FastAPIUsers, exceptions, models
+from fastapi import Depends, Request
+from fastapi_users import FastAPIUsers, models
 from fastapi_users.authentication import (
     AuthenticationBackend,
     BearerTransport,
@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.models import User
 from shared.database import get_async_session
 from shared.config import get_settings
+from shared.logger import set_user_id
 from .user_manager import get_user_manager
 
 
@@ -170,12 +171,32 @@ fastapi_users = FastAPIUsers[User, int](
     [auth_backend],
 )
 
+def logged_in(**rules):
+    """A dependency that checks the login, as fastapi_users.current_user with
+    these rules, and puts the user's id on the request for the log.
+
+    The request log writes "Outgoing response" after the route has run
+    (middleware/logging.py). A context variable set in a dependency does not
+    reach that line, the request's state does. The context variable is set
+    too, for the log lines the route writes itself.
+    """
+    check = fastapi_users.current_user(**rules)
+
+    async def user(request: Request, user: Optional[User] = Depends(check)) -> Optional[User]:
+        if user is not None:
+            request.state.user_id = user.id
+            set_user_id(str(user.id))
+        return user
+
+    return user
+
+
 # Dependencies for protected routes
-current_active_user = fastapi_users.current_user(active=True)
-current_verified_user = fastapi_users.current_user(active=True, verified=True)
+current_active_user = logged_in(active=True)
+current_verified_user = logged_in(active=True, verified=True)
 
 # Optional authentication dependency (allows both authenticated and anonymous requests)
-optional_current_user = fastapi_users.current_user(active=True, verified=True, optional=True)
+optional_current_user = logged_in(active=True, verified=True, optional=True)
 
 # Note: current_superuser removed - use require_server_admin from permissions.py instead
 # Old code used: current_superuser = fastapi_users.current_user(active=True, superuser=True)

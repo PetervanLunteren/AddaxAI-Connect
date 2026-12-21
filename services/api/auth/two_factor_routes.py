@@ -41,7 +41,7 @@ from .rate_limit import (
     two_factor_attempt_allowed,
 )
 from .stamps import now_stamp
-from .users import DEMO_USER_EMAIL, current_active_user, fastapi_users, get_jwt_strategy
+from .users import DEMO_USER_EMAIL, current_active_user, get_jwt_strategy, logged_in
 
 logger = get_logger("api.auth.two_factor")
 settings = get_settings()
@@ -49,7 +49,7 @@ settings = get_settings()
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 # A session is optional here: setup and enable also take a pending token
-optional_active_user = fastapi_users.current_user(active=True, optional=True)
+optional_active_user = logged_in(active=True, optional=True)
 
 
 # Far above any real value, a token is a few hundred characters and a code
