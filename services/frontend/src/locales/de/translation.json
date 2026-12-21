@@ -59,6 +59,7 @@
     "label": "Kontomenü",
     "logOut": "Abmelden",
     "projects": "Projekte",
+    "serverActivityLog": "Aktivitätsprotokoll des Servers",
     "serverAdmins": "Server-Admins",
     "serverApiKeys": "Server-API-Schlüssel",
     "serverSettings": "Servereinstellungen",
@@ -115,6 +116,202 @@
     },
     "what": {
       "curves": "Jede Kurve zeigt geglättet, wann eine Art im Laufe von 24 Stunden aktiv ist, berechnet aus ihren Detektionszeiten. Bei zwei Arten ist die schattierte Fläche zwischen ihnen der Überlappungskoeffizient Δ. Er reicht von 0 (nie zur gleichen Zeit aktiv) bis 1 (identische Muster)."
+    }
+  },
+  "activityLog": {
+    "action": {
+      "cameraCreate": "Kamera hinzugefügt",
+      "cameraDelete": "Kamera gelöscht",
+      "cameraImport": "Kameras aus einer Datei importiert",
+      "cameraReferenceAdd": "Referenzfoto hinzugefügt",
+      "cameraReferenceDelete": "Referenzfoto gelöscht",
+      "cameraRetire": "Kamera ausgemustert",
+      "cameraUpdate": "Kamera geändert",
+      "deploymentCheck": "Kameraeinsatz als richtig markiert",
+      "deploymentNotMoved": "Kamera als nicht versetzt markiert",
+      "deploymentStatementAdd": "Kameraeinsatz korrigiert",
+      "deploymentStatementRemove": "Korrektur des Kameraeinsatzes entfernt",
+      "deploymentUncheck": "Kameraeinsatz nicht mehr als richtig markiert",
+      "integrationConfigure": "Integration eingerichtet",
+      "integrationKeyCreate": "API-Schlüssel erstellt",
+      "integrationKeyRevoke": "API-Schlüssel widerrufen",
+      "integrationRemove": "Integration entfernt",
+      "memberAdd": "Benutzer hinzugefügt",
+      "memberInvitationCancel": "Einladung zurückgezogen",
+      "memberInvitationUpdate": "Einladung geändert",
+      "memberInvite": "Benutzer eingeladen",
+      "memberJoin": "Einladung angenommen",
+      "memberRemove": "Benutzer entfernt",
+      "memberRole": "Rolle oder Standorte eines Benutzers geändert",
+      "memberServerAdminAdd": "Server-Admin hinzugefügt",
+      "memberServerAdminRemove": "Server-Admin entfernt",
+      "memberTwoFactorReset": "Zwei-Faktor-Authentifizierung zurückgesetzt",
+      "photoDelete": "Fotos gelöscht",
+      "photoFlag": "Foto zur Überprüfung markiert",
+      "photoHide": "Fotos ausgeblendet",
+      "photoNotes": "Notizen zum Foto geändert",
+      "photoTags": "Schlagwörter des Fotos geändert",
+      "photoUnflag": "Markierung zur Überprüfung entfernt",
+      "photoUnhide": "Fotos wieder eingeblendet",
+      "projectCreate": "Projekt angelegt",
+      "projectDelete": "Projekt gelöscht",
+      "projectDocumentAdd": "Dokument hinzugefügt",
+      "projectDocumentDelete": "Dokument gelöscht",
+      "projectImageAdd": "Projektbild festgelegt",
+      "projectImageDelete": "Projektbild entfernt",
+      "projectTaxonomy": "Liste der Arten-Labels ersetzt",
+      "projectUpdate": "Projekteinstellungen geändert",
+      "serverRejectedDelete": "Abgelehnte Dateien gelöscht",
+      "serverRejectedReprocess": "Abgelehnte Dateien neu verarbeitet",
+      "serverSettings": "Servereinstellungen geändert",
+      "serverTelegramRemove": "Telegram-Bot entfernt",
+      "serverTelegramSet": "Telegram-Bot eingerichtet",
+      "serverUploadFileDelete": "Datei aus dem Upload-Ordner gelöscht",
+      "serviceTasksAssign": "Wartungsaufgaben zugewiesen",
+      "serviceTasksCancel": "Wartungsaufgaben abgesagt",
+      "serviceTasksComplete": "Wartungsaufgaben erledigt",
+      "serviceTasksPlan": "Wartungsaufgaben geplant",
+      "serviceTaskUpdate": "Wartungsaufgabe geändert",
+      "serviceVisitsAdd": "Wartungsbesuche eingetragen",
+      "serviceVisitsDelete": "Wartungsbesuch gelöscht",
+      "siteCreate": "Standort hinzugefügt",
+      "siteDelete": "Standort gelöscht",
+      "siteGroupCreate": "Zusammengeführter Standort hinzugefügt",
+      "siteGroupDelete": "Zusammengeführter Standort gelöscht",
+      "siteGroupRename": "Zusammengeführter Standort umbenannt",
+      "siteGroupSites": "Standorte eines zusammengeführten Standorts geändert",
+      "siteImport": "Standorte aus einer Datei importiert",
+      "siteMerge": "Standort mit einem anderen zusammengeführt",
+      "siteTagDelete": "Standortschlagwort gelöscht",
+      "siteTagRename": "Standortschlagwort umbenannt",
+      "siteUpdate": "Standort geändert",
+      "uploadCancel": "Massenupload gestoppt",
+      "uploadCreate": "Massenupload gestartet",
+      "uploadDiscard": "Massenupload aus der Liste entfernt",
+      "uploadFinalize": "Massenupload abgeschlossen",
+      "uploadPhotosDelete": "Fotos eines Massenuploads gelöscht",
+      "verificationRemove": "Foto auf nicht überprüft gesetzt",
+      "verificationSave": "Foto überprüft"
+    },
+    "actor": {
+      "apiKey": "API-Schlüssel {{name}}"
+    },
+    "column": {
+      "item": "Betrifft",
+      "project": "Projekt",
+      "what": "Was",
+      "when": "Wann",
+      "who": "Wer"
+    },
+    "field": {
+      "actions": "Arbeiten",
+      "apiKey": "API-Schlüssel",
+      "assignedTo": "Zugewiesen an",
+      "blurPeople": "Menschen unkenntlich machen",
+      "blurVehicles": "Fahrzeuge unkenntlich machen",
+      "camera": "Kamera",
+      "cameras": "Kameras",
+      "classifications": "Klassifikationen",
+      "classificationThresholds": "Schwellenwerte pro Art",
+      "count": "Anzahl",
+      "customFields": "Eigene Felder",
+      "date": "Datum",
+      "deletePeople": "Fotos von Menschen löschen",
+      "deleteVehicles": "Fotos von Fahrzeugen löschen",
+      "description": "Beschreibung",
+      "detections": "Detektionen",
+      "detectionThreshold": "Detektionsschwellenwert",
+      "due": "Fällig",
+      "email": "E-Mail",
+      "expiresAt": "Enddatum",
+      "file": "Datei",
+      "files": "Dateien",
+      "filters": "Per Filter ausgewählt",
+      "from": "Von",
+      "groupId": "Gruppe",
+      "groupName": "Gruppenname",
+      "habitatType": "Habitat",
+      "includedSpecies": "Artenliste",
+      "independenceInterval": "Unabhängigkeitsintervall in Minuten",
+      "into": "Zusammengeführt mit",
+      "keepRecords": "Daten behalten",
+      "labelLanguage": "Sprache der Artnamen",
+      "labels": "Labels",
+      "labelsAdded": "Labels hinzugefügt",
+      "labelsRemoved": "Labels entfernt",
+      "language": "Sprache",
+      "model": "Modell",
+      "name": "Name",
+      "needsReview": "Zu überprüfen",
+      "note": "Notiz",
+      "notes": "Notizen",
+      "notifyBackupFailures": "E-Mail, wenn ein Backup fehlschlägt",
+      "notifyColdTierFailures": "E-Mail, wenn der externe Speicher fehlschlägt",
+      "notifySecurityFailures": "E-Mail, wenn eine Sicherheitsprüfung fehlschlägt",
+      "observations": "Tiere",
+      "password": "Passwort",
+      "performedBy": "Erledigt von",
+      "photos": "Fotos",
+      "photosRelabelled": "Fotos mit neuem Label",
+      "requireTwoFactor": "Zwei-Faktor-Authentifizierung erforderlich",
+      "role": "Rolle",
+      "scopes": "Berechtigungen",
+      "simExpiryDate": "Enddatum der SIM-Karte",
+      "site": "Standort",
+      "sites": "Standorte",
+      "tag": "Schlagwort",
+      "tags": "Schlagwörter",
+      "timezone": "Zeitzone",
+      "token": "Zugriffstoken",
+      "until": "Bis",
+      "upload": "Upload",
+      "username": "Benutzername",
+      "verifiedBy": "Überprüft von"
+    },
+    "filter": {
+      "date": "Datum",
+      "project": "Projekt",
+      "searchHint": "Ein Benutzer oder ein Name",
+      "searchHintServer": "Ein Benutzer, ein Name oder ein Projekt",
+      "type": "Typ"
+    },
+    "group": {
+      "camera": "Kameras",
+      "deployment": "Kameraeinsätze",
+      "integration": "Integrationen und API-Schlüssel",
+      "member": "Benutzer",
+      "photo": "Fotos",
+      "project": "Projekt",
+      "server": "Server",
+      "service": "Wartung",
+      "site": "Standorte",
+      "upload": "Massenuploads",
+      "verification": "Überprüfungen"
+    },
+    "page": {
+      "description": "Was die Benutzer dieses Projekts geändert, hinzugefügt und gelöscht haben, das Neueste zuerst.",
+      "title": "Aktivitätsprotokoll"
+    },
+    "panel": {
+      "changes": "Was sich geändert hat",
+      "new": "Jetzt",
+      "old": "Vorher",
+      "openPhoto": "Foto öffnen",
+      "secretChanged": "Geändert. Der Wert ist geheim und wird nicht gespeichert."
+    },
+    "server": {
+      "description": "Was die Benutzer auf diesem Server und in allen Projekten geändert, hinzugefügt und gelöscht haben, das Neueste zuerst.",
+      "title": "Aktivitätsprotokoll des Servers"
+    },
+    "table": {
+      "empty": "Noch nichts protokolliert. Das Protokoll beginnt mit der ersten Aktion, nachdem diese Seite hinzugekommen ist.",
+      "more": "Mehr laden",
+      "noMatch": "Keine Einträge passen zu deinen Filtern."
+    },
+    "value": {
+      "allSpecies": "Alle Arten",
+      "defaultThreshold": "Standard {{value}}",
+      "empty": "Leer"
     }
   },
   "apiKeys": {
@@ -389,8 +586,8 @@
   },
   "camera": {
     "deployments": {
-      "empty": "Noch keine Einsätze für Kamera {{name}}.",
-      "loading": "Einsätze werden geladen",
+      "empty": "Noch keine Kameraeinsätze für Kamera {{name}}.",
+      "loading": "Kameraeinsätze werden geladen",
       "openInCuration": "In der Überprüfung öffnen",
       "setSite": "Standort setzen",
       "showInImages": "In Fotos anzeigen",
@@ -422,7 +619,7 @@
     "panel": {
       "actions": "Aktionen",
       "customFields": "Eigene Felder",
-      "deployments": "Einsätze",
+      "deployments": "Kameraeinsätze",
       "details": "Details",
       "edit": "Bearbeiten",
       "fieldNamePlaceholder": "z. B. Batterietyp",
@@ -476,15 +673,15 @@
     },
     "delete": {
       "body": "Die Regel „{{rule}}“ sendet dann keine Meldungen mehr.",
-      "title": "Diese Meldungsregel löschen?"
+      "title": "Diese Benachrichtigungsregel löschen?"
     },
     "dialog": {
       "addDescription": "Die Regel wird einmal am Tag geprüft und meldet sich einmal pro Vorfall.",
-      "addTitle": "Meldungsregel hinzufügen",
+      "addTitle": "Benachrichtigungsregel hinzufügen",
       "allCamerasHint": "Leer lassen, um alle Kameras des Projekts zu beobachten.",
       "condition": "Bedingung",
       "editDescription": "Wenn du änderst, was die Regel misst, wird sie zurückgesetzt und kann bei der nächsten Prüfung wieder eine Meldung senden.",
-      "editTitle": "Meldungsregel bearbeiten"
+      "editTitle": "Benachrichtigungsregel bearbeiten"
     },
     "rule": {
       "batteryLow": "Batterie unter {{percent}} %",
@@ -496,18 +693,18 @@
     },
     "sheet": {
       "description": "Du bekommst eine Nachricht, wenn eine Kamera Aufmerksamkeit braucht. Regeln werden einmal am Tag geprüft, melden sich einmal pro Vorfall und werden zurückgesetzt, sobald die Kamera wieder in Ordnung ist. Nur du bekommst deine Meldungen. Regeln für Batterie und SD-Karte brauchen Kameras, die Tagesberichte senden. Für die Regel „Ohne Kontakt“ zählt jedes Lebenszeichen, das den Server erreicht, ob Bericht oder Live-Foto.",
-      "empty": "Noch keine Meldungsregeln.",
+      "empty": "Noch keine Benachrichtigungsregeln.",
       "firing_one": "{{count}} ausgelöst",
       "firing_other": "{{count}} ausgelöst",
       "title": "Meldungen zum Kamerazustand"
     },
     "toast": {
-      "created": "Meldungsregel angelegt",
-      "createFailed": "Meldungsregel konnte nicht angelegt werden, {{reason}}",
-      "deleted": "Meldungsregel gelöscht",
-      "deleteFailed": "Meldungsregel konnte nicht gelöscht werden, {{reason}}",
-      "updated": "Meldungsregel aktualisiert",
-      "updateFailed": "Meldungsregel konnte nicht aktualisiert werden, {{reason}}"
+      "created": "Benachrichtigungsregel angelegt",
+      "createFailed": "Benachrichtigungsregel konnte nicht angelegt werden, {{reason}}",
+      "deleted": "Benachrichtigungsregel gelöscht",
+      "deleteFailed": "Benachrichtigungsregel konnte nicht gelöscht werden, {{reason}}",
+      "updated": "Benachrichtigungsregel aktualisiert",
+      "updateFailed": "Benachrichtigungsregel konnte nicht aktualisiert werden, {{reason}}"
     },
     "unit": {
       "days_one": "Tag",
@@ -665,8 +862,8 @@
       "imagesKept": "Behaltene Fotos",
       "option_one": "Die Kamera ausmustern, die Daten behalten",
       "option_other": "Die Kameras ausmustern, die Daten behalten",
-      "optionHelp_one": "Für eine Kamera, die gestohlen, verloren oder kaputt ist oder in ein anderes Projekt wechselt. Sie bleibt als ausgemustert im Projekt und zählt nicht mehr als inaktiv. Fotos, Labels, Einsätze, Zustands- und Wartungsverlauf bleiben. Die Kamera-ID kann neu registriert werden.",
-      "optionHelp_other": "Für Kameras, die gestohlen, verloren oder kaputt sind oder in ein anderes Projekt wechseln. Sie bleiben als ausgemustert im Projekt und zählen nicht mehr als inaktiv. Fotos, Labels, Einsätze, Zustands- und Wartungsverlauf bleiben. Die Kamera-ID kann neu registriert werden.",
+      "optionHelp_one": "Für eine Kamera, die gestohlen, verloren oder kaputt ist oder in ein anderes Projekt wechselt. Sie bleibt als ausgemustert im Projekt und zählt nicht mehr als inaktiv. Fotos, Labels, Kameraeinsätze, Zustands- und Wartungsverlauf bleiben. Die Kamera-ID kann neu registriert werden.",
+      "optionHelp_other": "Für Kameras, die gestohlen, verloren oder kaputt sind oder in ein anderes Projekt wechseln. Sie bleiben als ausgemustert im Projekt und zählen nicht mehr als inaktiv. Fotos, Labels, Kameraeinsätze, Zustands- und Wartungsverlauf bleiben. Die Kamera-ID kann neu registriert werden.",
       "retiring": "Wird ausgemustert...",
       "submit_one": "Kamera ausmustern",
       "submit_other": "Kameras ausmustern",
@@ -741,6 +938,7 @@
     "longitude": "Längengrad",
     "name": "Name",
     "never": "Nie",
+    "no": "Nein",
     "noResults": "Keine Ergebnisse",
     "notAvailable": "k. A.",
     "notSet": "Nicht gesetzt",
@@ -753,7 +951,8 @@
     "tryAgain": "Noch einmal versuchen",
     "typeToConfirm": "Gib zur Bestätigung <word/><copy/> ein",
     "unknown": "Unbekannt",
-    "unknownError": "Unbekannter Fehler"
+    "unknownError": "Unbekannter Fehler",
+    "yes": "Ja"
   },
   "confusionMatrix": {
     "cell": {
@@ -770,8 +969,8 @@
     "mode": {
       "counts": "Anzahlen",
       "label": "Zellwerte",
-      "precision": "Precision (Spalten-%)",
-      "recall": "Recall (Zeilen-%)"
+      "precision": "Präzision (Spalten-%)",
+      "recall": "Erkennungsrate (Zeilen-%)"
     },
     "open": "Klicke auf eine Zelle, die nicht null ist, um die Fotos dahinter zu öffnen",
     "predicted": "Vorhergesagt",
@@ -1059,7 +1258,7 @@
     "delete": "Gelöscht werden",
     "deleteBlocked": "Es konnte nicht geprüft werden, was zu diesen Kameras gehört, deshalb ist das Löschen gesperrt. {{reason}}",
     "files": "die gespeicherten Fotodateien",
-    "history": "Einsätze, Zustandsdaten und Wartungsverlauf",
+    "history": "Kameraeinsätze, Zustandsdaten und Wartungsverlauf",
     "images_one": "{{count}} Foto",
     "images_other": "{{count}} Fotos",
     "imagesVerified_one": "{{count}} Foto, {{verified}} von Hand überprüft",
@@ -1068,7 +1267,7 @@
     "observations": "alle Detektionen, Klassifikationen und von Menschen eingetragenen Beobachtungen",
     "remove": "Entfernt werden",
     "retireBlocked": "Es konnte nicht geprüft werden, was zu diesen Kameras gehört, deshalb ist das Ausmustern gesperrt. {{reason}}",
-    "retired": "die Kameras aus dem Betrieb, jeder laufende Einsatz endet mit seinem letzten Foto",
+    "retired": "die Kameras aus dem Betrieb, jeder laufende Kameraeinsatz endet mit seinem letzten Foto",
     "rowVerified": ", {{verified}} überprüft",
     "tasks_one": "{{count}} offene Wartungsaufgabe",
     "tasks_other": "{{count}} offene Wartungsaufgaben"
@@ -1116,18 +1315,18 @@
       "status": "Status"
     },
     "form": {
-      "addTitle": "Einsatz hinzufügen",
+      "addTitle": "Kameraeinsatz hinzufügen",
       "afterSaving": "Nach dem Speichern",
       "daysOutside": "Die Tage müssen zwischen dem 1. Januar 2000 und heute liegen.",
       "daysSwapped": "Der letzte Tag kann nicht vor dem ersten Tag liegen.",
-      "editTitle": "Einsatz bearbeiten",
-      "failed": "Der Einsatz konnte nicht gespeichert werden. {{reason}}",
+      "editTitle": "Kameraeinsatz bearbeiten",
+      "failed": "Der Kameraeinsatz konnte nicht gespeichert werden. {{reason}}",
       "firstDay": "Erster Tag",
       "firstDayHelp": "Der Tag, an dem die Kamera hier aufgestellt wurde.",
       "firstPhotoHere": "Das erste Foto hier ist vom {{date}}.",
       "firstPhotoNoSite": "Das erste Foto ohne Standort ist vom {{date}}.",
-      "gone": "Der Einsatz an {{site}}, {{days}}, entfällt.",
-      "goneNoSite": "Der Einsatz ohne Standort, {{days}}, entfällt.",
+      "gone": "Der Kameraeinsatz an {{site}}, {{days}}, entfällt.",
+      "goneNoSite": "Der Kameraeinsatz ohne Standort, {{days}}, entfällt.",
       "helpAdd": "Wo Kamera {{name}} stand, von einem ersten bis zu einem letzten Tag.",
       "helpEdit": "Kamera {{name}} an einem Standort, von einem ersten bis zu einem letzten Tag.",
       "helpNoCamera": "Eine Kamera an einem Standort, von einem ersten bis zu einem letzten Tag.",
@@ -1143,7 +1342,7 @@
       "previewHelp": "Hier siehst du, was das Speichern bewirkt.",
       "previewing": "Ergebnis wird berechnet",
       "save": "Speichern",
-      "saved": "Einsatz gespeichert",
+      "saved": "Kameraeinsatz gespeichert",
       "siteHelp": "Wo die Kamera stand. Wähle den Standort aus der Liste oder klicke auf seine Markierung auf der Karte.",
       "unchanged": "Noch nichts geändert."
     },
@@ -1152,19 +1351,19 @@
       "move": "{{from}} nach {{to}}"
     },
     "page": {
-      "adminsOnly": "Einsätze sind nur für Projekt-Admins.",
+      "adminsOnly": "Kameraeinsätze sind nur für Projekt-Admins.",
       "caption": "Jede Kamera an einem Standort für einen Zeitraum",
-      "empty": "Noch keine Einsätze.",
-      "loading": "Einsätze werden geladen...",
-      "shown": "{{shown}} von {{total}} Einsätzen",
-      "title": "Einsätze"
+      "empty": "Noch keine Kameraeinsätze.",
+      "loading": "Kameraeinsätze werden geladen...",
+      "shown": "{{shown}} von {{total}} Kameraeinsätzen",
+      "title": "Kameraeinsätze"
     },
     "panel": {
-      "changed": "Dieser Einsatz hat sich geändert. Die Tabelle zeigt den aktuellen Stand.",
+      "changed": "Dieser Kameraeinsatz hat sich geändert. Die Tabelle zeigt den aktuellen Stand.",
       "movedFrom": "Versetzt von",
       "movedTo": "Versetzt nach",
       "openCuration": "In der Überprüfung öffnen",
-      "title": "Einsatz"
+      "title": "Kameraeinsatz"
     },
     "photo": {
       "first": "Erstes Foto an {{site}}",
@@ -1203,7 +1402,7 @@
       "suspiciousReason": "Innerhalb einer Woche zurück am selben Standort, oft ein GPS-Fehler"
     },
     "table": {
-      "noMatch": "Keine Einsätze passen zu deinen Filtern.",
+      "noMatch": "Keine Kameraeinsätze passen zu deinen Filtern.",
       "now": "jetzt"
     },
     "undo": {
@@ -1565,7 +1764,7 @@
       "camera": "Kamera",
       "cameraModel": "Kameramodell",
       "coordinates": "Koordinaten",
-      "deployment": "Einsatz",
+      "deployment": "Kameraeinsatz",
       "file": "Datei",
       "hideExif": "EXIF-Rohdaten ausblenden",
       "light": "Licht",
@@ -1746,8 +1945,8 @@
       "points": "Punkte"
     },
     "explainer": {
-      "how": "Die Abundanz ist die Zahl der Detektionen im Zeitraum geteilt durch die Fotofallentage, summiert über alle Einsätze am Standort. Mehr Kameras oder eine längere Laufzeit erhöhen den Aufwand, die Rate bleibt also vergleichbar. Artenreichtum und Shannon-Diversität zählen nur Wildtierarten, nie Menschen oder Fahrzeuge, und sind beobachtete Werte ohne Korrektur. An einem Standort mit längerer Laufzeit werden meist mehr Arten erfasst. Beurteile den Artenreichtum deshalb zusammen mit den Fotofallentagen, die daneben stehen. Sechsecke und Cluster fassen ihre Standorte zusammen, bevor der Wert berechnet wird. Der Artenreichtum ist dann die Zahl der verschiedenen Arten in der ganzen Zelle. Laufende Einsätze zählen bis heute. Detektionen unter dem Konfidenz-Schwellenwert des Projekts fallen weg, und ein von einem Menschen überprüftes Foto hat immer Vorrang vor der KI. Die Farben passen sich den gerade sichtbaren Zellen an, es gibt keine feste Skala über Projekte hinweg.",
-      "what": "Eine farbige Zelle pro Standort, an der Position des Standorts. Ein Standort fasst alle seine Einsätze zusammen. Ein Ort mit mehreren Einsätzen (versetzte Kameras oder mehr als eine Kamera) ist also ein einziger Punkt, kein Stapel. Die Messgröße bestimmt, was die Farbe bedeutet. Abundanz ist die Detektionsrate pro 100 Fotofallentage. Artenreichtum ist die Zahl der beobachteten Wildtierarten. Sind Arten ausgewählt, zählt er nur innerhalb dieser Auswahl. Erfassungsaufwand ist die Zahl der Fotofallentage. Die Shannon-Diversität fasst zusammen, wie viele Arten es gibt und wie gleichmäßig sich die Detektionen auf sie verteilen. Drei Ansichten bestimmen, wie die Zellen gezeichnet werden. Punkte zeigen jeden Standort einzeln, Sechsecke fassen nahe Standorte in einem Raster zusammen, und Cluster bündeln nahe Standorte in einem Kreis mit dem gemeinsamen Wert. Einsätze ohne Standort werden nicht angezeigt, Fotos ohne Standort auch nicht (eine Kamera ohne GPS, bis ihr Standort gesetzt ist). Die Zeile unter der Karte nennt ihre Zahl."
+      "how": "Die Abundanz ist die Zahl der Detektionen im Zeitraum geteilt durch die Fotofallentage, summiert über alle Kameraeinsätze am Standort. Mehr Kameras oder eine längere Laufzeit erhöhen den Aufwand, die Rate bleibt also vergleichbar. Artenreichtum und Shannon-Diversität zählen nur Wildtierarten, nie Menschen oder Fahrzeuge, und sind beobachtete Werte ohne Korrektur. An einem Standort mit längerer Laufzeit werden meist mehr Arten erfasst. Beurteile den Artenreichtum deshalb zusammen mit den Fotofallentagen, die daneben stehen. Sechsecke und Cluster fassen ihre Standorte zusammen, bevor der Wert berechnet wird. Der Artenreichtum ist dann die Zahl der verschiedenen Arten in der ganzen Zelle. Laufende Kameraeinsätze zählen bis heute. Detektionen unter dem Konfidenz-Schwellenwert des Projekts fallen weg, und ein von einem Menschen überprüftes Foto hat immer Vorrang vor der KI. Die Farben passen sich den gerade sichtbaren Zellen an, es gibt keine feste Skala über Projekte hinweg.",
+      "what": "Eine farbige Zelle pro Standort, an der Position des Standorts. Ein Standort fasst alle seine Kameraeinsätze zusammen. Ein Ort mit mehreren Kameraeinsätzen (versetzte Kameras oder mehr als eine Kamera) ist also ein einziger Punkt, kein Stapel. Die Messgröße bestimmt, was die Farbe bedeutet. Abundanz ist die Detektionsrate pro 100 Fotofallentage. Artenreichtum ist die Zahl der beobachteten Wildtierarten. Sind Arten ausgewählt, zählt er nur innerhalb dieser Auswahl. Erfassungsaufwand ist die Zahl der Fotofallentage. Die Shannon-Diversität fasst zusammen, wie viele Arten es gibt und wie gleichmäßig sich die Detektionen auf sie verteilen. Drei Ansichten bestimmen, wie die Zellen gezeichnet werden. Punkte zeigen jeden Standort einzeln, Sechsecke fassen nahe Standorte in einem Raster zusammen, und Cluster bündeln nahe Standorte in einem Kreis mit dem gemeinsamen Wert. Kameraeinsätze ohne Standort werden nicht angezeigt, Fotos ohne Standort auch nicht (eine Kamera ohne GPS, bis ihr Standort gesetzt ist). Die Zeile unter der Karte nennt ihre Zahl."
     },
     "subtitle": {
       "abundance": "Detektionsrate pro Standort, korrigiert um Fotofallentage",
@@ -1952,7 +2151,7 @@
   "map": {
     "clustersHelp": "Nahe Standorte sind zu Clustern zusammengefasst. Farbe und Zahl jedes Clusters zeigen den Wert aus der Legende für die Standorte darin.",
     "covered": "Abgedeckt",
-    "deploymentsPooled": "Zusammengefasste Einsätze",
+    "deploymentsPooled": "Zusammengefasste Kameraeinsätze",
     "detectionCount_one": "{{count}} Detektion",
     "detectionCount_other": "{{count}} Detektionen",
     "detections": "Detektionen",
@@ -2027,12 +2226,12 @@
     },
     "how": {
       "corrected": "Die Raute zeigt pro Art ein Single-Season-Occupancy-Modell nach MacKenzie 2002 mit konstanter Detektionswahrscheinlichkeit und Erfassungsdurchgängen von 7 Tagen. Die waagerechte Linie ist das 95-%-Konfidenzintervall nach Wald für den korrigierten Wert. Es wird nichts gezeichnet, wenn weniger als drei Standorte aktiv sind, wenn die Art an allen oder an keinem Standort detektiert wurde oder wenn das Modell kein Konfidenzintervall bestimmen kann. Für publikationsreife Schätzungen mit Kovariaten lade auf der Seite Exporte die CSV mit der Detektionshistorie herunter und verwende <code>unmarked</code> oder <code>camtrapR</code> in R.",
-      "naive": "Eine Kamera zählt als aktiver Standort, wenn einer ihrer Einsätze in den Zeitraum fällt, und sei es nur für einen Tag. Detektionen von Menschen und Fahrzeugen sind ausgeschlossen. Bei überprüften Fotos gilt die Überprüfung statt des KI-Labels. „Naiv“ bedeutet, dass der Balken die reine Präsenz zeigt und nicht korrigiert, dass eine Art da war, aber übersehen wurde."
+      "naive": "Eine Kamera zählt als aktiver Standort, wenn einer ihrer Kameraeinsätze in den Zeitraum fällt, und sei es nur für einen Tag. Detektionen von Menschen und Fahrzeugen sind ausgeschlossen. Bei überprüften Fotos gilt die Überprüfung statt des KI-Labels. „Unkorrigiert“ bedeutet, dass der Balken die reine Präsenz zeigt und nicht korrigiert, dass eine Art da war, aber übersehen wurde."
     },
     "noSites": "Keine aktiven Standorte in diesem Zeitraum",
     "noSpecies": "Keine Arten in diesem Zeitraum detektiert",
     "subtitle": "Anteil der Kamerastandorte, an denen jede Art detektiert wurde",
-    "title": "Naive Occupancy",
+    "title": "Unkorrigierte Präsenzrate",
     "tooltip": {
       "corrected": "Korrigiert {{pct}} %",
       "correctedInterval": "Korrigiert {{pct}} % (95-%-Konfidenzintervall {{low}} % bis {{high}} %)",
@@ -2040,10 +2239,11 @@
       "detected_other": "Detektiert an {{detected}} von {{count}} aktiven Standorten ({{pct}} %)"
     },
     "what": {
-      "bars": "Für jede Art der Anteil der Kamerastandorte, an denen sie im Zeitraum mindestens einmal detektiert wurde. Die Balken sind von der am häufigsten bis zur am seltensten detektierten Art sortiert und mit der Zählung „detektiert an X von Y Standorten“ beschriftet, damit kleine Stichproben auffallen. Eine dunklere Raute mit waagerechter Linie zeigt die vom Modell korrigierte Occupancy und ihr 95-%-Konfidenzintervall, wenn die Daten ein stabiles Modell zulassen."
+      "bars": "Für jede Art der Anteil der Kamerastandorte, an denen sie im Zeitraum mindestens einmal detektiert wurde. Die Balken sind von der am häufigsten bis zur am seltensten detektierten Art sortiert und mit der Zählung „detektiert an X von Y Standorten“ beschriftet, damit kleine Stichproben auffallen. Eine dunklere Raute mit waagerechter Linie zeigt die vom Modell korrigierte Präsenzrate und ihr 95-%-Konfidenzintervall, wenn die Daten ein stabiles Modell zulassen."
     }
   },
   "nav": {
+    "activityLog": "Aktivitätsprotokoll",
     "activityOverlap": "Aktivitätsüberlappung",
     "adminTools": "Verwaltung",
     "apiKeys": "API-Schlüssel",
@@ -2053,7 +2253,7 @@
     "confusionMatrix": "Konfusionsmatrix",
     "curation": "Überprüfung",
     "dashboard": "Dashboard",
-    "deployments": "Einsätze",
+    "deployments": "Kameraeinsätze",
     "documents": "Dokumente",
     "exports": "Exporte",
     "groupSize": "Gruppengröße",
@@ -2062,7 +2262,7 @@
     "integrations": "Integrationen",
     "liveFeed": "Live-Feed",
     "map": "Karte",
-    "naiveOccupancy": "Naive Occupancy",
+    "naiveOccupancy": "Unkorrigierte Präsenzrate",
     "notifications": "Benachrichtigungen",
     "openMenu": "Menü öffnen",
     "performance": "KI-Leistung",
@@ -2077,7 +2277,7 @@
   "notifications": {
     "camera": {
       "description": "Du bekommst eine E-Mail oder Telegram-Nachricht, wenn die Batterie einer Kamera unter einen Schwellenwert fällt, ihre SD-Karte voll wird oder sie zu lange ohne Kontakt ist. Meldungen kommen einmal pro Vorfall und werden zurückgesetzt, sobald die Kamera wieder in Ordnung ist. Nur du bekommst deine Meldungen.",
-      "manage": "Meldungsregeln verwalten"
+      "manage": "Benachrichtigungsregeln verwalten"
     },
     "detection": {
       "description": "Du bekommst sofort eine E-Mail oder Telegram-Nachricht mit Foto, wenn ein ausgewähltes Label detektiert wird. Regeln lassen sich nach Standort, Tageszeit oder Gruppengröße eingrenzen und mit einer Wartezeit dämpfen. Nur du bekommst deine Meldungen.",
@@ -2129,11 +2329,11 @@
     },
     "telegram": {
       "contactAdmin": "Admin kontaktieren",
-      "empty": "Verknüpfe dein Telegram-Konto, damit Meldungsregeln dir sofort Telegram-Nachrichten mit Fotos senden können.",
+      "empty": "Verknüpfe dein Telegram-Konto, damit Benachrichtigungsregeln dir sofort Telegram-Nachrichten mit Fotos senden können.",
       "link": "Telegram verknüpfen",
       "linkAgain": "Neu verknüpfen",
       "linked": "Verknüpft",
-      "linkedDetail": "Meldungsregeln können dir Telegram-Nachrichten mit Fotos senden. Kommen seit einem neuen Handy keine Nachrichten mehr? Verknüpfe neu.",
+      "linkedDetail": "Benachrichtigungsregeln können dir Telegram-Nachrichten mit Fotos senden. Kommen seit einem neuen Handy keine Nachrichten mehr? Verknüpfe neu.",
       "linkFailed": "Link konnte nicht erstellt werden, {{reason}}",
       "modalTitle": "Telegram mit {{project}} verknüpfen",
       "modalTitleThis": "Telegram mit diesem Projekt verknüpfen",
@@ -2231,7 +2431,7 @@
       "failed": "Daten zur KI-Leistung konnten nicht geladen werden",
       "none": "Keine überprüften Fotos passen zu den Filtern",
       "noneHint": "Überprüfe einige Fotos auf der Seite Fotos oder erweitere die Filter oben.",
-      "subtitle": "Precision, Recall und F1 pro Klasse über die Objekte in überprüften Fotos",
+      "subtitle": "Präzision, Erkennungsrate und F1 pro Klasse über die Objekte in überprüften Fotos",
       "title": "KI-Leistung"
     },
     "sites": {
@@ -2250,8 +2450,8 @@
       "noSite": "Fotos, deren Ort nicht bestimmt werden konnte",
       "open": "Klicke, um überprüfte Fotos von {{name}} zu öffnen",
       "otherHint": "Gruppe der Klassen außerhalb der Grenze von „Nur die häufigsten“. In den Mittelwerten zählt jede dieser Klassen einzeln.",
-      "precision": "Precision",
-      "recall": "Recall",
+      "precision": "Präzision",
+      "recall": "Erkennungsrate",
       "site": "Standort",
       "subjects": "Objekte",
       "support": "Support",
@@ -2260,7 +2460,7 @@
     "verifiedImages": "Überprüfte Fotos",
     "weightedF1": "F1, gewichtetes Mittel",
     "what": {
-      "classes": "Eine Zeile pro Klasse. Support zählt die überprüften Objekte, die ein Mensch als diese Klasse eingetragen hat. Precision ist der Anteil der als diese Klasse vorhergesagten Objekte, die wirklich zu dieser Klasse gehören. Recall ist der Anteil der Objekte dieser Klasse, die die KI gefunden hat. F1 verbindet Precision und Recall zu einem ausgewogenen Wert. Weil Objekte statt ganzer Fotos gezählt werden, ist ein Foto mit einem Menschen neben einem Auto bei beiden richtig und nicht bei einem falsch."
+      "classes": "Eine Zeile pro Klasse. Support zählt die überprüften Objekte, die ein Mensch als diese Klasse eingetragen hat. Präzision ist der Anteil der als diese Klasse vorhergesagten Objekte, die wirklich zu dieser Klasse gehören. Erkennungsrate ist der Anteil der Objekte dieser Klasse, die die KI gefunden hat. F1 verbindet Präzision und Erkennungsrate zu einem ausgewogenen Wert. Weil Objekte statt ganzer Fotos gezählt werden, ist ein Foto mit einem Menschen neben einem Auto bei beiden richtig und nicht bei einem falsch."
     }
   },
   "projects": {
@@ -2941,7 +3141,7 @@
     "column": {
       "cameras": "Kameras",
       "coordinates": "Koordinaten",
-      "deployments": "Einsätze",
+      "deployments": "Kameraeinsätze",
       "habitat": "Habitat",
       "images": "Fotos",
       "lastActivity": "Letzte Aktivität",
@@ -2998,8 +3198,8 @@
       "empty": "Keine Standorte mit Koordinaten zum Anzeigen."
     },
     "merge": {
-      "deployments_one": "{{shown}} Einsatz",
-      "deployments_other": "{{shown}} Einsätze",
+      "deployments_one": "{{shown}} Kameraeinsatz",
+      "deployments_other": "{{shown}} Kameraeinsätze",
       "description": "Wähle den Standort, der bleibt. „{{name}}“ wird mit ihm zusammengeführt und dann entfernt. Das kann nicht rückgängig gemacht werden.",
       "destination": "Ziel",
       "done": "Standorte zusammengeführt",
@@ -3017,8 +3217,8 @@
     "noSite": {
       "inExport_one": "{{shown}} Foto hat noch keinen Standort und fehlt in diesem Export.",
       "inExport_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesem Export.",
-      "inOccupancy_one": "{{shown}} Foto hat noch keinen Standort und fehlt in diesen Occupancy-Werten.",
-      "inOccupancy_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesen Occupancy-Werten.",
+      "inOccupancy_one": "{{shown}} Foto hat noch keinen Standort und fehlt in diesen Präsenzraten.",
+      "inOccupancy_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesen Präsenzraten.",
       "inRates_one": "{{shown}} Foto hat noch keinen Standort und fehlt in diesen Raten.",
       "inRates_other": "{{shown}} Fotos haben noch keinen Standort und fehlen in diesen Raten.",
       "inTrapNightRate_one": "{{shown}} Foto hat noch keinen Standort und fehlt in dieser Rate pro 100 Fotofallentage.",
@@ -3196,14 +3396,14 @@
       "f1": "F1",
       "none": "kein Wert",
       "now": "Jetzt",
-      "precision": "Precision",
-      "recall": "Recall"
+      "precision": "Präzision",
+      "recall": "Erkennungsrate"
     },
     "check": {
       "button": "Mit überprüften Fotos vergleichen",
       "examples_one": "{{count}} überprüften Beispiel",
       "examples_other": "{{count}} überprüften Beispielen",
-      "explanation": "Precision ist, wie oft die KI richtig liegt, wenn sie Ja sagt. Recall ist, wie viele der tatsächlichen Fälle sie findet. F1 wägt beide gegeneinander ab. Basierend auf {{examples}} in {{images}}, das Ergebnis ist also nur so gut wie die Auswahl der überprüften Fotos.",
+      "explanation": "Präzision ist, wie oft die KI richtig liegt, wenn sie Ja sagt. Erkennungsrate ist, wie viele der tatsächlichen Fälle sie findet. F1 wägt beide gegeneinander ab. Basierend auf {{examples}} in {{images}}, das Ergebnis ist also nur so gut wie die Auswahl der überprüften Fotos.",
       "failed": "Die Prüfung konnte nicht berechnet werden. Versuche es später noch einmal.",
       "images_one": "{{count}} überprüften Foto",
       "images_other": "{{count}} überprüften Fotos",
@@ -3264,11 +3464,11 @@
       "sortRows": "Zeilen sortieren"
     },
     "how": {
-      "days": "Ein Tag ist gefüllt, wenn eine Kamera am Standort an diesem Tag mindestens ein Foto oder einen Tagesbericht gesendet hat. Ein Tag ohne beides bleibt leer. Sichtbare Lücken bedeuten also, dass der Standort ohne Kontakt war. Der Statuspunkt folgt der Regel der Seite Kameras (grün, wenn sich eine Kamera am Standort in der letzten Woche gemeldet hat). Feine Striche markieren den Tag, an dem ein neuer Einsatz begann. In der Heatmap werden aus Tageszellen Wochenzellen, sobald der sichtbare Zeitraum länger als ein Jahr ist."
+      "days": "Ein Tag ist gefüllt, wenn eine Kamera am Standort an diesem Tag mindestens ein Foto oder einen Tagesbericht gesendet hat. Ein Tag ohne beides bleibt leer. Sichtbare Lücken bedeuten also, dass der Standort ohne Kontakt war. Der Statuspunkt folgt der Regel der Seite Kameras (grün, wenn sich eine Kamera am Standort in der letzten Woche gemeldet hat). Feine Striche markieren den Tag, an dem ein neuer Kameraeinsatz begann. In der Heatmap werden aus Tageszellen Wochenzellen, sobald der sichtbare Zeitraum länger als ein Jahr ist."
     },
     "images_one": "{{written}} Foto",
     "images_other": "{{written}} Fotos",
-    "newDeployment": "Neuer Einsatz begonnen am {{date}}",
+    "newDeployment": "Neuer Kameraeinsatz begonnen am {{date}}",
     "ofTotal": "{{active}} von {{total}}",
     "page": {
       "imagesPerDay": "Fotos pro Tag",

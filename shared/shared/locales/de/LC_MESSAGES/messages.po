@@ -496,7 +496,7 @@ msgstr "Diese Meldung kommt einmal pro Vorfall und wird zurückgesetzt, sobald e
 #: shared/shared/templates/camera_alert.html
 #: shared/shared/templates/detection_alert.html
 msgid "Manage alert rules"
-msgstr "Meldungsregeln verwalten"
+msgstr "Benachrichtigungsregeln verwalten"
 
 #: shared/shared/templates/detection_alert.html
 msgid "Detection alert"
@@ -519,7 +519,7 @@ msgstr "Konfidenz"
 
 #: shared/shared/templates/detection_alert.html
 msgid "This alert comes from one of your detection alert rules."
-msgstr "Diese Meldung stammt aus einer deiner Detektionsregeln."
+msgstr "Diese Meldung stammt aus einer deiner Benachrichtigungsregeln für Detektionen."
 
 #: shared/shared/templates/disk_usage_alert.html
 msgid "Disk usage alert"
