@@ -107,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   // To do in the top bar (components/layout/TodoMenu.tsx).
   const adminTools = [
     { to: `/projects/${projectId}/settings`, icon: Settings, label: t('nav.settings', 'Settings') },
-    { to: `/projects/${projectId}/users`, icon: Users, label: t('nav.users', 'Users'), requiresAdmin: true },
+    { to: `/projects/${projectId}/users`, icon: Users, label: t('nav.users', 'Users') },
     { to: `/projects/${projectId}/manage-images`, icon: ListChecks, label: t('nav.curation', 'Curation') },
     { to: `/projects/${projectId}/deployments`, icon: CardSim, label: t('nav.deployments', 'Deployments') },
     { to: `/projects/${projectId}/bulk-upload`, icon: Upload, label: t('nav.bulkUpload', 'Bulk upload') },

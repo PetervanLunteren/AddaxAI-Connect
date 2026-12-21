@@ -8,7 +8,6 @@ from sqlalchemy import BigInteger, Column, Integer, String, Float, DateTime, Dat
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from geoalchemy2 import Geography
-from datetime import datetime
 
 from .database import Base
 

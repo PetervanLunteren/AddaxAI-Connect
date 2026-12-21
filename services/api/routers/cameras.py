@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, text, delete as sql_delete
 from pydantic import BaseModel
 
-from shared.models import User, Camera, Project, Image, CameraHealthReport, CameraMaintenanceEvent, CameraServiceTask, Deployment, BulkUploadJob, Rejection
+from shared.models import User, Camera, Project, Image, CameraHealthReport, CameraMaintenanceEvent, CameraServiceTask, BulkUploadJob, Rejection
 from shared.database import get_async_session
 from auth.users import current_verified_user
 from auth.permissions import can_access_project, can_admin_project

@@ -21,7 +21,6 @@ from auth.two_factor_routes import reset_two_factor
 from auth.permissions import (
     Role,
     require_server_admin,
-    require_project_admin_access,
     require_any_project_admin,
     can_admin_project,
 )
@@ -1137,7 +1136,7 @@ async def cancel_project_invitation(
     if not invitation:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Invitation not found in this project",
+            detail="Invitation not found in this project",
         )
 
     if invitation.used:
