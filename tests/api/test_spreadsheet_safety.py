@@ -66,7 +66,7 @@ ROWS = [[FORMULA, 2, 52.26, "-2"], ["red fox", 1, -5.18, "@home"]]
 
 class TestSerializers:
     def test_xlsx_has_no_formula_and_keeps_the_text_as_typed(self):
-        sheet = load_workbook(io.BytesIO(_serialize_xlsx(HEADERS, ROWS))).active
+        sheet = load_workbook(io.BytesIO(_serialize_xlsx(HEADERS, ROWS, "Observations"))).active
         cells = [cell for row in sheet.iter_rows() for cell in row]
 
         assert [cell.data_type for cell in cells].count("f") == 0
@@ -100,7 +100,7 @@ def test_a_formula_typed_by_a_viewer_does_not_reach_the_observations_export():
     headers, rows = _build_observation_rows(
         [image], {1: "CAM-1"}, {}, {}, {}, "DeepFaune", 0.5, None, AMS,
     )
-    sheet = load_workbook(io.BytesIO(_serialize_xlsx(headers, rows))).active
+    sheet = load_workbook(io.BytesIO(_serialize_xlsx(headers, rows, "Observations"))).active
     [written] = list(csv.DictReader(io.StringIO(_serialize_csv(headers, rows))))
 
     assert not [cell.coordinate for row in sheet.iter_rows() for cell in row if cell.data_type == "f"]

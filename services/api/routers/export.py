@@ -870,16 +870,47 @@ def _serialize_tsv(headers: list, rows: list) -> str:
     return output.getvalue()
 
 
-def _serialize_xlsx(headers: list, rows: list) -> bytes:
+def _serialize_xlsx(headers: list, rows: list, sheet_title: str) -> bytes:
     from openpyxl import Workbook
 
     wb = Workbook()
     ws = wb.active
-    ws.title = "Observations"
+    ws.title = sheet_title
     write_xlsx_rows(ws, [headers, *rows])
     output = io.BytesIO()
     wb.save(output)
     return output.getvalue()
+
+
+_TABLE_MEDIA_TYPES = {
+    "csv": "text/csv; charset=utf-8",
+    "tsv": "text/tab-separated-values; charset=utf-8",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+def _table_response(
+    headers: list, rows: list, format: str, stem: str, sheet_title: str, project_name: str,
+) -> Response:
+    """A table download as CSV, TSV or XLSX, the same for every table export.
+
+    The CSV starts with a byte order mark. Without it Excel reads a
+    double-clicked file in the local code page and garbles every accented
+    name. A TSV is opened through an import step that asks for the encoding,
+    so it gets none.
+    """
+    if format == "xlsx":
+        content = _serialize_xlsx(headers, rows, sheet_title)
+    elif format == "tsv":
+        content = _serialize_tsv(headers, rows).encode("utf-8")
+    else:
+        content = _serialize_csv(headers, rows).encode("utf-8-sig")
+    filename = f"{stem}-{_slugify(project_name)}-{date.today().isoformat()}.{format}"
+    return Response(
+        content=content,
+        media_type=_TABLE_MEDIA_TYPES[format],
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/observations")
@@ -964,30 +995,7 @@ async def export_observations(
         project.detection_threshold, project.classification_thresholds, tz,
     )
 
-    today = date.today().isoformat()
-    slug = _slugify(project.name)
-
-    if format == "xlsx":
-        content = _serialize_xlsx(headers, rows)
-        return Response(
-            content=content,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="observations-{slug}-{today}.xlsx"'},
-        )
-    elif format == "tsv":
-        content = _serialize_tsv(headers, rows)
-        return Response(
-            content=content.encode("utf-8"),
-            media_type="text/tab-separated-values",
-            headers={"Content-Disposition": f'attachment; filename="observations-{slug}-{today}.tsv"'},
-        )
-    else:
-        content = _serialize_csv(headers, rows)
-        return Response(
-            content=content.encode("utf-8"),
-            media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="observations-{slug}-{today}.csv"'},
-        )
+    return _table_response(headers, rows, format, "observations", "Observations", project.name)
 
 
 # ---------------------------------------------------------------------------
@@ -1116,31 +1124,7 @@ async def export_cameras(
 
     headers, rows = await _build_camera_rows(db, project_id, tz, site_scope)
 
-    today = date.today().isoformat()
-    slug = _slugify(project.name)
-
-    if format == "xlsx":
-        content = _serialize_xlsx(headers, rows)
-        return Response(
-            content=content,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="cameras-{slug}-{today}.xlsx"'},
-        )
-    elif format == "tsv":
-        content = _serialize_tsv(headers, rows)
-        return Response(
-            content=content.encode("utf-8"),
-            media_type="text/tab-separated-values",
-            headers={"Content-Disposition": f'attachment; filename="cameras-{slug}-{today}.tsv"'},
-        )
-    else:
-        # BOM keeps Excel happy when double-clicked.
-        content = _serialize_csv(headers, rows)
-        return Response(
-            content=content.encode("utf-8-sig"),
-            media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="cameras-{slug}-{today}.csv"'},
-        )
+    return _table_response(headers, rows, format, "cameras", "Cameras", project.name)
 
 
 # ---------------------------------------------------------------------------
@@ -1222,30 +1206,7 @@ async def export_maintenance(
 
     headers, rows = await _build_maintenance_rows(db, project_id, tz)
 
-    today = date.today().isoformat()
-    slug = _slugify(project.name)
-
-    if format == "xlsx":
-        content = _serialize_xlsx(headers, rows)
-        return Response(
-            content=content,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="service-visits-{slug}-{today}.xlsx"'},
-        )
-    elif format == "tsv":
-        content = _serialize_tsv(headers, rows)
-        return Response(
-            content=content.encode("utf-8"),
-            media_type="text/tab-separated-values",
-            headers={"Content-Disposition": f'attachment; filename="service-visits-{slug}-{today}.tsv"'},
-        )
-    else:
-        content = _serialize_csv(headers, rows)
-        return Response(
-            content=content.encode("utf-8-sig"),
-            media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="service-visits-{slug}-{today}.csv"'},
-        )
+    return _table_response(headers, rows, format, "service-visits", "Service visits", project.name)
 
 
 # ---------------------------------------------------------------------------

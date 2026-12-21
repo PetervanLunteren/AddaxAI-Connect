@@ -2050,6 +2050,11 @@ in XLSX the cell is stored as text and stays as typed. Numbers are not
 touched. `tests/api/test_spreadsheet_safety.py` fails on a download that is
 written around it.
 
+The observations, cameras and service visits tables answer through
+`_table_response` in `routers/export.py`, which sets the file name, the
+media type and the encoding once. A CSV starts with a byte order mark, so
+Excel reads accented names right when the file is double-clicked.
+
 ### Cover images and reference photos
 
 A project cover and a camera reference photo are files on the host
