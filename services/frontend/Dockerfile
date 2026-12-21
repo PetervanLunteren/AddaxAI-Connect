@@ -6,7 +6,11 @@ FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+# npm ci installs exactly what the lockfile says, as CI does. npm leaves out an
+# optional package without an error when its download fails (npm/cli#4828),
+# and vite's bundler needs its optional native binary. Loading the bundler in
+# the same step makes such an install fail here, so Docker never caches it.
+RUN npm ci && node -e "require('rolldown')"
 
 COPY . .
 RUN npm run build
