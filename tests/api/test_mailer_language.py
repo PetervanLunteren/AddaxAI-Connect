@@ -96,6 +96,7 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     class Sender:
         async def send_password_reset_email(self, *args):
             calls.append(args)
+            return True
 
         async def send_verification_email(self, *args):
             calls.append(args)
@@ -106,6 +107,31 @@ async def test_login_emails_use_the_language_of_the_user(monkeypatch):
     await manager.on_after_forgot_password(user, "token")
     await manager.on_after_request_verify(user, "token")
     assert [call[:3] for call in calls] == [(EMAIL, "token", "nl")] * 2
+
+
+@pytest.mark.parametrize("left, level, message", [
+    (True, "info", "Password reset email sent"),
+    (False, "warning", "Password reset email was not sent"),
+])
+@pytest.mark.asyncio
+async def test_the_log_says_whether_the_reset_email_left(monkeypatch, left, level, message):
+    """A blocked or refused reset email used to be logged as sent."""
+    class Sender:
+        async def send_password_reset_email(self, *args):
+            return left
+
+    written = []
+    monkeypatch.setattr(user_manager_module, "get_email_sender", lambda: Sender())
+    for name in ("info", "warning"):
+        monkeypatch.setattr(
+            user_manager_module.logger, name,
+            lambda text, _name=name, **fields: written.append((_name, text)),
+        )
+    user = SimpleNamespace(id=1, email=EMAIL, language="nl")
+
+    await user_manager_module.UserManager(None).on_after_forgot_password(user, "token")
+
+    assert written[-1] == (level, message)
 
 
 @pytest.mark.parametrize("module, call, language", [

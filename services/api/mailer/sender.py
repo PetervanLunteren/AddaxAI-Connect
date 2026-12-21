@@ -245,11 +245,6 @@ class EmailSender:
         subject = "AddaxAI Connect - " + _("Password reset")
         return await self.send_email(email, subject, text_content, html_content)
 
-        logger.info(
-            "Password reset email sent",
-            email=email,
-        )
-
     async def send_invitation_email(
         self,
         email: str,

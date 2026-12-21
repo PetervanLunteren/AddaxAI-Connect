@@ -126,10 +126,15 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
             # Back to the app it was asked in. The request only picks between
             # two fixed addresses, it never becomes part of the link.
             viewer = request is not None and request.url.hostname == urlsplit(settings.viewer_app_url).hostname
-            await email_sender.send_password_reset_email(user.email, token, user.language, viewer)
+            sent = await email_sender.send_password_reset_email(user.email, token, user.language, viewer)
 
-            logger.info(
-                "Password reset email sent successfully",
+            # False when the mail did not leave, for example on a development
+            # server that only mails a few addresses. The person asking gets
+            # the same answer either way, so it does not show which accounts
+            # exist; only the log tells the two apart.
+            log = logger.info if sent else logger.warning
+            log(
+                "Password reset email sent" if sent else "Password reset email was not sent",
                 email=user.email,
                 user_id=user.id,
                 event="password_reset_requested",
