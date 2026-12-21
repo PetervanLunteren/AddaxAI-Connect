@@ -11,6 +11,8 @@
 import { t } from 'i18next';
 import { formatDate, formatDateTime } from '../utils/datetime';
 import { attributeLabel, normalizeLabel } from '../utils/labels';
+import type { MaintenanceActionType } from '../api/types';
+import { ACTION_LABELS } from './service-actions';
 import { formatNumber, formatPercent } from '../utils/numbers';
 
 // One text per action code of the server, in the order of ACTIONS there.
@@ -235,6 +237,8 @@ const FIELD_VALUE: Record<string, (value: unknown) => string> = {
   detection_threshold: (value) => formatPercent(value as number),
   classification_thresholds: thresholdsText,
   observations: (animals) => listText((animals as Record<string, unknown>[]).map(animalText)),
+  // The work of a visit or task, as the Service page names it.
+  actions: (codes) => listText((codes as string[]).map((code) => ACTION_LABELS[code as MaintenanceActionType] ?? code)),
   // An empty species list means every species of the model, as no list does.
   included_species: (labels) => ((labels as unknown[]).length ? labelsText(labels as unknown[]) : EMPTY_TEXT.included_species),
   labels_added: (labels) => labelsText(labels as unknown[]),

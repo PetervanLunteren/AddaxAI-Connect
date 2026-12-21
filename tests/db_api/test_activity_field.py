@@ -77,7 +77,7 @@ async def test_a_task_edit_keeps_the_assignee_by_email(session, boss):
     planned, edited = lines()
     assert planned["action"] == "service.tasks_plan"
     assert (edited["action"], edited["target_label"]) == ("service.task_update", "CAM-1")
-    assert edited["details"] == {"count": 1, "changes": {"assigned_to": [None, "ranger@example.org"]}}
+    assert edited["details"] == {"changes": {"assigned_to": [None, "ranger@example.org"]}}
 
 
 async def test_cameras_added_with_a_key_have_the_key_as_actor(session):
@@ -92,4 +92,4 @@ async def test_cameras_added_with_a_key_have_the_key_as_actor(session):
     [line] = lines()
     assert (line["actor_label"], line["actor_user_id"]) == ("Fleet platform", None)
     # Only the camera that is new. The other was there already.
-    assert (line["action"], line["target_label"], line["details"]) == ("camera.create", "CAM-1", {"count": 1})
+    assert (line["action"], line["target_label"], line["details"]) == ("camera.create", "CAM-1", None)

@@ -80,13 +80,16 @@ async def test_an_action_on_many_keeps_the_full_count_and_the_first_names(sessio
     await write(session, fleur, "photo.hide", project_id=project, names=many, details={"keep_records": True})
     # A caller that read only the first names says how many there are.
     await write(session, fleur, "photo.delete", project_id=project, names=many[:3], count=4200)
+    # One name: the count says nothing, so it is left out.
+    await write(session, fleur, "photo.unhide", project_id=project, names=many[:1])
     # No names: nothing was touched, no line.
     await write(session, fleur, "photo.unhide", project_id=project, names=[])
 
-    hidden, deleted = rows("SELECT * FROM activity_events ORDER BY id")
+    hidden, deleted, single = rows("SELECT * FROM activity_events ORDER BY id")
     assert hidden["target_label"].split("; ") == many[:MAX_NAMES]
     assert hidden["details"] == {"count": MAX_NAMES + 50, "keep_records": True}
     assert (deleted["target_label"], deleted["details"]) == ("IMG_0000.JPG; IMG_0001.JPG; IMG_0002.JPG", {"count": 4200})
+    assert (single["target_label"], single["details"]) == ("IMG_0000.JPG", None)
 
 
 async def test_things_of_several_projects_are_a_line_per_project(session, fleur):

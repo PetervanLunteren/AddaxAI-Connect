@@ -139,8 +139,9 @@ async def record_activity(
 
     An action on one thing names it with target. An action on many things
     passes names: the line keeps the first MAX_NAMES in one text, so the
-    search finds them, and the full count. Pass count when names is not all
-    of them. No names, no line: nothing was touched.
+    search finds them, and the full count when it is more than one. Pass
+    count when names is not all of them. No names, no line: nothing was
+    touched.
 
     Nothing is written either when details holds an empty "changes".
     """
@@ -153,7 +154,8 @@ async def record_activity(
         if not every:
             return
         target = NAME_SEPARATOR.join(every[:MAX_NAMES])
-        details = {"count": len(every) if count is None else count, **(details or {})}
+        total = len(every) if count is None else count
+        details = {**({"count": total} if total > 1 else {}), **(details or {})} or None
 
     project_name = None
     if project_id is not None:

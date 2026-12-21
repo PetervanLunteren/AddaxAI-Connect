@@ -153,7 +153,7 @@ async def test_hiding_photos_keeps_the_count_and_the_names(session, setup, admin
     hidden, shown = lines()
     assert (hidden["action"], hidden["target_label"], hidden["details"]) == (
         "photo.hide", "IMG_0.JPG; IMG_1.JPG", {"count": 2})
-    assert (shown["action"], shown["target_label"], shown["details"]) == ("photo.unhide", "IMG_0.JPG", {"count": 1})
+    assert (shown["action"], shown["target_label"], shown["details"]) == ("photo.unhide", "IMG_0.JPG", None)
 
 
 async def test_deleting_by_filter_keeps_the_filter(session, setup, admin):

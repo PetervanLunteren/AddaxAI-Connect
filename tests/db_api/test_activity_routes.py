@@ -271,7 +271,7 @@ async def test_the_service_routes(session, boss):
         ("service.visits_delete", "CAM-2"),
     ]
     gone = rows("SELECT details FROM activity_events WHERE action = 'service.visits_delete' ORDER BY id")[0]["details"]
-    assert gone == {"count": 1, "date": "2026-03-01", "actions": ["battery_change"], "performed_by": "ranger@example.org",
+    assert gone == {"date": "2026-03-01", "actions": ["battery_change"], "performed_by": "ranger@example.org",
                     "note": None}
     done = rows("SELECT details FROM activity_events WHERE action = 'service.tasks_complete'")[0]["details"]
-    assert done == {"count": 1, "date": "2026-03-01", "performed_by": "ranger@example.org"}
+    assert done == {"date": "2026-03-01", "performed_by": "ranger@example.org"}
