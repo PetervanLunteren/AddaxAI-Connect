@@ -123,3 +123,24 @@ async def test_an_api_key_is_named_and_its_key_is_never_kept(session, boss):
     assert (revoked["action"], revoked["target_label"]) == ("integration.key_revoke", "Fleet")
     assert made.key not in str(lines())
 
+
+async def test_a_new_project_names_its_model_as_the_app_does(session, boss, monkeypatch):
+    from routers.projects import ProjectCreate
+    from shared.classification_models import CLASSIFICATION_MODELS, DEEPFAUNE_ID
+
+    # The memory check asks Redis, which the database tests do not have.
+    monkeypatch.setattr(projects, "check_model", lambda model: None)
+    # A project needs a server timezone. Put back what was there, the other
+    # tests read the camera clocks in it.
+    before = scalar("SELECT timezone FROM server_settings")
+    execute("UPDATE server_settings SET timezone = 'UTC'")
+    try:
+        made = await projects.create_project(
+            ProjectCreate(name="Texel", classification_model=DEEPFAUNE_ID), db=session, current_user=boss,
+        )
+    finally:
+        execute("UPDATE server_settings SET timezone = :t", t=before)
+
+    [line] = lines()
+    assert (line["action"], line["project_id"], line["project_name"]) == ("project.create", made.id, "Texel")
+    assert line["details"] == {"model": CLASSIFICATION_MODELS[DEEPFAUNE_ID].name}

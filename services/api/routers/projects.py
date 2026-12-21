@@ -388,7 +388,7 @@ async def create_project(
 
     await record_activity(
         db, current_user, "project.create", project_id=project.id, target=project.name,
-        details={"model": project.classification_model},
+        details={"model": model.name},
     )
     await db.commit()
     await db.refresh(project)
