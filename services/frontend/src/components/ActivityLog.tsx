@@ -34,9 +34,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 
 const FILTER_SCHEMA: FilterSchema = { group: 'string', search: 'string', from: 'date', to: 'date', project: 'string' };
 
-/** The start of a day where the user is, as an instant. `plus` moves it on. */
-const dayStart = (day: string, plus = 0): string => {
+// The longest search the server takes (routers/activity.py, Filters).
+const MAX_SEARCH = 200;
+
+/** The start of a day where the user is, as an instant. `plus` moves it on.
+ * Nothing for a day that is not a date, such as one typed in the address. */
+const dayStart = (day: string, plus = 0): string | undefined => {
   const date = new Date(`${day}T00:00:00`); // eslint-disable-line i18next/no-literal-string
+  if (Number.isNaN(date.getTime())) return undefined;
   date.setDate(date.getDate() + plus);
   return date.toISOString();
 };
@@ -47,14 +52,18 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
   const { filters: f, values, write } = useStringFilters('activity', FILTER_SCHEMA);
   const [opened, setOpened] = useState<ActivityEvent | null>(null);
 
-  // Only the filters that are set go to the server. The day filter is in
-  // the days of the user, the lines are stored as instants.
+  // Only the filters that are set go to the server, and only values it
+  // takes: an address can hold anything, and a refused request would look
+  // like an empty log. A value that is not valid is left out, as on the
+  // other pages. The day filter is in the days of the user, the lines are
+  // stored as instants.
+  const groups = groupOptions(onServer).map((option) => option.value);
   const asked: ActivityFilters = {
-    ...(f.group && { group: f.group }),
-    ...(f.search && { search: f.search }),
+    ...(groups.includes(f.group) && { group: f.group }),
+    ...(f.search && { search: f.search.slice(0, MAX_SEARCH) }),
     ...(f.from && { since: dayStart(f.from) }),
     ...(f.to && { until: dayStart(f.to, 1) }),
-    ...(onServer && f.project && { project_id: f.project }),
+    ...(onServer && /^\d+$/.test(f.project) && { project_id: f.project }),
   };
 
   const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({

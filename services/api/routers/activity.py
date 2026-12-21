@@ -50,6 +50,7 @@ class Filters:
     def __init__(
         self,
         group: Optional[str] = Query(None, description="The type of action, the part of the code before the dot"),
+        # The log page cuts a longer search to this (MAX_SEARCH in components/ActivityLog.tsx).
         search: Optional[str] = Query(None, max_length=200, description="Part of the user, the name of the thing or the project"),
         since: Optional[datetime] = Query(None),
         until: Optional[datetime] = Query(None),
