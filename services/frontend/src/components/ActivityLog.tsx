@@ -137,7 +137,7 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
                       <TableCell><Clip text={actorText(event)} /></TableCell>
                       {onServer && <TableCell><Clip text={event.project_name ?? ''} /></TableCell>}
                       <TableCell><Clip text={actionText(event.action)} /></TableCell>
-                      <TableCell><Clip text={event.target_label ?? ''} /></TableCell>
+                      <TableCell><Clip text={itemText(event, onServer) ?? ''} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -160,6 +160,11 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
     </div>
   );
 };
+
+/** What a line is about. On the server page a line about the project itself
+ * shows no item: its name is in the project column already. */
+const itemText = (event: ActivityEvent, onServer: boolean): string | null =>
+  onServer && event.target_label === event.project_name ? null : event.target_label;
 
 /** Who did it. A key of another platform is said to be one. */
 const actorText = (event: ActivityEvent): string =>
@@ -186,12 +191,9 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onServer: boolean; onC
           <div className="rounded-lg border p-4 space-y-3 text-sm">
             <DetailRow label={t('activityLog.column.when', 'When')}>{formatDateTimeSeconds(event.created_at)}</DetailRow>
             <DetailRow label={t('activityLog.column.who', 'Who')}>{actorText(event)}</DetailRow>
-            {/* Each fact once: the project page is about one project, and a
-                line about the project itself has it as its item. */}
+            {/* The project page is about one project, so it leaves the project out. */}
             <DetailRow label={t('activityLog.column.project', 'Project')}>{onServer && event.project_name}</DetailRow>
-            <DetailRow label={t('activityLog.column.item', 'On')}>
-              {(!onServer || event.target_label !== event.project_name) && event.target_label}
-            </DetailRow>
+            <DetailRow label={t('activityLog.column.item', 'On')}>{itemText(event, onServer)}</DetailRow>
             {typeof photo === 'string' && event.project_id !== null && (
               <Link to={imageHref(event.project_id, photo)} className="inline-block text-primary hover:underline tap-target">
                 {t('activityLog.panel.openPhoto', 'Open the photo')}
