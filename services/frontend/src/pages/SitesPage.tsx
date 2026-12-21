@@ -92,6 +92,7 @@ import { SITE_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
 import { apiErrorMessage } from '../api/client';
 import { formatDate } from '../utils/datetime';
 import { formatNumber } from '../utils/numbers';
+import { PageHeader } from '../components/layout/PageHeader';
 
 const FILTER_SCHEMA: FilterSchema = {
   search: 'string',
@@ -602,36 +603,33 @@ export const SitesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('sites.page.title', 'Sites')}</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            {t('sites.page.caption', 'Physical places that group camera deployments')}
-          </p>
-        </div>
-        {canEdit && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('sites.add.title', 'Add site')}
-                <ChevronDown className="h-3.5 w-3.5 ml-1" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setAdding('single')}>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('sites.add.single', 'Add a single site')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setAdding('csv')}>
-                <Upload className="h-4 w-4 mr-2" />
-                {t('sites.add.fromCsv', 'Import from CSV')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+      <PageHeader
+        title={t('sites.page.title', 'Sites')}
+        caption={t('sites.page.caption', 'Physical places that group camera deployments')}
+        action={
+          canEdit && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('sites.add.title', 'Add site')}
+                  <ChevronDown className="h-3.5 w-3.5 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setAdding('single')}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('sites.add.single', 'Add a single site')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setAdding('csv')}>
+                  <Upload className="h-4 w-4 mr-2" />
+                  {t('sites.add.fromCsv', 'Import from CSV')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
+        }
+      />
 
       {adding === 'single' && (
         <SiteFormModal open onClose={() => setAdding(null)} projectId={pid} sites={sites ?? []} />

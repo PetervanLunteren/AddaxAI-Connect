@@ -35,6 +35,7 @@ import { formatDate } from '../utils/datetime';
 import { downloadBlob } from '../utils/download';
 import { useToast } from '../components/ui/Toaster';
 import { formatFileSize } from '../utils/file-size';
+import { PageHeader } from '../components/layout/PageHeader';
 
 export const DocumentsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -130,23 +131,21 @@ export const DocumentsPage: React.FC = () => {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('documents.page.title', 'Documents')}</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            {t('documents.page.caption', 'Project files such as permits, field notes, and configuration files')}
-          </p>
-        </div>
-        {canAdminCurrentProject && (
-          <Button
-            onClick={() => { setShowUploadDialog(true); setUploadFile(null); setUploadDescription(''); setUploadError(null); }}
-            className="self-start shrink-0"
-          >
-            <Upload className="h-4 w-4 mr-2" />
-            {t('documents.page.upload', 'Upload document')}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={t('documents.page.title', 'Documents')}
+        caption={t('documents.page.caption', 'Project files such as permits, field notes, and configuration files')}
+        action={
+          canAdminCurrentProject && (
+            <Button
+              onClick={() => { setShowUploadDialog(true); setUploadFile(null); setUploadDescription(''); setUploadError(null); }}
+              className="self-start shrink-0"
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              {t('documents.page.upload', 'Upload document')}
+            </Button>
+          )
+        }
+      />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">

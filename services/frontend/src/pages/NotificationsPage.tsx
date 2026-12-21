@@ -32,6 +32,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useProject } from '../contexts/ProjectContext';
 import { useRuleOptions } from '../hooks/useRuleOptions';
 import { Select } from '../components/ui/Select';
+import { PageHeader } from '../components/layout/PageHeader';
 
 /** Closes the Telegram link modal once the chat is linked. A component,
  *  because the modal body is a render prop and cannot hold an effect. */
@@ -268,8 +269,10 @@ export const NotificationsPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">{t('notifications.page.title', 'Notifications')}</h1>
-      <p className="text-sm text-gray-600 mt-1 mb-6">{t('notifications.page.description', 'Configure alerts for species detections and system events. These settings apply to your account only.')}</p>
+      <PageHeader
+        title={t('notifications.page.title', 'Notifications')}
+        caption={t('notifications.page.description', 'Configure alerts for species detections and system events. These settings apply to your account only.')}
+      />
 
       {/* Without a Telegram bot there is nothing account-related to
           configure, so the Telegram row disappears and this note takes

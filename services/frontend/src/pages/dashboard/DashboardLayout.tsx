@@ -14,6 +14,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { tabClass } from '../../components/ui/TabStrip';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 export const DashboardLayout: React.FC = () => {
   const { t } = useTranslation();
@@ -24,17 +25,13 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-0">{t('dashboard.page.title', 'Dashboard')}</h1>
-        {/* One line per tab, because the two tabs answer different questions.
-            How the numbers are counted is explained on the card it applies
-            to, not here. */}
-        <p className="text-sm text-gray-600 mt-1">
-          {onExplore
-            ? t('dashboard.page.exploreCaption', 'One species at a time, over a date range you choose.')
-            : t('dashboard.page.overviewCaption', 'The state of the project, across all species.')}
-        </p>
-      </div>
+      {/* One line per tab, because the two tabs answer different questions.
+         How the numbers are counted is explained on the card it applies
+         to, not here. */}
+      <PageHeader
+        title={t('dashboard.page.title', 'Dashboard')}
+        caption={onExplore ? t('dashboard.page.exploreCaption', 'One species at a time, over a date range you choose.') : t('dashboard.page.overviewCaption', 'The state of the project, across all species.')}
+      />
 
       {/* Species filtering hint (DeepFaune projects, admins, not yet narrowed) */}
 

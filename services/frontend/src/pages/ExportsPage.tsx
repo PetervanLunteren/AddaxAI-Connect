@@ -29,6 +29,7 @@ import { exportApi } from '../api/export';
 import { statisticsApi } from '../api/statistics';
 import { downloadBlob } from '../utils/download';
 import { localToday } from '../utils/datetime';
+import { PageHeader } from '../components/layout/PageHeader';
 
 async function extractErrorMessage(err: any): Promise<string> {
   if (err.response?.data instanceof Blob) {
@@ -273,10 +274,10 @@ export const ExportsPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">{t('exports.page.title', 'Exports')}</h1>
-      <p className="text-sm text-gray-600 mt-1 mb-6">
-        {t('exports.page.caption', 'Export your project data in standardized formats')}
-      </p>
+      <PageHeader
+        title={t('exports.page.title', 'Exports')}
+        caption={t('exports.page.caption', 'Export your project data in standardized formats')}
+      />
 
       <Card>
         <CardContent className="pt-6">

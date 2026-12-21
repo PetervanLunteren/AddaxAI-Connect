@@ -48,6 +48,7 @@ import { formatDate } from '../utils/datetime';
 import { filtersFromSearchParams, filtersToSearchParams, type FilterSchema } from '../lib/filter-url';
 import { nextSort } from '../lib/table-sort';
 import { usePersistedFilterParams } from '../lib/use-persisted-filter-params';
+import { PageHeader } from '../components/layout/PageHeader';
 
 type Tab = 'open' | 'done';
 type TaskColumn = 'site' | 'camera' | 'due' | 'assignee';
@@ -339,24 +340,24 @@ export const ServicePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('service.page.title', 'Service')}</h1>
-          <p className="text-sm text-gray-600 mt-1">{t('service.page.caption', 'Planned work on your cameras and the visits already done')}</p>
-        </div>
-        {canAdmin && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setLogOpen(true)}>
-              <ClipboardCheck className="h-4 w-4 mr-2" />
-              {t('service.visit.log', 'Log visit')}
-            </Button>
-            <Button onClick={() => setPlanOpen(true)}>
-              <CalendarPlus className="h-4 w-4 mr-2" />
-              {t('service.plan.title', 'Plan service')}
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={t('service.page.title', 'Service')}
+        caption={t('service.page.caption', 'Planned work on your cameras and the visits already done')}
+        action={
+          canAdmin && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => setLogOpen(true)}>
+                <ClipboardCheck className="h-4 w-4 mr-2" />
+                {t('service.visit.log', 'Log visit')}
+              </Button>
+              <Button onClick={() => setPlanOpen(true)}>
+                <CalendarPlus className="h-4 w-4 mr-2" />
+                {t('service.plan.title', 'Plan service')}
+              </Button>
+            </div>
+          )
+        }
+      />
 
       <div className="space-y-3">
         <FilterBar

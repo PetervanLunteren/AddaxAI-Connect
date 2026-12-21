@@ -35,6 +35,7 @@ import { useUnplacedPhotos } from '../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../lib/panel-links';
 import { cameraFilterOptions, cameraLabel } from '../components/deployments/format';
 import type { ImageListItem } from '../api/types';
+import { PageHeader } from '../components/layout/PageHeader';
 
 const FILTER_SCHEMA: FilterSchema = {
   camera_ids: 'string[]',
@@ -623,10 +624,10 @@ export const ImagesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-0">{t('images.title', 'Images')}</h1>
-        <p className="text-sm text-gray-600 mt-1">{t('images.description', 'Browse and filter captured wildlife images')}</p>
-      </div>
+      <PageHeader
+        title={t('images.title', 'Images')}
+        caption={t('images.description', 'Browse and filter captured wildlife images')}
+      />
       <FilterBar
         fields={filterFields}
         values={filterValues}

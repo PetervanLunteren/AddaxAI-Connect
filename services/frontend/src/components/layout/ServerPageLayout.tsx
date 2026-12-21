@@ -8,6 +8,7 @@
  */
 import React from 'react';
 import { TopBar, TopBarLogo } from './TopBar';
+import { PageHeader } from './PageHeader';
 
 interface ServerPageLayoutProps {
   title: string;
@@ -27,15 +28,7 @@ export const ServerPageLayout: React.FC<ServerPageLayoutProps> = ({
     <TopBar left={<TopBarLogo />} />
 
     <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          {description && (
-            <p className="text-muted-foreground mt-1">{description}</p>
-          )}
-        </div>
-        {action}
-      </div>
+      <PageHeader title={title} caption={description} action={action} />
       {children}
     </main>
   </div>

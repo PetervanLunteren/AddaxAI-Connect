@@ -44,6 +44,7 @@ import { RowActionsMenu } from '../components/ui/RowActionsMenu';
 import type { RowAction } from '../components/ui/RowActionsMenu';
 import { StatusPill } from '../components/ui/StatusPill';
 import { formatDate } from '../utils/datetime';
+import { PageHeader } from '../components/layout/PageHeader';
 
 export const ProjectUsersPage: React.FC = () => {
   const { t } = useTranslation();
@@ -260,19 +261,19 @@ export const ProjectUsersPage: React.FC = () => {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('projectUsers.title', 'Users')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t('projectUsers.description', 'Manage user access and permissions')}</p>
-        </div>
-        <Button
-          onClick={() => setShowAddUserModal(true)}
-          className="self-start shrink-0"
-        >
-          <UserPlus className="h-4 w-4 mr-2" />
-          {t('projectUsers.add.button', 'Add user')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('projectUsers.title', 'Users')}
+        caption={t('projectUsers.description', 'Manage user access and permissions')}
+        action={
+          <Button
+            onClick={() => setShowAddUserModal(true)}
+            className="self-start shrink-0"
+          >
+            <UserPlus className="h-4 w-4 mr-2" />
+            {t('projectUsers.add.button', 'Add user')}
+          </Button>
+        }
+      />
 
       <Card>
         <CardContent className="pt-6">

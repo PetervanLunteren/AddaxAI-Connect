@@ -42,6 +42,7 @@ import { DEPLOYMENT_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links
 import { compareValues, nextSort } from '../lib/table-sort';
 import { useStringFilters } from '../lib/use-persisted-filter-params';
 import { formatNumber } from '../utils/numbers';
+import { PageHeader } from '../components/layout/PageHeader';
 
 type Column = 'site' | 'camera' | 'first' | 'last' | 'days' | 'photos' | 'status';
 
@@ -205,10 +206,10 @@ export const DeploymentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-0">{t('deployments.page.title', 'Deployments')}</h1>
-        <p className="text-sm text-gray-600 mt-1">{t('deployments.page.caption', 'Every camera at a site for a period')}</p>
-      </div>
+      <PageHeader
+        title={t('deployments.page.title', 'Deployments')}
+        caption={t('deployments.page.caption', 'Every camera at a site for a period')}
+      />
 
       <div className="space-y-3">
         <FilterBar

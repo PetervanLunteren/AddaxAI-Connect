@@ -52,6 +52,7 @@ import type { ScanEntry, ScanResult } from '../../workers/bulkScanWorker';
 import { queuedSummary, useBulkUploadStore } from '../../lib/bulkUploadStore';
 import { BULK_UPLOAD_SITE_PARAM, useOpenPanelFromLink } from '../../lib/panel-links';
 import { formatNumber } from '../../utils/numbers';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 const MAX_FILES_PER_JOB = 20000;
 const ALWAYS_FRESH = { staleTime: 0, gcTime: 0 } as const;
@@ -228,16 +229,16 @@ export const BulkUploadPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('bulkUpload.page.title', 'Bulk upload')}</h1>
-          <p className="text-sm text-gray-600 mt-1">{t('bulkUpload.page.caption', 'Upload photos from SD cards and follow their analysis')}</p>
-        </div>
-        <Button onClick={openModal} className="shrink-0 self-start sm:self-auto">
-          <Plus className="h-4 w-4 mr-2" />
-          {t('bulkUpload.page.upload', 'Bulk upload')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('bulkUpload.page.title', 'Bulk upload')}
+        caption={t('bulkUpload.page.caption', 'Upload photos from SD cards and follow their analysis')}
+        action={
+          <Button onClick={openModal} className="shrink-0 self-start sm:self-auto">
+            <Plus className="h-4 w-4 mr-2" />
+            {t('bulkUpload.page.upload', 'Bulk upload')}
+          </Button>
+        }
+      />
 
       {blocked !== null && waiting[0] && (
         <Callout

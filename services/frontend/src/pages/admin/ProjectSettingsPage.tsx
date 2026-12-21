@@ -36,6 +36,7 @@ import { Switch } from '../../components/ui/Switch';
 import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
 import { formatLocale } from '../../utils/locale';
 import { formatNumber, formatPercent } from '../../utils/numbers';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 // The species names setting: the model's own class names, or a language the
 // model has (label_languages of the project). The browser knows what a
@@ -581,8 +582,10 @@ export const ProjectSettingsPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-0">{t('projectSettings.title', 'Settings')}</h1>
-      <p className="text-sm text-gray-600 mt-1 mb-6">{t('projectSettings.description', 'Configure project-wide settings and preferences')}</p>
+      <PageHeader
+        title={t('projectSettings.title', 'Settings')}
+        caption={t('projectSettings.description', 'Configure project-wide settings and preferences')}
+      />
 
       {error && (
         <Callout variant="error" className="mb-4">{error}</Callout>

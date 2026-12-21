@@ -9,6 +9,7 @@ import { useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { ApiKeys } from '../components/ApiKeys';
 import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/layout/PageHeader';
 
 export const ApiKeysPage: React.FC = () => {
   const { t } = useTranslation();
@@ -17,18 +18,16 @@ export const ApiKeysPage: React.FC = () => {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('apiKeys.page.title', 'API keys')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('apiKeys.page.description', 'The keys another platform can use in this project. Each key has its own permissions and end date.')}
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} className="self-start shrink-0">
-          <Plus className="h-4 w-4 mr-2" />
-          {t('apiKeys.create.button', 'Create key')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('apiKeys.page.title', 'API keys')}
+        caption={t('apiKeys.page.description', 'The keys another platform can use in this project. Each key has its own permissions and end date.')}
+        action={
+          <Button onClick={() => setCreateOpen(true)} className="self-start shrink-0">
+            <Plus className="h-4 w-4 mr-2" />
+            {t('apiKeys.create.button', 'Create key')}
+          </Button>
+        }
+      />
       <ApiKeys projectId={Number(projectId)} createOpen={createOpen} onCreateClose={() => setCreateOpen(false)} />
     </div>
   );

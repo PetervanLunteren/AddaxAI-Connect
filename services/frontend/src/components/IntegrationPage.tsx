@@ -38,6 +38,7 @@ import { theftWatchApi } from '../api/theftWatch';
 import { PROJECT_SHEET_COPY, sheetCopy, type ProjectChannel, type SheetKind } from '../utils/channels';
 import { apiErrorMessage } from '../api/client';
 import { connectionDetail, connectionPill } from '../utils/integrationStatus';
+import { PageHeader } from './layout/PageHeader';
 
 /** The connection row props that differ per integration: the connect form
  *  and the copy of its modals. */
@@ -173,21 +174,21 @@ export const IntegrationPage: React.FC<Props> = ({
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{title}</h1>
-          <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
-        </div>
-        <a
-          href={docsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={`${buttonVariants({ variant: 'outline' })} shrink-0 self-start`}
-        >
-          <ExternalLink className="h-4 w-4 mr-2" />
-          {t('integrations.page.documentation', 'Documentation')}
-        </a>
-      </div>
+      <PageHeader
+        title={title}
+        caption={subtitle}
+        action={
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`${buttonVariants({ variant: 'outline' })} shrink-0 self-start`}
+          >
+            <ExternalLink className="h-4 w-4 mr-2" />
+            {t('integrations.page.documentation', 'Documentation')}
+          </a>
+        }
+      />
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 mb-6 rounded-lg border bg-muted/30 px-6 py-5">
         <img

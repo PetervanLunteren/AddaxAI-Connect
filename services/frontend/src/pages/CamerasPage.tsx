@@ -114,6 +114,7 @@ import { formatDecimals, formatPercent } from '../utils/numbers';
 import { formatSimExpiryStatus, simExpiryClass } from '../utils/sim-expiry';
 import { useDropzone } from 'react-dropzone';
 import { CAMERA_PANEL_PARAM, useOpenPanelFromLink } from '../lib/panel-links';
+import { PageHeader } from '../components/layout/PageHeader';
 
 export const CamerasPage: React.FC = () => {
   const { t } = useTranslation();
@@ -829,38 +830,35 @@ export const CamerasPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header with title and page-level actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold mb-0">{t('cameras.page.title', 'Cameras')}</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            {t('cameras.page.caption', 'Monitor camera health, battery levels, and connectivity status')}
-          </p>
-        </div>
-        <div className="flex shrink-0 gap-2 self-start">
-          {canAdminCurrentProject && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t('cameras.add.title', 'Add camera')}
-                  <ChevronDown className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setShowAddDialog(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t('cameras.add.single', 'Add a single camera')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={openImportDialog}>
-                  <Upload className="h-4 w-4 mr-2" />
-                  {t('cameras.add.fromCsv', 'Import from CSV')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title={t('cameras.page.title', 'Cameras')}
+        caption={t('cameras.page.caption', 'Monitor camera health, battery levels, and connectivity status')}
+        action={
+          <div className="flex shrink-0 gap-2 self-start">
+            {canAdminCurrentProject && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    {t('cameras.add.title', 'Add camera')}
+                    <ChevronDown className="h-3.5 w-3.5 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setShowAddDialog(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    {t('cameras.add.single', 'Add a single camera')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={openImportDialog}>
+                    <Upload className="h-4 w-4 mr-2" />
+                    {t('cameras.add.fromCsv', 'Import from CSV')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        }
+      />
 
       {/* Shared filter bar */}
       {cameras && cameras.length > 0 && (

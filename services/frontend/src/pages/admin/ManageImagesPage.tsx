@@ -58,6 +58,7 @@ import { useUnplacedPhotos } from '../../hooks/useUnplacedPhotos';
 import { NO_SITE } from '../../lib/panel-links';
 import { cameraFilterOptions, cameraLabel } from '../../components/deployments/format';
 import { formatNumber, formatPercentRange } from '../../utils/numbers';
+import { PageHeader } from '../../components/layout/PageHeader';
 
 type SortColumn = 'filename' | 'camera_name' | 'captured_at';
 
@@ -747,13 +748,10 @@ export const ManageImagesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold">{t('curation.title', 'Curation')}</h1>
-        <p className="text-muted-foreground mt-1">
-          {t('curation.description', 'Hide, download, or delete images in this project')}
-        </p>
-      </div>
+      <PageHeader
+        title={t('curation.title', 'Curation')}
+        caption={t('curation.description', 'Hide, download, or delete images in this project')}
+      />
 
       {/* Success message */}
       {successMessage && (

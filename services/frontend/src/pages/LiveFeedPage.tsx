@@ -21,6 +21,7 @@ import { rejectionReasonLabel as reasonLabel } from '../utils/rejectionReason';
 import { ALERT_COLOR } from '../components/map/marker-style';
 import { cameraLabel } from '../components/deployments/format';
 import { formatDateTime, formatRelative } from '../utils/datetime';
+import { PageHeader } from '../components/layout/PageHeader';
 
 // Status colours follow the repo convention: teal done, light teal in flight,
 // the shared alert red for failure or rejection.
@@ -241,12 +242,10 @@ export const LiveFeedPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-1">{t('liveFeed.title', 'Live feed')}</h1>
-        <p className="text-sm text-muted-foreground max-w-3xl">
-          {t('liveFeed.description', 'The most recent images for this project, newest first.')}
-        </p>
-      </div>
+      <PageHeader
+        title={t('liveFeed.title', 'Live feed')}
+        caption={t('liveFeed.description', 'The most recent images for this project, newest first.')}
+      />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">
