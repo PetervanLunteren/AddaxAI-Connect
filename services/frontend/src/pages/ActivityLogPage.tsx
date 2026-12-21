@@ -15,8 +15,8 @@ export const ActivityLogPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title={t('activity.page.title', 'Activity log')}
-        caption={t('activity.page.description', 'What the users of this project changed, added and deleted, newest first.')}
+        title={t('activityLog.page.title', 'Activity log')}
+        caption={t('activityLog.page.description', 'What the users of this project changed, added and deleted, newest first.')}
       />
       <ActivityLog projectId={Number(projectId)} />
     </div>

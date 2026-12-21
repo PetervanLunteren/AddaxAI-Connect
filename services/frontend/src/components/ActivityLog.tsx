@@ -69,17 +69,17 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
   const { projects } = useProject();
 
   const fields: FilterFieldDef[] = [
-    { kind: 'select', key: 'group', label: t('activity.filter.type', 'Type'), options: groupOptions(onServer) },
+    { kind: 'select', key: 'group', label: t('activityLog.filter.type', 'Type'), options: groupOptions(onServer) },
     {
       kind: 'search', key: 'search', label: t('common.search', 'Search'),
       placeholder: onServer
-        ? t('activity.filter.searchHintServer', 'A user, a name or a project')
-        : t('activity.filter.searchHint', 'A user or a name'),
+        ? t('activityLog.filter.searchHintServer', 'A user, a name or a project')
+        : t('activityLog.filter.searchHint', 'A user or a name'),
     },
-    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('activity.filter.date', 'Date') },
+    { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('activityLog.filter.date', 'Date') },
     ...(onServer
       ? [{
-          kind: 'select' as const, key: 'project', label: t('activity.filter.project', 'Project'),
+          kind: 'select' as const, key: 'project', label: t('activityLog.filter.project', 'Project'),
           options: (projects ?? []).map((project) => ({ value: String(project.id), label: project.name })),
         }]
       : []),
@@ -100,7 +100,7 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
         <p className="py-8 text-center text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>
       ) : events.length === 0 && !isFiltered ? (
         <p className="py-8 text-center text-muted-foreground">
-          {t('activity.table.empty', 'Nothing has been logged yet. The log starts with the first action after this page was added.')}
+          {t('activityLog.table.empty', 'Nothing has been logged yet. The log starts with the first action after this page was added.')}
         </p>
       ) : (
         <Card>
@@ -116,18 +116,18 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
                 </colgroup>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t('activity.column.when', 'When')}</TableHead>
-                    <TableHead>{t('activity.column.who', 'Who')}</TableHead>
-                    {onServer && <TableHead>{t('activity.column.project', 'Project')}</TableHead>}
-                    <TableHead>{t('activity.column.what', 'What')}</TableHead>
-                    <TableHead>{t('activity.column.item', 'On')}</TableHead>
+                    <TableHead>{t('activityLog.column.when', 'When')}</TableHead>
+                    <TableHead>{t('activityLog.column.who', 'Who')}</TableHead>
+                    {onServer && <TableHead>{t('activityLog.column.project', 'Project')}</TableHead>}
+                    <TableHead>{t('activityLog.column.what', 'What')}</TableHead>
+                    <TableHead>{t('activityLog.column.item', 'On')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {events.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={columns} className="text-center py-8 text-muted-foreground">
-                        {t('activity.table.noMatch', 'No lines match your filters.')}
+                        {t('activityLog.table.noMatch', 'No lines match your filters.')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -151,7 +151,7 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
             {isFetchingNextPage && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {t('activity.table.more', 'Load more')}
+            {t('activityLog.table.more', 'Load more')}
           </Button>
         </div>
       )}
@@ -164,7 +164,7 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
 /** Who did it. A key of another platform is said to be one. */
 const actorText = (event: ActivityEvent): string =>
   event.by_api_key
-    ? t('activity.actor.apiKey', 'API key {{name}}', { name: event.actor_label })
+    ? t('activityLog.actor.apiKey', 'API key {{name}}', { name: event.actor_label })
     : event.actor_label;
 
 /** Everything one line holds: the facts, then what changed. */
@@ -184,17 +184,17 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onServer: boolean; onC
         </SheetHeader>
         <SheetBody className="space-y-4">
           <div className="rounded-lg border p-4 space-y-3 text-sm">
-            <DetailRow label={t('activity.column.when', 'When')}>{formatDateTimeSeconds(event.created_at)}</DetailRow>
-            <DetailRow label={t('activity.column.who', 'Who')}>{actorText(event)}</DetailRow>
+            <DetailRow label={t('activityLog.column.when', 'When')}>{formatDateTimeSeconds(event.created_at)}</DetailRow>
+            <DetailRow label={t('activityLog.column.who', 'Who')}>{actorText(event)}</DetailRow>
             {/* Each fact once: the project page is about one project, and a
                 line about the project itself has it as its item. */}
-            <DetailRow label={t('activity.column.project', 'Project')}>{onServer && event.project_name}</DetailRow>
-            <DetailRow label={t('activity.column.item', 'On')}>
+            <DetailRow label={t('activityLog.column.project', 'Project')}>{onServer && event.project_name}</DetailRow>
+            <DetailRow label={t('activityLog.column.item', 'On')}>
               {(!onServer || event.target_label !== event.project_name) && event.target_label}
             </DetailRow>
             {typeof photo === 'string' && event.project_id !== null && (
               <Link to={imageHref(event.project_id, photo)} className="inline-block text-primary hover:underline tap-target">
-                {t('activity.panel.openPhoto', 'Open the photo')}
+                {t('activityLog.panel.openPhoto', 'Open the photo')}
               </Link>
             )}
             {Object.entries(facts).map(([field, value]) => (
@@ -204,19 +204,19 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onServer: boolean; onC
 
           {changed.length > 0 && (
             <div>
-              <p className="text-xs text-muted-foreground">{t('activity.panel.changes', 'What changed')}</p>
+              <p className="text-xs text-muted-foreground">{t('activityLog.panel.changes', 'What changed')}</p>
               <div className="mt-1 rounded-lg border p-4 space-y-4 text-sm">
                 {changed.map(([field, pair]) => (
                   <div key={field}>
                     <p className="font-medium">{fieldText(field)}</p>
                     {pair === null ? (
                       <p className="text-muted-foreground">
-                        {t('activity.panel.secretChanged', 'Changed. The value is secret and is not kept.')}
+                        {t('activityLog.panel.secretChanged', 'Changed. The value is secret and is not kept.')}
                       </p>
                     ) : (
                       <dl className="mt-1 space-y-1">
-                        <DetailRow label={t('activity.panel.old', 'Was')}>{valueText(pair[0], field)}</DetailRow>
-                        <DetailRow label={t('activity.panel.new', 'Now')}>{valueText(pair[1], field)}</DetailRow>
+                        <DetailRow label={t('activityLog.panel.old', 'Was')}>{valueText(pair[0], field)}</DetailRow>
+                        <DetailRow label={t('activityLog.panel.new', 'Now')}>{valueText(pair[1], field)}</DetailRow>
                       </dl>
                     )}
                   </div>

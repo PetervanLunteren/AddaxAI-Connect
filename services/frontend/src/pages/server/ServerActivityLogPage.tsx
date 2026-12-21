@@ -13,8 +13,8 @@ export const ServerActivityLogPage: React.FC = () => {
 
   return (
     <ServerPageLayout
-      title={t('activity.server.title', 'Server activity log')}
-      description={t('activity.server.description', 'What users changed, added and deleted on this server and in every project, newest first.')}
+      title={t('activityLog.server.title', 'Server activity log')}
+      description={t('activityLog.server.description', 'What users changed, added and deleted on this server and in every project, newest first.')}
     >
       <ActivityLog projectId={null} />
     </ServerPageLayout>
