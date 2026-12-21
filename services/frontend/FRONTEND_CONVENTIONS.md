@@ -61,6 +61,8 @@ Look in `src/components/ui/` before building anything. These are mandatory for t
 | Choosing a site in a form | `SiteField` (`components/sites/`), with `SitePickMap` as its map | another site chooser |
 | Choosing the camera of an upload | `CameraField` (`components/cameras/`) | another camera chooser |
 | Adding a camera | `AddCameraDialog` (`components/cameras/`) | a second add camera form |
+| The list of one kind of rule or report (alerts, theft watch, species reports) | `RuleSheet` (`components/rules/`), given its texts, the two lines of a row and its edit dialog | a sheet of its own |
+| The Email and Telegram choice in a rule dialog | `ChannelPicker` and `canDeliver` (`components/rules/`) | checkboxes of your own |
 | A link to a filtered Images or Curation page | `imagesHref`, `curationHref` (`lib/panel-links.ts`) | building the link by hand |
 | The reason a call failed | `apiErrorMessage` (`api/client.ts`), inside a whole text | reading `response.data.detail` by hand |
 | A small link or icon button on touch screens | the `tap-target` class | |

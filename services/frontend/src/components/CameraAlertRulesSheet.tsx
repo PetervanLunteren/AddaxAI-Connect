@@ -7,18 +7,16 @@
  * alerts fire once per incident and re-arm when a camera recovers.
  */
 import React, { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Edit2, Loader2, Plus, Trash2 } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetBody } from './ui/Sheet';
+import { Loader2 } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/Dialog';
-import { ConfirmDialog } from './ui/ConfirmDialog';
 import { MultiSelect, type Option } from './ui/MultiSelect';
 import { channelLabel, sheetCopy, type ProjectChannel } from '../utils/channels';
-import { useToast } from './ui/Toaster';
-import { apiErrorMessage } from '../api/client';
+import { RuleSheet, type RuleApi, type RuleDialogProps } from './rules/RuleSheet';
+import { ChannelPicker, canDeliver } from './rules/ChannelPicker';
 import { camerasApi } from '../api/cameras';
 import {
   cameraAlertRulesApi,
@@ -38,11 +36,6 @@ interface CameraAlertRulesSheetProps {
   // picker. The header copy comes from sheetCopy.
   channel?: ProjectChannel;
 }
-
-type DialogMode =
-  | { kind: 'closed' }
-  | { kind: 'add' }
-  | { kind: 'edit'; rule: AlertRule };
 
 // The choices of the dialog. The threshold and its unit stand beside them.
 const RULE_TYPE_LABELS: Record<AlertRuleType, string> = {
@@ -71,18 +64,20 @@ const RULE_SENTENCES: Record<AlertRuleType, (threshold: number) => string> = {
 
 const ruleSentence = (rule: AlertRule): string => RULE_SENTENCES[rule.rule_type](rule.threshold);
 
+// The update keeps the stored cameras when camera_ids is null, unless
+// scope_all says that null means all cameras. A pause sends neither.
+const api: RuleApi<AlertRule, AlertRulePayload> = {
+  ...cameraAlertRulesApi,
+  update: (projectId, id, payload) =>
+    cameraAlertRulesApi.update(
+      projectId, id, 'camera_ids' in payload ? { ...payload, scope_all: payload.camera_ids === null } : payload,
+    ),
+};
+
 export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
   open, onClose, projectId, telegramLinked, channel,
 }) => {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const toast = useToast();
-
-  const { data: rules } = useQuery({
-    queryKey: ['camera-alert-rules', projectId, channel ?? 'own'],
-    queryFn: () => cameraAlertRulesApi.list(projectId, channel),
-    enabled: open && projectId > 0,
-  });
 
   const { data: cameras } = useQuery({
     queryKey: ['cameras', projectId],
@@ -90,207 +85,59 @@ export const CameraAlertRulesSheet: React.FC<CameraAlertRulesSheetProps> = ({
     enabled: open && projectId > 0,
   });
 
-  const [dialog, setDialog] = useState<DialogMode>({ kind: 'closed' });
-  const [ruleToDelete, setRuleToDelete] = useState<AlertRule | null>(null);
-
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ['camera-alert-rules', projectId] });
-
-  const createMutation = useMutation({
-    mutationFn: (payload: AlertRulePayload) => cameraAlertRulesApi.create(projectId, payload),
-    onSuccess: () => {
-      invalidate();
-      setDialog({ kind: 'closed' });
-      toast.success(t('cameraAlerts.toast.created', 'Alert rule created'));
-    },
-    onError: (error: any) => {
-      toast.error(t('cameraAlerts.toast.createFailed', 'Failed to create alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: AlertRulePayload & { scope_all: boolean } }) =>
-      cameraAlertRulesApi.update(projectId, id, payload),
-    onSuccess: () => {
-      invalidate();
-      setDialog({ kind: 'closed' });
-      toast.success(t('cameraAlerts.toast.updated', 'Alert rule updated'));
-    },
-    onError: (error: any) => {
-      toast.error(t('cameraAlerts.toast.updateFailed', 'Failed to update alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
-    },
-  });
-
-  const toggleMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
-      cameraAlertRulesApi.update(projectId, id, { is_active: isActive }),
-    onSuccess: () => invalidate(),
-    onError: (error: any) => {
-      toast.error(t('cameraAlerts.toast.updateFailed', 'Failed to update alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => cameraAlertRulesApi.remove(projectId, id),
-    onSuccess: () => {
-      invalidate();
-      setRuleToDelete(null);
-      toast.success(t('cameraAlerts.toast.deleted', 'Alert rule deleted'));
-    },
-    onError: (error: any) => {
-      toast.error(t('cameraAlerts.toast.deleteFailed', 'Failed to delete alert rule, {{reason}}', { reason: apiErrorMessage(error) }));
-      setRuleToDelete(null);
-    },
-  });
-
-  const scopeLabel = (rule: AlertRule): string => {
-    if (!rule.camera_ids) return t('images.filter.allCameras', 'All cameras');
-    return t('images.filter.camerasCount', { count: rule.camera_ids.length, defaultValue_one: '{{count}} camera', defaultValue_other: '{{count}} cameras' });
+  const rowSummary = (rule: AlertRule): string => {
+    const parts = [
+      rule.camera_ids
+        ? t('images.filter.camerasCount', { count: rule.camera_ids.length, defaultValue_one: '{{count}} camera', defaultValue_other: '{{count}} cameras' })
+        : t('images.filter.allCameras', 'All cameras'),
+      rule.channels.map(channelLabel).join(' + '),
+    ];
+    if (rule.notified_camera_ids.length > 0) {
+      parts.push(t('cameraAlerts.sheet.firing', { count: rule.notified_camera_ids.length, defaultValue_one: '{{count}} firing', defaultValue_other: '{{count}} firing' }));
+    }
+    return parts.join(' · ');
   };
 
-  const channelsLabel = (rule: AlertRule): string =>
-    rule.channels
-      .map(channelLabel)
-      .join(' + ');
-
   return (
-    <>
-      {/* While the edit or delete dialog is open, Escape and backdrop
-          clicks target the dialog, not the sheet behind it */}
-      <Sheet
-        open={open}
-        onOpenChange={(o) => {
-          if (!o && dialog.kind === 'closed' && ruleToDelete === null) onClose();
-        }}
-      >
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>
-              {channel ? sheetCopy(channel, 'camera').title : t('cameraAlerts.sheet.title', 'Camera condition alerts')}
-            </SheetTitle>
-            <SheetDescription>
-              {channel
-                ? sheetCopy(channel, 'camera').description
-                : t('cameraAlerts.sheet.description', 'Get a message when a camera needs attention. Rules are checked once a day, alert once per incident, and re-arm when the camera recovers. Only you receive your alerts. Battery and SD rules need cameras that send daily health reports; the silent rule counts any sign of life reaching the server, reports or live images.')}
-            </SheetDescription>
-          </SheetHeader>
-          <SheetBody>
-            <div className="flex justify-end mb-3">
-              <Button size="sm" onClick={() => setDialog({ kind: 'add' })}>
-                <Plus className="h-4 w-4 mr-1.5" />
-                {t('notifications.rule.add', 'Add rule')}
-              </Button>
-            </div>
-
-            {(rules || []).length > 0 ? (
-              <ul className="divide-y border rounded-md">
-                {(rules || []).map((rule) => (
-                  <li key={rule.id} className="p-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={rule.is_active}
-                      onClick={() => toggleMutation.mutate({ id: rule.id, isActive: !rule.is_active })}
-                      disabled={toggleMutation.isPending}
-                      className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
-                        rule.is_active ? 'bg-[#0f6064]' : 'bg-gray-300'
-                      }`}
-                      aria-label={rule.is_active ? t('notifications.rule.pause', 'Pause rule') : t('notifications.rule.resume', 'Resume rule')}
-                    >
-                      <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                          rule.is_active ? 'translate-x-[1.15rem]' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    <div className={`flex-1 min-w-0 ${rule.is_active ? '' : 'opacity-50'}`}>
-                      <p className="text-sm font-medium">{ruleSentence(rule)}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {scopeLabel(rule)} · {channelsLabel(rule)}
-                        {rule.notified_camera_ids.length > 0 && (
-                          <span> · {t('cameraAlerts.sheet.firing', { count: rule.notified_camera_ids.length, defaultValue_one: '{{count}} firing', defaultValue_other: '{{count}} firing' })}</span>
-                        )}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setDialog({ kind: 'edit', rule })}
-                      className="text-muted-foreground"
-                      aria-label={t('notifications.rule.edit', 'Edit rule')}
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setRuleToDelete(rule)}
-                      className="text-muted-foreground"
-                      aria-label={t('notifications.rule.delete', 'Delete rule')}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('cameraAlerts.sheet.empty', 'No alert rules yet.')}</p>
-            )}
-          </SheetBody>
-        </SheetContent>
-      </Sheet>
-
-      {(dialog.kind === 'add' || dialog.kind === 'edit') && (
+    <RuleSheet<AlertRule, AlertRulePayload>
+      open={open}
+      onClose={onClose}
+      projectId={projectId}
+      channel={channel}
+      queryKey={['camera-alert-rules', projectId, channel ?? 'own']}
+      api={api}
+      texts={{
+        title: channel ? sheetCopy(channel, 'camera').title : t('cameraAlerts.sheet.title', 'Camera condition alerts'),
+        description: channel
+          ? sheetCopy(channel, 'camera').description
+          : t('cameraAlerts.sheet.description', 'Get a message when a camera needs attention. Rules are checked once a day, alert once per incident, and re-arm when the camera recovers. Only you receive your alerts. Battery and SD rules need cameras that send daily health reports; the silent rule counts any sign of life reaching the server, reports or live images.'),
+        empty: t('cameraAlerts.sheet.empty', 'No alert rules yet.'),
+        created: t('cameraAlerts.toast.created', 'Alert rule created'),
+        updated: t('cameraAlerts.toast.updated', 'Alert rule updated'),
+        deleted: t('cameraAlerts.toast.deleted', 'Alert rule deleted'),
+        createFailed: (reason) => t('cameraAlerts.toast.createFailed', 'Failed to create alert rule, {{reason}}', { reason }),
+        updateFailed: (reason) => t('cameraAlerts.toast.updateFailed', 'Failed to update alert rule, {{reason}}', { reason }),
+        deleteFailed: (reason) => t('cameraAlerts.toast.deleteFailed', 'Failed to delete alert rule, {{reason}}', { reason }),
+        deleteTitle: t('cameraAlerts.delete.title', 'Delete this alert rule?'),
+        deleteBody: (rule) => t('cameraAlerts.delete.body', 'The rule "{{rule}}" will stop alerting.', { rule: ruleSentence(rule) }),
+      }}
+      rowTitle={ruleSentence}
+      rowSummary={rowSummary}
+      renderDialog={(props) => (
         <AlertRuleEditDialog
-          mode={dialog}
+          {...props}
           fixedChannels={channel ? [channel] : undefined}
           cameraOptions={(cameras ?? []).map((c) => ({ label: c.name, value: c.id }))}
           telegramLinked={telegramLinked}
-          isPending={dialog.kind === 'add' ? createMutation.isPending : updateMutation.isPending}
-          onClose={() => setDialog({ kind: 'closed' })}
-          onConfirm={(payload) => {
-            if (dialog.kind === 'add') {
-              createMutation.mutate(payload);
-            } else {
-              updateMutation.mutate({
-                id: dialog.rule.id,
-                payload: { ...payload, scope_all: payload.camera_ids === null },
-              });
-            }
-          }}
         />
       )}
-
-      <ConfirmDialog
-        open={ruleToDelete !== null}
-        onClose={() => setRuleToDelete(null)}
-        onConfirm={() => {
-          if (ruleToDelete) deleteMutation.mutate(ruleToDelete.id);
-        }}
-        title={t('cameraAlerts.delete.title', 'Delete this alert rule?')}
-        body={
-          ruleToDelete
-            ? t('cameraAlerts.delete.body', 'The rule "{{rule}}" will stop alerting.', { rule: ruleSentence(ruleToDelete) })
-            : ''
-        }
-        confirmLabel={t('notifications.rule.delete', 'Delete rule')}
-        cancelLabel={t('notifications.rule.keep', 'Keep it')}
-        variant="destructive"
-        isPending={deleteMutation.isPending}
-      />
-    </>
+    />
   );
 };
 
-interface AlertRuleEditDialogProps {
-  mode: { kind: 'add' } | { kind: 'edit'; rule: AlertRule };
+interface AlertRuleEditDialogProps extends RuleDialogProps<AlertRule, AlertRulePayload> {
   cameraOptions: Option[];
   telegramLinked: boolean;
-  isPending: boolean;
-  onClose: () => void;
-  onConfirm: (payload: AlertRulePayload) => void;
   fixedChannels?: string[];
 }
 
@@ -322,17 +169,7 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
   const thresholdValid =
     Number.isInteger(thresholdNumber) &&
     thresholdNumber >= unit.min && thresholdNumber <= unit.max;
-  // A telegram-only rule without a linked account could never deliver,
-  // the evaluator would skip the channel and the alert would be lost
-  const telegramOnlyUnlinked =
-    !fixedChannels && channels.length === 1 && channels[0] === 'telegram' && !telegramLinked;
-  const canConfirm = thresholdValid && channels.length > 0 && !telegramOnlyUnlinked;
-
-  const toggleChannel = (channel: string) => {
-    setChannels((prev) =>
-      prev.includes(channel) ? prev.filter((c) => c !== channel) : [...prev, channel],
-    );
-  };
+  const canConfirm = thresholdValid && canDeliver(channels, telegramLinked);
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -391,34 +228,7 @@ const AlertRuleEditDialog: React.FC<AlertRuleEditDialogProps> = ({
             </p>
           </div>
           {!fixedChannels && (
-            <div>
-              <label className="text-xs text-muted-foreground">{t('notifications.rule.notifyVia', 'Notify via')}</label>
-              <div className="flex gap-4 mt-1">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={channels.includes('email')}
-                    onChange={() => toggleChannel('email')}
-                  />
-                  {channelLabel('email')}
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={channels.includes('telegram')}
-                    onChange={() => toggleChannel('telegram')}
-                  />
-                  {channelLabel('telegram')}
-                </label>
-              </div>
-              {channels.includes('telegram') && !telegramLinked && (
-                <p className={`text-xs mt-1 ${telegramOnlyUnlinked ? 'text-destructive' : 'text-muted-foreground'}`}>
-                  {telegramOnlyUnlinked
-                    ? t('notifications.rule.telegramOnly', 'No Telegram account is linked, so this rule could never reach you. Link Telegram on the notifications page, or add email.')
-                    : t('notifications.rule.telegramNeedsLink', 'Telegram alerts need a linked Telegram account, see the notifications page.')}
-                </p>
-              )}
-            </div>
+            <ChannelPicker channels={channels} onChange={setChannels} telegramLinked={telegramLinked} />
           )}
         </div>
         <DialogFooter>
