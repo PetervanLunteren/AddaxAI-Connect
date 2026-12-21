@@ -72,7 +72,9 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
     { kind: 'select', key: 'group', label: t('activity.filter.type', 'Type'), options: groupOptions(onServer) },
     {
       kind: 'search', key: 'search', label: t('common.search', 'Search'),
-      placeholder: t('activity.filter.searchHint', 'A user or a name'),
+      placeholder: onServer
+        ? t('activity.filter.searchHintServer', 'A user, a name or a project')
+        : t('activity.filter.searchHint', 'A user or a name'),
     },
     { kind: 'date-range', fromKey: 'from', toKey: 'to', label: t('activity.filter.date', 'Date') },
     ...(onServer

@@ -50,7 +50,7 @@ class Filters:
     def __init__(
         self,
         group: Optional[str] = Query(None, description="The type of action, the part of the code before the dot"),
-        search: Optional[str] = Query(None, max_length=200, description="Part of the user or of the name of the thing"),
+        search: Optional[str] = Query(None, max_length=200, description="Part of the user, the name of the thing or the project"),
         since: Optional[datetime] = Query(None),
         until: Optional[datetime] = Query(None),
         before_id: Optional[int] = Query(None, description="Only lines older than this one"),
@@ -74,9 +74,11 @@ async def _page(db: AsyncSession, project_id: Optional[int], filters: Filters) -
     if filters.group:
         query = query.where(ActivityEvent.action.startswith(f"{filters.group}.", autoescape=True))
     if filters.search:
+        # The project too, the only way to find a project that is gone.
         query = query.where(or_(
             ActivityEvent.actor_label.icontains(filters.search, autoescape=True),
             ActivityEvent.target_label.icontains(filters.search, autoescape=True),
+            ActivityEvent.project_name.icontains(filters.search, autoescape=True),
         ))
     if filters.since:
         query = query.where(ActivityEvent.created_at >= filters.since)

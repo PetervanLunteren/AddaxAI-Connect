@@ -204,6 +204,17 @@ async def test_the_search_matches_the_user_and_the_name_of_the_thing(session, fl
     assert await found("%") == ["Dune 100%"]
 
 
+async def test_the_search_finds_the_lines_of_a_project_that_is_gone(session, fleur):
+    griend, texel = make_project("Griend"), make_project("Texel")
+    await write(session, fleur, "site.delete", project_id=griend, target="Dune")
+    await write(session, fleur, "site.delete", project_id=texel, target="Slufter")
+    execute("DELETE FROM projects WHERE id = :p", p=griend)
+
+    page = await list_server_activity(project_id=None, filters=filters(search="grie"), user=fleur, db=session)
+
+    assert [(event.project_name, event.target_label) for event in page.events] == [("Griend", "Dune")]
+
+
 async def test_the_date_filter_takes_since_and_until(session, fleur):
     project = make_project()
     await write(session, fleur, "site.delete", project_id=project, target="old")

@@ -11,7 +11,7 @@
 import { t } from 'i18next';
 import { formatDate, formatDateTime } from '../utils/datetime';
 import { attributeLabel, normalizeLabel } from '../utils/labels';
-import { formatNumber } from '../utils/numbers';
+import { formatNumber, formatPercent } from '../utils/numbers';
 
 // One text per action code of the server, in the order of ACTIONS there.
 const ACTION_TEXT: Record<string, string> = {
@@ -219,13 +219,31 @@ function animalText(animal: Record<string, unknown>): string {
 /** Stored labels, each under the name the project shows it with. */
 const labelsText = (labels: unknown[]): string => listText(labels.map((label) => normalizeLabel(String(label))));
 
+/** Species thresholds: the default, then each species under its shown name. */
+function thresholdsText(value: unknown): string {
+  const { default: fallback, overrides } = value as { default: number; overrides?: Record<string, number> };
+  return [
+    t('activity.value.defaultThreshold', 'Default {{value}}', { value: formatPercent(fallback) }),
+    ...Object.entries(overrides ?? {}).map(([label, share]) => `${normalizeLabel(label)} ${formatPercent(share)}`),
+  ].join('; ');
+}
+
+// What an empty value means, for a field where it is not just "Empty".
+const EMPTY_TEXT: Record<string, string> = {
+  included_species: t('activity.value.allSpecies', 'All species'),
+};
+
 // The fields whose value needs more than the general rules of valueText:
-// they hold stored labels, which a project shows under its own names.
-const FIELD_VALUE: Record<string, (value: unknown[]) => string> = {
-  observations: (animals) => listText(animals.map((animal) => animalText(animal as Record<string, unknown>))),
-  included_species: labelsText,
-  labels_added: labelsText,
-  labels_removed: labelsText,
+// shares that the app shows as a percentage, and stored labels, which a
+// project shows under its own names.
+const FIELD_VALUE: Record<string, (value: unknown) => string> = {
+  detection_threshold: (value) => formatPercent(value as number),
+  classification_thresholds: thresholdsText,
+  observations: (animals) => listText((animals as Record<string, unknown>[]).map(animalText)),
+  // An empty species list means every species of the model, as no list does.
+  included_species: (labels) => ((labels as unknown[]).length ? labelsText(labels as unknown[]) : EMPTY_TEXT.included_species),
+  labels_added: (labels) => labelsText(labels as unknown[]),
+  labels_removed: (labels) => labelsText(labels as unknown[]),
 };
 
 /**
@@ -234,8 +252,10 @@ const FIELD_VALUE: Record<string, (value: unknown[]) => string> = {
  * rule of their own (FIELD_VALUE).
  */
 export function valueText(value: unknown, field?: string): string {
-  if (field && field in FIELD_VALUE && Array.isArray(value)) return FIELD_VALUE[field](value);
-  if (value === null || value === undefined || value === '') return t('activity.value.empty', 'Empty');
+  if (value === null || value === undefined || value === '') {
+    return (field && EMPTY_TEXT[field]) || t('activity.value.empty', 'Empty');
+  }
+  if (field && field in FIELD_VALUE) return FIELD_VALUE[field](value);
   if (value === true) return t('common.yes', 'Yes');
   if (value === false) return t('common.no', 'No');
   if (typeof value === 'number') return formatNumber(value);
