@@ -372,7 +372,8 @@ export interface ProjectUpdate {
   independence_interval_minutes?: number;
   require_two_factor?: boolean;
   label_language?: string;
-  classification_thresholds?: { default: number; overrides: Record<string, number> };
+  detection_threshold?: number;
+  classification_thresholds?: ClassificationThresholds;
   // Needed when a narrower species list removes a label that rules or
   // thresholds use. Without it the server answers 409 with the impact.
   confirm_label_changes?: boolean;

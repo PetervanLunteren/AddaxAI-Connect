@@ -20,7 +20,6 @@ import { ClassificationThresholdsModal } from '../../components/ClassificationTh
 import { SpeciesLabelsRow, captionLinkClass } from '../../components/projects/SpeciesLabelsRow';
 import { ThresholdCheckButton, ThresholdCheckDialog } from '../../components/ThresholdCheckDialog';
 import { useProject } from '../../contexts/ProjectContext';
-import { adminApi } from '../../api/admin';
 import { labelChangeImpact, projectsApi } from '../../api/projects';
 import { apiErrorMessage } from '../../api/client';
 import { LabelChangeDialog } from '../../components/projects/LabelChangeDialog';
@@ -166,31 +165,9 @@ export const ProjectSettingsPage: React.FC = () => {
     }
   }, [currentProject]);
 
-  // Detection threshold mutation (must be before any conditional returns)
-  const updateThresholdMutation = useMutation({
-    mutationFn: async (newThreshold: number) => {
-      if (!currentProject) throw new Error('No project selected');
-      return await adminApi.updateDetectionThreshold(currentProject.id, newThreshold);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-projects'] });
-    },
-  });
-
-  // Classification thresholds mutation
-  const updateClassificationThresholdsMutation = useMutation({
-    mutationFn: async (data: { default: number; overrides: Record<string, number> }) => {
-      if (!currentProject) throw new Error('No project selected');
-      return await adminApi.updateClassificationThresholds(currentProject.id, data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-projects'] });
-      refreshProjects();
-    },
-  });
-
-  // Species filtering mutation (must be before any conditional returns)
-  const updateSpeciesMutation = useMutation({
+  // The project update, one request for every project field on the page
+  // (must be before any conditional returns)
+  const updateProjectMutation = useMutation({
     mutationFn: (data: { id: number; update: ProjectUpdate }) =>
       projectsApi.update(data.id, data.update),
     onSuccess: (_project, data) => {
@@ -383,7 +360,10 @@ export const ProjectSettingsPage: React.FC = () => {
         }
       }
 
-      if (hasSpeciesChanges || hasPrivacyChanges || hasIntervalChanges || hasTwoFactorChanges || hasLanguageChanges) {
+      if (
+        hasSpeciesChanges || hasPrivacyChanges || hasIntervalChanges || hasTwoFactorChanges
+        || hasLanguageChanges || hasThresholdChanges || hasClassificationThresholdChanges
+      ) {
         const update: ProjectUpdate = { confirm_label_changes: confirmLabelChanges };
         if (hasSpeciesChanges) {
           // Every species selected is stored as an empty list ("all"), so the
@@ -409,25 +389,19 @@ export const ProjectSettingsPage: React.FC = () => {
         if (hasLanguageChanges) {
           update.label_language = labelLanguage;
         }
-        await updateSpeciesMutation.mutateAsync({ id: currentProject.id, update });
-      }
-
-      const promises: Promise<any>[] = [];
-
-      if (hasThresholdChanges) {
-        promises.push(updateThresholdMutation.mutateAsync(threshold));
-      }
-
-      if (hasClassificationThresholdChanges) {
-        promises.push(
-          updateClassificationThresholdsMutation.mutateAsync({
+        if (hasThresholdChanges) {
+          update.detection_threshold = threshold;
+        }
+        if (hasClassificationThresholdChanges) {
+          // In the same request as the species list, so the server drops
+          // the threshold of a label that list takes out
+          update.classification_thresholds = {
             default: classificationDefault,
             overrides: classificationOverrides,
-          }),
-        );
+          };
+        }
+        await updateProjectMutation.mutateAsync({ id: currentProject.id, update });
       }
-
-      await Promise.all(promises);
 
       // Save site group changes
       if (hasGroupChanges) {

@@ -158,6 +158,20 @@ class TestThresholds:
         )
         assert project.classification_thresholds["overrides"] == {"wolf": 0.4}
 
+    @pytest.mark.asyncio
+    async def test_the_detection_threshold_is_stored(self, update):
+        project = _project()
+        await update(project, detection_threshold=0.9)
+        assert project.detection_threshold == 0.9
+
+    @pytest.mark.parametrize("value", [-0.1, 1.1])
+    def test_a_detection_threshold_outside_zero_to_one_is_refused(self, value):
+        from pydantic import ValidationError
+        from routers.projects import ProjectUpdate
+
+        with pytest.raises(ValidationError):
+            ProjectUpdate(detection_threshold=value)
+
 
 class TestSpeciesNameLanguage:
     """The language of the species names (shared/label_names.py). It only

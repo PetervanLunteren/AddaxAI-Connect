@@ -98,7 +98,7 @@ class ProjectUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255, pattern=r"\S")
     description: Optional[str] = None
     included_species: Optional[List[str]] = None
-    detection_threshold: Optional[float] = None
+    detection_threshold: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     classification_thresholds: Optional[Dict[str, Any]] = None
     blur_people: Optional[bool] = None
     blur_vehicles: Optional[bool] = None
@@ -511,6 +511,8 @@ async def update_project(
                 detail="Independence interval must be between 0 and 1440 minutes",
             )
         project.independence_interval_minutes = project_data.independence_interval_minutes
+    if project_data.detection_threshold is not None:
+        project.detection_threshold = project_data.detection_threshold
     if project_data.classification_thresholds is not None:
         # Validate the dict shape: a "default" float in [0, 1] and an
         # "overrides" dict whose values are also floats in [0, 1].

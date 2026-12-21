@@ -19,12 +19,12 @@ from deployment_db import (
     offset, rows, scalar,
 )
 from routers import admin, cameras, deployments, projects, service, site_groups, sites
-from routers.admin import AddServerAdminRequest, UpdateClassificationThresholdsRequest, UpdateDetectionThresholdRequest
+from routers.admin import AddServerAdminRequest
 from routers.cameras import (
     BulkAddTagsRequest, BulkDeleteRequest, BulkRemoveTagsRequest, BulkSetSimExpiryRequest, CreateCameraRequest,
 )
 from routers.deployments import CheckedRequest, SetDeploymentRequest
-from routers.projects import AddProjectUserByEmailRequest, UpdateProjectInvitationRequest
+from routers.projects import AddProjectUserByEmailRequest, ProjectUpdate, UpdateProjectInvitationRequest
 from routers.service import AssignTasksRequest, CompleteTasksRequest, LogVisitsRequest, TaskIdsRequest, VisitIdsRequest
 from routers.site_groups import SiteGroupCreate, SiteGroupRename
 from routers.sites import (
@@ -115,13 +115,12 @@ async def test_thresholds_and_the_end_of_a_project(session, boss):
     project = make_project("Griend")
     make_camera("CAM-1", project)
 
-    await admin.update_project_detection_threshold(
-        project, UpdateDetectionThresholdRequest(detection_threshold=0.7), session, boss)
-    await admin.update_project_classification_thresholds(
-        project, UpdateClassificationThresholdsRequest(default=0.4), session, boss)
+    await projects.update_project(
+        project, ProjectUpdate(detection_threshold=0.7, classification_thresholds={"default": 0.4}),
+        session, boss)
     await projects.delete_project(project, BackgroundTasks(), "Griend", session, boss)
 
-    assert logged() == [("project.update", "Griend"), ("project.update", "Griend"), ("project.delete", "Griend")]
+    assert logged() == [("project.update", "Griend"), ("project.delete", "Griend")]
     last = rows("SELECT * FROM activity_events ORDER BY id")[-1]
     assert (last["project_name"], last["details"]) == ("Griend", {"cameras": 1, "photos": 0})
     assert rows("SELECT id FROM projects") == []

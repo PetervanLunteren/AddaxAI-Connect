@@ -10,7 +10,6 @@ import type {
   TelegramConfig,
   TelegramConfigureRequest,
   ServerSettings,
-  ClassificationThresholds,
 } from './types';
 
 export const adminApi = {
@@ -119,45 +118,6 @@ export const adminApi = {
    */
   getSetupStatus: async (): Promise<{ timezone: boolean; telegram: boolean; ready: boolean }> => {
     const response = await apiClient.get('/api/admin/setup-status');
-    return response.data;
-  },
-
-  /**
-   * Update detection confidence threshold for a project
-   */
-  updateDetectionThreshold: async (
-    projectId: number,
-    threshold: number
-  ): Promise<{
-    project_id: number;
-    project_name: string;
-    detection_threshold: number;
-    message: string;
-  }> => {
-    const response = await apiClient.patch<{
-      project_id: number;
-      project_name: string;
-      detection_threshold: number;
-      message: string;
-    }>(`/api/admin/projects/${projectId}/detection-threshold`, {
-      detection_threshold: threshold,
-    });
-    return response.data;
-  },
-
-  updateClassificationThresholds: async (
-    projectId: number,
-    thresholds: ClassificationThresholds,
-  ): Promise<{
-    project_id: number;
-    project_name: string;
-    classification_thresholds: ClassificationThresholds;
-  }> => {
-    const response = await apiClient.patch<{
-      project_id: number;
-      project_name: string;
-      classification_thresholds: ClassificationThresholds;
-    }>(`/api/admin/projects/${projectId}/classification-thresholds`, thresholds);
     return response.data;
   },
 };
