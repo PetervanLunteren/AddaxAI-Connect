@@ -321,7 +321,8 @@ async def set_checked(
     deployment.checked_at = func.now() if request.checked else None
     deployment.checked_by_user_id = user.id if request.checked else None
     await _record(
-        db, user, "deployment.checked", project_id, deployment.camera_id, deployment.site_id, checked=request.checked,
+        db, user, "deployment.check" if request.checked else "deployment.uncheck",
+        project_id, deployment.camera_id, deployment.site_id,
     )
     await db.commit()
     logger.info("Set deployment checked", project_id=project_id, deployment_id=deployment_id,

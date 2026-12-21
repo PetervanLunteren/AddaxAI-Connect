@@ -32,7 +32,7 @@ from shared.models import ActivityEvent, Project
 # the page. The sentence of each is in the front end (lib/activity-texts.ts).
 ACTIONS = frozenset({
     "verification.save", "verification.remove",
-    "photo.hide", "photo.unhide", "photo.delete", "photo.review", "photo.tags", "photo.notes",
+    "photo.hide", "photo.unhide", "photo.delete", "photo.flag", "photo.unflag", "photo.tags", "photo.notes",
     "camera.create", "camera.update", "camera.delete", "camera.retire", "camera.import",
     "camera.tags_add", "camera.tags_remove", "camera.sim_expiry", "camera.notes",
     "camera.reference_add", "camera.reference_delete",
@@ -40,7 +40,7 @@ ACTIONS = frozenset({
     "site.tags_add", "site.tags_remove", "site.tag_rename", "site.tag_delete",
     "site.notes", "site.habitat",
     "site.group_create", "site.group_rename", "site.group_delete", "site.group_sites",
-    "deployment.statement_add", "deployment.statement_remove", "deployment.checked", "deployment.not_moved",
+    "deployment.statement_add", "deployment.statement_remove", "deployment.check", "deployment.uncheck", "deployment.not_moved",
     "service.visits_add", "service.visits_delete", "service.tasks_plan", "service.task_update",
     "service.tasks_assign", "service.tasks_cancel", "service.tasks_complete",
     "project.create", "project.update", "project.delete", "project.taxonomy",
@@ -64,6 +64,10 @@ SECRET_FIELDS = frozenset({"api_key", "password", "token", "bot_token", "key_has
 
 # How many names a line of a bulk action keeps. The count is always the full number.
 MAX_NAMES = 100
+
+# Between the names of one line. Not a comma: a site is often named after
+# its coordinates, "Site at 52.3748, 4.6019".
+NAME_SEPARATOR = "; "
 
 
 def _plain(value: Any) -> Any:
@@ -150,7 +154,7 @@ async def record_activity(
         every = [str(name) for name in names]
         if not every:
             return
-        target = ", ".join(every[:MAX_NAMES])
+        target = NAME_SEPARATOR.join(every[:MAX_NAMES])
         details = {"count": len(every) if count is None else count, **(details or {})}
 
     project_name = None

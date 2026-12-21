@@ -116,13 +116,16 @@ async def test_flag_tags_and_note_each_leave_a_line_with_old_and_new(session, se
     await call(images.set_needs_review, session, fleur, setup.photo, SetNeedsReviewRequest(needs_review=True))
     await call(images.set_image_tags, session, fleur, setup.photo, SetTagsRequest(tags=["Predation"]))
     await call(images.set_image_notes, session, fleur, setup.photo, ImageNotes(notes="look again"))
-    # The same tags again: nothing changed, no line.
+    # The same tags again, and a flag that is on already: nothing changed, no line.
     await call(images.set_image_tags, session, fleur, setup.photo, SetTagsRequest(tags=["predation"]))
+    await call(images.set_needs_review, session, fleur, setup.photo, SetNeedsReviewRequest(needs_review=True))
+    await call(images.set_needs_review, session, fleur, setup.photo, SetNeedsReviewRequest(needs_review=False))
 
     assert [(line["action"], line["details"]["changes"]) for line in lines()] == [
-        ("photo.review", {"needs_review": [False, True]}),
+        ("photo.flag", {"needs_review": [False, True]}),
         ("photo.tags", {"tags": [[], ["predation"]]}),
         ("photo.notes", {"notes": [None, "look again"]}),
+        ("photo.unflag", {"needs_review": [True, False]}),
     ]
 
 
@@ -149,7 +152,7 @@ async def test_hiding_photos_keeps_the_count_and_the_names(session, setup, admin
 
     hidden, shown = lines()
     assert (hidden["action"], hidden["target_label"], hidden["details"]) == (
-        "photo.hide", "IMG_0.JPG, IMG_1.JPG", {"count": 2})
+        "photo.hide", "IMG_0.JPG; IMG_1.JPG", {"count": 2})
     assert (shown["action"], shown["target_label"], shown["details"]) == ("photo.unhide", "IMG_0.JPG", {"count": 1})
 
 
@@ -164,7 +167,7 @@ async def test_deleting_by_filter_keeps_the_filter(session, setup, admin):
     [line] = lines()
     assert line["action"] == "photo.delete"
     assert line["actor_label"] == "admin@example.org"
-    assert line["target_label"] == "IMG_0.JPG, IMG_1.JPG, IMG_2.JPG"
+    assert line["target_label"] == "IMG_0.JPG; IMG_1.JPG; IMG_2.JPG"
     assert line["details"] == {"count": 3, "filters": {"camera_id": setup.camera}}
     assert rows("SELECT id FROM images") == []
 

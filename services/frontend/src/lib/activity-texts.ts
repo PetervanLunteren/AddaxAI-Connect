@@ -10,6 +10,7 @@
  */
 import { t } from 'i18next';
 import { formatDate, formatDateTime } from '../utils/datetime';
+import { attributeLabel, normalizeLabel } from '../utils/labels';
 import { formatNumber } from '../utils/numbers';
 
 // One text per action code of the server, in the order of ACTIONS there.
@@ -19,7 +20,8 @@ const ACTION_TEXT: Record<string, string> = {
   'photo.hide': t('activity.action.photoHide', 'Photos hidden'),
   'photo.unhide': t('activity.action.photoUnhide', 'Photos shown again'),
   'photo.delete': t('activity.action.photoDelete', 'Photos deleted'),
-  'photo.review': t('activity.action.photoReview', 'Review flag changed'),
+  'photo.flag': t('activity.action.photoFlag', 'Photo flagged for review'),
+  'photo.unflag': t('activity.action.photoUnflag', 'Review flag taken off'),
   'photo.tags': t('activity.action.photoTags', 'Photo tags changed'),
   'photo.notes': t('activity.action.photoNotes', 'Photo notes changed'),
   'camera.create': t('activity.action.cameraCreate', 'Camera added'),
@@ -50,7 +52,8 @@ const ACTION_TEXT: Record<string, string> = {
   'site.group_sites': t('activity.action.siteGroupSites', 'Sites of a merged site changed'),
   'deployment.statement_add': t('activity.action.deploymentStatementAdd', 'Deployment corrected'),
   'deployment.statement_remove': t('activity.action.deploymentStatementRemove', 'Deployment correction removed'),
-  'deployment.checked': t('activity.action.deploymentChecked', 'Deployment check changed'),
+  'deployment.check': t('activity.action.deploymentCheck', 'Deployment marked as right'),
+  'deployment.uncheck': t('activity.action.deploymentUncheck', 'Deployment no longer marked as right'),
   'deployment.not_moved': t('activity.action.deploymentNotMoved', 'Camera marked as not moved'),
   'service.visits_add': t('activity.action.serviceVisitsAdd', 'Service visits logged'),
   'service.visits_delete': t('activity.action.serviceVisitsDelete', 'Service visits deleted'),
@@ -157,7 +160,6 @@ const FIELD_TEXT: Record<string, string> = {
   site: t('activity.field.site', 'Site'),
   from: t('activity.field.from', 'From'),
   until: t('activity.field.until', 'Until'),
-  checked: t('activity.field.checked', 'Checked'),
   date: t('activity.field.date', 'Date'),
   due: t('activity.field.due', 'Due'),
   actions: t('activity.field.actions', 'Work'),
@@ -198,8 +200,41 @@ export const groupOptions = (withServer: boolean): Array<{ value: string; label:
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** A stored value as text, with numbers and dates as the rest of the app writes them. */
-export function valueText(value: unknown): string {
+// Between the items of a list. Not a comma: a site is often named after its
+// coordinates. The server joins the names of a line the same way
+// (NAME_SEPARATOR in utils/activity.py).
+const listText = (items: string[]): string =>
+  items.length === 0 ? t('activity.value.empty', 'Empty') : items.join('; ');
+
+/** One animal of a verification: "Fallow deer (2), Female", named as the
+ * photo window names the species and what was filled in about it. */
+function animalText(animal: Record<string, unknown>): string {
+  const { species, count, ...more } = animal;
+  return [
+    `${normalizeLabel(String(species))} (${valueText(count)})`,
+    ...Object.values(more).map((value) => attributeLabel(String(value))),
+  ].join(', ');
+}
+
+/** Stored labels, each under the name the project shows it with. */
+const labelsText = (labels: unknown[]): string => listText(labels.map((label) => normalizeLabel(String(label))));
+
+// The fields whose value needs more than the general rules of valueText:
+// they hold stored labels, which a project shows under its own names.
+const FIELD_VALUE: Record<string, (value: unknown[]) => string> = {
+  observations: (animals) => listText(animals.map((animal) => animalText(animal as Record<string, unknown>))),
+  included_species: labelsText,
+  labels_added: labelsText,
+  labels_removed: labelsText,
+};
+
+/**
+ * A stored value as text, with numbers and dates as the rest of the app
+ * writes them. Pass the field the value belongs to: some fields have a
+ * rule of their own (FIELD_VALUE).
+ */
+export function valueText(value: unknown, field?: string): string {
+  if (field && field in FIELD_VALUE && Array.isArray(value)) return FIELD_VALUE[field](value);
   if (value === null || value === undefined || value === '') return t('activity.value.empty', 'Empty');
   if (value === true) return t('common.yes', 'Yes');
   if (value === false) return t('common.no', 'No');
@@ -207,15 +242,8 @@ export function valueText(value: unknown): string {
   // The server writes a day as 2026-03-02 and a moment with its time after it.
   if (typeof value === 'string' && ISO_DAY.test(value)) return formatDate(value);
   if (typeof value === 'string' && ISO_MOMENT.test(value)) return formatDateTime(value);
-  if (Array.isArray(value)) {
-    return value.length === 0 ? t('activity.value.empty', 'Empty') : value.map(valueText).join(', ');
-  }
+  if (Array.isArray(value)) return listText(value.map((item) => valueText(item)));
   if (typeof value === 'object') {
-    // An animal counted in a verification: "fox (2)", then what else was filled in.
-    const { species, count, ...more } = value as Record<string, unknown>;
-    if (typeof species === 'string') {
-      return [`${species} (${count})`, ...Object.values(more).map(valueText)].join(', ');
-    }
     return Object.entries(value).map(([key, item]) => `${fieldText(key)} ${valueText(item)}`).join(', ');
   }
   return String(value);

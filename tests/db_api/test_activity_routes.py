@@ -153,12 +153,12 @@ async def test_the_site_routes(session, boss):
         ("site.create", "Pond"),
         # Dune was there already and is refused, so only Ridge is named.
         ("site.import", "Ridge"),
-        ("site.tags_add", "Dune, Slufter"),
-        ("site.tag_rename", "Dune, Slufter"),
+        ("site.tags_add", "Dune; Slufter"),
+        ("site.tag_rename", "Dune; Slufter"),
         ("site.tags_remove", "Dune"),
         ("site.tag_delete", "Slufter"),
-        ("site.notes", "Dune, Slufter"),
-        ("site.habitat", "Dune, Slufter"),
+        ("site.notes", "Dune; Slufter"),
+        ("site.habitat", "Dune; Slufter"),
         ("site.delete", "Pond"),
     ]
 
@@ -217,13 +217,15 @@ async def test_a_correction_taken_back_and_a_deployment_checked(session, boss):
     deployment = scalar("SELECT id FROM deployments WHERE camera_id = :c", c=camera)
 
     await deployments.set_checked(project, deployment, CheckedRequest(checked=True), session, boss)
+    await deployments.set_checked(project, deployment, CheckedRequest(checked=False), session, boss)
     await deployments.remove_statement(project, made.statement_id, session, boss)
 
     assert logged() == [
-        ("deployment.statement_add", "CAM-1"), ("deployment.checked", "CAM-1"), ("deployment.statement_remove", "CAM-1"),
+        ("deployment.statement_add", "CAM-1"), ("deployment.check", "CAM-1"), ("deployment.uncheck", "CAM-1"),
+        ("deployment.statement_remove", "CAM-1"),
     ]
-    checked = rows("SELECT details FROM activity_events WHERE action = 'deployment.checked'")[0]["details"]
-    assert checked == {"site": "Dune", "checked": True}
+    checked = rows("SELECT details FROM activity_events WHERE action = 'deployment.check'")[0]["details"]
+    assert checked == {"site": "Dune"}
 
 
 async def test_the_service_routes(session, boss):
@@ -247,11 +249,11 @@ async def test_the_service_routes(session, boss):
     await service.delete_visits(project, VisitIdsRequest(visit_ids=visits), boss, session)
 
     assert logged() == [
-        ("service.tasks_assign", "CAM-1, CAM-2"),
+        ("service.tasks_assign", "CAM-1; CAM-2"),
         ("service.tasks_cancel", "CAM-2"),
         ("service.tasks_complete", "CAM-1"),
         ("service.visits_add", "CAM-2"),
-        ("service.visits_delete", "CAM-1, CAM-2"),
+        ("service.visits_delete", "CAM-1; CAM-2"),
     ]
     done = rows("SELECT details FROM activity_events WHERE action = 'service.tasks_complete'")[0]["details"]
     assert done == {"count": 1, "date": "2026-03-01", "performed_by": "ranger@example.org"}

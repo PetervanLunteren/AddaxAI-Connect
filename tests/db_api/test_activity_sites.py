@@ -35,7 +35,7 @@ async def test_notes_on_cameras_of_two_projects_are_a_line_per_project(session, 
     )
 
     assert sorted((line["project_name"], line["target_label"], line["details"]["count"]) for line in lines()) == [
-        ("Griend", "CAM-1, CAM-2", 2), ("Texel", "CAM-3", 1),
+        ("Griend", "CAM-1; CAM-2", 2), ("Texel", "CAM-3", 1),
     ]
     assert {line["action"] for line in lines()} == {"camera.notes"}
 

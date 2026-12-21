@@ -154,7 +154,7 @@ export const ActivityLog: React.FC<{ projectId: number | null }> = ({ projectId 
         </div>
       )}
 
-      {opened && <ActivityLineSheet event={opened} onClose={() => setOpened(null)} />}
+      {opened && <ActivityLineSheet event={opened} onServer={onServer} onClose={() => setOpened(null)} />}
     </div>
   );
 };
@@ -166,7 +166,9 @@ const actorText = (event: ActivityEvent): string =>
     : event.actor_label;
 
 /** Everything one line holds: the facts, then what changed. */
-const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }> = ({ event, onClose }) => {
+const ActivityLineSheet: React.FC<{ event: ActivityEvent; onServer: boolean; onClose: () => void }> = ({
+  event, onServer, onClose,
+}) => {
   const { t } = useTranslation();
   // The photo of a photo line is a link, not a fact to read.
   const { changes, photo, ...facts } = event.details ?? {};
@@ -182,15 +184,19 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }>
           <div className="rounded-lg border p-4 space-y-3 text-sm">
             <DetailRow label={t('activity.column.when', 'When')}>{formatDateTimeSeconds(event.created_at)}</DetailRow>
             <DetailRow label={t('activity.column.who', 'Who')}>{actorText(event)}</DetailRow>
-            <DetailRow label={t('activity.column.project', 'Project')}>{event.project_name}</DetailRow>
-            <DetailRow label={t('activity.column.item', 'On')}>{event.target_label}</DetailRow>
+            {/* Each fact once: the project page is about one project, and a
+                line about the project itself has it as its item. */}
+            <DetailRow label={t('activity.column.project', 'Project')}>{onServer && event.project_name}</DetailRow>
+            <DetailRow label={t('activity.column.item', 'On')}>
+              {(!onServer || event.target_label !== event.project_name) && event.target_label}
+            </DetailRow>
             {typeof photo === 'string' && event.project_id !== null && (
               <Link to={imageHref(event.project_id, photo)} className="inline-block text-primary hover:underline tap-target">
                 {t('activity.panel.openPhoto', 'Open the photo')}
               </Link>
             )}
             {Object.entries(facts).map(([field, value]) => (
-              <DetailRow key={field} label={fieldText(field)}>{valueText(value)}</DetailRow>
+              <DetailRow key={field} label={fieldText(field)}>{valueText(value, field)}</DetailRow>
             ))}
           </div>
 
@@ -207,8 +213,8 @@ const ActivityLineSheet: React.FC<{ event: ActivityEvent; onClose: () => void }>
                       </p>
                     ) : (
                       <dl className="mt-1 space-y-1">
-                        <DetailRow label={t('activity.panel.old', 'Was')}>{valueText(pair[0])}</DetailRow>
-                        <DetailRow label={t('activity.panel.new', 'Now')}>{valueText(pair[1])}</DetailRow>
+                        <DetailRow label={t('activity.panel.old', 'Was')}>{valueText(pair[0], field)}</DetailRow>
+                        <DetailRow label={t('activity.panel.new', 'Now')}>{valueText(pair[1], field)}</DetailRow>
                       </dl>
                     )}
                   </div>

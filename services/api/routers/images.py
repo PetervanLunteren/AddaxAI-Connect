@@ -1495,7 +1495,8 @@ async def set_needs_review(
         # Keep needs_review_by_user_id for audit, matching how verified_by is preserved.
 
     await record_activity(
-        db, current_user, "photo.review", project_id=project_id, target=image.filename,
+        db, current_user, "photo.flag" if image.needs_review else "photo.unflag",
+        project_id=project_id, target=image.filename,
         details={"photo": image.uuid, **changes(was, {"needs_review": image.needs_review})},
     )
     await db.commit()

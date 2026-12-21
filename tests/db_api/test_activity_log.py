@@ -84,9 +84,9 @@ async def test_an_action_on_many_keeps_the_full_count_and_the_first_names(sessio
     await write(session, fleur, "photo.unhide", project_id=project, names=[])
 
     hidden, deleted = rows("SELECT * FROM activity_events ORDER BY id")
-    assert hidden["target_label"].split(", ") == many[:MAX_NAMES]
+    assert hidden["target_label"].split("; ") == many[:MAX_NAMES]
     assert hidden["details"] == {"count": MAX_NAMES + 50, "keep_records": True}
-    assert (deleted["target_label"], deleted["details"]) == ("IMG_0000.JPG, IMG_0001.JPG, IMG_0002.JPG", {"count": 4200})
+    assert (deleted["target_label"], deleted["details"]) == ("IMG_0000.JPG; IMG_0001.JPG; IMG_0002.JPG", {"count": 4200})
 
 
 async def test_things_of_several_projects_are_a_line_per_project(session, fleur):
@@ -98,7 +98,7 @@ async def test_things_of_several_projects_are_a_line_per_project(session, fleur)
     await session.commit()
 
     assert [(line["project_name"], line["target_label"]) for line in rows("SELECT * FROM activity_events ORDER BY id")] == [
-        ("Griend", "a.jpg, c.jpg"), ("Texel", "b.jpg"), (None, "d.jpg"),
+        ("Griend", "a.jpg; c.jpg"), ("Texel", "b.jpg"), (None, "d.jpg"),
     ]
 
 

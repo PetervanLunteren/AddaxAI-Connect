@@ -56,7 +56,7 @@ async def test_a_visit_names_who_did_the_work(session, boss):
     )
 
     [line] = lines()
-    assert (line["action"], line["target_label"]) == ("service.visits_add", "CAM-1, CAM-2")
+    assert (line["action"], line["target_label"]) == ("service.visits_add", "CAM-1; CAM-2")
     assert line["details"] == {
         "count": 2, "date": "2026-03-01", "actions": ["battery_change"], "performed_by": "ranger@example.org",
     }
