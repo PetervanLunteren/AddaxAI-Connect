@@ -193,6 +193,9 @@ addaxai-connect/
 │   ├── bulk-upload/                    # Bulk-upload worker (SD-card imports)
 │   │   └── worker.py                  # Entry point (ingests staged files into the bulk pipeline)
 │   │
+│   ├── sparrow-receiver/              # Device API for SPARROW units, opt-in (see "SPARROW units")
+│   │   └── main.py                    # Entry point (writes each photo into the upload folder)
+│   │
 │   ├── notifications/                 # Notification coordinator and scheduled jobs
 │   │   ├── worker.py                  # Entry point (event loop + APScheduler)
 │   │   ├── detection_alerts.py        # Real-time detection alert rules (live event path)
@@ -1758,6 +1761,71 @@ staged (a second message after a restart). After a restart it also meets
 every job that only waits for its analysis: such a job keeps its total, the
 photos it created plus the skipped ones, and is closed by the list once they
 are all analysed. `tests/db_ingestion/test_bulk_worker_guards.py`.
+
+## SPARROW units
+
+A SPARROW unit is Microsoft's edge device for camera traps: a Raspberry Pi
+with its own Wi-Fi for the cameras, MegaDetector on board and Starlink to the
+server. It speaks the device API of Sparrow Studio. `sparrow-receiver` serves
+that API with Microsoft's `sparrow-comm` package and writes each photo into
+the upload folder, so ingestion stays the only way in.
+
+The flow:
+
+1. The camera puts a photo on the unit over FTP, named
+   `<camera name>_<channel>_<YYYYMMDDhhmmss>.jpg`. The installer names the
+   camera after its serial number (for a Reolink, the UID in the app's device
+   info), because the camera name becomes the device ID.
+2. The unit runs its model and posts the photo to `/v1/uploads/image`.
+3. The receiver writes it to `<upload root>/SPARROW/<file name>`, hidden first
+   and then renamed, as Pure-FTPd does.
+4. Ingestion matches the `SPARROW` path profile (`shared/shared/camera_profiles.py`):
+   device ID and camera clock from the file name, no GPS. From here it is a
+   photo like any other: the camera must be registered, and the photo has no
+   site until someone adds a deployment.
+
+**What the units send** is set per server, in host_vars. The unit asks the
+server for these every minute, so a change needs no visit to the unit.
+
+- `sparrow_keep_blanks` (true): send photos in which the unit found nothing.
+- `sparrow_detection_threshold` (1.01): the unit's MegaDetector threshold.
+- `sparrow_classification_enabled` (false): the unit's own species model.
+
+With the defaults the unit finds nothing, so it sends every photo with no
+boxes drawn in. Connect does all the detection. A threshold below 1 makes
+the unit filter: fewer photos, boxes drawn into the pixels (unless
+`DRAW_BOXES=false` on the unit), and every photo with a person dropped by
+`sparrow-comm`, whatever the setting. Vehicles (`ONLY_SAVE_ANIMALS`) and the
+boxes are set on the unit, not here.
+
+**Onboarding a unit.** `sparrow_enabled: true` in host_vars runs the service
+(compose profile `sparrow`) and opens `/v1/` in nginx, on HTTPS only. Then:
+
+```bash
+# on the server; prints a one-time key
+docker compose exec sparrow-receiver sparrow-comm keys issue --project 1 --email <your address>
+
+# on the unit, with SERVER_BASE_URL=https://<domain>/v1 in sparrow.env
+curl -X POST https://<domain>/v1/onboarding -H "X-API-Key: <key>" \
+  -H "X-Email: <your address>" -H "Content-Type: application/json" \
+  -d "{\"unit_id\": \"$(printf %s "$(cat /etc/unique_id)" | sha256sum | cut -c1-12)\"}"
+```
+
+The key becomes the unit's API key: put it in `access_key.txt` on the unit.
+`--project` is `sparrow-comm`'s own number and means nothing in Connect: the
+project follows from the registered camera.
+
+Known limits:
+
+- The unit opens and saves every JPEG again, so Connect never gets the
+  camera's original bytes.
+- A photo the unit sends twice (its upload worked but the answer was lost)
+  is stored twice.
+- Metrics and audio are not kept.
+- The keys live in `data/sparrow-receiver/sparrow-comm.db`, which the backup
+  does not cover. Lost keys mean onboarding the units again.
+- `sparrow-comm` is alpha and pinned. The receiver runs on Python 3.12, the
+  only service that does.
 
 ## Broken uploads that the camera sends again
 

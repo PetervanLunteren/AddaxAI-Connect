@@ -584,6 +584,30 @@ services:
     networks:
       - addaxai-network
 
+  # Receiver for SPARROW units (Microsoft's edge device). Opt-in per server
+  # with the sparrow profile. It writes each photo into the upload folder and
+  # ingestion does the rest. See "SPARROW units" in DEVELOPERS.md.
+  sparrow-receiver:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/sparrow-receiver/Dockerfile
+    container_name: addaxai-sparrow-receiver
+    restart: unless-stopped
+    profiles: [sparrow]
+    environment:
+      FTPS_UPLOAD_DIR: /uploads
+      SPARROW_COMM_DB: /state/sparrow-comm.db
+      SPARROW_KEEP_BLANKS: ${SPARROW_KEEP_BLANKS:-true}
+      SPARROW_DETECTION_THRESHOLD: ${SPARROW_DETECTION_THRESHOLD:-1.01}
+      SPARROW_CLASSIFICATION_ENABLED: ${SPARROW_CLASSIFICATION_ENABLED:-false}
+    ports:
+      # Loopback only; nginx proxies /v1/ to it.
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - ${FTPS_UPLOAD_DIR:-/opt/addaxai-connect/uploads}:/uploads
+      - ./data/sparrow-receiver:/state
+
 networks:
   addaxai-network:
     driver: bridge

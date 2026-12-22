@@ -88,12 +88,16 @@ BACKUP_BUCKET=backup_bucket
 BACKUP_REGION=backup_region
 BACKUP_ACCESS_KEY=backup_access_key
 BACKUP_SECRET_KEY=backup_secret_key
+SPARROW_ENABLED=sparrow_enabled
+SPARROW_KEEP_BLANKS=sparrow_keep_blanks
+SPARROW_DETECTION_THRESHOLD=sparrow_detection_threshold
+SPARROW_CLASSIFICATION_ENABLED=sparrow_classification_enabled
 "
 
 # Values that must not be quoted in the output, so ansible reads them as a
 # boolean or a number rather than a string. Everything else is quoted, which
 # matters for the Gmail app password because it contains spaces.
-UNQUOTED="demo_mode use_gpu enable_ssl cold_tier_enabled backup_enabled mail_port cold_tier_hot_budget_gb"
+UNQUOTED="demo_mode use_gpu enable_ssl cold_tier_enabled backup_enabled mail_port cold_tier_hot_budget_gb sparrow_enabled sparrow_keep_blanks sparrow_detection_threshold sparrow_classification_enabled"
 
 # A single quote, held in a variable so it can be used inside a ${//} pattern
 # without bash turning the escape into a literal backslash.

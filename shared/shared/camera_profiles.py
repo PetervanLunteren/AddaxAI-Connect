@@ -7,7 +7,7 @@ Two flavours of profile:
 
 - **EXIF profiles** (Willfine, Swift Enduro) identify the camera by matching
   EXIF `Make`/`Model` and extract the device ID from EXIF or filename.
-- **Path profiles** (INSTAR) identify the camera by matching the file's
+- **Path profiles** (INSTAR, SPARROW) identify the camera by matching the file's
   *relative path* under the upload directory and extract everything (device
   ID, GPS, datetime) from the path and filename. These cameras write no EXIF
   at all, so the EXIF-based identification flow is skipped entirely.
@@ -228,6 +228,56 @@ def parse_instar_path(relative_path: str) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# SPARROW profile (path-based)
+#
+# A SPARROW unit (Microsoft's edge device) forwards the photos of the cameras
+# on its own Wi-Fi. The sparrow-receiver service writes each one to:
+#
+#     /uploads/SPARROW/<camera name>_<channel>_<YYYYMMDDhhmmss>.jpg
+#
+# e.g. ``SPARROW/9527000OM7L01FUM_00_20261222134859.jpg``. That is the file
+# name the camera gave it. The photos have no EXIF and no GPS. The camera
+# name is the device ID, so the installer names the camera after its serial
+# number. See "SPARROW units" in DEVELOPERS.md.
+# ---------------------------------------------------------------------------
+
+SPARROW_PATH_RE = re.compile(
+    r"^SPARROW/(?P<device_id>[^/]+)_\d{2}_(?P<timestamp>\d{14})\.jpe?g$",
+    re.IGNORECASE,
+)
+
+
+def parse_sparrow_path(relative_path: str) -> dict:
+    """
+    Extract SPARROW metadata from the relative upload path.
+
+    Args:
+        relative_path: Path relative to the upload directory, using ``/`` as
+            the separator (e.g. ``SPARROW/9527000OM7L01FUM_00_20261222134859.jpg``).
+
+    Returns:
+        Dict with keys ``device_id`` (str), ``datetime`` (datetime, the
+        camera's own clock) and ``gps`` (always None).
+
+    Raises:
+        ValueError: If the path does not match the SPARROW format, or the
+            digits in the file name are not a real date and time.
+    """
+    match = SPARROW_PATH_RE.match(relative_path)
+    if not match:
+        raise ValueError(f"Path does not match SPARROW layout: {relative_path}")
+
+    # strptime raises ValueError itself on digits like 20261340...
+    captured_at = datetime.strptime(match.group("timestamp"), "%Y%m%d%H%M%S")
+
+    return {
+        "device_id": match.group("device_id"),
+        "datetime": captured_at,
+        "gps": None,
+    }
+
+
 # Camera profile definitions
 WILLFINE_2025_PROFILE = CameraProfile(
     name="Willfine-2025",
@@ -256,10 +306,18 @@ INSTAR_PROFILE = CameraProfile(
     requires_datetime=True,
 )
 
+SPARROW_PROFILE = CameraProfile(
+    name="SPARROW",
+    path_pattern=SPARROW_PATH_RE.pattern,
+    parse_path=parse_sparrow_path,
+    requires_datetime=True,
+)
+
 # Registry of all supported camera profiles.
 # Path profiles are checked before EXIF profiles in identify_camera_profile.
 CAMERA_PROFILES = [
     INSTAR_PROFILE,
+    SPARROW_PROFILE,
     WILLFINE_2025_PROFILE,
     SWIFT_ENDURO_PROFILE,
 ]

@@ -1,0 +1,8 @@
+# Microsoft's receiver for SPARROW units. Pinned: it is alpha (0.x) and its
+# API can change between releases. It only sets lower bounds for its own
+# dependencies, so the web stack is pinned here, to the versions of the api
+# service.
+sparrow-comm==0.1.0
+fastapi==0.141.1
+python-multipart==0.0.32
+uvicorn==0.52.3

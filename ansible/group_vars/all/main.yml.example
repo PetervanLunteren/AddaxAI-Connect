@@ -58,3 +58,13 @@ sensingclues_base_url: "https://central.sensingclues.org/v1/"
 # in a WildlifeNL pilot, points at https://test-api-wildlifenl.uu.nl in its own
 # host_vars.
 wildlifenl_base_url: "https://live-api-wildlifenl.uu.nl"
+
+# SPARROW units (Microsoft's edge device). Set sparrow_enabled true, usually per
+# host in host_vars, to run the receiver and open /v1/ on HTTPS. The other three
+# are the model settings every unit on the server gets. The defaults make a
+# unit send every photo untouched, and Connect does all the detection. See
+# "SPARROW units" in DEVELOPERS.md for what each one changes.
+sparrow_enabled: false
+sparrow_keep_blanks: true
+sparrow_detection_threshold: 1.01
+sparrow_classification_enabled: false

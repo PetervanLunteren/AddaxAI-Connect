@@ -6,11 +6,13 @@ import pytest
 from shared.camera_profiles import (
     CameraProfile,
     INSTAR_PROFILE,
+    SPARROW_PROFILE,
     SWIFT_ENDURO_PROFILE,
     WILLFINE_2025_PROFILE,
     extract_swift_enduro_camera_id,
     identify_camera_profile,
     parse_instar_path,
+    parse_sparrow_path,
 )
 
 
@@ -156,6 +158,45 @@ class TestParseInstarPath:
         # Make sure device_id is the verbatim path segment, not a re-formatted version
         path = "INSTAR/lat52.02368_lon12.98290/A_2026-04-09_16-04-05.jpeg"
         assert parse_instar_path(path)["device_id"] == "lat52.02368_lon12.98290"
+
+
+class TestSparrowPath:
+    """SPARROW photos: SPARROW/<camera name>_<channel>_<YYYYMMDDhhmmss>.jpg."""
+
+    def test_extracts_device_id_datetime_and_no_gps(self):
+        result = parse_sparrow_path("SPARROW/9527000OM7L01FUM_00_20261222134859.jpg")
+        assert result == {
+            "device_id": "9527000OM7L01FUM",
+            "datetime": datetime(2026, 12, 22, 13, 48, 59),
+            "gps": None,
+        }
+
+    def test_camera_name_with_hyphens_and_underscores(self):
+        # The name is everything before the last _<channel>_<timestamp>
+        result = parse_sparrow_path("SPARROW/test-sparrow_cam_01_20261222133950.JPEG")
+        assert result["device_id"] == "test-sparrow_cam"
+        assert result["datetime"] == datetime(2026, 12, 22, 13, 39, 50)
+
+    @pytest.mark.parametrize("path", [
+        "9527000OM7L01FUM_00_20261222134859.jpg",            # not in the SPARROW folder
+        "SPARROW/sub/9527000OM7L01FUM_00_20261222134859.jpg",  # a subfolder
+        "SPARROW/01_20261222134859123.jpg",                   # email name, no camera name
+        "SPARROW/9527000OM7L01FUM_00_2026122213485.jpg",      # 13 digits
+        "SPARROW/9527000OM7L01FUM_00_20261222134859.mp4",
+    ])
+    def test_other_layouts_do_not_match(self, path):
+        assert not SPARROW_PROFILE.matches_path(path)
+        with pytest.raises(ValueError, match="does not match SPARROW layout"):
+            parse_sparrow_path(path)
+
+    def test_impossible_date_raises(self):
+        with pytest.raises(ValueError):
+            parse_sparrow_path("SPARROW/9527000OM7L01FUM_00_20261340134859.jpg")
+
+    def test_identified_without_exif(self):
+        path = "SPARROW/9527000OM7L01FUM_00_20261222134859.jpg"
+        profile = identify_camera_profile(exif={}, filename=path.split("/")[1], relative_path=path)
+        assert profile is SPARROW_PROFILE
 
 
 class TestIdentifyCameraProfile:
