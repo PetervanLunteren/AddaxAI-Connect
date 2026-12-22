@@ -71,5 +71,3 @@ A threshold below 1, with `sparrow_keep_blanks: false`, saves data on Starlink: 
 
 - No GPS. The photos have no location, so the camera needs its site set by hand, see [a camera without GPS](../sites-and-deployments.md#a-camera-without-gps).
 - No health reports. The camera sends only photos, so battery, signal and SD card usage stay empty in its panel.
-- A photo can arrive twice. When the unit's upload worked but the answer got lost, it sends the photo again, and it's stored twice.
-- The camera name is typed by hand. A typo means the photos are rejected as an unknown camera. You find them in File management.
