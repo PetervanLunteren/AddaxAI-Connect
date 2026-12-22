@@ -10,7 +10,7 @@ Every user can add [two-factor login](two-factor.md): a code from an authenticat
 
 ## How do cameras send their photos?
 
-Over FTPS. A camera must log in over an encrypted connection, a login without encryption is refused. The certificate comes from Let's Encrypt and renews itself. Whether the photo itself is encrypted as well depends on the camera.
+Over FTPS. A camera must log in over an encrypted connection, a login without encryption is refused. The certificate comes from Let's Encrypt and renews itself. Whether the photo itself is encrypted as well depends on the camera. A [SPARROW unit](cameras/sparrow.md) sends over HTTPS instead, with a key of its own.
 
 ## Can other systems read my data?
 

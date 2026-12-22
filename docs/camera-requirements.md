@@ -29,6 +29,7 @@ Every camera has its own page with the setup steps, the firmware notes, and the 
 | [Willfine 4.0T CG](cameras/willfine-4-0t-cg.md) | Serial number in the EXIF data | Sends daily health reports. The page has the firmware update guide. |
 | [Swift Enduro 4.0PCG-R](cameras/swift-enduro-4-0pcg-r.md) | IMEI in the filename | Sends daily health reports. |
 | [INSTAR](cameras/instar.md) | Upload directory path | Under development, not properly tested yet. Writes no EXIF, so you set the location through the upload path. Sends no health reports. |
+| [SPARROW](cameras/sparrow.md) | Camera name in the filename | Cameras send through a SPARROW unit over Starlink instead of FTPS. No GPS, no health reports. |
 
 If your camera isn't listed, it needs a new profile. See below.
 
@@ -51,7 +52,7 @@ Configure your camera to upload via FTPS with these settings:
 
 A camera profile tells the system how to extract metadata from a specific camera model. It defines how to identify the camera type, how to extract the camera ID, and which fields are required. Profiles are defined in `shared/shared/camera_profiles.py`.
 
-There are two kinds of profile. Most cameras are recognised by the make and model in the EXIF data of their photos. Cameras that write no EXIF at all, like INSTAR, are recognised by the directory they upload into instead.
+There are two kinds of profile. Most cameras are recognised by the make and model in the EXIF data of their photos. Cameras that write no EXIF at all, like INSTAR and the cameras of a SPARROW unit, are recognised by the directory they upload into instead.
 
 When an image arrives, the system first checks the upload path against the path profiles, then the EXIF make and model against the rest. The matched profile extracts the camera ID, validates the required fields, and processes the image. If no profile matches, the image is rejected.
 

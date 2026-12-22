@@ -1784,48 +1784,18 @@ The flow:
    photo like any other: the camera must be registered, and the photo has no
    site until someone adds a deployment.
 
-**What the units send** is set per server, in host_vars. The unit asks the
-server for these every minute, so a change needs no visit to the unit.
-
-- `sparrow_keep_blanks` (true): send photos in which the unit found nothing.
-- `sparrow_detection_threshold` (1.01): the unit's MegaDetector threshold.
-- `sparrow_classification_enabled` (false): the unit's own species model.
-
-With the defaults the unit finds nothing, so it sends every photo with no
-boxes drawn in. Connect does all the detection. A threshold below 1 makes
-the unit filter: fewer photos, boxes drawn into the pixels (unless
-`DRAW_BOXES=false` on the unit), and every photo with a person dropped by
-`sparrow-comm`, whatever the setting. Vehicles (`ONLY_SAVE_ANIMALS`) and the
-boxes are set on the unit, not here.
-
-**Onboarding a unit.** `sparrow_enabled: true` in host_vars runs the service
-(compose profile `sparrow`) and opens `/v1/` in nginx, on HTTPS only. Then:
-
-```bash
-# on the server; prints a one-time key
-docker compose exec sparrow-receiver sparrow-comm keys issue --project 1 --email <your address>
-
-# on the unit, with SERVER_BASE_URL=https://<domain>/v1 in sparrow.env
-curl -X POST https://<domain>/v1/onboarding -H "X-API-Key: <key>" \
-  -H "X-Email: <your address>" -H "Content-Type: application/json" \
-  -d "{\"unit_id\": \"$(printf %s "$(cat /etc/unique_id)" | sha256sum | cut -c1-12)\"}"
-```
-
-The key becomes the unit's API key: put it in `sparrow/config/access_key.txt`
-and `starlink/config/access_key.txt` on the unit. Those files and the two
-`.env` files belong to root, so edit them with sudo. The containers read them
-at start only: run `sudo docker compose up -d --force-recreate` afterwards.
-Register each camera on the Cameras page before it sends, or its photos are
-rejected as unknown camera.
-`--project` is `sparrow-comm`'s own number and means nothing in Connect: the
-project follows from the registered camera.
+**What the units send** is set per server: three host_vars, passed as env to
+the receiver, which answers the unit's model settings call with them (Studio
+column names in `device_settings`). The unit asks every minute. The settings,
+their defaults and their effect on people and boxes are on the user page,
+`docs/cameras/sparrow.md`, with the setup of a unit. The switch is
+`sparrow_enabled`: the compose profile `sparrow` plus `/v1/` in nginx, on
+HTTPS only.
 
 Known limits:
 
 - The unit opens and saves every JPEG again, so Connect never gets the
   camera's original bytes.
-- A photo the unit sends twice (its upload worked but the answer was lost)
-  is stored twice.
 - Metrics and audio are not kept.
 - The keys live in `data/sparrow-receiver/sparrow-comm.db`, a host folder in
   the nightly backup (`scripts/backup.sh`). Without it, every unit would

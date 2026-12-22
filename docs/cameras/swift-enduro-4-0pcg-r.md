@@ -2,6 +2,12 @@
 
 A 4G camera trap that uploads photos over FTPS and sends a daily health report. For the hardware itself, see the [product page](https://outdoorcameras.com.au/shop/swift-enduro-4g/).
 
+<p style="text-align: center">
+<img alt="A Swift Enduro 4G camera trap in brown bark camouflage, front view, with two antennas on top" src="https://github.com/user-attachments/assets/d7d22c13-bf74-44b4-bee8-2eac200bdd84" width="400" />
+<br>
+<em>Photo: <a href="https://afterdarksurveillance.com/product/swift-enduro-4g/">After Dark Surveillance</a>.</em>
+</p>
+
 ## Where to buy
 
 Four Australian shops sell it, at around 490 AUD.

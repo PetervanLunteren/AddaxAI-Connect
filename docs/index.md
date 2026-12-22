@@ -1,6 +1,6 @@
 # AddaxAI Connect
 
-An open-source platform that automatically processes camera trap images with machine learning. It picks up images from your cameras via FTPS, detects and classifies animals, and shows you everything in a web interface with maps, charts, and notifications. Fully self-hosted on a single server.
+An open-source platform that automatically processes camera trap images with machine learning. It picks up images from your cameras, detects and classifies animals, and shows you everything in a web interface with maps, charts, and notifications. Fully self-hosted on a single server.
 
 **Try the demo:** [demo.addaxai.com](https://demo.addaxai.com/login)
 
