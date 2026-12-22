@@ -56,7 +56,7 @@ from utils import ValidationError, reject_file, delete_file, prune_empty_parents
 
 # Enable PIL to load truncated images from camera traps
 # Camera traps often send incomplete JPEGs over cellular connections
-from PIL import ImageFile
+from PIL import Image as PILImage, ImageFile
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 logger = get_logger("ingestion")
@@ -387,8 +387,17 @@ def process_image(filepath: str, held: Optional[HeldCopy] = None) -> None:
             gps_location = parsed["gps"]
             captured_at = parsed["datetime"]
 
-            # Record the path-derived metadata in the audit trail
-            exif = {"source": "path", "relative_path": relative_path}
+            # Record the path-derived metadata in the audit trail. The size
+            # comes from the photo itself: there is no EXIF to give it, and
+            # classification needs it to crop the detections.
+            with PILImage.open(filepath) as img:
+                width, height = img.size
+            exif = {
+                "source": "path",
+                "relative_path": relative_path,
+                "width": width,
+                "height": height,
+            }
         else:
             # EXIF-based profile (exif has already been extracted above)
             device_id = profile.get_camera_id(exif, clean_filename)
