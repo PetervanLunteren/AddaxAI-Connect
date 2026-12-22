@@ -1811,7 +1811,12 @@ curl -X POST https://<domain>/v1/onboarding -H "X-API-Key: <key>" \
   -d "{\"unit_id\": \"$(printf %s "$(cat /etc/unique_id)" | sha256sum | cut -c1-12)\"}"
 ```
 
-The key becomes the unit's API key: put it in `access_key.txt` on the unit.
+The key becomes the unit's API key: put it in `sparrow/config/access_key.txt`
+and `starlink/config/access_key.txt` on the unit. Those files and the two
+`.env` files belong to root, so edit them with sudo. The containers read them
+at start only: run `sudo docker compose up -d --force-recreate` afterwards.
+Register each camera on the Cameras page before it sends, or its photos are
+rejected as unknown camera.
 `--project` is `sparrow-comm`'s own number and means nothing in Connect: the
 project follows from the registered camera.
 
@@ -1822,8 +1827,9 @@ Known limits:
 - A photo the unit sends twice (its upload worked but the answer was lost)
   is stored twice.
 - Metrics and audio are not kept.
-- The keys live in `data/sparrow-receiver/sparrow-comm.db`, which the backup
-  does not cover. Lost keys mean onboarding the units again.
+- The keys live in `data/sparrow-receiver/sparrow-comm.db`, a host folder in
+  the nightly backup (`scripts/backup.sh`). Without it, every unit would
+  need onboarding again.
 - `sparrow-comm` is alpha and pinned. The receiver runs on Python 3.12, the
   only service that does.
 

@@ -314,11 +314,11 @@ else
   done
   log "All MinIO buckets restored"
 
-  # ---- Host image dirs ----
-  for HOST_DIR in project-images reference-images; do
+  # ---- Host dirs ----
+  for HOST_DIR in project-images reference-images sparrow-receiver; do
     mirror_if_present "host/$HOST_DIR" "$SRC_PREFIX/$HOST_DIR" "/host/$HOST_DIR"
   done
-  log "Host image dirs restored"
+  log "Host dirs restored"
 fi
 
 # ---- final ----

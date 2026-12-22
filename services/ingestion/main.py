@@ -390,8 +390,14 @@ def process_image(filepath: str, held: Optional[HeldCopy] = None) -> None:
             # Record the path-derived metadata in the audit trail. The size
             # comes from the photo itself: there is no EXIF to give it, and
             # classification needs it to crop the detections.
-            with PILImage.open(filepath) as img:
-                width, height = img.size
+            try:
+                with PILImage.open(filepath) as img:
+                    width, height = img.size
+            except OSError as e:
+                # A damaged file: the JPEG start is there, the rest is not.
+                _reject(filepath, "validation_failed", f"Could not read the photo: {e}",
+                        device_id=device_id, captured_at=captured_at)
+                return
             exif = {
                 "source": "path",
                 "relative_path": relative_path,

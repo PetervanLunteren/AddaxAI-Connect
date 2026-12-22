@@ -2,8 +2,8 @@
 # Daily backup to Wasabi.
 #
 # Dumps postgres, mirrors every authoritative MinIO bucket, and mirrors the
-# host-side project-images + reference-images directories. No .env, no Redis,
-# no model weights (those are regenerable).
+# host-side project-images, reference-images and sparrow-receiver
+# directories. No .env, no Redis, no model weights (those are regenerable).
 #
 # Retention. A bucket lifecycle rule expires old versions of every object 90
 # days after they were replaced or deleted. The dumps need one more step:
@@ -176,13 +176,14 @@ for MINIO_BUCKET in raw-images crops thumbnails project-images project-documents
 done
 log "All MinIO buckets mirrored"
 
-# Host image dirs, bind-mounted into the minio container read-only at /host/*.
-for HOST_DIR in project-images reference-images; do
+# Host dirs, bind-mounted into the minio container at /host/*: the uploaded
+# images, and the keys of the SPARROW units (empty on a server without them).
+for HOST_DIR in project-images reference-images sparrow-receiver; do
   log "Mirroring host/$HOST_DIR"
   docker compose exec -T minio mc mirror --overwrite --remove --skip-errors --retry \
     "/host/$HOST_DIR" "backup-target/$BUCKET/$HOST/$HOST_DIR" > /dev/null
 done
-log "Host image dirs mirrored"
+log "Host dirs mirrored"
 
 # Last on purpose: tonight's dump and mirrors are already safe when this runs.
 # With versioning on, this only writes a delete marker, which the per-server

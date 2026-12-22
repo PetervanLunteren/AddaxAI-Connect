@@ -95,6 +95,7 @@ services:
       # the source direction, so there's no write hazard during backup.
       - ./data/project-images:/host/project-images
       - ./data/reference-images:/host/reference-images
+      - ./data/sparrow-receiver:/host/sparrow-receiver
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 30s
