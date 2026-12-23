@@ -3,7 +3,7 @@
  *
  * Uses the library's default stylesheet (imported once globally in
  * main.tsx) with two CSS variables overridden in index.css to tint the
- * selection in Connect's teal brand. Only the chevron icons are swapped
+ * selection in the brand colour. Only the chevron icons are swapped
  * to lucide for visual consistency.
  *
  * The library writes its texts in English. They are replaced here, the dates

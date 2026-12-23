@@ -48,7 +48,7 @@ export const ForgotPassword: React.FC = () => {
           </p>
           <Link
             to="/login"
-            className="text-blue-600 hover:text-blue-500 font-medium"
+            className="text-primary hover:text-primary/80 font-medium"
           >
             {t('login.return', 'Return to login')}
           </Link>
@@ -77,7 +77,7 @@ export const ForgotPassword: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary"
                 />
               </div>
             </div>
@@ -86,7 +86,7 @@ export const ForgotPassword: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? t('password.forgot.sending', 'Sending...') : t('password.forgot.submit', 'Send reset link')}
               </button>
@@ -94,7 +94,7 @@ export const ForgotPassword: React.FC = () => {
           </form>
 
           <div className="mt-6 text-center">
-            <Link to="/login" className="text-sm text-blue-600 hover:text-blue-500 font-medium">
+            <Link to="/login" className="text-sm text-primary hover:text-primary/80 font-medium">
               {t('login.back', 'Back to login')}
             </Link>
           </div>

@@ -714,7 +714,7 @@ export const PerClassPerformancePage: React.FC = () => {
           <p>
             <Trans
               i18nKey="performance.how.scores"
-              defaults="The F1 cell uses a diverging palette from red (low) through mid teal to dark teal (high) so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
+              defaults="The F1 cell is coloured by its score, so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
               components={{ em: <em /> }}
             />
           </p>

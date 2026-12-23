@@ -3,7 +3,7 @@
  *
  * Replaces in-browser alert() popups across the app. Toasts stack in the
  * bottom-right corner and auto-dismiss after a few seconds. Two kinds:
- * success (teal) and error (destructive). No external dependency.
+ * success (brand colour) and error (destructive). No external dependency.
  *
  * Usage:
  *   1. Mount <Toaster /> once near the root (App.tsx).

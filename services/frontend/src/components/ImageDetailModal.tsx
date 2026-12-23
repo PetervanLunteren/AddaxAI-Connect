@@ -75,6 +75,7 @@ import { Select } from './ui/Select';
 import { cameraPanelHref, imageHref } from '../lib/panel-links';
 import { cameraLabel } from './deployments/format';
 import { formatPercent } from '../utils/numbers';
+import { ALERT_COLOR, PRIMARY, PRIMARY_LIGHT, sliderTrack } from '../lib/colors';
 
 // Pipeline stage in words the reader can act on. The raw values come from
 // the workers ("classified", "detected") and mean nothing outside the code.
@@ -833,8 +834,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       under the time chip facing it. */}
                   {imageDetail.site && (
                     <div
-                      className="absolute top-3 left-3 max-w-[50%] px-2 py-1 rounded text-xs font-medium text-white flex items-center gap-1"
-                      style={{ backgroundColor: '#0f6064' }}
+                      className="absolute top-3 left-3 max-w-[50%] px-2 py-1 rounded text-xs font-medium text-white bg-primary flex items-center gap-1"
                     >
                       <MapPin className="h-3 w-3 shrink-0" />
                       <span className="truncate">{imageDetail.site.name}</span>
@@ -855,8 +855,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       they sit on the photo itself and cost no click. Camera
                       clock, shown as recorded. */}
                   <div
-                    className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-medium text-white flex items-center gap-1 pointer-events-none"
-                    style={{ backgroundColor: '#0f6064' }}
+                    className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-medium text-white bg-primary flex items-center gap-1 pointer-events-none"
                   >
                     <Clock className="h-3 w-3 shrink-0" />
                     {formatDateTime(imageDetail.captured_at)}
@@ -1016,7 +1015,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           onChange={(e) => setBrightness(Number(e.target.value))}
                           className="w-full h-2 rounded-lg appearance-none cursor-pointer"
                           style={{
-                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${brightness}%, #e1eceb ${brightness}%, #e1eceb 100%)`, // eslint-disable-line i18next/no-literal-string
+                            background: sliderTrack(brightness / 100),
                           }}
                         />
                       </div>
@@ -1052,7 +1051,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                           onChange={(e) => setContrast(Number(e.target.value))}
                           className="w-full h-2 rounded-lg appearance-none cursor-pointer"
                           style={{
-                            background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${contrast}%, #e1eceb ${contrast}%, #e1eceb 100%)`, // eslint-disable-line i18next/no-literal-string
+                            background: sliderTrack(contrast / 100),
                           }}
                         />
                       </div>
@@ -1086,7 +1085,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                 >
                   <Heart
                     className="h-5 w-5"
-                    style={imageDetail.is_liked ? { fill: '#882000', color: '#882000' } : undefined}
+                    style={imageDetail.is_liked ? { fill: ALERT_COLOR, color: ALERT_COLOR } : undefined}
                   />
                 </Button>
                 <Button
@@ -1098,7 +1097,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                 >
                   <Flag
                     className="h-5 w-5"
-                    style={imageDetail.needs_review ? { fill: '#71b7ba', color: '#71b7ba' } : undefined}
+                    style={imageDetail.needs_review ? { fill: PRIMARY_LIGHT, color: PRIMARY } : undefined}
                   />
                 </Button>
                 {/* One group, so a wrapping row never leaves one arrow alone. */}

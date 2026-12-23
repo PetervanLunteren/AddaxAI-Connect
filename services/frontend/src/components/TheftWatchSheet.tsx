@@ -71,7 +71,7 @@ export const TheftWatchSheet: React.FC<TheftWatchSheetProps> = ({
         title: (
           <>
             {channel ? sheetCopy(channel, 'theft').title : t('theftWatch.sheet.title', 'Theft watch')}
-            <span className="ml-2 align-middle inline-flex items-center px-1.5 h-5 text-[10px] font-semibold uppercase tracking-wide rounded bg-[#882000]/10 text-[#882000]">
+            <span className="ml-2 align-middle inline-flex items-center px-1.5 h-5 text-[10px] font-semibold uppercase tracking-wide rounded bg-alert/10 text-alert">
               {t('theftWatch.sheet.beta', 'beta')}
             </span>
           </>

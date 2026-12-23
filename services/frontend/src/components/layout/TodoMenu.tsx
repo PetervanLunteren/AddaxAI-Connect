@@ -8,7 +8,7 @@
  * (services/api/utils/todo.py), lib/todo-lines.ts gives them words, icons
  * and links.
  *
- * New lines are loud: bold on a light teal background, and counted on the
+ * New lines are loud: bold on a light background, and counted on the
  * icon. Dismiss makes a line quiet for you, never hides it: it stays as a
  * plain row you can still click, and turns loud again when something new
  * appears in it (another camera, or the same one failing again), with a

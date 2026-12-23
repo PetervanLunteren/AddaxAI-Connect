@@ -36,6 +36,7 @@ import { SettingRow, SettingRowDivider } from '../../components/ui/SettingRow';
 import { formatLocale } from '../../utils/locale';
 import { formatNumber, formatPercent } from '../../utils/numbers';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { sliderTrack } from '../../lib/colors';
 
 // The species names setting: the model's own class names, or a language the
 // model has (label_languages of the project). The browser knows what a
@@ -616,7 +617,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 onChange={(e) => setThreshold(parseFloat(e.target.value))}
                 className="flex-1 h-2 rounded-lg appearance-none cursor-pointer"
                 style={{
-                  background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${threshold * 100}%, #e1eceb ${threshold * 100}%, #e1eceb 100%)`,
+                  background: sliderTrack(threshold),
                 }}
                 disabled={isSaving}
               />
@@ -673,7 +674,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 onChange={(e) => setClassificationDefault(parseFloat(e.target.value))}
                 className="flex-1 h-2 rounded-lg appearance-none cursor-pointer"
                 style={{
-                  background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${classificationDefault * 100}%, #e1eceb ${classificationDefault * 100}%, #e1eceb 100%)`,
+                  background: sliderTrack(classificationDefault),
                 }}
                 disabled={isSaving}
               />
@@ -916,7 +917,7 @@ export const ProjectSettingsPage: React.FC = () => {
           className="fixed bottom-6 right-6 z-50 bg-white border border-gray-200 shadow-lg rounded-lg px-4 py-3 flex items-center gap-3"
           style={{ animation: 'toast-slide-up 0.2s ease-out' }}
         >
-          <Check className="h-4 w-4 text-[#0f6064] flex-shrink-0" />
+          <Check className="h-4 w-4 text-primary flex-shrink-0" />
           <span className="text-sm">
             {t('projectSettings.saved.text', 'Settings saved!')}
             {modalData && (
@@ -925,7 +926,7 @@ export const ProjectSettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setShowChangesModal(true); setShowToast(false); setShowThresholdBreakdown(false); setShowIndependenceBreakdown(false); }}
-                  className="text-[#0f6064] hover:underline font-medium"
+                  className="text-primary hover:underline font-medium"
                 >
                   {t('projectSettings.saved.seeEffect', 'See effect')}
                 </button>

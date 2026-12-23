@@ -653,8 +653,7 @@ export const ImagesPage: React.FC = () => {
                 <div className="absolute -top-2 -right-2 z-10 flex flex-row-reverse -space-x-1.5 space-x-reverse">
                   {image.is_verified && (
                     <div
-                      className="relative z-30 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
-                      style={{ backgroundColor: '#0f6064' }}
+                      className="relative z-30 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background bg-primary"
                       title={t('images.card.verified', 'Verified')}
                     >
                       <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
@@ -662,8 +661,7 @@ export const ImagesPage: React.FC = () => {
                   )}
                   {image.is_liked && (
                     <div
-                      className="relative z-20 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
-                      style={{ backgroundColor: '#882000' }}
+                      className="relative z-20 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background bg-alert"
                       title={t('images.card.liked', 'Liked')}
                     >
                       <Heart className="h-3.5 w-3.5 text-white fill-current" strokeWidth={2.5} />
@@ -671,11 +669,10 @@ export const ImagesPage: React.FC = () => {
                   )}
                   {image.needs_review && (
                     <div
-                      className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background"
-                      style={{ backgroundColor: '#71b7ba' }}
+                      className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background bg-primary-light"
                       title={t('images.card.needsReview', 'Needs review')}
                     >
-                      <Flag className="h-3.5 w-3.5 text-white fill-current" strokeWidth={2.5} />
+                      <Flag className="h-3.5 w-3.5 text-primary fill-current" strokeWidth={2.5} />
                     </div>
                   )}
                 </div>

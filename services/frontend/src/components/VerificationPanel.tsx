@@ -595,8 +595,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
       <div className="relative">
         {/* Verified badge */}
         <div
-          className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center z-10"
-          style={{ backgroundColor: '#0f6064' }}
+          className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center z-10 bg-primary"
           title={t('verification.verified', 'Verified')}
         >
           <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
@@ -615,8 +614,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
                 imageDetail.human_observations.map((obs) => (
                   <div
                     key={obs.id}
-                    className="py-1.5 px-2 rounded"
-                    style={{ backgroundColor: 'rgba(15, 96, 100, 0.1)' }}
+                    className="py-1.5 px-2 rounded bg-primary/10"
                   >
                     <div className="flex justify-between items-center">
                       <span className="text-sm">{normalizeLabel(obs.species)}</span>

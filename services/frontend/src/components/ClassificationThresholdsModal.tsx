@@ -29,6 +29,7 @@ import { useProject } from '../contexts/ProjectContext';
 import { normalizeLabel } from '../utils/labels';
 import { formatPercent } from '../utils/numbers';
 import { ThresholdCheckButton, ThresholdCheckDialog } from './ThresholdCheckDialog';
+import { sliderTrack } from '../lib/colors';
 
 interface Props {
   open: boolean;
@@ -132,7 +133,7 @@ export function ClassificationThresholdsModal({
                     type="checkbox"
                     checked={isOverridden}
                     onChange={(e) => toggleOverride(value, e.target.checked)}
-                    className="h-4 w-4 cursor-pointer accent-[#0f6064]"
+                    className="h-4 w-4 cursor-pointer accent-primary"
                   />
                   <span className="flex-1 text-sm">{label}</span>
                   <input
@@ -147,7 +148,7 @@ export function ClassificationThresholdsModal({
                     disabled={!isOverridden}
                     className="w-40 h-2 rounded-lg appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
-                      background: `linear-gradient(to right, #0f6064 0%, #0f6064 ${effective * 100}%, #e1eceb ${effective * 100}%, #e1eceb 100%)`,
+                      background: sliderTrack(effective),
                     }}
                   />
                   <span className="text-sm font-medium w-12 text-right">

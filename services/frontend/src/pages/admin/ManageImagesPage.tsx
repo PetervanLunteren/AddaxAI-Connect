@@ -951,12 +951,12 @@ export const ManageImagesPage: React.FC = () => {
                 </TableCell>
                 <TableCell className="text-center">
                   {image.is_verified && (
-                    <Check className="h-4 w-4 inline-block" style={{ color: '#0f6064' }} />
+                    <Check className="h-4 w-4 inline-block text-primary" />
                   )}
                 </TableCell>
                 <TableCell className="text-center">
                   {image.is_hidden && (
-                    <EyeOff className="h-4 w-4 inline-block" style={{ color: '#0f6064' }} />
+                    <EyeOff className="h-4 w-4 inline-block text-primary" />
                   )}
                 </TableCell>
               </TableRow>

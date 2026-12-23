@@ -45,7 +45,7 @@ export const VerifyEmail: React.FC = () => {
     return (
       <AuthLayout title={t('register.verify.title', 'Verifying email')} subtitle={t('login.pleaseWait', 'Please wait...')}>
         <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-gray-600">{t('register.verify.busy', 'Verifying your email...')}</p>
         </div>
       </AuthLayout>
@@ -66,7 +66,7 @@ export const VerifyEmail: React.FC = () => {
           </p>
           <Link
             to="/login"
-            className="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
           >
             {t('login.go', 'Go to login')}
           </Link>
@@ -85,7 +85,7 @@ export const VerifyEmail: React.FC = () => {
         </div>
         <Link
           to="/login"
-          className="text-blue-600 hover:text-blue-500 font-medium"
+          className="text-primary hover:text-primary/80 font-medium"
         >
           {t('login.return', 'Return to login')}
         </Link>

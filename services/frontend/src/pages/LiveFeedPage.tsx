@@ -18,15 +18,15 @@ import { liveFeedApi, type LiveFeedItem } from '../api/liveFeed';
 import { AuthenticatedImage } from '../components/AuthenticatedImage';
 import { Button } from '../components/ui/Button';
 import { rejectionReasonLabel as reasonLabel } from '../utils/rejectionReason';
-import { ALERT_COLOR } from '../components/map/marker-style';
+import { ALERT_COLOR, PRIMARY, PRIMARY_LIGHT, textOn } from '../lib/colors';
 import { cameraLabel } from '../components/deployments/format';
 import { formatDateTime, formatRelative } from '../utils/datetime';
 import { PageHeader } from '../components/layout/PageHeader';
 
-// Status colours follow the repo convention: teal done, light teal in flight,
+// Status colours follow the repo convention: brand colour done, light in flight,
 // the shared alert red for failure or rejection.
-const COLOR_DONE = '#0f6064';
-const COLOR_IN_FLIGHT = '#71b7ba';
+const COLOR_DONE = PRIMARY;
+const COLOR_IN_FLIGHT = PRIMARY_LIGHT;
 const COLOR_BAD = ALERT_COLOR;
 
 function statusLabel(status: string | null | undefined): string {
@@ -129,7 +129,7 @@ const FeedTile: React.FC<{
           'absolute top-2 left-2 rounded-full font-semibold ' +
           (hero ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-[10px]')
         }
-        style={{ backgroundColor: badgeColor, color: 'white' }}
+        style={{ backgroundColor: badgeColor, color: textOn(badgeColor) }}
       >
         {badgeText}
       </span>

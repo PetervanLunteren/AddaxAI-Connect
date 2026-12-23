@@ -623,7 +623,7 @@ export const ConfusionMatrixPage: React.FC = () => {
           <p>
             <Trans
               i18nKey="confusionMatrix.explainer.how"
-              defaults="Cell colour scales per row from pale teal (low) to dark teal (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up."
+              defaults="Cell colour scales per row from pale (low) to dark (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up."
               components={{ em: <em /> }}
             />
           </p>

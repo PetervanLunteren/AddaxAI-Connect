@@ -45,6 +45,7 @@ import type { RowAction } from '../components/ui/RowActionsMenu';
 import { StatusPill } from '../components/ui/StatusPill';
 import { formatDate } from '../utils/datetime';
 import { PageHeader } from '../components/layout/PageHeader';
+import { ORANGE, PRIMARY, PRIMARY_LIGHT, withAlpha } from '../lib/colors';
 
 export const ProjectUsersPage: React.FC = () => {
   const { t } = useTranslation();
@@ -235,10 +236,10 @@ export const ProjectUsersPage: React.FC = () => {
 
   const getRoleBadge = (role: string, siteIds?: number[] | null) => {
     const config = {
-      'project-admin': { icon: UsersIcon, color: '#ff8945' },
-      'project-viewer': { icon: Eye, color: '#71b7ba' },
-      'server-admin': { icon: Shield, color: '#0f6064' },
-    }[role] || { icon: Shield, color: '#71b7ba' };
+      'project-admin': { icon: UsersIcon, color: ORANGE, background: withAlpha(ORANGE, 0.1) },
+      'project-viewer': { icon: Eye, color: PRIMARY, background: withAlpha(PRIMARY_LIGHT, 0.4) },
+      'server-admin': { icon: Shield, color: PRIMARY, background: withAlpha(PRIMARY, 0.1) },
+    }[role] || { icon: Shield, color: PRIMARY, background: withAlpha(PRIMARY_LIGHT, 0.4) };
 
     const Icon = config.icon;
     const restricted = role === 'project-viewer' && siteIds && siteIds.length > 0;
@@ -250,7 +251,7 @@ export const ProjectUsersPage: React.FC = () => {
     return (
       <div
         className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium"
-        style={{ backgroundColor: `${config.color}1a`, color: config.color }}
+        style={{ backgroundColor: config.background, color: config.color }}
         title={title}
       >
         <Icon className="h-3 w-3" />

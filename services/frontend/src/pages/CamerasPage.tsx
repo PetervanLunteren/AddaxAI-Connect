@@ -105,7 +105,7 @@ import {
   BulkSetNotesDialog,
 } from '../components/BulkEditDialogs';
 import { DeleteCamerasModal } from '../components/cameras/DeleteCamerasModal';
-import { ALERT_COLOR } from '../components/map/marker-style';
+import { ALERT_COLOR, PRIMARY } from '../lib/colors';
 import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimestampColor, STATUS_LABELS } from '../utils/camera-colors';
 import { useToast } from '../components/ui/Toaster';
 import { cameraColumnPrefs, type ColumnId } from '../components/cameras/columnDefs';
@@ -783,7 +783,7 @@ export const CamerasPage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <span
               className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: camera.location ? '#0f6064' : ALERT_COLOR }}
+              style={{ backgroundColor: camera.location ? PRIMARY : ALERT_COLOR }}
             />
             <span className="text-sm">{camera.location ? t('cameras.location.known', 'Known') : t('common.unknown', 'Unknown')}</span>
             {camera.location && (

@@ -47,7 +47,7 @@ export function TabStrip<K extends string>({ tabs, value, onChange, extra, class
             {Icon && <Icon className="h-4 w-4" />}
             {label}
             {(count ?? 0) > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#71b7ba] text-white">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-light text-foreground">
                 {count}
               </span>
             )}

@@ -4,7 +4,7 @@
  * delete a camera) before reading what that choice costs.
  *
  * One component so every dialog with a choice looks and behaves the same:
- * the chosen card is outlined in teal, the first option is the safer one and
+ * the chosen card is outlined in the brand colour, the first option is the safer one and
  * the caller preselects it. Used by the Curation delete and the camera
  * delete.
  */
@@ -42,7 +42,7 @@ export function ChoiceCards<V extends string>({
           <label
             key={option.value}
             className={`flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-colors ${
-              selected ? 'border-[#0f6064] bg-[#0f6064]/5' : 'hover:bg-muted'
+              selected ? 'border-primary bg-primary/5' : 'hover:bg-muted'
             }`}
           >
             <input
