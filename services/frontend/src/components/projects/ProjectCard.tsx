@@ -50,12 +50,12 @@ const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
       case 'server-admin':
         return {
           icon: Shield,
-          className: 'bg-purple-100 text-purple-700 border-purple-200',
+          className: 'bg-primary/10 text-primary border-primary/20',
         };
       case 'project-admin':
         return {
           icon: Users,
-          className: 'bg-blue-100 text-blue-700 border-blue-200',
+          className: 'bg-primary-light/40 text-primary border-primary-light',
         };
       case 'project-viewer':
         return {
@@ -115,7 +115,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-green-400 to-blue-500">
+            <div className="w-full h-full flex items-center justify-center bg-primary">
               <FolderOpen className="h-16 w-16 text-white opacity-50" />
             </div>
           )}

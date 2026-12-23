@@ -6,7 +6,7 @@ repo_name: PetervanLunteren/AddaxAI-Connect
 theme:
   name: material
   logo: assets/logo-icon.svg
-  favicon: assets/favicon.svg
+  favicon: assets/logo-icon.svg
   palette:
     - scheme: default
       primary: custom

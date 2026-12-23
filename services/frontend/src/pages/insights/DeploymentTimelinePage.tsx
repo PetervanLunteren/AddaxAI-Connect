@@ -336,7 +336,7 @@ export const DeploymentTimelinePage: React.FC = () => {
         }
         how={
           <p>
-            {t('timeline.how.days', 'A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (green if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year.')}
+            {t('timeline.how.days', 'A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (active if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year.')}
           </p>
         }
       />

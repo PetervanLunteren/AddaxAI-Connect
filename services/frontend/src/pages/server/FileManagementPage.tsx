@@ -86,7 +86,7 @@ function UploadTreeNode({
     return (
       <>
         <div className="flex items-center py-1" style={{ paddingLeft }}>
-          <Folder className="h-4 w-4 mr-2 text-blue-500 shrink-0" />
+          <Folder className="h-4 w-4 mr-2 text-primary shrink-0" />
           <span className="text-foreground">{node.name}/</span>
         </div>
         {node.children?.map((child) => (
