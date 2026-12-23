@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/logo-wide.png" width="40%" alt="AddaxAI Connect" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wide-on-dark.svg" />
+    <img src="docs/assets/logo-wide.svg" width="40%" alt="AddaxAI Connect" />
+  </picture>
 </p>
 
 <br>

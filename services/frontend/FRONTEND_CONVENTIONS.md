@@ -8,16 +8,18 @@ React with TypeScript in strict mode, Vite, React Router, TanStack Query for ser
 
 ## Colours
 
-The base colours (background, card, primary, muted, border) are tokens in `src/styles/index.css`. Use their classes: `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`.
+The base colours (background, card, primary, muted, border) are tokens in `src/styles/index.css`. Use their classes: `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-primary-light`, `text-alert`. A chart, canvas or map cannot read a class, so it imports the colour from `src/lib/colors.ts`. Never type a brand colour as hex.
 
 | Use | Colour |
 |---|---|
-| Good or active, middle, bad or inactive in charts and series | `#0f6064`, `#71b7ba`, `#882000` |
-| Up to four categories | `#0f6064`, `#ff8945`, `#71b7ba`, `#882000`, in this order |
-| A scale on white (heatmaps) | from `#f9f871` (low) to `#0f6064` (high) |
+| Good or active, middle, bad or inactive in charts and series | `PRIMARY`, `PRIMARY_LIGHT`, `ALERT_COLOR` |
+| Up to four categories | `SERIES_COLORS`, in its order |
+| Species | `getSpeciesColor` (`utils/species-colors.ts`), the same palette as AddaxAI |
+| A scale on white (heatmaps) | `gradientStyle` (`utils/performance-metrics.ts`), pale to `PRIMARY` |
+| Text on a colour that varies, or on `PRIMARY_LIGHT` | `textOn`, never fixed white |
 | Something is wrong (inactive, low battery, rejected files, a failed upload) | `ALERT_COLOR`, on maps and on white |
 
-**Maps: visibility first.** A map can sit on satellite imagery, where dark teal and dark red sink.
+**Maps: visibility first.** A map can sit on satellite imagery, where dark colours sink.
 
 - Every point has a white ring with a soft shadow, from `components/map/marker-style.ts` (`dotIcon`, `dotCss`, `dotStyle`, `ringPath` for SVG shapes). Do not build a marker of your own.
 - One colour, one meaning, on every map: `SITE_COLOR` is a site, `FOCUS_COLOR` is what you look at or choose, `ALERT_COLOR` is something wrong.

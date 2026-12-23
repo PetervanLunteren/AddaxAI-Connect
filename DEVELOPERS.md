@@ -1571,7 +1571,7 @@ used different limits for the same thing and which people learned to ignore.
   what it belongs to. Broken things (inactive, rejecting, a failing
   integration or service) come first in their group.
 - **Dismiss makes a line quiet, for you only.** Every line stays in the
-  list; a new one is loud (bold, light teal, counted on the icon), a
+  list; a new one is loud (bold, light background, counted on the icon), a
   dismissed one is a plain row you can still click. Dismiss on hover, or
   Dismiss all at the bottom. A dismissal (`todo_dismissals`) remembers the
   items the line held: camera, move, task or file ids (`keys` on each item,

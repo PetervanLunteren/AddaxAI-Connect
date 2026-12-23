@@ -1,21 +1,24 @@
+/* The brand indigo, and its light form for links on the dark scheme. The app
+   has them in services/frontend/src/styles/index.css. */
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #0a6063;
-  --md-primary-fg-color--light: #0a6063;
-  --md-primary-fg-color--dark: #084e50;
-  --md-accent-fg-color: #0a6063;
+  --md-primary-fg-color: #394c76;
+  --md-primary-fg-color--light: #394c76;
+  --md-primary-fg-color--dark: #2b3959;
+  --md-accent-fg-color: #394c76;
 }
 
 .md-header__button.md-logo img {
-  border: 2px solid white;
-  border-radius: 4px;
-  padding: 1px;
+  /* The tile has the colour of the header, a thin line keeps its shape */
+  border: 0.5px solid #fdfae7;
+  border-radius: 22.4%;
 }
 
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #0a6063;
-  --md-primary-fg-color--light: #0a6063;
-  --md-primary-fg-color--dark: #084e50;
-  --md-accent-fg-color: #0a6063;
+  --md-primary-fg-color: #394c76;
+  --md-primary-fg-color--light: #394c76;
+  --md-primary-fg-color--dark: #2b3959;
+  --md-accent-fg-color: #a0b7e8;
+  --md-typeset-a-color: #a0b7e8;
 }
 
 /* Screenshots. Their white background melts into the page, so give them a
