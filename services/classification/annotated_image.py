@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from typing import BinaryIO, Dict, List, Optional, Tuple
 from io import BytesIO
 
+from shared.colors import ALERT, BOX_COLORS
 from shared.label_names import display_name
 from shared.logger import get_logger
 from shared.storage import StorageClient
@@ -34,16 +35,9 @@ FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 TEXT_START_X = PILL_PAD_X + DOT_R * 2 + DOT_GAP  # 19
 PILL_CORNER_RADIUS = 5    # BBOX_CORNER_RADIUS + 1
 
-CATEGORY_COLORS = {
-    'animal': '#0f6064',
-    'person': '#ff8945',
-    'vehicle': '#71b7ba',
-}
-DEFAULT_COLOR = '#882000'
-
 
 def get_category_color(category: str) -> str:
-    return CATEGORY_COLORS.get(category, DEFAULT_COLOR)
+    return BOX_COLORS.get(category, ALERT)
 
 
 def hex_to_rgb(hex_color: str) -> tuple:

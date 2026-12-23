@@ -8,6 +8,7 @@ import type { Detection } from '../api/types';
 import { normalizeLabel } from './labels';
 import { getSpeciesColor } from './species-colors';
 import { formatPercent } from './numbers';
+import { ALERT_COLOR, ORANGE, PRIMARY_LIGHT, YELLOW } from '../lib/colors';
 
 // --- Constants (matching WebUI detection-overlay.ts) ---
 
@@ -26,16 +27,17 @@ const FONT_LG = 12;
 const TEXT_START_X = PILL_PAD_X + DOT_R * 2 + DOT_GAP; // 19
 
 // --- Category colors ---
+// The same as BOX_COLORS in shared/shared/colors.py. Light, because a dark
+// box sinks into a night photo.
 
 const CATEGORY_COLORS: Record<string, string> = {
-  animal: '#0f6064',
-  person: '#ff8945',
-  vehicle: '#71b7ba',
+  animal: PRIMARY_LIGHT,
+  person: ORANGE,
+  vehicle: YELLOW,
 };
-const DEFAULT_COLOR = '#882000';
 
 export function getCategoryColor(category: string): string {
-  return CATEGORY_COLORS[category] ?? DEFAULT_COLOR;
+  return CATEGORY_COLORS[category] ?? ALERT_COLOR;
 }
 
 /**
