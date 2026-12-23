@@ -2,12 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- The old SVG favicon was 516 kB, fetched on every page load, to draw
-         something the browser renders at 16 pixels. This PNG is 14 kB and
-         was already here for the installed app. -->
-    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f6064" />
+    <meta name="theme-color" content="#394c76" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="application-name" content="AddaxAI Connect" />
@@ -20,8 +18,8 @@
          white flash. iOS needs one exact-size image per device, hence the
          list. Android needs none of this, it builds its launch screen from
          the manifest. Regenerate with ImageMagick, icon at 30% of the short
-         side (capped at 512 px) on the icon's own teal:
-           magick -size 1179x2556 canvas:'#0b6065' \
+         side (capped at 512 px) on the icon's own colour:
+           magick -size 1179x2556 canvas:'#394c76' \
              \( icon-512.png -resize 354x354 \) -gravity center -composite \
              -strip -colors 128 PNG8:splash/splash-1179x2556.png -->
     <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1320x2868.png" />

@@ -29,7 +29,7 @@ import { TodoMenu } from './TodoMenu';
 
 export const TopBarLogo: React.FC = () => (
   <Link to="/projects" className="shrink-0" aria-label={t('nav.projects', 'Projects')}>
-    <img src="/logo-wide.png" alt="AddaxAI Connect" className="h-9 w-auto" />
+    <img src="/logo-wide.svg" alt="AddaxAI Connect" className="h-9 w-auto" />
   </Link>
 );
 

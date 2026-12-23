@@ -43,7 +43,7 @@ const DownloadButton: React.FC<{ fileName: string }> = ({ fileName }) => {
 
   const handleDownload = () => {
     const a = document.createElement('a');
-    a.href = '/logo-square-no-text.png';
+    a.href = '/avatar.png';
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
