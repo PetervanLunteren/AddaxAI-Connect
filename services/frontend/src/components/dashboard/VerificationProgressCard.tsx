@@ -64,10 +64,9 @@ export const VerificationProgressCard: React.FC<VerificationProgressCardProps> =
                   </div>
                   <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="h-full rounded-full bg-primary transition-all duration-500"
                       style={{
                         width: `${row.percentage}%`,
-                        backgroundColor: '#0f6064',
                       }}
                     />
                   </div>

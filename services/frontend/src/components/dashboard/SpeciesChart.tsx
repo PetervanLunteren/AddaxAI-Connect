@@ -43,14 +43,12 @@ import { Select, SelectItem } from '../ui/Select';
 import { statisticsApi } from '../../api/statistics';
 import { normalizeLabel, isWildlifeLabel } from '../../utils/labels';
 import { formatDecimals, formatNumber } from '../../utils/numbers';
+import { PRIMARY, PRIMARY_WASH } from '../../lib/colors';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 /** Species shown before the chart is cut. Beyond this it stops being readable. */
 const MAX_BARS = 10;
-
-const BAR_FILL = 'rgba(15, 96, 100, 0.18)';
-const BAR_BORDER = '#0f6064';
 
 /** One row of bar, plus room for the axis, so the card grows with the data. */
 const ROW_HEIGHT = 30;
@@ -113,8 +111,8 @@ export const SpeciesChart: React.FC<SpeciesChartProps> = ({ projectId, siteIds }
     datasets: [
       {
         data: shown.map(valueOf),
-        backgroundColor: BAR_FILL,
-        borderColor: BAR_BORDER,
+        backgroundColor: PRIMARY_WASH,
+        borderColor: PRIMARY,
         borderWidth: 1.25,
         borderRadius: 4,
         barPercentage: 0.75,

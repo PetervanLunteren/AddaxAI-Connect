@@ -4,11 +4,10 @@
  *
  * The same file as AddaxAI desktop (frontend/src/lib/heat-color-scale.ts),
  * so both apps offer the same ramps with the same ids and the same cap.
- * One difference: Connect defaults to Heat, not Teal. Maps here are often
- * on satellite imagery, where dark teal sinks into the forest and the
- * highest values, the ones that must stand out, become the hardest to see.
- * Visibility over looks (Peter, 24 November 2026). Charts on white keep the
- * teal gradient of FRONTEND_CONVENTIONS.md.
+ * One difference: Connect has no Teal ramp and defaults to Heat. Maps here
+ * are often on satellite imagery, where a dark end sinks into the forest and
+ * the highest values, the ones that must stand out, become the hardest to
+ * see. Visibility over looks (Peter, 24 November 2026).
  */
 
 import { t } from 'i18next';
@@ -17,10 +16,9 @@ import chroma from 'chroma-js';
 /** Every ramp the app knows. */
 export const RATE_RAMPS = [
   // ColorBrewer yellow-orange-red, stopped at its bright red: its last
-  // quarter runs into a dark burgundy that sinks into dark imagery as
-  // much as teal does, and there the highest rates must stand out.
+  // quarter runs into a dark burgundy that sinks into dark imagery, and
+  // there the highest rates must stand out.
   { id: 'heat', label: t('ramp.heat', 'Heat'), scale: chroma.scale('YlOrRd').padding([0, 0.25]) },
-  { id: 'teal', label: t('ramp.teal', 'Teal'), scale: chroma.scale(['#f9f871', '#0f6064']).mode('lab') },
   // Colour-blind safe, and the usual choice in scientific figures. Its
   // five stops written out: the chroma types in this repo do not know the
   // named palette (AddaxAI uses chroma.scale('viridis'), the same colours).

@@ -250,8 +250,7 @@ export function DragOverlay({
         y={top}
         width={Math.abs(drag.currentX - drag.startX)}
         height={height}
-        fill="rgba(15, 96, 100, 0.10)"
-        stroke="rgba(15, 96, 100, 0.5)"
+        className="fill-primary/10 stroke-primary/50"
         strokeDasharray="3 3"
         pointerEvents="none"
       />

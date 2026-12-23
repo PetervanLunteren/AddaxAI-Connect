@@ -34,6 +34,7 @@ import {
 import type { ActivityOverlapResponse, SunBands } from '../../api/types';
 import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
+import { ORANGE, PRIMARY } from '../../lib/colors';
 
 ChartJS.register(
   CategoryScale,
@@ -45,8 +46,8 @@ ChartJS.register(
   Filler,
 );
 
-export const SPECIES_A_COLOR = '#0f6064';
-export const SPECIES_B_COLOR = '#ff8945';
+export const SPECIES_A_COLOR = PRIMARY;
+export const SPECIES_B_COLOR = ORANGE;
 const OVERLAP_LABEL = t('activity.overlap', 'Overlap');
 const OVERLAP_FILL = 'rgba(120, 120, 120, 0.28)';
 const RUG_HEIGHT_PX = 6;

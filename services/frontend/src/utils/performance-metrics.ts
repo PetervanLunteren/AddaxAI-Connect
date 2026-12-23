@@ -4,11 +4,13 @@
  *
  * `computeDetailedMetrics` builds the per-class precision / recall / F1 plus
  * macro / weighted averages from the backend's confusion matrix in a single
- * pass. `gradientStyle` is the teal-to-yellow heat scale used by both the
- * matrix cells and the F1 column.
+ * pass. `gradientStyle` colours the matrix cells, `f1DivergingColor` the
+ * score cells.
  */
+import chroma from 'chroma-js';
 import type { PerformanceData } from '../api/performance';
 import { DETECTOR_CATEGORIES, normalizeLabel } from './labels';
+import { ALERT_COLOR, PRIMARY, PRIMARY_LIGHT, textOn } from '../lib/colors';
 
 /**
  * Options for the Labels filter: every class in the data, plus any label
@@ -123,63 +125,24 @@ export function isShownClass(data: PerformanceData, cls: string): boolean {
   return !data.selected_classes || data.selected_classes.includes(cls);
 }
 
-// Single-hue teal intensity ramp matching AddaxAI WebUI's matrixCellColor.
-// Low end is a pale teal so faint cells stay readable; high end is the
-// brand teal #0f6064. F1 column reuses the same ramp.
-const TEAL_LOW = { r: 0xe3, g: 0xf0, b: 0xf0 };  // #e3f0f0
-const TEAL_HIGH = { r: 0x0f, g: 0x60, b: 0x64 }; // #0f6064
-
-function lerp(a: number, b: number, t: number): number {
-  return Math.round(a + (b - a) * t);
+function cellStyle(color: string): React.CSSProperties {
+  return { backgroundColor: color, color: textOn(color) };
 }
+
+// Pale to the brand colour. The low end is not white, so a faint cell still
+// differs from an empty one.
+const intensityScale = chroma.scale(['#e6eaf3', PRIMARY]);
 
 export function gradientStyle(t: number): React.CSSProperties {
-  if (t <= 0) return {};
-  const clamped = Math.max(0, Math.min(1, t));
-  const r = lerp(TEAL_LOW.r, TEAL_HIGH.r, clamped);
-  const g = lerp(TEAL_LOW.g, TEAL_HIGH.g, clamped);
-  const b = lerp(TEAL_LOW.b, TEAL_HIGH.b, clamped);
-  return {
-    backgroundColor: `rgb(${r}, ${g}, ${b})`, // eslint-disable-line i18next/no-literal-string
-    // Flip text colour to white once the background gets dark enough that
-    // the default near-black foreground washes out.
-    color: clamped > 0.55 ? '#ffffff' : '#1f2937',
-  };
+  return t <= 0 ? {} : cellStyle(intensityScale(t).hex());
 }
 
-// Diverging palette for the F1 column on Per-class performance: F1 ranges
-// [0, 1] where 0 is bad and 1 is good, so a single-hue ramp under-
-// communicates the meaning. Mirrors AddaxAI WebUI's f1DivergingColor:
-// red (#882000) → mid teal (#71b7ba) → dark teal (#0f6064). Aligns with
-// the project status palette so the colour is visually consistent.
-const STATUS_BAD = { r: 0x88, g: 0x20, b: 0x00 };
-const STATUS_MID = { r: 0x71, g: 0xb7, b: 0xba };
-const STATUS_GOOD = { r: 0x0f, g: 0x60, b: 0x64 };
+// Bad, middle, good, for scores from 0 to 1. The status colours, because a
+// ramp of one hue does not say that low is bad.
+const scoreScale = chroma.scale([ALERT_COLOR, PRIMARY_LIGHT, PRIMARY]);
 
 export function f1DivergingColor(value: number | null): React.CSSProperties {
-  if (value === null) return {};
-  const clamped = Math.max(0, Math.min(1, value));
-  // First half blends BAD → MID; second half blends MID → GOOD.
-  let r: number;
-  let g: number;
-  let b: number;
-  if (clamped < 0.5) {
-    const t = clamped * 2;
-    r = lerp(STATUS_BAD.r, STATUS_MID.r, t);
-    g = lerp(STATUS_BAD.g, STATUS_MID.g, t);
-    b = lerp(STATUS_BAD.b, STATUS_MID.b, t);
-  } else {
-    const t = (clamped - 0.5) * 2;
-    r = lerp(STATUS_MID.r, STATUS_GOOD.r, t);
-    g = lerp(STATUS_MID.g, STATUS_GOOD.g, t);
-    b = lerp(STATUS_MID.b, STATUS_GOOD.b, t);
-  }
-  // Black text near the mid teal, white text near both ends.
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return {
-    backgroundColor: `rgb(${r}, ${g}, ${b})`, // eslint-disable-line i18next/no-literal-string
-    color: lum > 0.55 ? '#1f2937' : '#ffffff',
-  };
+  return value === null ? {} : cellStyle(scoreScale(value).hex());
 }
 
 export function computeDetailedMetrics(data: PerformanceData): DetailedMetrics {

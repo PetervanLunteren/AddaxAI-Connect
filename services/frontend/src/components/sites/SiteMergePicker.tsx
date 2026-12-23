@@ -4,7 +4,7 @@
  * Merging fixes GPS-noise duplicates (two pins that are really the same place),
  * so the choice is spatial. The map (SitePickMap, shared with Set site) shows
  * every site: the source (the site being removed) in red, the picked target
- * (the survivor) in magenta, the other sites teal. Click a site to pick it as
+ * (the survivor) in magenta, the other sites in the site colour. Click a site to pick it as
  * the target. Seeing
  * how close two pins sit is the clearest confirmation that they are one place.
  *
@@ -13,7 +13,8 @@
 import { useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { SiteListItem } from '../../api/sites';
-import { ALERT_COLOR, FOCUS_COLOR, SITE_COLOR, dotCss } from '../map/marker-style';
+import { ALERT_COLOR } from '../../lib/colors';
+import { FOCUS_COLOR, SITE_COLOR, dotCss } from '../map/marker-style';
 import { SitePickMap } from './SitePickMap';
 import { formatNumber } from '../../utils/numbers';
 

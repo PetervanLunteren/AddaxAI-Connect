@@ -28,6 +28,7 @@ import { normalizeLabel } from '../../utils/labels';
 import { formatDecimals, formatPercent } from '../../utils/numbers';
 import type { LabelSource, NaiveOccupancyMetadata, NaiveOccupancyPoint } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
+import { PRIMARY, PRIMARY_LIGHT } from '../../lib/colors';
 
 const TOOLTIP_CLASS = 'naive-occupancy-tooltip';
 
@@ -89,10 +90,11 @@ function buildTooltipHtml(p: NaiveOccupancyPoint): string {
     });
   /* eslint-disable i18next/no-literal-string -- markup */
   const rectSwatch =
-    '<span style="display:inline-block;width:10px;height:10px;background:#a3c8ca;' +
-    'border:1px solid #0f6064;flex:0 0 auto"></span>';
+    '<span style="display:inline-block;width:10px;height:10px;' +
+    `background:${PRIMARY_LIGHT};border:1px solid ${PRIMARY};flex:0 0 auto"></span>`;
   const diamondSwatch =
-    '<span style="display:inline-block;width:8px;height:8px;background:#0a3e41;' +
+    '<span style="display:inline-block;width:8px;height:8px;' +
+    `background:${PRIMARY};` +
     'border:1px solid #ffffff;transform:rotate(45deg);margin:0 2px;flex:0 0 auto"></span>';
   const row = (swatch: string, text: string) =>
     `<div style="display:flex;align-items:center;gap:6px;margin:2px 0">` +
@@ -179,7 +181,7 @@ const correctedPsiMarkerPlugin: Plugin<'bar'> = {
 
       // CI whisker through the diamond. End caps make it read as a
       // range marker, not just a stray line. Drawn twice — a wider
-      // white pass first, then the dark teal on top — so the line
+      // white pass first, then the brand colour on top — so the line
       // picks up the same white outline the diamond has and stays
       // legible against any background.
       if (p.psi_ci_low != null && p.psi_ci_high != null) {
@@ -198,14 +200,14 @@ const correctedPsiMarkerPlugin: Plugin<'bar'> = {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3.5;
         drawWhisker();
-        ctx.strokeStyle = '#0a3e41';
+        ctx.strokeStyle = PRIMARY;
         ctx.lineWidth = 1.25;
         drawWhisker();
       }
 
       // Filled diamond at psi. White stroke so the shape stays visible
-      // when the point sits on top of the teal bar.
-      ctx.fillStyle = '#0a3e41';
+      // when the point sits on top of the bar.
+      ctx.fillStyle = PRIMARY;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.25;
       ctx.beginPath();
@@ -272,12 +274,12 @@ export const NaiveOccupancyChart: React.FC<NaiveOccupancyChartProps> = ({
         {
           label: t('naiveOccupancy.title', 'Naive occupancy'),
           data: points.map((p) => +(p.proportion * 100).toFixed(1)),
-          // Light brand-teal fill so the dark diamond + CI whisker stay
+          // Light brand fill so the dark diamond + CI whisker stay
           // legible whether the marker sits over the bar or past its end.
-          // Dark teal border gives the bar shape definition against the
+          // The dark border gives the bar shape definition against the
           // light fill.
-          backgroundColor: '#a3c8ca',
-          borderColor: '#0f6064',
+          backgroundColor: PRIMARY_LIGHT,
+          borderColor: PRIMARY,
           borderWidth: 1,
           borderRadius: 4,
         },

@@ -4,7 +4,7 @@
  *
  * It shows the moves and nothing more: the site the camera came from, the
  * site of the deployment and the site it went to, all magenta like the
- * arrows between them, and the project's other sites faded teal. A
+ * arrows between them, and the project's other sites faded. A
  * deployment that did not move has its one site magenta. A person decides a
  * move by whether they moved the camera, and the two photos in the panel
  * show that, so the GPS of the photos is not drawn. The GPS stays the input

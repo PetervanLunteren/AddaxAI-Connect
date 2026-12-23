@@ -62,7 +62,7 @@ export const StatTile: React.FC<StatTileProps> = ({
         {hasDelta && (
           <p
             className={`flex items-center gap-1 text-xs tabular-nums ${
-              up ? 'text-primary' : 'text-[#882000] dark:text-[#f0917a]'
+              up ? 'text-primary' : 'text-alert'
             }`}
           >
             {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}

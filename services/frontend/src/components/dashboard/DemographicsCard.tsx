@@ -16,7 +16,7 @@
  * about what has been recorded, not a task anyone has failed to do. Keeping
  * the bars also means the card does not change shape as data arrives.
  *
- * Second, the colours came from the teal-to-yellow scale, which turned
+ * Second, the colours came from a two-colour scale, which turned
  * "female" and "male" into two points on a ramp. They are two names, not two
  * magnitudes, so the palette is now fixed and assigned by position.
  */
@@ -29,9 +29,7 @@ import { statisticsApi } from '../../api/statistics';
 import type { DateRange } from './DateRangeFilter';
 import { attributeLabel } from '../../utils/labels';
 import { formatNumber, formatPercent } from '../../utils/numbers';
-
-/** Four-value palette from FRONTEND_CONVENTIONS.md, assigned by position. */
-const SERIES_COLORS = ['#0f6064', '#ff8945', '#71b7ba', '#882000'];
+import { SERIES_COLORS } from '../../lib/colors';
 
 /** Behaviour has eleven values. Beyond this they collapse into "Other". */
 const MAX_SEGMENTS = 4;

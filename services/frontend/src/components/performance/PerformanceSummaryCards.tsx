@@ -12,8 +12,6 @@ import { formatPercent } from '../../utils/numbers';
 import { computeDetailedMetrics } from '../../utils/performance-metrics';
 import { formatNumber } from '../../utils/numbers';
 
-const CARD_COLOR = '#0f6064';
-
 export const PerformanceSummaryCards: React.FC<{ data: PerformanceData }> = ({ data }) => {
   const m = useMemo(() => computeDetailedMetrics(data), [data]);
   const fmt = (v: number | null) => (v === null ? t('common.notAvailable', 'N/A') : formatPercent(v));
@@ -35,8 +33,8 @@ export const PerformanceSummaryCards: React.FC<{ data: PerformanceData }> = ({ d
                 <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
                 <p className="text-2xl font-bold mt-1">{card.value}</p>
               </div>
-              <div className="p-3 rounded-lg" style={{ backgroundColor: `${CARD_COLOR}20` }}>
-                <card.icon className="h-6 w-6" style={{ color: CARD_COLOR }} />
+              <div className="p-3 rounded-lg bg-primary/10">
+                <card.icon className="h-6 w-6 text-primary" />
               </div>
             </div>
           </CardContent>

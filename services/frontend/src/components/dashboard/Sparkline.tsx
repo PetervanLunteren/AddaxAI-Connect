@@ -43,9 +43,9 @@ export const Sparkline: React.FC<SparklineProps> = ({ values, className = 'h-6' 
       className={`block w-full ${className}`}
       aria-hidden="true"
     >
-      <path d={area} fill="rgba(15, 96, 100, 0.13)" />
-      <path d={line} fill="none" stroke="#0f6064" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      <circle cx={last[0]} cy={last[1]} r="1.8" fill="#0f6064" />
+      <path d={area} className="fill-primary/[0.13]" />
+      <path d={line} fill="none" className="stroke-primary" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <circle cx={last[0]} cy={last[1]} r="1.8" className="fill-primary" />
     </svg>
   );
 };

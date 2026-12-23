@@ -25,7 +25,7 @@ import type { RateTrendPeriod, RateTrendSeries, TrendPeriodSize } from '../../ap
 import { formatDate, formatDateShort, formatMonth } from '../../utils/datetime';
 import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
-import { SERIES_COLORS } from '../../utils/series-colors';
+import { SERIES_COLORS } from '../../lib/colors';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
 

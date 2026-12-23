@@ -40,6 +40,7 @@ import {
 import { Button } from './ui/Button';
 import { performanceApi } from '../api/performance';
 import { formatPercent } from '../utils/numbers';
+import { ORANGE, PRIMARY, PRIMARY_LIGHT } from '../lib/colors';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend, annotationPlugin);
 
@@ -138,9 +139,9 @@ export function ThresholdCheckDialog({
     (data?.steps ?? []).map((s) => ({ x: s.threshold, y: s[key] }));
   const chartData: ChartData<'line', { x: number; y: number | null }[]> = {
     datasets: [
-      { label: t('thresholds.chart.f1', 'F1'), data: series('f1'), borderColor: '#0f6064', backgroundColor: '#0f6064', borderWidth: 3, pointRadius: 2 },
-      { label: t('thresholds.chart.precision', 'Precision'), data: series('precision'), borderColor: '#71b7ba', backgroundColor: '#71b7ba', borderWidth: 2, pointRadius: 0 },
-      { label: t('thresholds.chart.recall', 'Recall'), data: series('recall'), borderColor: '#ff8945', backgroundColor: '#ff8945', borderWidth: 2, pointRadius: 0 },
+      { label: t('thresholds.chart.f1', 'F1'), data: series('f1'), borderColor: PRIMARY, backgroundColor: PRIMARY, borderWidth: 3, pointRadius: 2 },
+      { label: t('thresholds.chart.precision', 'Precision'), data: series('precision'), borderColor: PRIMARY_LIGHT, backgroundColor: PRIMARY_LIGHT, borderWidth: 2, pointRadius: 0 },
+      { label: t('thresholds.chart.recall', 'Recall'), data: series('recall'), borderColor: ORANGE, backgroundColor: ORANGE, borderWidth: 2, pointRadius: 0 },
     ],
   };
 
@@ -171,7 +172,7 @@ export function ThresholdCheckDialog({
         annotations: {
           current: marker(current, t('thresholds.chart.now', 'Now'), '#6b7280', true),
           ...(suggested !== null && !alreadyBest
-            ? { best: marker(suggested, t('thresholds.chart.best', 'Best'), '#0f6064', false) }
+            ? { best: marker(suggested, t('thresholds.chart.best', 'Best'), PRIMARY, false) }
             : {}),
         },
       },

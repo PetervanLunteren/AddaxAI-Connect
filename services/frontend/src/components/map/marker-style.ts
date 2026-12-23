@@ -9,20 +9,20 @@
  * four times.
  *
  * Colours with one meaning each, on every map:
- * - SITE_COLOR, brand teal: a site.
+ * - SITE_COLOR, the brand colour: a site.
  * - FOCUS_COLOR, magenta: what you are looking at or choosing (the move in
  *   the check, the spot picked for a site, sites selected, the site a merge
  *   keeps). Almost nothing in nature is magenta, so it stands out on forest,
  *   heath and sand alike.
- * - ALERT_COLOR, a bright red: something wrong (an inactive camera, low
+ * - ALERT_COLOR (lib/colors.ts), a bright red: something wrong (an inactive camera, low
  *   battery or signal, the site a merge removes). Bright on purpose: the old
  *   dark red sank into dark imagery.
  */
 import L from 'leaflet';
+import { PRIMARY } from '../../lib/colors';
 
-export const SITE_COLOR = '#0f6064';
+export const SITE_COLOR = PRIMARY;
 export const FOCUS_COLOR = '#e6007e';
-export const ALERT_COLOR = '#d62828';
 
 /** The ring of every point: white, and its width in px. */
 export const MARKER_RING = '#ffffff';

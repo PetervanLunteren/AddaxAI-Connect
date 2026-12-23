@@ -30,6 +30,7 @@ import { formatDateShort, formatMonth } from '../../utils/datetime';
 import { formatDecimals } from '../../utils/numbers';
 import type { DateRange } from './DateRangeFilter';
 import { HOVER_PILL } from './hover-pill';
+import { PRIMARY, withAlpha } from '../../lib/colors';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -230,29 +231,13 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
     }));
   }, [rawData, trapEffort, granularity, effectiveStart, effectiveEnd]);
 
-  // Always teal. This is the only chart on the tab that ever used a
-  // per-species color, which made it an island, so it now matches the rest.
-  const lineColor = '#0f6064';
-
-  // Create gradient for fill
-  const createGradient = (ctx: CanvasRenderingContext2D, chartArea: { top: number; bottom: number }, color: string) => {
-    // Parse color to get RGB values
-    const isHex = color.startsWith('#');
-    let r: number, g: number, b: number;
-    if (isHex) {
-      const hex = color.slice(1);
-      r = parseInt(hex.slice(0, 2), 16);
-      g = parseInt(hex.slice(2, 4), 16);
-      b = parseInt(hex.slice(4, 6), 16);
-    } else {
-      // Default to teal
-      r = 15; g = 96; b = 100;
-    }
-
+  // Always the brand colour, like the other charts on this tab, never a
+  // colour per species.
+  const createGradient = (ctx: CanvasRenderingContext2D, chartArea: { top: number; bottom: number }) => {
     const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-    gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.05)`); // eslint-disable-line i18next/no-literal-string
-    gradient.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, 0.3)`); // eslint-disable-line i18next/no-literal-string
-    gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.6)`); // eslint-disable-line i18next/no-literal-string
+    gradient.addColorStop(0, withAlpha(PRIMARY, 0.05));
+    gradient.addColorStop(0.5, withAlpha(PRIMARY, 0.3));
+    gradient.addColorStop(1, withAlpha(PRIMARY, 0.6));
     return gradient;
   };
 
@@ -288,12 +273,12 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
       {
         label: t('dashboard.trend.rate', 'Detections per 100 trap nights'),
         data: displayValues,
-        borderColor: lineColor,
+        borderColor: PRIMARY,
         backgroundColor: (context) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
-          if (!chartArea) return 'rgba(15, 96, 100, 0.2)'; // eslint-disable-line i18next/no-literal-string
-          return createGradient(ctx, chartArea, lineColor);
+          if (!chartArea) return withAlpha(PRIMARY, 0.2);
+          return createGradient(ctx, chartArea);
         },
         tension: 0.3,
         fill: true,

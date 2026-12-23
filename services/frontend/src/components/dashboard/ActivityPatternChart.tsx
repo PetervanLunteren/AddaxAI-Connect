@@ -11,6 +11,7 @@ import { statisticsApi } from '../../api/statistics';
 import type { HourlyActivityPoint, LabelSource, SunBands } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
 import { formatNumber } from '../../utils/numbers';
+import { ORANGE, PRIMARY, PRIMARY_LIGHT } from '../../lib/colors';
 
 interface ActivityPatternChartProps {
   dateRange: DateRange;
@@ -30,9 +31,9 @@ interface ActivityPatternChartProps {
 }
 
 // Time-of-day color buckets (palette from FRONTEND_CONVENTIONS.md)
-const NIGHT = '#0f6064';
-const TWILIGHT = '#ff8945';
-const DAY = '#71b7ba';
+const NIGHT = PRIMARY;
+const TWILIGHT = ORANGE;
+const DAY = PRIMARY_LIGHT;
 
 function getHourColor(hour: number, bands: SunBands | null): string {
   if (bands) {

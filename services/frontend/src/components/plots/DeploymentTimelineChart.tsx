@@ -43,11 +43,9 @@ import {
   type HoverInfo,
 } from './timeline-scale';
 import { formatNumber } from '../../utils/numbers';
+import { PRIMARY, PRIMARY_WASH, withAlpha } from '../../lib/colors';
 
-const BAR_INNER = '#0f6064';
-const BAR_OUTER_HEATMAP = 'rgba(15, 96, 100, 0.08)';
-const CONCURRENT_FILL = 'rgba(15, 96, 100, 0.18)';
-const CONCURRENT_STROKE = '#0f6064';
+const BAR_OUTER_HEATMAP = withAlpha(PRIMARY, 0.08);
 const TRANSITION_STROKE = 'rgba(0, 0, 0, 0.25)';
 
 // Heatmap intensity ramp: same hue as the inner bar, varying alpha so the
@@ -55,10 +53,10 @@ const TRANSITION_STROKE = 'rgba(0, 0, 0, 0.25)';
 // being visible without dominating, eleven-plus being solid. Exported so
 // the page can render a matching legend without duplicating the table.
 export const HEATMAP_BINS: Array<{ min: number; label: string; fill: string }> = [
-  { min: 1, label: '1', fill: 'rgba(15, 96, 100, 0.20)' },
-  { min: 2, label: '2 to 4', fill: 'rgba(15, 96, 100, 0.40)' },
-  { min: 5, label: '5 to 10', fill: 'rgba(15, 96, 100, 0.65)' },
-  { min: 11, label: '11+', fill: 'rgba(15, 96, 100, 0.90)' },
+  { min: 1, label: '1', fill: withAlpha(PRIMARY, 0.2) },
+  { min: 2, label: '2 to 4', fill: withAlpha(PRIMARY, 0.4) },
+  { min: 5, label: '5 to 10', fill: withAlpha(PRIMARY, 0.65) },
+  { min: 11, label: '11+', fill: withAlpha(PRIMARY, 0.9) },
 ];
 
 function heatmapFill(count: number): string | null {
@@ -360,7 +358,7 @@ export function DeploymentTimelineChart({
                       y={barY}
                       width={iw}
                       height={cfg.barHeight}
-                      fill={BAR_INNER}
+                      fill={PRIMARY}
                       rx={2}
                       onMouseEnter={() =>
                         setHover({
@@ -471,7 +469,7 @@ export function DeploymentTimelineChart({
           stroke={GRID_STROKE}
         />
         {concurrentPath && (
-          <path d={concurrentPath} fill={CONCURRENT_FILL} stroke={CONCURRENT_STROKE} strokeWidth={1.25} />
+          <path d={concurrentPath} fill={PRIMARY_WASH} stroke={PRIMARY} strokeWidth={1.25} />
         )}
         <text
           x={plotLeft - 8}

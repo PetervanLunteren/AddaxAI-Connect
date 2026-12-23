@@ -1,7 +1,7 @@
 /**
  * Sites map view.
  *
- * Plots each site as one marker. In "none" mode every marker is the plain teal
+ * Plots each site as one marker. In "none" mode every marker is the plain brand colour
  * place colour. In a health mode (status, battery, signal) the marker takes the
  * colour of the worst camera at that site, with a legend, so a dead or low
  * camera is visible without opening anything. Mirrors the old cameras map (same

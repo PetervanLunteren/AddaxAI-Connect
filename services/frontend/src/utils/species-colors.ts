@@ -1,98 +1,35 @@
 /**
- * Species color mapping utility
+ * One colour per species, for the boxes and labels on photos.
  *
- * Generates consistent colors for species names using a custom gradient.
- * Colors are assigned based on alphabetical order of species names.
- * Gradient: #0f6064 (dark teal) -> #f9f871 (light yellow)
+ * The palette is the one of AddaxAI (backend/app/api/crud/label_colors.py):
+ * 18 colours, ordered so that each differs as much as possible from the one
+ * before it. The species of a project take them in alphabetical order, so no
+ * two share a colour until there are more than 18.
  */
-import chroma from 'chroma-js';
+import { PRIMARY_LIGHT, textOn } from '../lib/colors';
 
-// Custom gradient scale from dark teal to light yellow
-const speciesScale = chroma.scale(['#0f6064', '#f9f871']);
+const SPECIES_PALETTE = [
+  '#882000', '#73c076', '#d48dd8', '#17559b', '#326402', '#82326c',
+  '#79abfc', '#cba63a', '#db6371', '#8059bb', '#849b11', '#8f2e3d',
+  '#00c3ca', '#d06819', '#008e6a', '#ee8d71', '#0084b2', '#987000',
+];
 
-// Cache for storing species -> color mappings within a context
-let speciesOrderCache: Map<string, number> = new Map();
+let speciesColors: Map<string, string> = new Map();
 
-/**
- * Set the species order context for color assignment.
- * Call this with all species that will be displayed together.
- * Species are sorted alphabetically and assigned colors along the gradient.
- *
- * @param speciesList - Array of all species names in the current context
- */
+/** Give every species of the project its colour. Call this with the full
+ *  list, so a colour does not depend on the filters. */
 export function setSpeciesContext(speciesList: string[]): void {
-  speciesOrderCache.clear();
-  const sorted = [...speciesList].map(s => s.toLowerCase()).sort();
-  sorted.forEach((species, index) => {
-    const position = sorted.length > 1 ? index / (sorted.length - 1) : 0.5;
-    speciesOrderCache.set(species, position);
-  });
+  const sorted = [...new Set(speciesList.map((s) => s.toLowerCase()))].sort();
+  speciesColors = new Map(sorted.map((s, i) => [s, SPECIES_PALETTE[i % SPECIES_PALETTE.length]]));
 }
 
-/**
- * Get a consistent color for a species name.
- * Uses alphabetical position to pick color from gradient.
- * Falls back to middle of gradient if species not in context.
- *
- * @param species - Species name (e.g., "fox", "roe_deer")
- * @returns Hex color string (e.g., "#0f6064")
- */
+/** The colour of a species. One that is not in the list gets the colour of
+ *  an animal without a species. */
 export function getSpeciesColor(species: string): string {
-  const position = speciesOrderCache.get(species.toLowerCase()) ?? 0.5;
-  return speciesScale(position).hex();
+  return speciesColors.get(species.toLowerCase()) ?? PRIMARY_LIGHT;
 }
 
-/**
- * Get colors for an array of species.
- * Automatically sets the species context and returns colors.
- *
- * @param speciesList - Array of species names
- * @returns Array of hex color strings
- */
-export function getSpeciesColors(speciesList: string[]): string[] {
-  setSpeciesContext(speciesList);
-  return speciesList.map(species => getSpeciesColor(species));
-}
-
-/**
- * Get a species color with transparency for backgrounds.
- *
- * @param species - Species name
- * @param alpha - Opacity (0.0 to 1.0), defaults to 0.8
- * @returns CSS color string with alpha (e.g., "rgba(15, 96, 100, 0.8)")
- */
-export function getSpeciesColorWithAlpha(species: string, alpha: number = 0.8): string {
-  const position = speciesOrderCache.get(species.toLowerCase()) ?? 0.5;
-  return speciesScale(position).alpha(alpha).css();
-}
-
-/**
- * Get border and background colors for a species (for Chart.js datasets).
- *
- * @param species - Species name
- * @param backgroundAlpha - Background opacity, defaults to 0.8
- * @returns Object with borderColor and backgroundColor
- */
-export function getSpeciesChartColors(species: string, backgroundAlpha: number = 0.8): {
-  borderColor: string;
-  backgroundColor: string;
-} {
-  return {
-    borderColor: getSpeciesColor(species),
-    backgroundColor: getSpeciesColorWithAlpha(species, backgroundAlpha),
-  };
-}
-
-/**
- * Get appropriate text color (white or dark) for a species background.
- * Uses WCAG contrast ratio to determine readability.
- *
- * @param species - Species name
- * @returns "white" or "#1f2937" (dark gray) for optimal contrast
- */
+/** The text colour that reads on it. */
 export function getSpeciesTextColor(species: string): string {
-  const position = speciesOrderCache.get(species.toLowerCase()) ?? 0.5;
-  const bgColor = speciesScale(position);
-  // Use chroma's contrast calculation - if contrast with white is >= 4.5, use white
-  return chroma.contrast(bgColor, 'white') >= 3 ? 'white' : '#1f2937';
+  return textOn(getSpeciesColor(species));
 }

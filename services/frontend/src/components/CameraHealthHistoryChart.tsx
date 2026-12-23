@@ -28,6 +28,7 @@ import { camerasApi } from '../api/cameras';
 import type { HealthReportPoint } from '../api/types';
 import { getSignalLabel } from '../utils/camera-colors';
 import { formatDate, formatDateShort, localToday } from '../utils/datetime';
+import { ALERT_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT, withAlpha } from '../lib/colors';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler, annotationPlugin);
@@ -49,11 +50,11 @@ function denseDateRange(from: string, to: string): string[] {
 
 // The name of a band is getSignalLabel of its lowest value.
 const SIGNAL_QUALITY_BANDS = [
-  { yMin: 20, yMax: 31, color: 'rgba(15, 96, 100, 0.10)' },
-  { yMin: 15, yMax: 20, color: 'rgba(113, 183, 186, 0.10)' },
-  { yMin: 10, yMax: 15, color: 'rgba(255, 137, 69, 0.10)' },
-  { yMin: 2, yMax: 10, color: 'rgba(136, 32, 0, 0.10)' },
-  { yMin: 0, yMax: 2, color: 'rgba(136, 32, 0, 0.20)' },
+  { yMin: 20, yMax: 31, color: withAlpha(PRIMARY, 0.1) },
+  { yMin: 15, yMax: 20, color: withAlpha(PRIMARY_LIGHT, 0.1) },
+  { yMin: 10, yMax: 15, color: withAlpha(ORANGE, 0.1) },
+  { yMin: 2, yMax: 10, color: withAlpha(ALERT_COLOR, 0.1) },
+  { yMin: 0, yMax: 2, color: withAlpha(ALERT_COLOR, 0.2) },
 ] as const;
 
 interface CameraHealthHistoryChartProps {
@@ -74,7 +75,7 @@ const METRIC_CONFIG: Record<Metric, {
   battery: {
     label: t('cameras.column.battery', 'Battery'),
     field: 'battery_percent',
-    color: '#0f6064',
+    color: PRIMARY,
     unit: '%',
     min: 0,
     max: 100,
@@ -82,7 +83,7 @@ const METRIC_CONFIG: Record<Metric, {
   signal: {
     label: t('cameras.filter.signalQuality', 'Signal quality'),
     field: 'signal_quality',
-    color: '#ff8945',
+    color: ORANGE,
     unit: ' CSQ',
     min: 0,
     max: 31,
@@ -90,7 +91,7 @@ const METRIC_CONFIG: Record<Metric, {
   sd: {
     label: t('cameras.column.sdUsed', 'SD used'),
     field: 'sd_utilization_percent',
-    color: '#71b7ba',
+    color: PRIMARY_LIGHT,
     unit: '%',
     min: 0,
     max: 100,
@@ -105,7 +106,7 @@ const METRIC_CONFIG: Record<Metric, {
   sent: {
     label: t('camera.history.imagesSent', 'Images sent'),
     field: 'sent_images',
-    color: '#882000',
+    color: ALERT_COLOR,
     unit: '',
     min: 0,
   },

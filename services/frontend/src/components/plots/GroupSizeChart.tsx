@@ -33,16 +33,11 @@ import {
 import type { GroupSizeSpecies } from '../../api/types';
 import { formatDecimals, formatPercent } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
-import { SERIES_COLORS } from '../../utils/series-colors';
+import { PRIMARY, PRIMARY_WASH, SERIES_COLORS } from '../../lib/colors';
 
 /** Below this many events a distribution is too thin to read much into. */
 export const LOW_EVENT_COUNT = 20;
 
-// Same treatment as the "Sites active" area on the deployment timeline: a pale
-// wash of the brand teal with a crisp outline of the same colour. Solid teal
-// made a wall of dark blocks, since one bar usually holds almost every event.
-const BAR_FILL = 'rgba(15, 96, 100, 0.18)';
-const BAR_BORDER = '#0f6064';
 const BAR_BORDER_WIDTH = 1.25;
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Legend, Tooltip);
@@ -84,8 +79,8 @@ export const GroupSizeChart: React.FC<SingleProps> = ({ species }) => {
     datasets: [
       {
         data: species.histogram.map((b) => b.events),
-        backgroundColor: BAR_FILL,
-        borderColor: BAR_BORDER,
+        backgroundColor: PRIMARY_WASH,
+        borderColor: PRIMARY,
         borderWidth: BAR_BORDER_WIDTH,
         borderRadius: 4,
       },
