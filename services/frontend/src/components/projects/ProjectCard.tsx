@@ -10,8 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { t } from 'i18next';
 import { useNavigate } from 'react-router-dom';
 import {
-  Bird, Edit, Eye, Feather, Footprints, MoreVertical, Panda, PawPrint, Rabbit, Rat,
-  Shield, Snail, Squirrel, Trash2, Turtle, Users,
+  Bird, Edit, Eye, MoreVertical, Panda, PawPrint, Rabbit, Rat, Shield, Squirrel, Trash2, Users,
 } from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -33,9 +32,7 @@ interface ProjectCardProps {
 
 // Shown for a project without an image. Picked by the project's id, which never
 // changes, so a project keeps its icon as long as this list stays the same.
-const PLACEHOLDER_ICONS = [
-  Bird, Rabbit, Squirrel, Turtle, PawPrint, Panda, Snail, Feather, Rat, Footprints,
-];
+const PLACEHOLDER_ICONS = [Bird, Rabbit, Squirrel, PawPrint, Panda, Rat];
 
 /** The name of a role. The registration page shows it too. */
 export const roleName = (role: string): string => {
