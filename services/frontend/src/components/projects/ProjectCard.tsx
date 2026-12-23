@@ -9,7 +9,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { t } from 'i18next';
 import { useNavigate } from 'react-router-dom';
-import { MoreVertical, Edit, Trash2, FolderOpen, Shield, Eye, Users } from 'lucide-react';
+import {
+  Bird, Edit, Eye, Feather, Footprints, MoreVertical, Panda, PawPrint, Rabbit, Rat,
+  Shield, Snail, Squirrel, Trash2, Turtle, Users,
+} from 'lucide-react';
 import { Card, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { AuthenticatedImage } from '../AuthenticatedImage';
@@ -27,6 +30,12 @@ interface ProjectCardProps {
   project: ProjectWithRole;
   canManage: boolean;
 }
+
+// Shown for a project without an image. Picked by the project's id, which never
+// changes, so a project keeps its icon as long as this list stays the same.
+const PLACEHOLDER_ICONS = [
+  Bird, Rabbit, Squirrel, Turtle, PawPrint, Panda, Snail, Feather, Rat, Footprints,
+];
 
 /** The name of a role. The registration page shows it too. */
 export const roleName = (role: string): string => {
@@ -88,6 +97,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
   // keeps it for server admins, also on projects a project admin created.
   const canDelete = project.role === 'server-admin';
   const navigate = useNavigate();
+  const PlaceholderIcon = PLACEHOLDER_ICONS[project.id % PLACEHOLDER_ICONS.length];
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -116,7 +126,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-primary">
-              <FolderOpen className="h-16 w-16 text-white opacity-50" />
+              <PlaceholderIcon className="h-16 w-16 text-white opacity-50" />
             </div>
           )}
 
@@ -154,18 +164,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         </div>
 
         {/* Project Info */}
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <h3 className="font-semibold text-lg line-clamp-1 flex-1">{project.name}</h3>
-            <div className="shrink-0">
-              <RoleBadge role={project.role} />
-            </div>
-          </div>
+        <CardContent className="p-4 space-y-2">
+          <h3 className="font-semibold text-lg line-clamp-1">{project.name}</h3>
           {project.description && (
             <p className="text-sm text-muted-foreground line-clamp-2">
               {project.description}
             </p>
           )}
+          <RoleBadge role={project.role} />
         </CardContent>
       </Card>
 
