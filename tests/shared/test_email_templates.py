@@ -5,10 +5,12 @@ A new template needs a sample here. Each sample is rendered in English, and in
 the fake language (tests/conftest.py) to find text that does not go through
 the translate function. A template with branches has a sample per branch.
 """
+import re
 from datetime import date
 
 import pytest
 
+from shared import colors
 from shared.email_renderer import TEMPLATE_DIR, render_email
 from shared.i18n import format_date
 
@@ -157,6 +159,22 @@ def test_english(name, values):
     # A placeholder or a Python value that ended up in the text
     for leftover in ("%(", "{{", "None", "Markup", "&lt;strong"):
         assert leftover not in html
+
+
+def test_no_template_types_a_brand_color():
+    """The brand and alert colours have one home, shared/colors.py."""
+    ours = {colors.BRAND, colors.BRAND_LIGHT, colors.BRAND_TINT, colors.ALERT, colors.ALERT_TINT}
+    for path in TEMPLATE_DIR.glob("*.html"):
+        typed = set(re.findall(r"#[0-9a-f]{6}", path.read_text().lower()))
+        assert not typed & ours, path.name
+
+
+@pytest.mark.parametrize("name, values", SAMPLES, ids=IDS)
+def test_no_style_misses_its_color(name, values):
+    """Jinja prints nothing for a misspelled name, and the colour is gone."""
+    html, _ = render_email(name, language="en", **values)
+    assert not re.search(r"(color|background|solid)\s*:?\s*(;|\"|')", html)
+    assert colors.BRAND in html
 
 
 @pytest.mark.parametrize("name, values", SAMPLES, ids=IDS)

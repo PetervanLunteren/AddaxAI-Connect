@@ -4,7 +4,7 @@
 {% block title %}{% trans project=project_name %}Added to {{ project }}{% endtrans %} - AddaxAI Connect{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: #0f6064;">{{ _("Added to project") }}</h1>
+<h1 style="font-size: 20px; font-weight: 600; margin: 0; color: {{ brand }};">{{ _("Added to project") }}</h1>
 {% endblock %}
 
 {% block content %}
@@ -30,7 +30,7 @@
     <td align="center" style="padding: 24px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
-                <td style="background: #0f6064; border-radius: 8px;">
+                <td style="background: {{ brand }}; border-radius: 8px;">
                     <a href="{{ login_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("View project") }}</a>
                 </td>
             </tr>

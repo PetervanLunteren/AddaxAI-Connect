@@ -10,6 +10,7 @@ from typing import Tuple
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
+from shared.colors import ALERT, ALERT_TINT, BRAND, BRAND_LIGHT, BRAND_TINT
 from shared.i18n import format_date, format_number, translations
 
 
@@ -36,6 +37,11 @@ def _jinja_env(language: str) -> Environment:
     # {{ day|date }} and {{ count|number }}
     env.filters["date"] = lambda value: format_date(value, language)
     env.filters["number"] = lambda value: format_number(value, language)
+    # {{ brand }} in a style attribute
+    env.globals.update(
+        brand=BRAND, brand_light=BRAND_LIGHT, brand_tint=BRAND_TINT,
+        alert=ALERT, alert_tint=ALERT_TINT,
+    )
     return env
 
 

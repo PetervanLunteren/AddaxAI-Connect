@@ -3,7 +3,7 @@
 {% block title %}{{ project_name }} - {{ _("SIM expiry alert") }}{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
+<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: {{ brand }};">{{ project_name }}</h1>
 <p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("SIM expiry alert") }}</p>
 <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ run_date|date }}</p>
 {% endblock %}
@@ -13,7 +13,7 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
     <tr>
         <td align="center" style="padding: 10px;">
-            <p style="font-size: 36px; font-weight: 700; color: #882000; line-height: 1.2; margin: 0;">{{ camera_count }}</p>
+            <p style="font-size: 36px; font-weight: 700; color: {{ alert }}; line-height: 1.2; margin: 0;">{{ camera_count }}</p>
             <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{% trans count=camera_count, date=threshold|date %}SIM card expiring on or before {{ date }}{% pluralize %}SIM cards expiring on or before {{ date }}{% endtrans %}</p>
         </td>
     </tr>
@@ -39,9 +39,9 @@
                     <!-- Status chip -->
                     <p style="font-size: 14px; margin: 4px 0 0 0;">
                         {% set chip = {
-                            "expired": "background: rgba(136, 32, 0, 0.12); color: #882000;",
+                            "expired": "background: " ~ alert_tint ~ "; color: " ~ alert ~ ";",
                             "expiring_soon": "background: rgba(255, 137, 69, 0.15); color: #b35a1a;",
-                            "upcoming": "background: rgba(15, 96, 100, 0.10); color: #0f6064;",
+                            "upcoming": "background: " ~ brand_tint ~ "; color: " ~ brand ~ ";",
                         }[cam.status] %}
                         <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; {{ chip }} font-weight: 600; font-size: 12px;">
                             {%- if cam.days_until < 0 -%}
@@ -71,7 +71,7 @@
     <td style="padding: 24px; text-align: center;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
             <tr>
-                <td style="background: #0f6064; border-radius: 8px;">
+                <td style="background: {{ brand }}; border-radius: 8px;">
                     <a href="{{ cameras_url }}" style="display: inline-block; padding: 12px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Open camera list") }}</a>
                 </td>
             </tr>
@@ -81,5 +81,5 @@
 {% endblock %}
 
 {% block footer_link %}
-<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">{{ _("Manage notification settings") }}</a></p>
+<p style="margin: 0;"><a href="{{ settings_url }}" style="color: {{ brand }}; text-decoration: none;">{{ _("Manage notification settings") }}</a></p>
 {% endblock %}

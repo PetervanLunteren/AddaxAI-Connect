@@ -3,8 +3,8 @@
 {% block title %}{{ project_name }} - {{ _("Theft watch") }}{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
-<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("Theft watch") }} <span style="font-size: 11px; font-weight: 600; color: #882000; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("beta") }}</span></p>
+<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: {{ brand }};">{{ project_name }}</h1>
+<p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("Theft watch") }} <span style="font-size: 11px; font-weight: 600; color: {{ alert }}; text-transform: uppercase; letter-spacing: 0.5px;">{{ _("beta") }}</span></p>
 <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ date_label }}</p>
 {% endblock %}
 
@@ -13,7 +13,7 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
     <tr>
         <td align="center" style="padding: 10px;">
-            <p style="font-size: 36px; font-weight: 700; color: #882000; line-height: 1.2; margin: 0;">{{ _("Person") }}</p>
+            <p style="font-size: 36px; font-weight: 700; color: {{ alert }}; line-height: 1.2; margin: 0;">{{ _("Person") }}</p>
             <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{% trans site=site_label %}detected at {{ site }}{% endtrans %}</p>
         </td>
     </tr>
@@ -48,7 +48,7 @@
 <!-- Action button -->
 <tr>
     <td align="center" style="padding: 0 24px 24px 24px;">
-        <a href="{{ images_url }}" style="display: inline-block; padding: 10px 24px; background: #0f6064; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600;">{{ _("View images") }}</a>
+        <a href="{{ images_url }}" style="display: inline-block; padding: 10px 24px; background: {{ brand }}; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600;">{{ _("View images") }}</a>
     </td>
 </tr>
 
@@ -57,7 +57,7 @@
     <td style="padding: 0 24px 24px 24px;">
         <p style="font-size: 12px; color: #9ca3af; margin: 0; text-align: center;">
             {{ _("Theft watch is in beta. It can miss real events and it can raise false alarms. Please check the image before acting.") }}
-            <a href="{{ settings_url }}" style="color: #0f6064;">{{ _("Manage rules") }}</a>
+            <a href="{{ settings_url }}" style="color: {{ brand }};">{{ _("Manage rules") }}</a>
         </p>
     </td>
 </tr>

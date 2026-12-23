@@ -19,10 +19,10 @@
 
                     <!-- Header -->
                     <tr>
-                        <td style="background: rgba(15, 96, 100, 0.1); padding: 32px 24px; text-align: center;">
-                            <p style="font-size: 28px; font-weight: 700; color: #0f6064; margin: 0; letter-spacing: -0.5px; line-height: 1.1;">AddaxAI</p>
-                            <p style="font-size: 28px; font-weight: 700; color: #0f6064; margin: 0 0 16px 0; letter-spacing: -0.5px; line-height: 1.1;">Connect</p>
-                            <div style="border-top: 1px solid rgba(15, 96, 100, 0.2); margin: 0 auto 16px auto; width: 60px;"></div>
+                        <td style="background: {{ brand_tint }}; padding: 32px 24px; text-align: center;">
+                            <p style="font-size: 28px; font-weight: 700; color: {{ brand }}; margin: 0; letter-spacing: -0.5px; line-height: 1.1;">AddaxAI</p>
+                            <p style="font-size: 28px; font-weight: 700; color: {{ brand }}; margin: 0 0 16px 0; letter-spacing: -0.5px; line-height: 1.1;">Connect</p>
+                            <div style="border-top: 1px solid {{ brand_light }}; margin: 0 auto 16px auto; width: 60px;"></div>
                             {% block header_content %}{% endblock %}
                         </td>
                     </tr>

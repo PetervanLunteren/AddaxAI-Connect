@@ -6,7 +6,7 @@
 {% block title %}{{ project_name }} - {{ title }}{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
+<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: {{ brand }};">{{ project_name }}</h1>
 <p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ title }}</p>
 <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ period }}</p>
 {% endblock %}
@@ -16,15 +16,15 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
     <tr>
         <td width="33%" align="center" style="padding: 10px;">
-            <p style="font-size: 28px; font-weight: 700; color: #0f6064; line-height: 1.2; margin: 0;">{{ combined.total|number }}</p>
+            <p style="font-size: 28px; font-weight: 700; color: {{ brand }}; line-height: 1.2; margin: 0;">{{ combined.total|number }}</p>
             <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{% if methods.interval_minutes %}{{ _("events") }}{% else %}{{ _("detections") }}{% endif %}</p>
         </td>
         <td width="33%" align="center" style="padding: 10px;">
-            <p style="font-size: 28px; font-weight: 700; color: #0f6064; line-height: 1.2; margin: 0;">{{ change(combined.delta) }}</p>
+            <p style="font-size: 28px; font-weight: 700; color: {{ brand }}; line-height: 1.2; margin: 0;">{{ change(combined.delta) }}</p>
             <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{{ _("vs previous period") }}</p>
         </td>
         <td width="33%" align="center" style="padding: 10px;">
-            <p style="font-size: 28px; font-weight: 700; color: #0f6064; line-height: 1.2; margin: 0;">{{ active_sites|number }}</p>
+            <p style="font-size: 28px; font-weight: 700; color: {{ brand }}; line-height: 1.2; margin: 0;">{{ active_sites|number }}</p>
             <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0 0;">{{ _("active sites") }}</p>
         </td>
     </tr>
@@ -66,7 +66,7 @@
                     <span style="font-size: 14px; color: #1f2937;">{{ row.site_name }}</span>
                 </td>
                 <td align="right" style="padding: 8px 0; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
-                    <span style="font-size: 14px; font-weight: 600; color: {% if row.count > 0 %}#0f6064{% else %}#9ca3af{% endif %};">{{ row.count|number }}</span>
+                    <span style="font-size: 14px; font-weight: 600; color: {% if row.count > 0 %}{{ brand }}{% else %}#9ca3af{% endif %};">{{ row.count|number }}</span>
                 </td>
                 <td align="right" style="padding: 8px 0 8px 12px; {% if not loop.last %}border-bottom: 1px solid #f3f4f6;{% endif %}">
                     <span style="font-size: 14px; color: #6b7280;">{{ row.trap_nights|number }}</span>
@@ -120,8 +120,8 @@
         {% if methods.effort_warning %}
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top: 8px;">
             <tr>
-                <td style="background: #fff5f0; border-left: 3px solid #882000; border-radius: 0 8px 8px 0; padding: 12px 16px;">
-                    <p style="font-size: 13px; color: #882000; margin: 0;">{% trans percent=methods.effort_change_pct|number %}Camera effort changed by {{ percent }}% compared with the previous period, so the rates of the two periods are not directly comparable.{% endtrans %}</p>
+                <td style="background: {{ alert_tint }}; border-left: 3px solid {{ alert }}; border-radius: 0 8px 8px 0; padding: 12px 16px;">
+                    <p style="font-size: 13px; color: {{ alert }}; margin: 0;">{% trans percent=methods.effort_change_pct|number %}Camera effort changed by {{ percent }}% compared with the previous period, so the rates of the two periods are not directly comparable.{% endtrans %}</p>
                 </td>
             </tr>
         </table>
@@ -135,7 +135,7 @@
     <td align="center" style="padding: 24px; border-top: 1px solid #e5e7eb;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
-                <td style="background: #0f6064; border-radius: 8px;">
+                <td style="background: {{ brand }}; border-radius: 8px;">
                     <a href="{{ project_url }}" style="display: inline-block; padding: 14px 32px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none;">{{ _("Visit project") }}</a>
                 </td>
             </tr>
@@ -145,5 +145,5 @@
 {% endblock %}
 
 {% block footer_link %}
-<p style="margin: 0;"><a href="{{ settings_url }}" style="color: #0f6064; text-decoration: none;">{{ _("Manage notification settings") }}</a></p>
+<p style="margin: 0;"><a href="{{ settings_url }}" style="color: {{ brand }}; text-decoration: none;">{{ _("Manage notification settings") }}</a></p>
 {% endblock %}

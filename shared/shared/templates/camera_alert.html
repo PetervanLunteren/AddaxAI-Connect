@@ -3,14 +3,14 @@
 {% block title %}{{ project_name }} - {{ _("Camera alert") }}{% endblock %}
 
 {% block header_content %}
-<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: #0f6064;">{{ project_name }}</h1>
+<h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px 0; color: {{ brand }};">{{ project_name }}</h1>
 <p style="font-size: 16px; font-weight: 500; margin: 0; color: #1f2937;">{{ _("Camera alert") }}</p>
 <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">{{ run_date|date }}</p>
 {% endblock %}
 
 {% block content %}
 <!-- Summary -->
-<p style="font-size: 22px; font-weight: 700; color: #882000; line-height: 1.3; margin: 0; padding: 10px; text-align: center;">{{ headline }}</p>
+<p style="font-size: 22px; font-weight: 700; color: {{ alert }}; line-height: 1.3; margin: 0; padding: 10px; text-align: center;">{{ headline }}</p>
 {% endblock %}
 
 {% block extra_sections %}
@@ -27,7 +27,7 @@
                         <span style="font-weight: 400; color: #9ca3af; font-size: 13px;"> &middot; {{ cam.name }}</span>
                     </p>
                     <p style="font-size: 14px; margin: 4px 0 0 0;">
-                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; background: rgba(136, 32, 0, 0.12); color: #882000; font-weight: 600; font-size: 12px;">{{ cam.value_label }}</span>
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; background: {{ alert_tint }}; color: {{ alert }}; font-weight: 600; font-size: 12px;">{{ cam.value_label }}</span>
                     </p>
                 </td>
             </tr>
@@ -39,7 +39,7 @@
 <!-- Action button -->
 <tr>
     <td align="center" style="padding: 0 24px 24px 24px;">
-        <a href="{{ cameras_url }}" style="display: inline-block; padding: 10px 24px; background: #0f6064; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600;">{{ _("View cameras") }}</a>
+        <a href="{{ cameras_url }}" style="display: inline-block; padding: 10px 24px; background: {{ brand }}; color: #ffffff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 600;">{{ _("View cameras") }}</a>
     </td>
 </tr>
 
@@ -48,7 +48,7 @@
     <td style="padding: 0 24px 24px 24px;">
         <p style="font-size: 12px; color: #9ca3af; margin: 0; text-align: center;">
             {{ _("This alert fires once per incident and re-arms when a camera recovers.") }}
-            <a href="{{ settings_url }}" style="color: #0f6064;">{{ _("Manage alert rules") }}</a>
+            <a href="{{ settings_url }}" style="color: {{ brand }};">{{ _("Manage alert rules") }}</a>
         </p>
     </td>
 </tr>
