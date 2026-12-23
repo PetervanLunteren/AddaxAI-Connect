@@ -6,11 +6,13 @@ import ReactDOM from 'react-dom/client';
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { defaults as chartDefaults } from 'chart.js';
-import App from './App';
-// react-day-picker's default stylesheet must load before our index.css
-// so the brand-teal `--rdp-*` overrides in index.css win the cascade.
+// The stylesheets come before App: lib/colors.ts reads the colour tokens as
+// soon as a chart or map is imported. index.css is last, so it wins over the
+// two libraries.
+import 'leaflet/dist/leaflet.css';
 import 'react-day-picker/style.css';
 import './styles/index.css';
+import App from './App';
 import { queryClient } from './lib/query-client';
 import { formatLocale } from './utils/locale';
 

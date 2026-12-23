@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 /* react-day-picker v9 brand overrides. The default stylesheet is imported
-   globally in main.tsx, and these CSS variables tint the calendar to
-   Connect's teal brand. */
+   globally in render.tsx, and these CSS variables tint the calendar to
+   the brand. */
 .rdp-root {
-  --rdp-accent-color: #0f6064;
-  --rdp-accent-background-color: #e4ecee;
+  --rdp-accent-color: hsl(var(--primary));
+  --rdp-accent-background-color: hsl(var(--primary) / 0.12);
   --rdp-day-height: 2rem;
   --rdp-day-width: 2rem;
   --rdp-day_button-height: 1.75rem;
@@ -27,13 +27,21 @@
   font-size: inherit;
 }
 
+/* The one home of the brand colours. Classes use them through
+   tailwind.config.js, charts and maps through lib/colors.ts. Files that
+   cannot read a token type them again, so change them there too:
+   public/manifest.json, index.html (theme-color and launch screens),
+   shared/shared/colors.py and docs/assets/custom.css.
+   --primary is #394c76, --primary-light #a0b7e8, --alert #d62828. */
 @layer base {
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
-    --primary: 183 74% 23%;
+    --primary: 221.3 34.9% 34.3%;
+    --primary-light: 220.8 61% 76.9%;
+    --alert: 0 68.5% 49.8%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -45,13 +53,13 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 183 74% 23%;
+    --ring: 221.3 34.9% 34.3%;
     --radius: 0.5rem;
   }
 }
 
 @layer base {
-  /* Native checkboxes and radio buttons in the brand teal, not the browser blue */
+  /* Native checkboxes and radio buttons in the brand colour, not the browser blue */
   input[type='checkbox'],
   input[type='radio'] {
     accent-color: hsl(var(--primary));
@@ -86,9 +94,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* Paint the iOS status bar area brand teal. The status-bar style is
+  /* Paint the iOS status bar area in the brand colour. The status-bar style is
      black-translucent (white text), so the strip behind it must be dark or
-     the clock is unreadable on white pages. Android already shows a teal
+     the clock is unreadable on white pages. Android already shows this
      status bar via the manifest theme_color, this makes iOS match. Height is
      0 outside the installed app, so browsers never see it. Sits above the
      sidebar (z-50), which gets its own safe-area padding. */
@@ -99,7 +107,7 @@
     left: 0;
     right: 0;
     height: env(safe-area-inset-top);
-    background-color: #0f6064;
+    background-color: hsl(var(--primary));
     z-index: 60;
     pointer-events: none;
   }
@@ -180,7 +188,7 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #0f6064;
+  background: hsl(var(--primary));
   cursor: pointer;
   border: 2px solid white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
@@ -190,7 +198,7 @@ input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #0f6064;
+  background: hsl(var(--primary));
   cursor: pointer;
   border: 2px solid white;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
