@@ -70,4 +70,4 @@ A threshold below 1, with `sparrow_keep_blanks: false`, saves data on Starlink: 
 ## Known issues
 
 - No GPS. The photos have no location, so the camera needs its site set by hand, see [a camera without GPS](../sites-and-deployments.md#a-camera-without-gps).
-- No health reports. The camera sends only photos, so battery, signal and SD card usage stay empty in its panel.
+- No health reports. The camera sends only photos, so battery, signal and SD card usage stay empty in its panel. The unit itself does report its battery, solar power and Starlink status, but AddaxAI Connect doesn't show those yet.
