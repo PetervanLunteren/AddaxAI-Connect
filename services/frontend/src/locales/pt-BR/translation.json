@@ -1012,8 +1012,8 @@
       "subjects_other": "{{count}} objetos"
     },
     "explainer": {
-      "how": "A cor das células varia por linha, do verde-azulado claro (baixo) ao escuro (alto), para destacar a predição dominante de cada classe real. Clique em uma célula diferente de zero para abrir as fotos dela. Uma foto pode conter vários objetos, então essa lista pode ser menor que o número na célula. As células com <em>em branco</em>, <em>pessoa</em> ou <em>veículo</em> refletem erros de detecção, não de classificação. Quando a lista de classes é cortada, as classes menores são reunidas em uma linha e uma coluna <em>outras</em>, para que os totais continuem batendo.",
-      "what": "Cada objeto de uma foto validada conta em uma célula. A linha é o que uma pessoa registrou, a coluna é o que a IA previu para esse mesmo objeto. Uma foto com uma pessoa ao lado de um carro contém dois objetos, então conta em duas células e as duas podem estar certas. Na diagonal estão as concordâncias. Fora da diagonal, a IA deu a classe errada. A coluna <em>em branco</em> significa que a IA não encontrou nada onde uma pessoa registrou algo, e a linha <em>em branco</em> significa que a IA encontrou algo que ninguém registrou."
+      "how": "A cor das células varia por linha, do verde-azulado claro (baixo) ao escuro (alto), para destacar a predição dominante de cada classe real. Clique em uma célula diferente de zero para abrir as fotos dela. Uma foto pode conter vários objetos, então essa lista pode ser menor que o número na célula. As células com <em>vazio</em>, <em>pessoa</em> ou <em>veículo</em> refletem erros de detecção, não de classificação. Quando a lista de classes é cortada, as classes menores são reunidas em uma linha e uma coluna <em>outras</em>, para que os totais continuem batendo.",
+      "what": "Cada objeto de uma foto validada conta em uma célula. A linha é o que uma pessoa registrou, a coluna é o que a IA previu para esse mesmo objeto. Uma foto com uma pessoa ao lado de um carro contém dois objetos, então conta em duas células e as duas podem estar certas. Na diagonal estão as concordâncias. Fora da diagonal, a IA deu a classe errada. A coluna <em>vazio</em> significa que a IA não encontrou nada onde uma pessoa registrou algo, e a linha <em>vazio</em> significa que a IA encontrou algo que ninguém registrou."
     },
     "mode": {
       "counts": "Números",
@@ -1228,7 +1228,7 @@
       "title": "Mapa de detecções"
     },
     "overview": {
-      "detectionShare": "{{share}}% de todas as fotos, {{empty}}% em branco",
+      "detectionShare": "{{share}}% de todas as fotos, {{empty}}% vazias",
       "nothingThisWeek": "Nada nesta semana, última foto {{date}}",
       "thisWeek": "Fotos nesta semana",
       "total": "{{total}} no total",
@@ -1790,7 +1790,7 @@
     "page": {
       "charts": "Gráficos",
       "combined": "Tudo em um gráfico",
-      "excluded": "Pessoa, veículo e em branco não são incluídos",
+      "excluded": "Pessoa, veículo e vazio não são incluídos",
       "loading": "Agrupando as detecções em registros independentes",
       "none": "Nenhum registro nesta seleção.",
       "pick": "Escolha uma ou mais espécies acima para ver os gráficos.",
@@ -1902,7 +1902,7 @@
       "copy": "As mesmas linhas da última vez que você salvou",
       "count": "Digitar a quantidade",
       "delete": "Excluir observação",
-      "empty": "Em branco e próxima",
+      "empty": "Vazio e próxima",
       "lifeStage": "Adulto, subadulto, juvenil",
       "move": "Mover entre observações",
       "navigate": "Navegar",
@@ -2549,7 +2549,7 @@
       "classes_other": "{{count}} classes"
     },
     "how": {
-      "scores": "A célula F1 usa uma escala de cores que vai do vermelho (baixo) ao verde-azulado médio e escuro (alto), para que classes fortes e fracas sejam fáceis de notar. Clique em uma linha para abrir as fotos validadas dela. As categorias do detector (<em>em branco</em>, <em>pessoa</em>, <em>veículo</em>) aparecem em itálico e não entram nas médias macro e ponderada, porque não são predições do classificador. O grupo <em>outras</em> também não entra nas médias, mas cada classe dentro dele entra. O filtro Rótulos define as classes mostradas. Uma classe selecionada mantém todos os seus erros e alarmes falsos, então as pontuações dela não mudam. Para deixar fora das pontuações os objetos de uma divergência conhecida, como uma espécie digitada à mão que a IA não tem como conhecer, desmarque os rótulos dos dois lados. A tabela por ponto amostral sempre inclui todos os rótulos."
+      "scores": "A célula F1 usa uma escala de cores que vai do vermelho (baixo) ao verde-azulado médio e escuro (alto), para que classes fortes e fracas sejam fáceis de notar. Clique em uma linha para abrir as fotos validadas dela. As categorias do detector (<em>vazio</em>, <em>pessoa</em>, <em>veículo</em>) aparecem em itálico e não entram nas médias macro e ponderada, porque não são predições do classificador. O grupo <em>outras</em> também não entra nas médias, mas cada classe dentro dele entra. O filtro Rótulos define as classes mostradas. Uma classe selecionada mantém todos os seus erros e alarmes falsos, então as pontuações dela não mudam. Para deixar fora das pontuações os objetos de uma divergência conhecida, como uma espécie digitada à mão que a IA não tem como conhecer, desmarque os rótulos dos dois lados. A tabela por ponto amostral sempre inclui todos os rótulos."
     },
     "macroF1": "F1 médio macro",
     "other": "Outras",
@@ -2562,7 +2562,7 @@
     },
     "sites": {
       "few": "Avalie com cuidado os pontos amostrais com poucas fotos validadas, porque com poucas fotos qualquer taxa varia muito",
-      "help": "Objetos certos são a proporção de objetos em que a IA concordou com quem validou. A taxa em branco é a proporção de fotos validadas em que essa pessoa não registrou nada.",
+      "help": "Objetos certos são a proporção de objetos em que a IA concordou com quem validou. A taxa de vazios é a proporção de fotos validadas em que essa pessoa não registrou nada.",
       "open": "Clique em um ponto amostral para abrir as fotos validadas dele",
       "title": "Desempenho por ponto amostral"
     },
@@ -2570,7 +2570,7 @@
     "table": {
       "class": "Classe",
       "detectorHint": "Categoria do detector, não é uma classe do classificador. Não entra nas médias macro e ponderada.",
-      "emptyRate": "Taxa em branco",
+      "emptyRate": "Taxa de vazios",
       "macro": "Média macro",
       "none": "Ainda não há dados suficientes.",
       "noSite": "Fotos cujo lugar não pôde ser determinado",
@@ -3834,18 +3834,18 @@
     "details": "Detalhes",
     "edit": "Editar",
     "empty": {
-      "animal": "Em branco por causa do limiar de detecção. O detector viu um possível animal com {{confidence}}.",
-      "animalThreshold": "Em branco por causa do limiar de detecção. O detector viu um possível animal com {{confidence}}, e o limiar é {{threshold}}.",
-      "label": "Em branco",
-      "noGuess": "Em branco por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ficou abaixo dele.",
+      "animal": "Vazio por causa do limiar de detecção. O detector viu um possível animal com {{confidence}}.",
+      "animalThreshold": "Vazio por causa do limiar de detecção. O detector viu um possível animal com {{confidence}}, e o limiar é {{threshold}}.",
+      "label": "Vazio",
+      "noGuess": "Vazio por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ficou abaixo dele.",
       "nothing": "O detector não encontrou nada nesta foto, nem mesmo uma detecção fraca.",
-      "nothingHere": "Em branco porque o modelo de classificação não viu nenhum animal. O detector desenhou uma caixa delimitadora com {{confidence}}.",
-      "person": "Em branco por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}.",
-      "personThreshold": "Em branco por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}, e o limiar é {{threshold}}.",
-      "species": "Em branco por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ({{species}} com {{speciesConfidence}}) ficou abaixo dele.",
-      "speciesThreshold": "Em branco por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ({{species}} com {{speciesConfidence}}) precisava de {{threshold}}.",
-      "vehicle": "Em branco por causa do limiar de detecção. O detector viu um possível veículo com {{confidence}}.",
-      "vehicleThreshold": "Em branco por causa do limiar de detecção. O detector viu um possível veículo com {{confidence}}, e o limiar é {{threshold}}."
+      "nothingHere": "Vazio porque o modelo de classificação não viu nenhum animal. O detector desenhou uma caixa delimitadora com {{confidence}}.",
+      "person": "Vazio por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}.",
+      "personThreshold": "Vazio por causa do limiar de detecção. O detector viu uma possível pessoa com {{confidence}}, e o limiar é {{threshold}}.",
+      "species": "Vazio por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ({{species}} com {{speciesConfidence}}) ficou abaixo dele.",
+      "speciesThreshold": "Vazio por causa do limiar de espécie. Um animal foi detectado com {{confidence}}, mas a espécie sugerida ({{species}} com {{speciesConfidence}}) precisava de {{threshold}}.",
+      "vehicle": "Vazio por causa do limiar de detecção. O detector viu um possível veículo com {{confidence}}.",
+      "vehicleThreshold": "Vazio por causa do limiar de detecção. O detector viu um possível veículo com {{confidence}}, e o limiar é {{threshold}}."
     },
     "increase": "Aumentar a quantidade",
     "lifeStage": {
