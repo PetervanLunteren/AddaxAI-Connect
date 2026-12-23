@@ -11,9 +11,10 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { t } from 'i18next';
-import { Download, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
+import { Download, Loader2, AlertCircle, ChevronDown, ExternalLink } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { Callout } from '../components/ui/Callout';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { NoSiteText, noSiteSentence } from '../components/sites/NoSiteNote';
 import { useUnplacedPhotos } from '../hooks/useUnplacedPhotos';
@@ -30,6 +31,9 @@ import { statisticsApi } from '../api/statistics';
 import { downloadBlob } from '../utils/download';
 import { localToday } from '../utils/datetime';
 import { PageHeader } from '../components/layout/PageHeader';
+
+/** How to share a dataset with model developers, on docs.addaxai.com. */
+const SHARE_DATA_GUIDE_URL = 'https://docs.addaxai.com/docs/guides/share-your-data/';
 
 async function extractErrorMessage(err: any): Promise<string> {
   if (err.response?.data instanceof Blob) {
@@ -356,6 +360,24 @@ export const ExportsPage: React.FC = () => {
           />
         </CardContent>
       </Card>
+
+      <Callout variant="info" className="mt-6">
+        <Trans
+          i18nKey="exports.share.nudge"
+          defaults="Want to help make the AI better on your own photos? Consider sharing your verified labels with model developers. <guide>How to share your data<icon/></guide>"
+          components={{
+            guide: (
+              <a
+                href={SHARE_DATA_GUIDE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 underline hover:opacity-80"
+              />
+            ),
+            icon: <ExternalLink className="h-3 w-3" />,
+          }}
+        />
+      </Callout>
 
       <ConfirmDialog
         open={askFirst !== null}
