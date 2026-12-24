@@ -10,7 +10,7 @@
 **Architecture:** microservices in a monorepo, orchestrated with Docker Compose
 **Deployment:** Ubuntu VM (DigitalOcean or similar), automated with Ansible
 **Scale:** hundreds of images per day, 1-10 concurrent users
-**Development:** this repo is still in development. Testing and deployment happen on the VM directly, not on the local device.
+**Development:** this repo is still in development. Testing and deployment happen on a dev server, not on the local device. To run the whole stack on your own computer, see [try it on your own computer](docs/try-it-locally.md).
 
 ---
 

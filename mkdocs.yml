@@ -59,6 +59,7 @@ nav:
     - INSTAR: cameras/instar.md
     - SPARROW: cameras/sparrow.md
   - Getting started:
+    - Try it on your own computer: try-it-locally.md
     - Deployment: deployment.md
     - Setup guide: setup-guide.md
     - SpeciesNet setup: speciesnet-setup.md
