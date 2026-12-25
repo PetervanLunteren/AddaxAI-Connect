@@ -1258,7 +1258,7 @@ export const CamerasPage: React.FC = () => {
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-center gap-4 p-4 bg-accent/50 rounded-md">
-                    <div className="flex items-center gap-2 text-green-600">
+                    <div className="flex items-center gap-2 text-success-ink">
                       <CheckCircle className="h-5 w-5" />
                       <span className="font-medium">{t('cameras.import.successCount', 'Success: {{number}}', { number: importResults.success_count })}</span>
                     </div>
@@ -1287,7 +1287,7 @@ export const CamerasPage: React.FC = () => {
                             <td className="py-2 px-3 font-mono text-xs">{result.device_id}</td>
                             <td className="py-2 px-3">
                               {result.success ? (
-                                <span className="inline-flex items-center gap-1 text-green-600">
+                                <span className="inline-flex items-center gap-1 text-success-ink">
                                   <CheckCircle className="h-4 w-4" />
                                   {t('cameras.import.rowSuccess', 'Success')}
                                 </span>

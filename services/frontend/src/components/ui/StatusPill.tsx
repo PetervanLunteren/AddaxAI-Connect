@@ -9,13 +9,15 @@ import React from 'react';
 
 export type PillTone = 'success' | 'error' | 'warning' | 'neutral' | 'muted';
 
+/* eslint-disable no-restricted-syntax -- class names, not text */
 const TONES: Record<PillTone, string> = {
-  success: 'bg-green-100 text-green-800',
-  error: 'bg-red-100 text-red-700',
-  warning: 'bg-amber-100 text-amber-800',
+  success: 'bg-success-subtle text-success-ink',
+  error: 'bg-destructive-subtle text-destructive-ink',
+  warning: 'bg-warning-subtle text-warning-ink',
   neutral: 'bg-primary/10 text-primary',
-  muted: 'bg-muted text-muted-foreground', // eslint-disable-line no-restricted-syntax
+  muted: 'bg-muted text-muted-foreground',
 };
+/* eslint-enable no-restricted-syntax */
 
 interface StatusPillProps {
   tone: PillTone;

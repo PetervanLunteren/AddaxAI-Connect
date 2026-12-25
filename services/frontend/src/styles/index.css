@@ -63,6 +63,14 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.3 34.9% 34.3%;
     --radius: 0.5rem;
+
+    /* Messages and states (Callout, StatusPill, a tick or a cross). Whole
+       colours, used as var(--x) without hsl(): the dark tints carry their
+       own transparency. */
+    --success-subtle: #dcfce7;      --success-ink: #15803d;      --success-border: #bbf7d0;
+    --warning-subtle: #fef3c7;      --warning-ink: #b45309;      --warning-border: #fde68a;
+    --destructive-subtle: #fee2e2;  --destructive-ink: #b91c1c;  --destructive-border: #fecaca;
+    --info-subtle: #dbeafe;         --info-ink: #1d4ed8;         --info-border: #bfdbfe;
   }
 
   /* Dark. Neutral greys without a colour cast, the same as AddaxAI, so a
@@ -93,6 +101,11 @@
        its border is all that shows it */
     --input: 0 0% 25%;                /* #404040 */
     --ring: 220.8 61% 76.9%;
+
+    --success-subtle: rgba(134, 239, 172, 0.10);      --success-ink: #86efac;      --success-border: rgba(134, 239, 172, 0.30);
+    --warning-subtle: rgba(252, 211, 77, 0.10);       --warning-ink: #fcd34d;      --warning-border: rgba(252, 211, 77, 0.30);
+    --destructive-subtle: rgba(252, 165, 165, 0.10);  --destructive-ink: #fca5a5;  --destructive-border: rgba(252, 165, 165, 0.30);
+    --info-subtle: rgba(147, 197, 253, 0.10);         --info-ink: #93c5fd;         --info-border: rgba(147, 197, 253, 0.30);
   }
 }
 

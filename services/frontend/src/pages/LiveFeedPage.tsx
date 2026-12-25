@@ -272,7 +272,7 @@ export const LiveFeedPage: React.FC = () => {
                     title={showUnblurred ? t('imageDetail.toolbar.restoreBlur', 'Restore privacy blur') : t('imageDetail.toolbar.removeBlur', 'Show without privacy blur')}
                   >
                     {showUnblurred ? (
-                      <ShieldOff className="h-5 w-5 text-red-500" />
+                      <ShieldOff className="h-5 w-5 text-alert" />
                     ) : (
                       <Shield className="h-5 w-5 text-white" />
                     )}

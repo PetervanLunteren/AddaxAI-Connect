@@ -418,13 +418,13 @@ export const FileManagementPage: React.FC = () => {
                           </div>
                         )}
                         {fileStatus.status === 'success' && (
-                          <div className="flex items-center space-x-2 text-green-600">
+                          <div className="flex items-center space-x-2 text-success-ink">
                             <CheckCircle2 className="h-4 w-4" />
                             <span>{t('fileManagement.upload.success', 'Success')}</span>
                           </div>
                         )}
                         {fileStatus.status === 'error' && (
-                          <div className="flex items-center space-x-2 text-red-600">
+                          <div className="flex items-center space-x-2 text-destructive-ink">
                             <XCircle className="h-4 w-4" />
                             <span>{t('fileManagement.upload.failed', 'Failed')}</span>
                           </div>
@@ -453,7 +453,7 @@ export const FileManagementPage: React.FC = () => {
                 {uploadFilesData && uploadFilesData.total_count > 0 && (
                   <>
                     {' '}
-                    <span className="font-medium text-amber-600">
+                    <span className="font-medium text-warning-ink">
                       {t('fileManagement.rejected.waiting', {
                         count: uploadFilesData.total_count,
                         defaultValue_one: '{{count}} file waiting in the uploads folder.',
@@ -495,7 +495,7 @@ export const FileManagementPage: React.FC = () => {
                         <p className="text-sm text-muted-foreground">{t('fileManagement.rejected.total', 'Total rejected')}</p>
                         <p className="text-2xl font-bold">{rejectedFilesData.total_count}</p>
                       </div>
-                      <AlertTriangle className="h-8 w-8 text-orange-500" />
+                      <AlertTriangle className="h-8 w-8 text-warning-ink" />
                     </div>
                   </div>
                   <div className="border rounded-lg p-4">
@@ -607,7 +607,7 @@ export const FileManagementPage: React.FC = () => {
                             {file.filename}
                           </td>
                           <td className="py-2 px-2">
-                            <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-orange-100 text-orange-800">
+                            <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-warning-subtle text-warning-ink">
                               {rejectionReasonLabel(file.reason)}
                             </span>
                           </td>
@@ -651,7 +651,7 @@ export const FileManagementPage: React.FC = () => {
               <div>
                 <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.reason', 'Rejection reason')}</label>
                 <p className="mt-1">
-                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-orange-100 text-orange-800">
+                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-warning-subtle text-warning-ink">
                     {rejectionReasonLabel(selectedFile.reason)}
                   </span>
                 </p>

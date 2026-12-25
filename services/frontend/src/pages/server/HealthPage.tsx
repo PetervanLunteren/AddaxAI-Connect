@@ -41,13 +41,13 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
   return (
     <div
       className={`flex items-start gap-3 p-4 rounded-lg border ${
-        isHealthy ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+        isHealthy ? 'bg-success-subtle border-success-border' : 'bg-destructive-subtle border-destructive-border'
       }`}
     >
       {isHealthy ? (
-        <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+        <CheckCircle2 className="h-5 w-5 text-success-ink flex-shrink-0 mt-0.5" />
       ) : (
-        <XCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+        <XCircle className="h-5 w-5 text-destructive-ink flex-shrink-0 mt-0.5" />
       )}
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -57,8 +57,8 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
           <span
             className={`text-xs px-2 py-0.5 rounded-full font-medium ${
               isHealthy
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700'
+                ? 'bg-success-subtle text-success-ink'
+                : 'bg-destructive-subtle text-destructive-ink'
             }`}
           >
             {isHealthy ? t('health.status.healthy', 'Healthy') : t('health.status.unhealthy', 'Unhealthy')}
@@ -120,11 +120,11 @@ export const HealthPage: React.FC = () => {
             {data && (
               <CardDescription>
                 {allHealthy ? (
-                  <span className="text-green-600 font-medium">
+                  <span className="text-success-ink font-medium">
                     {t('health.summary.all', 'All services are healthy ({{healthy}}/{{total}})', { healthy: healthyCount, total: totalCount })}
                   </span>
                 ) : (
-                  <span className="text-red-600 font-medium">
+                  <span className="text-destructive-ink font-medium">
                     {t('health.summary.some', '{{healthy}} of {{total}} services are healthy', { healthy: healthyCount, total: totalCount })}
                   </span>
                 )}
@@ -142,12 +142,12 @@ export const HealthPage: React.FC = () => {
 
             {/* Error State */}
             {error && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="p-4 bg-destructive-subtle border border-destructive-border rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
-                  <XCircle className="h-5 w-5 text-red-600" />
-                  <span className="font-medium text-red-900">{t('health.check.failed', 'Failed to check service health')}</span>
+                  <XCircle className="h-5 w-5 text-destructive-ink" />
+                  <span className="font-medium text-destructive-ink">{t('health.check.failed', 'Failed to check service health')}</span>
                 </div>
-                <p className="text-sm text-red-700">
+                <p className="text-sm text-destructive-ink">
                   {error instanceof Error ? error.message : t('health.check.unknownError', 'Unknown error occurred')}
                 </p>
               </div>

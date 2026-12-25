@@ -102,7 +102,7 @@ export const DeleteProjectModal: React.FC<DeleteProjectModalProps> = ({ project,
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent onClose={handleClose}>
           <DialogHeader>
-            <div className="flex items-center gap-2 text-green-600">
+            <div className="flex items-center gap-2 text-success-ink">
               <CheckCircle className="h-5 w-5" />
               <DialogTitle>{t('projects.deleted.title', 'Project deleted successfully')}</DialogTitle>
             </div>

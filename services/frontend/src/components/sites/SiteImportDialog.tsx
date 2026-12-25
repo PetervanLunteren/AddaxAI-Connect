@@ -101,7 +101,7 @@ Ridge,52.0935,5.8300,On the old dike`}
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-4 p-4 bg-accent/50 rounded-md">
-                <div className="flex items-center gap-2 text-green-600">
+                <div className="flex items-center gap-2 text-success-ink">
                   <CheckCircle className="h-5 w-5" />
                   <span className="font-medium">
                     {t('sites.import.addedCount', 'Added {{number}}', { number: results.success_count })}
@@ -130,7 +130,7 @@ Ridge,52.0935,5.8300,On the old dike`}
                       <tr key={r.row_number} className="border-b">
                         <td className="py-2 px-3">{r.row_number}</td>
                         <td className="py-2 px-3">{r.name}</td>
-                        <td className={`py-2 px-3 ${r.success ? 'text-green-600' : 'text-destructive'}`}>
+                        <td className={`py-2 px-3 ${r.success ? 'text-success-ink' : 'text-destructive'}`}>
                           {r.success ? t('sites.import.added', 'Added') : r.error}
                         </td>
                       </tr>

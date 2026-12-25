@@ -467,7 +467,7 @@ const SpeciesSummaryCard: React.FC<SpeciesSummaryCardProps> = ({
         })}
       </p>
       {warning && (
-        <p className="text-amber-700 dark:text-amber-400">
+        <p className="text-warning-ink">
           {SAMPLE_WARNING_LABEL[warning]}
         </p>
       )}

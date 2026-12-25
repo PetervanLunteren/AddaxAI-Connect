@@ -30,7 +30,7 @@ export const CopyButton: React.FC<{ text: string; className?: string }> = ({ tex
       aria-label={t('common.copy', 'Copy to clipboard')}
     >
       {copied ? (
-        <Check className="h-3 w-3 text-green-500" />
+        <Check className="h-3 w-3 text-success-ink" />
       ) : (
         <Copy className="h-3 w-3 text-muted-foreground" />
       )}

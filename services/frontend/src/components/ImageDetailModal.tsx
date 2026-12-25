@@ -967,7 +967,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       title={showUnblurred ? t('imageDetail.toolbar.restoreBlur', 'Restore privacy blur') : t('imageDetail.toolbar.removeBlur', 'Show without privacy blur')}
                     >
                       {showUnblurred ? (
-                        <ShieldOff className="h-5 w-5 text-red-600" />
+                        <ShieldOff className="h-5 w-5 text-destructive-ink" />
                       ) : (
                         <Shield className="h-5 w-5" />
                       )}

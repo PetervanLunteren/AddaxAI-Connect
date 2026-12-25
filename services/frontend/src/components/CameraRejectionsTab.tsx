@@ -168,7 +168,7 @@ const RejectionRow: React.FC<{ rejection: CameraRejection }> = ({ rejection }) =
       </div>
       <div className="min-w-0 flex-1 space-y-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-orange-100 text-orange-800">
+          <span className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-warning-subtle text-warning-ink">
             {rejectionReasonLabel(rejection.reason)}
           </span>
           <span className="text-xs text-muted-foreground">

@@ -25,10 +25,18 @@ export default {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
         },
+        // Messages and states: `subtle` is the tinted surface, `ink` the text
+        // or icon, `border` the edge of the tinted surface.
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          ink: "var(--destructive-ink)",
+          subtle: "var(--destructive-subtle)",
+          border: "var(--destructive-border)",
         },
+        success: { ink: "var(--success-ink)", subtle: "var(--success-subtle)", border: "var(--success-border)" },
+        warning: { ink: "var(--warning-ink)", subtle: "var(--warning-subtle)", border: "var(--warning-border)" },
+        info: { ink: "var(--info-ink)", subtle: "var(--info-subtle)", border: "var(--info-border)" },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

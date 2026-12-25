@@ -13,12 +13,14 @@ import { AlertCircle, AlertTriangle, CheckCircle, Info } from 'lucide-react';
 
 export type CalloutVariant = 'info' | 'warning' | 'error' | 'success';
 
+/* eslint-disable no-restricted-syntax -- class names, not text */
 const VARIANTS: Record<CalloutVariant, { box: string; Icon: typeof Info }> = {
-  info: { box: 'bg-blue-50 border-blue-200 text-blue-900', Icon: Info },
-  warning: { box: 'bg-amber-50 border-amber-200 text-amber-900', Icon: AlertTriangle },
-  error: { box: 'bg-red-50 border-red-200 text-red-900', Icon: AlertCircle },
-  success: { box: 'bg-green-50 border-green-200 text-green-900', Icon: CheckCircle },
+  info: { box: 'bg-info-subtle border-info-border text-info-ink', Icon: Info },
+  warning: { box: 'bg-warning-subtle border-warning-border text-warning-ink', Icon: AlertTriangle },
+  error: { box: 'bg-destructive-subtle border-destructive-border text-destructive-ink', Icon: AlertCircle },
+  success: { box: 'bg-success-subtle border-success-border text-success-ink', Icon: CheckCircle },
 };
+/* eslint-enable no-restricted-syntax */
 
 interface CalloutProps {
   variant: CalloutVariant;

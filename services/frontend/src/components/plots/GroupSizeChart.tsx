@@ -52,7 +52,7 @@ const StatRow: React.FC<{ species: GroupSizeSpecies }> = ({ species }) => (
 );
 
 const LowSampleNote: React.FC<{ events: number }> = ({ events }) => (
-  <p className="mt-3 border-t pt-3 text-xs text-amber-700 dark:text-amber-400">
+  <p className="mt-3 border-t pt-3 text-xs text-warning-ink">
     {t('groupSize.lowSample', {
       count: events,
       defaultValue_one: 'Only {{count}} event, interpret with caution',

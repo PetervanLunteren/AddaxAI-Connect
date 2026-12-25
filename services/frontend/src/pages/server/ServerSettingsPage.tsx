@@ -60,7 +60,7 @@ const DownloadButton: React.FC<{ fileName: string }> = ({ fileName }) => {
       title={t('serverSettings.picture.download', 'Download logo')}
     >
       {downloaded ? (
-        <Check className="h-3 w-3 text-green-500" />
+        <Check className="h-3 w-3 text-success-ink" />
       ) : (
         <Download className="h-3 w-3 text-muted-foreground" />
       )}

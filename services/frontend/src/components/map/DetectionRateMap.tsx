@@ -208,7 +208,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
   if (error) {
     return (
       <div className="flex items-center justify-center h-[600px]">
-        <div className="text-red-500">
+        <div className="text-destructive-ink">
           {t('map.failed', 'Failed to load map, {{reason}}', { reason: apiErrorMessage(error) })}
         </div>
       </div>
