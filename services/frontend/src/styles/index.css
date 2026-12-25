@@ -87,8 +87,11 @@
        on it, as on the website. */
     --primary: 220.8 61% 76.9%;       /* #a0b7e8 */
     --primary-foreground: 222.2 47.4% 11.2%;
-    --primary-light: 221.3 34.9% 46%;
-    --alert: 0 75% 60%;
+    /* The middle colour of charts: 3.7 to 1 on the card, and clearly
+       darker than --primary beside it */
+    --primary-light: 221.3 34.9% 52%; /* #5a75af */
+    /* A little lighter than in the light look, so it reads as text too */
+    --alert: 0 75% 60%;               /* #e64c4c */
     /* Wells and hovers one clear step above the card */
     --secondary: 0 0% 17.5%;          /* #2d2d2d */
     --secondary-foreground: 0 0% 92.2%;
@@ -278,6 +281,11 @@ input[type="range"]::-moz-range-thumb {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* What shows while the map tiles load. Leaflet's own is a light grey. */
+.leaflet-container {
+  background-color: hsl(var(--muted));
 }
 
 /* Leaflet's own boxes in the colours of the look: popups, the zoom and
