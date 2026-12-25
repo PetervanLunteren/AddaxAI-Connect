@@ -21,7 +21,7 @@ An open-source platform that automatically processes camera trap images with mac
 
 Want to see it work first? [Try it on your own computer](try-it-locally.md), without a server or a camera.
 
-1. [Check camera compatibility](camera-requirements.md): any FTPS-capable camera works, but each camera type needs a profile. See the list of supported cameras and how to add yours
+1. [Check camera compatibility](camera-requirements.md): a camera works when it can send its photos to your server over FTPS, or through a SPARROW unit, and each camera type needs a profile. See the list of supported cameras and how to add yours
 2. [Deploy your server](deployment.md) with Ansible (about an hour)
 3. [Set up your project](setup-guide.md): register, configure settings, add cameras, invite users
 4. If you chose SpeciesNet, see the [SpeciesNet setup](speciesnet-setup.md) for the species labels every project needs

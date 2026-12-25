@@ -6,14 +6,14 @@ Not every camera trap works out of the box. The system needs to know how to read
 
 **Required:**
 
-- **Configurable FTPS settings**: the camera must be able to send images via FTPS (FTP over TLS) to a custom IP address or domain
+- **A way to send photos to your own server**: over FTPS (FTP over TLS) to a custom IP address or domain, or over HTTPS through a [SPARROW unit](cameras/sparrow.md)
 - **High-resolution images**: lower resolution leads to less predictable AI performance
 - **Camera identifier**: some link to the camera ID (usually IMEI or another unique identifier) so the system knows which camera the image came from
 - **Date and time** in each image
 
 How this metadata is embedded (filename, EXIF, etc.) does not matter. A custom camera profile handles the extraction for each camera type.
 
-Most consumer 4G trail cameras, such as Browning, Spypoint, Tactacam, Moultrie, Bushnell and Reconyx, only send photos to the maker's own app. They can't send them to your own server over FTPS, so they don't work as live cameras. You can still [upload their SD cards](upload-sd-card.md).
+Most consumer 4G trail cameras, such as Browning, Spypoint, Tactacam, Moultrie, Bushnell and Reconyx, only send photos to the maker's own app. They can't send them to your own server, so they don't work as live cameras. You can still [upload their SD cards](upload-sd-card.md).
 
 **Nice to have:**
 
