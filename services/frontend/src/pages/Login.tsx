@@ -165,7 +165,7 @@ export const Login: React.FC = () => {
           {error && <Callout variant="error">{error}</Callout>}
 
           <div>
-            <label htmlFor="two-factor-code" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="two-factor-code" className="block text-sm font-medium text-foreground">
               {t('login.code.label', 'Code from your authenticator app')}
             </label>
             <input
@@ -179,7 +179,7 @@ export const Login: React.FC = () => {
               onChange={(e) => setCode(e.target.value)}
               className={`mt-1 ${CODE_INPUT_CLASS}`}
             />
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-muted-foreground">
               {t('login.code.help', 'No phone at hand? Type one of your recovery codes.')}
             </p>
           </div>
@@ -240,7 +240,7 @@ export const Login: React.FC = () => {
                 type="button"
                 onClick={handleDemoLogin}
                 disabled={loading}
-                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? t('login.signingIn', 'Signing in...') : t('login.demo.button', 'Log in as demo visitor')}
               </button>
@@ -248,10 +248,10 @@ export const Login: React.FC = () => {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
+                <div className="w-full border-t border-input" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">{t('login.demo.or', 'or sign in with your account')}</span>
+                <span className="px-2 bg-card text-muted-foreground">{t('login.demo.or', 'or sign in with your account')}</span>
               </div>
             </div>
           </>
@@ -259,7 +259,7 @@ export const Login: React.FC = () => {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="block text-sm font-medium text-foreground">
               {t('login.email', 'Email address')}
             </label>
             <div className="mt-1">
@@ -271,13 +271,13 @@ export const Login: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary"
+                className="appearance-none block w-full px-3 py-2 border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none focus:ring-primary focus:border-primary"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="password" className="block text-sm font-medium text-foreground">
               {t('login.password', 'Password')}
             </label>
             <div className="mt-1 relative">
@@ -289,12 +289,12 @@ export const Login: React.FC = () => {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary"
+                className="appearance-none block w-full px-3 py-2 pr-10 border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none focus:ring-primary focus:border-primary"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted-foreground hover:text-foreground"
               >
                 {showPassword ? (
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -322,7 +322,7 @@ export const Login: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className={`w-full flex justify-center py-2 px-4 border rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed ${isDemoMode ? 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50' : 'border-transparent text-white bg-primary hover:bg-primary/90'}`}
+              className={`w-full flex justify-center py-2 px-4 border rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed ${isDemoMode ? 'border-input text-foreground bg-card hover:bg-accent' : 'border-transparent text-primary-foreground bg-primary hover:bg-primary/90'}`}
             >
               {loading ? t('login.signingIn', 'Signing in...') : t('login.signIn', 'Sign in')}
             </button>

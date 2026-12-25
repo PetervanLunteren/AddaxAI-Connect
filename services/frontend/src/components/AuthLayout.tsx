@@ -4,6 +4,7 @@
  * Provides full-screen background image with overlay
  */
 import React from 'react';
+import { Logo } from './Logo';
 
 interface AuthLayoutProps {
   title?: string;
@@ -29,12 +30,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, childre
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-6">
-          <div className="bg-white bg-opacity-50 backdrop-blur-sm px-8 py-4 rounded-lg shadow-2xl">
-            <img
-              src="/logo-wide.svg"
-              alt="AddaxAI Connect"
-              className="h-20 w-auto"
-            />
+          <div className="bg-card/50 backdrop-blur-sm px-8 py-4 rounded-lg shadow-2xl">
+            <Logo className="h-20 w-auto" />
           </div>
         </div>
 
@@ -44,14 +41,14 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ title, subtitle, childre
           </h2>
         )}
         {subtitle && (
-          <p className="mt-2 text-center text-sm text-gray-100 drop-shadow">
+          <p className="mt-2 text-center text-sm text-white/90 drop-shadow">
             {subtitle}
           </p>
         )}
       </div>
 
       <div className="relative z-10 mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white bg-opacity-95 backdrop-blur-sm py-8 px-4 shadow-2xl rounded-lg sm:px-10">
+        <div className="bg-card/95 backdrop-blur-sm py-8 px-4 shadow-2xl rounded-lg sm:px-10">
           {children}
         </div>
       </div>

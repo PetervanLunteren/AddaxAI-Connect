@@ -130,7 +130,7 @@ export function DeploymentsMap({ sites, activeSiteIds, arrows, height }: Props) 
 
   if (placed.length === 0) {
     return (
-      <div className="flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200" style={{ height }}>
+      <div className="flex items-center justify-center bg-muted rounded-lg border border-border" style={{ height }}>
         <p className="text-sm text-muted-foreground">{t('deployments.map.empty', 'No sites with a location to show.')}</p>
       </div>
     );
@@ -147,7 +147,7 @@ export function DeploymentsMap({ sites, activeSiteIds, arrows, height }: Props) 
       // The wheel scrolls the panel the map sits in, as on the site panel's
       // map; the buttons zoom.
       scrollWheelZoom={false}
-      className="rounded-lg border border-gray-200"
+      className="rounded-lg border border-border"
     >
       <MapAttribution />
       <BaseLayersControl initial="satellite" />

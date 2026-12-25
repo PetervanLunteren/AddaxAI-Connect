@@ -246,7 +246,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 type="button"
                 onClick={chip.onRemove}
-                className="ml-0.5 rounded-full hover:bg-black/10 p-0.5"
+                className="ml-0.5 rounded-full hover:bg-foreground/10 p-0.5"
                 aria-label={t('filters.remove', 'Remove filter {{name}}', { name: chip.label })}
               >
                 <X className="h-3 w-3" />

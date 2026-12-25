@@ -37,7 +37,7 @@ export const Switch: React.FC<SwitchProps> = ({
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${trackBg} ${cursor} ${className}`}
     >
       <span
-        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${thumbTransform}`}
+        className={`inline-block h-5 w-5 transform rounded-full bg-background shadow-sm transition-transform ${thumbTransform}`}
       />
     </button>
   );

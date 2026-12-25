@@ -64,7 +64,7 @@ const ServiceStatusBadge: React.FC<{ status: ServiceStatus }> = ({ status }) => 
             {isHealthy ? t('health.status.healthy', 'Healthy') : t('health.status.unhealthy', 'Unhealthy')}
           </span>
           {status.device && (
-            <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700">
+            <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-muted text-foreground">
               {status.device === 'cuda' ? 'GPU' : 'CPU'}
             </span>
           )}

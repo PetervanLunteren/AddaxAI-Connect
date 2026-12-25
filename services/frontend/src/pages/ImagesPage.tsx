@@ -656,7 +656,7 @@ export const ImagesPage: React.FC = () => {
                       className="relative z-30 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background bg-primary"
                       title={t('images.card.verified', 'Verified')}
                     >
-                      <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
+                      <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
                     </div>
                   )}
                   {image.is_liked && (
@@ -748,7 +748,7 @@ export const ImagesPage: React.FC = () => {
                           </span>
                         ))}
                         {remainingCount > 0 && (
-                          <span className="bg-gray-600 text-white px-2 py-1 rounded-md text-xs font-medium">
+                          <span className="bg-foreground/70 text-background px-2 py-1 rounded-md text-xs font-medium">
                             {t('images.card.more', '+{{number}} more', { number: remainingCount })}
                           </span>
                         )}

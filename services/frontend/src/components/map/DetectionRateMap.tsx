@@ -200,7 +200,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-[600px]">
-        <div className="text-gray-500">{t('map.loading', 'Loading map data...')}</div>
+        <div className="text-muted-foreground">{t('map.loading', 'Loading map data...')}</div>
       </div>
     );
   }
@@ -241,7 +241,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
         maxZoom={MAP_MAX_ZOOM}
         style={{ height: '600px', width: '100%', zIndex: 0 }}
         attributionControl={false}
-        className="rounded-lg border border-gray-200"
+        className="rounded-lg border border-border"
       >
         <MapAttribution />
         <BaseLayersControl />

@@ -26,7 +26,7 @@ import { downloadBlob } from '../utils/download';
 /** One look for the code fields on the login page and in the account dialog */
 export const CODE_INPUT_CLASS =
   // eslint-disable-next-line no-restricted-syntax -- class names
-  'block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
+  'block w-full px-3 py-2 border border-input rounded-md shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
 
 interface TwoFactorSetupProps {
   /** Set when the setup is part of a login, see LoginTwoFactorStep */
@@ -60,7 +60,7 @@ const Step: React.FC<{
     >
       {number}
     </span>
-    <div className="min-w-0 flex-1 space-y-2 text-sm text-gray-700">
+    <div className="min-w-0 flex-1 space-y-2 text-sm text-foreground">
       <label htmlFor={titleFor} className="block font-medium text-foreground">{title}</label>
       {children}
     </div>
@@ -135,10 +135,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
     return (
       <div className="space-y-4">
         <Callout variant="success">{t('twoFactor.codes.on', 'Two-factor login is on.')}</Callout>
-        <p className="text-sm text-gray-700">
+        <p className="text-sm text-foreground">
           {t('twoFactor.codes.save', 'Save these recovery codes somewhere safe, for example in a password manager. Each code logs you in once when you do not have your phone. They are not shown again.')}
         </p>
-        <div className="rounded-md border bg-gray-50 px-4 pb-4 pt-2">
+        <div className="rounded-md border bg-muted px-4 pb-4 pt-2">
           {/* The buttons have their own row, so they never sit on a code */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">{t('twoFactor.codes.title', 'Recovery codes')}</span>
@@ -196,7 +196,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
             </a>
           </p>
           <p>{t('twoFactor.setup.typeKey', 'Cannot scan it? Type this key into the app.')}</p>
-          <div className="flex items-center justify-center gap-1 rounded-md border bg-gray-50 px-3 py-1">
+          <div className="flex items-center justify-center gap-1 rounded-md border bg-muted px-3 py-1">
             <code className="break-all font-mono text-xs">{setup.key}</code>
             <CopyButton text={setup.key} />
           </div>

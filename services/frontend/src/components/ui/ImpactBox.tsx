@@ -85,7 +85,7 @@ export const ImpactBox: React.FC<ImpactBoxProps> = ({
             // Deliberately not a table: fixed columns cannot shrink, so the
             // detail wraps under the name on a narrow screen instead of
             // pushing the dialog sideways. Scrolls on its own when long.
-            <div className="max-h-48 overflow-y-auto rounded-md border bg-white divide-y">
+            <div className="max-h-48 overflow-y-auto rounded-md border bg-card divide-y">
               {rows.map((row) => (
                 <div
                   key={row.key}

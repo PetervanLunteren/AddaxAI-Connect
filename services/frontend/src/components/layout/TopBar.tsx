@@ -25,11 +25,12 @@ import { t } from 'i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AccountMenu } from '../AccountMenu';
+import { Logo } from '../Logo';
 import { TodoMenu } from './TodoMenu';
 
 export const TopBarLogo: React.FC = () => (
   <Link to="/projects" className="shrink-0" aria-label={t('nav.projects', 'Projects')}>
-    <img src="/logo-wide.svg" alt="AddaxAI Connect" className="h-9 w-auto" />
+    <Logo className="h-9 w-auto" />
   </Link>
 );
 

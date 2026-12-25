@@ -99,7 +99,7 @@ export function SitesMapView({ sites, onSiteClick, colorMode, siteHealth }: Site
 
   if (sitesWithLocation.length === 0) {
     return (
-      <div className="flex items-center justify-center h-[500px] bg-gray-50 rounded-lg border border-gray-200">
+      <div className="flex items-center justify-center h-[500px] bg-muted rounded-lg border border-border">
         <p className="text-muted-foreground">{t('sites.map.empty', 'No sites with location data to display.')}</p>
       </div>
     );
@@ -113,7 +113,7 @@ export function SitesMapView({ sites, onSiteClick, colorMode, siteHealth }: Site
         maxZoom={MAP_MAX_ZOOM}
         style={{ height: '500px', width: '100%', zIndex: 0 }}
         attributionControl={false}
-        className="rounded-lg border border-gray-200"
+        className="rounded-lg border border-border"
       >
         <MapAttribution />
         <BaseLayersControl />

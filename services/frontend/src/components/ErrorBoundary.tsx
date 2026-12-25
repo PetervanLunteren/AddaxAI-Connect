@@ -72,8 +72,8 @@ class ErrorBoundary extends Component<Props, State> {
     }
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6">
+        <div className="min-h-screen flex items-center justify-center bg-muted">
+          <div className="max-w-md w-full bg-card shadow-lg rounded-lg p-6">
             <div className="flex items-center justify-center w-12 h-12 mx-auto bg-destructive-subtle rounded-full">
               <svg
                 className="w-6 h-6 text-destructive-ink"
@@ -89,15 +89,15 @@ class ErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            <h1 className="mt-4 text-xl font-semibold text-center text-gray-900">
+            <h1 className="mt-4 text-xl font-semibold text-center text-foreground">
               {t('errorBoundary.title', 'Something went wrong')}
             </h1>
-            <p className="mt-2 text-sm text-center text-gray-600">
+            <p className="mt-2 text-sm text-center text-muted-foreground">
               {t('errorBoundary.text', "An unexpected error occurred. The error has been logged and we'll look into it.")}
             </p>
             {this.state.error && (
-              <div className="mt-4 p-3 bg-gray-50 rounded border border-gray-200">
-                <p className="text-xs font-mono text-gray-700">
+              <div className="mt-4 p-3 bg-muted rounded border border-border">
+                <p className="text-xs font-mono text-foreground">
                   {this.state.error.message}
                 </p>
               </div>
@@ -105,13 +105,13 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="mt-6 flex gap-3">
               <button
                 onClick={this.handleReset}
-                className="flex-1 px-4 py-2 bg-primary text-white rounded hover:bg-primary/90 transition-colors"
+                className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
               >
                 {t('common.tryAgain', 'Try again')}
               </button>
               <button
                 onClick={() => (window.location.href = '/')}
-                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors"
+                className="flex-1 px-4 py-2 bg-muted text-foreground rounded hover:bg-accent transition-colors"
               >
                 {t('errorBoundary.goHome', 'Go home')}
               </button>

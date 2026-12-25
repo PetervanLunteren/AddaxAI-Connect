@@ -44,6 +44,7 @@ import { useProject } from '../../contexts/ProjectContext';
 import { cn } from '../../lib/utils';
 import { LastUpdate } from '../LastUpdate';
 import { InstallAppButton } from '../InstallApp';
+import { Logo } from '../Logo';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -139,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Same height as the top bar beside it, so the two lines meet */}
         <div className="flex items-center justify-between h-14 px-6 border-b border-border shrink-0">
           <div className="flex items-center space-x-3">
-            <img src="/logo-wide.svg" alt="AddaxAI Connect" className="h-9 w-auto" />
+            <Logo className="h-9 w-auto" />
           </div>
           <button
             onClick={onClose}

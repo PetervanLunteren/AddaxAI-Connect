@@ -13,6 +13,7 @@ import { ServerPageLayout } from '../components/layout/ServerPageLayout';
 import { versionApi } from '../api/version';
 import { classificationModelsApi } from '../api/classificationModels';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/Table';
+import { Logo } from '../components/Logo';
 
 // eslint-disable-next-line i18next/no-literal-string -- class names
 const linkClass = 'text-primary hover:underline inline-flex items-center gap-0.5';
@@ -48,12 +49,12 @@ export const AboutPage: React.FC = () => {
     >
       <Card>
         <CardHeader>
-          <img src="/logo-wide.svg" alt="AddaxAI Connect" className="h-20 w-auto self-start" />
+          <Logo className="h-20 w-auto self-start" />
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <h3 className="font-semibold mb-2">{t('about.version', 'Version')}</h3>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm font-mono bg-gray-100 text-gray-700 border border-gray-200">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm font-mono bg-muted text-foreground border border-border">
               <Tag className="h-3.5 w-3.5" />
               {isLoading || !version
                 ? '...'

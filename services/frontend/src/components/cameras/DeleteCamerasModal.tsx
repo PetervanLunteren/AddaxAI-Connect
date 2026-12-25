@@ -171,34 +171,34 @@ export const DeleteCamerasModal: React.FC<DeleteCamerasModalProps> = ({
           <div className="space-y-3 py-4">
             {retired ? (
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.retire.camerasRetired', 'Cameras retired')}</p>
                   <p className="text-2xl font-bold">{result.retired_cameras}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.retire.imagesKept', 'Images kept')}</p>
                   <p className="text-2xl font-bold">{keptImages}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.retire.tasksRemoved', 'Open service tasks removed')}</p>
                   <p className="text-2xl font-bold">{result.deleted_tasks}</p>
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.delete.cameras', 'Cameras')}</p>
                   <p className="text-2xl font-bold">{result.deleted_cameras}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.delete.images', 'Images')}</p>
                   <p className="text-2xl font-bold">{result.deleted_images}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.delete.detections', 'Detections')}</p>
                   <p className="text-2xl font-bold">{result.deleted_detections}</p>
                 </div>
-                <div className="p-3 bg-gray-50 rounded-md">
+                <div className="p-3 bg-muted rounded-md">
                   <p className="text-muted-foreground">{t('cameras.delete.classifications', 'Classifications')}</p>
                   <p className="text-2xl font-bold">{result.deleted_classifications}</p>
                 </div>

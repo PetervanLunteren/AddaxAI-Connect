@@ -31,25 +31,25 @@ export function SitePopup({ properties, metric }: SitePopupProps) {
 
       <div className="space-y-1 text-sm">
         <div className="flex justify-between border-b pb-1 mb-1">
-          <span className="text-gray-600">{metric.label}</span>
+          <span className="text-muted-foreground">{metric.label}</span>
           <span className="font-semibold">
             {metric.formatValue(metric.siteValue(properties))}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('map.detections', 'Detections')}</span>
+          <span className="text-muted-foreground">{t('map.detections', 'Detections')}</span>
           <span className="font-medium">{detection_count}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('map.trapNights', 'Trap nights')}</span>
+          <span className="text-muted-foreground">{t('map.trapNights', 'Trap nights')}</span>
           <span className="font-medium">{trap_nights}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('map.deploymentsPooled', 'Deployments pooled')}</span>
+          <span className="text-muted-foreground">{t('map.deploymentsPooled', 'Deployments pooled')}</span>
           <span className="font-medium">{deployment_count}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('map.covered', 'Covered')}</span>
+          <span className="text-muted-foreground">{t('map.covered', 'Covered')}</span>
           <span className="font-medium">
             {last_date
               ? t('map.period', '{{from}} to {{to}}', { from, to: formatDate(last_date) })

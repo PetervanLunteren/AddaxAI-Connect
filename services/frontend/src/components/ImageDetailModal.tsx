@@ -834,7 +834,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       under the time chip facing it. */}
                   {imageDetail.site && (
                     <div
-                      className="absolute top-3 left-3 max-w-[50%] px-2 py-1 rounded text-xs font-medium text-white bg-primary flex items-center gap-1"
+                      className="absolute top-3 left-3 max-w-[50%] px-2 py-1 rounded text-xs font-medium text-primary-foreground bg-primary flex items-center gap-1"
                     >
                       <MapPin className="h-3 w-3 shrink-0" />
                       <span className="truncate">{imageDetail.site.name}</span>
@@ -855,7 +855,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
                       they sit on the photo itself and cost no click. Camera
                       clock, shown as recorded. */}
                   <div
-                    className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-medium text-white bg-primary flex items-center gap-1 pointer-events-none"
+                    className="absolute top-3 right-3 px-2 py-1 rounded text-xs font-medium text-primary-foreground bg-primary flex items-center gap-1 pointer-events-none"
                   >
                     <Clock className="h-3 w-3 shrink-0" />
                     {formatDateTime(imageDetail.captured_at)}

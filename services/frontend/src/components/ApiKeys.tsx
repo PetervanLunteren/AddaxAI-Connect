@@ -294,10 +294,10 @@ const NewKeyDialog: React.FC<{ created: ApiKeyCreated; onDone: () => void }> = (
           />
         </DialogTitle>
       </DialogHeader>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-foreground">
         {t('apiKeys.created.copy', 'Copy this key now and put it in the other platform. It is not shown again.')}
       </p>
-      <div className="flex items-center gap-1 rounded-md border bg-gray-50 px-3 py-1">
+      <div className="flex items-center gap-1 rounded-md border bg-muted px-3 py-1">
         <code className="min-w-0 flex-1 break-all font-mono text-xs">{created.key}</code>
         <CopyButton text={created.key} />
       </div>

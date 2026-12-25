@@ -286,7 +286,7 @@ export const DeploymentTimelinePage: React.FC = () => {
               {HEATMAP_BINS.map((bin) => (
                 <span key={bin.min} className="inline-flex items-center gap-1">
                   <span
-                    className="inline-block w-4 h-3 rounded-sm border border-black/10"
+                    className="inline-block w-4 h-3 rounded-sm border border-border"
                     style={{ backgroundColor: bin.fill }}
                     aria-hidden="true"
                   />

@@ -93,7 +93,7 @@ export const DropdownMenuContent: React.FC<DropdownMenuContentProps> = ({
   return (
     <div
       ref={ref}
-      className={`absolute ${alignmentClass} mt-2 ${MENU_SIZE} rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50`}
+      className={`absolute ${alignmentClass} mt-2 ${MENU_SIZE} rounded-md shadow-lg bg-card ring-1 ring-border z-50`}
     >
       <div className="py-1">{children}</div>
     </div>
@@ -115,7 +115,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
   return (
     <button
       onClick={handleClick}
-      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center [&_svg]:shrink-0 ${className}`}
+      className={`w-full text-left px-4 py-2 text-sm hover:bg-accent flex items-center [&_svg]:shrink-0 ${className}`}
     >
       {children}
     </button>

@@ -113,19 +113,19 @@ export const DeleteProjectModal: React.FC<DeleteProjectModalProps> = ({ project,
 
           <div className="space-y-3 py-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 bg-gray-50 rounded-md">
+              <div className="p-3 bg-muted rounded-md">
                 <p className="text-muted-foreground">{t('projects.deleted.cameras', 'Cameras')}</p>
                 <p className="text-2xl font-bold">{formatNumber(deleteResult.deleted_cameras)}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-md">
+              <div className="p-3 bg-muted rounded-md">
                 <p className="text-muted-foreground">{t('projects.deleted.images', 'Images')}</p>
                 <p className="text-2xl font-bold">{formatNumber(deleteResult.deleted_images)}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-md">
+              <div className="p-3 bg-muted rounded-md">
                 <p className="text-muted-foreground">{t('projects.deleted.detections', 'Detections')}</p>
                 <p className="text-2xl font-bold">{formatNumber(deleteResult.deleted_detections)}</p>
               </div>
-              <div className="p-3 bg-gray-50 rounded-md">
+              <div className="p-3 bg-muted rounded-md">
                 <p className="text-muted-foreground">{t('projects.deleted.classifications', 'Classifications')}</p>
                 <p className="text-2xl font-bold">{formatNumber(deleteResult.deleted_classifications)}</p>
               </div>

@@ -66,12 +66,12 @@ const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
       case 'project-viewer':
         return {
           icon: Eye,
-          className: 'bg-gray-100 text-gray-700 border-gray-200',
+          className: 'bg-muted text-foreground border-border',
         };
       default:
         return {
           icon: Shield,
-          className: 'bg-gray-100 text-gray-700 border-gray-200',
+          className: 'bg-muted text-foreground border-border',
         };
     }
   };
@@ -114,7 +114,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         onClick={handleCardClick}
       >
         {/* Project Image */}
-        <div className="relative w-full bg-gray-200 overflow-hidden rounded-t-lg" style={{ aspectRatio: '4/3' }}>
+        <div className="relative w-full bg-muted overflow-hidden rounded-t-lg" style={{ aspectRatio: '4/3' }}>
           {project.thumbnail_url ? (
             <AuthenticatedImage
               src={project.thumbnail_url}
@@ -122,7 +122,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-primary">
+            <div className="w-full h-full flex items-center justify-center bg-brand">
               <PlaceholderIcon className="h-16 w-16 text-white opacity-50" />
             </div>
           )}
@@ -135,7 +135,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 bg-white/90 hover:bg-white"
+                    className="h-8 w-8 bg-card/90 hover:bg-card"
                   >
                     <MoreVertical className="h-4 w-4" />
                   </Button>

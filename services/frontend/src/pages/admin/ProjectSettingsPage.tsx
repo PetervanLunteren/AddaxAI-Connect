@@ -914,7 +914,7 @@ export const ProjectSettingsPage: React.FC = () => {
       {/* Toast notification */}
       {showToast && (
         <div
-          className="fixed bottom-6 right-6 z-50 bg-white border border-gray-200 shadow-lg rounded-lg px-4 py-3 flex items-center gap-3"
+          className="fixed bottom-6 right-6 z-50 bg-card border border-border shadow-lg rounded-lg px-4 py-3 flex items-center gap-3"
           style={{ animation: 'toast-slide-up 0.2s ease-out' }}
         >
           <Check className="h-4 w-4 text-primary flex-shrink-0" />
@@ -936,7 +936,7 @@ export const ProjectSettingsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowToast(false)}
-            className="text-gray-400 hover:text-gray-600 ml-1"
+            className="text-muted-foreground hover:text-foreground ml-1"
           >
             <X className="h-3.5 w-3.5" />
           </button>

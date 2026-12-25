@@ -598,7 +598,7 @@ export const VerificationPanel = forwardRef<VerificationPanelRef, VerificationPa
           className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center z-10 bg-primary"
           title={t('verification.verified', 'Verified')}
         >
-          <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
+          <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
         </div>
 
         <Card>

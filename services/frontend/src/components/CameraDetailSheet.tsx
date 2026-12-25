@@ -416,7 +416,7 @@ export const CameraDetailSheet: React.FC<CameraDetailSheetProps> = ({
                       <div
                         {...getReferenceRootProps()}
                         className={`mt-1 border-2 border-dashed rounded-md p-6 text-center cursor-pointer transition-colors ${
-                          isReferenceDragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary/50'
+                          isReferenceDragActive ? 'border-primary bg-primary/5' : 'border-input hover:border-primary/50'
                         }`}
                       >
                         <input {...getReferenceInputProps()} />

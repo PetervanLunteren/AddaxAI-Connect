@@ -791,7 +791,7 @@ export const CamerasPage: React.FC = () => {
                 href={getGoogleMapsUrl(camera.location)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
                 onClick={(e) => e.stopPropagation()}
               >
                 <ExternalLink className="h-3.5 w-3.5" />

@@ -339,7 +339,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({ open, on
                 <div
                   {...getRootProps()}
                   className={`border-2 border-dashed rounded-md p-6 text-center cursor-pointer transition-colors ${
-                    isDragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary/50'
+                    isDragActive ? 'border-primary bg-primary/5' : 'border-input hover:border-primary/50'
                   }`}
                 >
                   <input {...getInputProps()} />

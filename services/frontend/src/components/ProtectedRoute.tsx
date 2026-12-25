@@ -32,7 +32,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   if (loading || newLanguage) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-600">{t('common.loadingDots', 'Loading...')}</div>
+        <div className="text-muted-foreground">{t('common.loadingDots', 'Loading...')}</div>
       </div>
     );
   }
