@@ -40,7 +40,7 @@ import {
 import { Button } from './ui/Button';
 import { performanceApi } from '../api/performance';
 import { formatPercent } from '../utils/numbers';
-import { ORANGE, PRIMARY, PRIMARY_LIGHT } from '../lib/colors';
+import { AXIS_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT } from '../lib/colors';
 
 ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, Legend, annotationPlugin);
 
@@ -170,7 +170,7 @@ export function ThresholdCheckDialog({
       },
       annotation: {
         annotations: {
-          current: marker(current, t('thresholds.chart.now', 'Now'), '#6b7280', true),
+          current: marker(current, t('thresholds.chart.now', 'Now'), AXIS_COLOR, true),
           ...(suggested !== null && !alreadyBest
             ? { best: marker(suggested, t('thresholds.chart.best', 'Best'), PRIMARY, false) }
             : {}),

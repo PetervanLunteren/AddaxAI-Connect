@@ -23,7 +23,7 @@ import type {
   HeatmapPoint,
   TimelineResponse,
 } from '../../api/types';
-import { STATUS_COLORS, STATUS_LABELS } from '../../utils/camera-colors';
+import { STATUS_COLORS, STATUS_LABELS, UNKNOWN_COLOR } from '../../utils/camera-colors';
 import {
   AXIS_TEXT,
   ChartTooltip,
@@ -43,10 +43,10 @@ import {
   type HoverInfo,
 } from './timeline-scale';
 import { formatNumber } from '../../utils/numbers';
-import { PRIMARY, PRIMARY_WASH, withAlpha } from '../../lib/colors';
+import { FOREGROUND, PRIMARY, PRIMARY_WASH, withAlpha } from '../../lib/colors';
 
 const BAR_OUTER_HEATMAP = withAlpha(PRIMARY, 0.08);
-const TRANSITION_STROKE = 'rgba(0, 0, 0, 0.25)';
+const TRANSITION_STROKE = withAlpha(FOREGROUND, 0.25);
 
 // Heatmap intensity ramp: same hue as the inner bar, varying alpha so the
 // rest of the chart stays in one colour family. Tuned to one or two images
@@ -312,7 +312,7 @@ export function DeploymentTimelineChart({
           const siteId = site.site_id !== null ? Number(site.site_id) : -1;
           const heatmap = heatmapBySite.get(siteId);
           const transitions = transitionsBySite.get(siteId) ?? [];
-          const dotColor = STATUS_COLORS[site.camera_status] ?? '#9ca3af';
+          const dotColor = STATUS_COLORS[site.camera_status] ?? UNKNOWN_COLOR;
           const labelText = site.site_name.length > 24
             ? site.site_name.slice(0, 23) + '…'
             : site.site_name;

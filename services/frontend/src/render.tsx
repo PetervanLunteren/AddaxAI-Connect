@@ -15,9 +15,14 @@ import './styles/index.css';
 import App from './App';
 import { queryClient } from './lib/query-client';
 import { formatLocale } from './utils/locale';
+import { AXIS_COLOR, GRID_COLOR } from './lib/colors';
 
 // The numbers on the axes of every chart, in the language of the app
 chartDefaults.locale = formatLocale();
+// And their text and lines in the colours of the look. Chart.js has its own
+// greys, made for a white page.
+chartDefaults.color = AXIS_COLOR;
+chartDefaults.borderColor = GRID_COLOR;
 
 // Windows has no flag glyphs, so flag emojis show as letter pairs there. On
 // those platforms the polyfill registers a flags-only Twemoji font, served

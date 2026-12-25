@@ -10,7 +10,7 @@
 import chroma from 'chroma-js';
 import type { PerformanceData } from '../api/performance';
 import { DETECTOR_CATEGORIES, normalizeLabel } from './labels';
-import { ALERT_COLOR, PRIMARY, PRIMARY_LIGHT, textOn } from '../lib/colors';
+import { ALERT_COLOR, CARD_COLOR, PRIMARY, PRIMARY_LIGHT, textOn } from '../lib/colors';
 
 /**
  * Options for the Labels filter: every class in the data, plus any label
@@ -129,9 +129,9 @@ function cellStyle(color: string): React.CSSProperties {
   return { backgroundColor: color, color: textOn(color) };
 }
 
-// Pale to the brand colour. The low end is not white, so a faint cell still
-// differs from an empty one.
-const intensityScale = chroma.scale(['#e6eaf3', PRIMARY]);
+// From just off the card to the brand colour. The low end is not the card
+// itself, so a faint cell still differs from an empty one.
+const intensityScale = chroma.scale([chroma.mix(CARD_COLOR, PRIMARY, 0.12), PRIMARY]);
 
 export function gradientStyle(t: number): React.CSSProperties {
   return t <= 0 ? {} : cellStyle(intensityScale(t).hex());

@@ -47,10 +47,6 @@ function SiteMapLegend({ colorMode }: { colorMode: ColorByMetric }) {
     const legend = new L.Control({ position: 'bottomright' });
     legend.onAdd = () => {
       const div = L.DomUtil.create('div', 'info legend');
-      div.style.backgroundColor = 'white';
-      div.style.padding = '10px';
-      div.style.borderRadius = '4px';
-      div.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
       const items = getLegendItems(colorMode);
       div.innerHTML = `
         <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">

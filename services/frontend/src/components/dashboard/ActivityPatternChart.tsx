@@ -11,7 +11,7 @@ import { statisticsApi } from '../../api/statistics';
 import type { HourlyActivityPoint, LabelSource, SunBands } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
 import { formatNumber } from '../../utils/numbers';
-import { ORANGE, PRIMARY, PRIMARY_LIGHT } from '../../lib/colors';
+import { GRID_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT } from '../../lib/colors';
 
 interface ActivityPatternChartProps {
   dateRange: DateRange;
@@ -125,7 +125,7 @@ function ActivityClock({ hours, sunBands }: ActivityClockProps) {
         cy={cy}
         r={innerR + maxBarLength * 0.5}
         fill="none"
-        stroke="rgba(0, 0, 0, 0.08)"
+        stroke={GRID_COLOR}
         strokeWidth={0.5}
       />
       <circle
@@ -133,7 +133,7 @@ function ActivityClock({ hours, sunBands }: ActivityClockProps) {
         cy={cy}
         r={outerR}
         fill="none"
-        stroke="rgba(0, 0, 0, 0.08)"
+        stroke={GRID_COLOR}
         strokeWidth={0.5}
       />
 

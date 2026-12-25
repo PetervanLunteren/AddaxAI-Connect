@@ -34,7 +34,7 @@ import {
 import type { ActivityOverlapResponse, SunBands } from '../../api/types';
 import { formatDecimals } from '../../utils/numbers';
 import { normalizeLabel } from '../../utils/labels';
-import { ORANGE, PRIMARY } from '../../lib/colors';
+import { FOREGROUND, ORANGE, PRIMARY, withAlpha } from '../../lib/colors';
 
 ChartJS.register(
   CategoryScale,
@@ -66,7 +66,7 @@ const twilightBandsPlugin: Plugin<'line'> = {
     const xAt = (h: number) => xScale.getPixelForValue(h);
 
     ctx.save();
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.06)'; // eslint-disable-line i18next/no-literal-string
+    ctx.fillStyle = withAlpha(FOREGROUND, 0.06);
     ctx.fillRect(chartArea.left, top, xAt(dawn) - chartArea.left, bottom - top);
     ctx.fillRect(xAt(dusk), top, chartArea.right - xAt(dusk), bottom - top);
     ctx.fillStyle = 'rgba(255, 165, 0, 0.10)'; // eslint-disable-line i18next/no-literal-string

@@ -30,10 +30,6 @@ export function MapLegend({ domain, ramp, title, emptyLabel, formatShort }: MapL
 
     legend.onAdd = () => {
       const div = L.DomUtil.create('div', 'info legend'); // eslint-disable-line i18next/no-literal-string
-      div.style.backgroundColor = 'white';
-      div.style.padding = '10px';
-      div.style.borderRadius = '4px';
-      div.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)'; // eslint-disable-line i18next/no-literal-string
 
       // The ramp ends at the cap; a "+" says some sites lie above it.
       const top = `${formatShort(domain.cap)}${domain.max > domain.cap ? '+' : ''}`;
@@ -49,7 +45,7 @@ export function MapLegend({ domain, ramp, title, emptyLabel, formatShort }: MapL
             width: 20px;
             height: 150px;
             background: ${rampGradient(ramp, 'to top')};
-            border: 1px solid rgba(0,0,0,0.2);
+            border: 1px solid hsl(var(--border));
             border-radius: 2px;
             margin-right: 8px;
           "></div>
@@ -69,7 +65,7 @@ export function MapLegend({ domain, ramp, title, emptyLabel, formatShort }: MapL
         <div style="
           margin-top: 8px;
           padding-top: 8px;
-          border-top: 1px solid rgba(0,0,0,0.1);
+          border-top: 1px solid hsl(var(--border));
           display: flex;
           align-items: center;
           font-size: 11px;
@@ -78,7 +74,7 @@ export function MapLegend({ domain, ramp, title, emptyLabel, formatShort }: MapL
             width: 14px;
             height: 14px;
             border-radius: 50%;
-            border: ${MARKER_RING_WIDTH}px solid #555555;
+            border: ${MARKER_RING_WIDTH}px solid hsl(var(--muted-foreground));
             background: transparent;
             margin-right: 8px;
             box-sizing: border-box;

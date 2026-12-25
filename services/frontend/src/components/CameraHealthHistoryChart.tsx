@@ -28,7 +28,7 @@ import { camerasApi } from '../api/cameras';
 import type { HealthReportPoint } from '../api/types';
 import { getSignalLabel } from '../utils/camera-colors';
 import { formatDate, formatDateShort, localToday } from '../utils/datetime';
-import { ALERT_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT, withAlpha } from '../lib/colors';
+import { ALERT_COLOR, AXIS_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT, withAlpha } from '../lib/colors';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler, annotationPlugin);
@@ -99,7 +99,7 @@ const METRIC_CONFIG: Record<Metric, {
   total: {
     label: t('camera.panel.totalImages', 'Total images'),
     field: 'total_images',
-    color: '#4a6741',
+    color: AXIS_COLOR,
     unit: '',
     min: 0,
   },
@@ -204,7 +204,7 @@ export const CameraHealthHistoryChart: React.FC<CameraHealthHistoryChartProps> =
               display: true,
               content: getSignalLabel(band.yMin),
               position: { x: 'end' as const, y: 'center' as const },
-              color: '#888',
+              color: AXIS_COLOR,
               font: { size: 10 },
               padding: 2,
             },

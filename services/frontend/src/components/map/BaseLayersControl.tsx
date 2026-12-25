@@ -17,6 +17,7 @@ import { t } from 'i18next';
 import L from 'leaflet';
 import { lazy, Suspense } from 'react';
 import { AttributionControl, LayersControl, TileLayer, useMapEvents } from 'react-leaflet';
+import { isDark } from '../../theme';
 
 // Loaded only when a map actually renders, keeps maplibre-gl out of the
 // main bundle.
@@ -36,7 +37,8 @@ export const MAP_MAX_ZOOM = 18;
 // Every outside host on this page is allowed in the Content-Security-Policy
 // in services/frontend/nginx.conf. A new or changed layer host must be added
 // there too, or the browser blocks it and the map stays blank.
-const LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+// The quiet street map: light, or dark in the dark look.
+const LIGHT_STYLE_URL = `https://tiles.openfreemap.org/styles/${isDark() ? 'dark' : 'positron'}`;
 
 // Hardcoded on purpose, like the two raster layers below. The plugin hands
 // this to Leaflet's attribution control, which writes it with innerHTML and
@@ -68,7 +70,7 @@ export const STREET_LAYER = {
 // The 'positron' key predates the OpenFreeMap switch; it stays so stored
 // preferences keep working.
 const LAYERS = [
-  { key: 'positron', name: t('mapLayer.light', 'Light') },
+  { key: 'positron', name: isDark() ? t('mapLayer.dark', 'Dark') : t('mapLayer.light', 'Light') },
   { key: 'satellite', name: t('mapLayer.satellite', 'Satellite') },
   { key: 'osm', name: t('mapLayer.street', 'Street') },
 ];

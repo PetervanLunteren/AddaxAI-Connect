@@ -26,7 +26,7 @@ export function FullscreenControl() {
       btn.title = t('map.fullscreen', 'Toggle fullscreen');
       btn.innerHTML = EXPAND_ICON;
       btn.style.cssText =
-        'display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:white;border:none;cursor:pointer;'; // eslint-disable-line i18next/no-literal-string
+        'display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:none;cursor:pointer;'; // eslint-disable-line i18next/no-literal-string
 
       L.DomEvent.disableClickPropagation(container);
 

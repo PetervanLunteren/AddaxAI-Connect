@@ -19,6 +19,17 @@ export const PRIMARY_LIGHT = token('--primary-light');
 /** Something is wrong. Bright, so it reads on satellite imagery too. */
 export const ALERT_COLOR = token('--alert');
 
+export function withAlpha(color: string, alpha: number): string {
+  return chroma(color).alpha(alpha).hex();
+}
+
+/** What a chart draws that is not data: the surface it sits on, its text
+ *  and its lines. From the tokens, so they follow the look. */
+export const CARD_COLOR = token('--card');
+export const FOREGROUND = token('--foreground');
+export const AXIS_COLOR = token('--muted-foreground');
+export const GRID_COLOR = withAlpha(FOREGROUND, 0.08);
+
 export const ORANGE = '#ff8945';
 export const YELLOW = '#f9f871';
 
@@ -26,9 +37,6 @@ export const YELLOW = '#f9f871';
  *  its place. Solid: lighter tints would push the four together. */
 export const SERIES_COLORS = [PRIMARY, ORANGE, PRIMARY_LIGHT, ALERT_COLOR];
 
-export function withAlpha(color: string, alpha: number): string {
-  return chroma(color).alpha(alpha).hex();
-}
 
 /** A pale fill for bars and areas that have a PRIMARY outline. Solid bars
  *  make a wall of dark blocks. */

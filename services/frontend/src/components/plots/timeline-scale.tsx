@@ -9,12 +9,13 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { formatLocale } from '../../utils/locale';
+import { AXIS_COLOR, FOREGROUND, GRID_COLOR, withAlpha } from '../../lib/colors';
 
 export const MS_PER_DAY = 86_400_000;
 
-export const GRID_STROKE = 'rgba(0, 0, 0, 0.06)';
-export const AXIS_TEXT = 'rgba(0, 0, 0, 0.65)';
-const HOVER_FILL = 'rgba(0, 0, 0, 0.05)';
+export const GRID_STROKE = GRID_COLOR;
+export const AXIS_TEXT = AXIS_COLOR;
+const HOVER_FILL = withAlpha(FOREGROUND, 0.05);
 
 export function parseDate(s: string): number {
   const [y, m, d] = s.split('-').map(Number);

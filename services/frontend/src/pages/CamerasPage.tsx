@@ -106,7 +106,7 @@ import {
 } from '../components/BulkEditDialogs';
 import { DeleteCamerasModal } from '../components/cameras/DeleteCamerasModal';
 import { ALERT_COLOR, PRIMARY } from '../lib/colors';
-import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimestampColor, STATUS_LABELS } from '../utils/camera-colors';
+import { getBatteryColor, getSdColor, getSignalColor, getSignalLabel, getTimestampColor, STATUS_LABELS, UNKNOWN_COLOR } from '../utils/camera-colors';
 import { useToast } from '../components/ui/Toaster';
 import { cameraColumnPrefs, type ColumnId } from '../components/cameras/columnDefs';
 import { formatRelative } from '../utils/datetime';
@@ -637,7 +637,7 @@ export const CamerasPage: React.FC = () => {
   // showing the last value a camera reported even after it goes silent,
   // which reads as if the camera is still healthy. For any non-active
   // camera, grey the dot and mute the text so the value reads as stale.
-  const STALE_DOT = '#9ca3af';
+  const STALE_DOT = UNKNOWN_COLOR;
   const STALE_TITLE = t('cameras.table.stale', 'Camera is not active, showing the last reported value');
   const renderMetricCell = (active: boolean, dotColor: string, text: string) => (
     <div className="flex items-center gap-1.5" title={active ? undefined : STALE_TITLE}>

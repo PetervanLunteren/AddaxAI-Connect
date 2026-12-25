@@ -30,7 +30,7 @@ import { formatDateShort, formatMonth } from '../../utils/datetime';
 import { formatDecimals } from '../../utils/numbers';
 import type { DateRange } from './DateRangeFilter';
 import { HOVER_PILL } from './hover-pill';
-import { PRIMARY, withAlpha } from '../../lib/colors';
+import { AXIS_COLOR, PRIMARY, withAlpha } from '../../lib/colors';
 
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -288,7 +288,7 @@ export const DetectionTrendChart: React.FC<DetectionTrendChartProps> = ({
       {
         label: smoothingLabel,
         data: rollingAvg,
-        borderColor: 'rgba(75, 85, 99, 0.75)', // eslint-disable-line i18next/no-literal-string
+        borderColor: AXIS_COLOR,
         borderWidth: 1.5,
         borderDash: [6, 4],
         tension: 0.3,

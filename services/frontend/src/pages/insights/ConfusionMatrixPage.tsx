@@ -249,7 +249,7 @@ const Matrix: React.FC<{
                     maxHeight: LABEL_MAX_LENGTH,
                     paddingTop: '0.25rem',
                     paddingBottom: '0.25rem',
-                    color: cls === OTHER_LABEL ? 'var(--muted-foreground, #6b7280)' : undefined,
+                    color: cls === OTHER_LABEL ? 'hsl(var(--muted-foreground))' : undefined,
                     fontStyle: cls === OTHER_LABEL ? 'italic' : undefined,
                   }}
                   title={shownName(cls)}
@@ -270,7 +270,7 @@ const Matrix: React.FC<{
                   width: `${FIRST_COL_WIDTH}rem`,
                   maxWidth: `${FIRST_COL_WIDTH}rem`,
                   height: CELL_SIZE,
-                  color: cls === OTHER_LABEL ? 'var(--muted-foreground, #6b7280)' : undefined,
+                  color: cls === OTHER_LABEL ? 'hsl(var(--muted-foreground))' : undefined,
                   fontStyle: cls === OTHER_LABEL ? 'italic' : undefined,
                 }}
                 title={shownName(cls)}
