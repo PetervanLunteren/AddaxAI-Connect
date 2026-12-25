@@ -14,6 +14,7 @@
 //   SWEEP_PROJECT_ID  optional, defaults to the first project of the account
 //   SWEEP_BASE_URL    optional, defaults to http://localhost:5173
 //   SWEEP_LANGUAGE    optional, a code such as de or ja, defaults to en
+//   SWEEP_THEME       optional, dark or light, defaults to light
 //   SWEEP_FAKE_LANGUAGE  optional, 1 shows translated texts in brackets and
 //                     longer, so forgotten and too long texts stand out
 //
@@ -239,11 +240,12 @@ async function main() {
       // Phone and tablet get touch so the app behaves as on a real device
       hasTouch: viewport.name !== 'desktop',
     });
-    await context.addInitScript(([t, lang, fake]) => {
+    await context.addInitScript(([t, lang, fake, theme]) => {
       window.localStorage.setItem('access_token', t);
       window.localStorage.setItem('language', lang);
       if (fake) window.localStorage.setItem('fake-language', '1');
-    }, [token, language, env.SWEEP_FAKE_LANGUAGE === '1']);
+      if (theme) window.localStorage.setItem('theme', theme);
+    }, [token, language, env.SWEEP_FAKE_LANGUAGE === '1', env.SWEEP_THEME]);
 
     const page = await context.newPage();
     let consoleErrors = [];

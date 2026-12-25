@@ -1,6 +1,7 @@
-// One rule: text for people goes through the translate function.
+// Two rules: text for people goes through the translate function, and a
+// colour comes from a token.
 //
-// See "Translations" in DEVELOPERS.md.
+// See "Translations" in DEVELOPERS.md and "Colours" in FRONTEND_CONVENTIONS.md.
 import tsParser from '@typescript-eslint/parser';
 import i18next from 'eslint-plugin-i18next';
 
@@ -24,6 +25,15 @@ const textThePluginSkips = [
   { selector: `${place} > ${text}`, message: 'Text for people goes through t()' },
   { selector: `${place} ${IN_T} > ${text}`, message: 'Text for people goes through t()' },
 ]));
+
+// A Tailwind class that names a colour itself, such as text-gray-500 or
+// bg-white, looks right in one look and wrong in the other. White and black
+// with nothing after them stay allowed for text and shades on a photo.
+const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
+const RAW_COLOUR = `/\\b[a-z]+-(${PALETTE})-[0-9]|\\bbg-white(\\s|$)/`;
+const rawColours = [`Literal[value=${RAW_COLOUR}]`, `TemplateElement[value.raw=${RAW_COLOUR}]`].map((selector) => (
+  { selector, message: 'Use a colour token, such as bg-card or text-muted-foreground' }
+));
 
 export default [
   // The react-hooks comments never match a report, see above
@@ -70,7 +80,7 @@ export default [
         // Error are for developers
         callees: { exclude: ['t', 'cn', 'cva', 'navigate', 'console\\..*', 'logger\\..*', 'Error'] },
       }],
-      'no-restricted-syntax': ['error', ...textThePluginSkips],
+      'no-restricted-syntax': ['error', ...textThePluginSkips, ...rawColours],
     },
   },
 ];

@@ -332,6 +332,7 @@ export const NotificationsPage: React.FC = () => {
                       deepLink ? (
                         <div className="space-y-6">
                           <CloseWhenLinked linked={isTelegramLinked} onDone={onDone} />
+                          {/* eslint-disable-next-line no-restricted-syntax -- a QR code scans on white, in both looks */}
                           <div className="flex justify-center bg-white p-4 rounded-lg">
                             <QRCode value={deepLink} size={200} />
                           </div>

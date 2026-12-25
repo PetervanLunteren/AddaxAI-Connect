@@ -185,6 +185,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({ pendingToken, on
         </Step>
 
         <Step number={2} title={t('twoFactor.setup.scan', 'Scan this QR code with the app')}>
+          {/* eslint-disable-next-line no-restricted-syntax -- a QR code scans on white, in both looks */}
           <div className="flex justify-center rounded-lg bg-white p-4">
             <QRCode value={setup.otpauth_uri} size={180} />
           </div>

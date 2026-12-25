@@ -8,7 +8,15 @@ React with TypeScript in strict mode, Vite, React Router, TanStack Query for ser
 
 ## Colours
 
-The base colours (background, card, primary, muted, border) are tokens in `src/styles/index.css`. Use their classes: `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-primary-light`, `text-alert`. A chart, canvas or map cannot read a class, so it imports the colour from `src/lib/colors.ts`. Never type a brand colour as hex.
+The app has a light and a dark look, chosen on the Account page (`src/theme.ts`). Every colour is a token in `src/styles/index.css`, with a light and a dark value. A component names the token and never the colour, so it needs no `dark:` variant.
+
+- **Use the token classes**: `bg-background`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `border-input`, `hover:bg-accent`, `bg-primary` with `text-primary-foreground`, `bg-primary-light`, `text-alert`. Lint refuses a raw Tailwind colour such as `text-gray-500` or `bg-white`.
+- **Messages and states** (a tick, a cross, a warning) use `success`, `warning`, `info` or `destructive`, each with three parts: `text-success-ink`, `bg-success-subtle`, `border-success-border`. `Callout` and `StatusPill` already do.
+- **Text on `bg-primary` is `text-primary-foreground`**, never `text-white`. Why: the brand colour is light indigo in the dark look, and white on it cannot be read.
+- **`bg-brand`** is the logo indigo in both looks. Only for what must stay that colour, such as the tile of a project without an image.
+- **White and black stay** on a photo (`text-white`, `bg-black/60`) and under a QR code, which scans on white only.
+- **A chart, canvas or map cannot read a class**, so it imports the colour from `src/lib/colors.ts`, which reads the tokens once when the page loads. `AXIS_COLOR`, `GRID_COLOR`, `FOREGROUND` and `CARD_COLOR` are for text, lines and the surface. Chart.js gets its text and grid colour there for every chart (`render.tsx`). Never type a brand colour or a grey as hex.
+- **Changing the look reloads the page**, so nothing has to listen for it. `isDark()` (`src/theme.ts`) is for a file to pick, such as the logo (`Logo`) or the map style.
 
 | Use | Colour |
 |---|---|
@@ -21,6 +29,7 @@ The base colours (background, card, primary, muted, border) are tokens in `src/s
 
 **Maps: visibility first.** A map can sit on satellite imagery, where dark colours sink.
 
+- Leaflet's own boxes (popups, buttons, the credit line) and our legends (class `legend`) take the card colour from one block in `styles/index.css`. Do not colour one by hand.
 - Every point has a white ring with a soft shadow, from `components/map/marker-style.ts` (`dotIcon`, `dotCss`, `dotStyle`, `ringPath` for SVG shapes). Do not build a marker of your own.
 - One colour, one meaning, on every map: `SITE_COLOR` is a site, `FOCUS_COLOR` is what you look at or choose, `ALERT_COLOR` is something wrong.
 - Value ramps (rates per site, hexagons, clusters) come from `src/lib/heat-color-scale.ts`, Heat by default. A ramp ends at the 95th percentile (`calculateRateDomain`), and the legend prints the cap with a "+" when sites lie above it.

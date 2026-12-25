@@ -2387,6 +2387,9 @@ Logs in with the `SWEEP_*` credentials, visits every page at phone (390px), tabl
 `SWEEP_LANGUAGE=de npm run sweep` does the same in another language. German
 has the longest words, Japanese has no spaces to break a line at.
 
+`SWEEP_THEME=dark npm run sweep` does the same in the dark look. A change to
+colours, or a new page or component, is checked in both looks.
+
 The route list lives at the top of `scripts/ui-sweep.mjs`. When adding a page to `src/App.tsx`, add it there too.
 
 The sweep refuses to run against anything but a dev server. It asks the target API via `/api/admin/dev-mode-status`, which answers from the server's `ENVIRONMENT` setting, so a wrong proxy target cannot point it at production.
