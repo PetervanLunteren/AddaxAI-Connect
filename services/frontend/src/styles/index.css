@@ -32,9 +32,17 @@
    cannot read a token type them again, so change them there too:
    public/manifest.json, index.html (theme-color and launch screens),
    shared/shared/colors.py and docs/assets/custom.css.
-   --primary is #394c76, --primary-light #a0b7e8, --alert #d62828. */
+   --primary is #394c76, --primary-light #a0b7e8, --alert #d62828.
+
+   Two blocks: the light values, and under them the dark ones. Which one
+   applies is the `dark` class on <html> (public/theme.js). A component
+   names a token and never a colour, so it needs no dark variant. */
 @layer base {
   :root {
+    color-scheme: light;
+    /* The indigo of the logo, the same in both looks. Only for what must
+       stay that colour, such as the strip behind the iOS status bar. */
+    --brand: 221.3 34.9% 34.3%;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -55,6 +63,36 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 221.3 34.9% 34.3%;
     --radius: 0.5rem;
+  }
+
+  /* Dark. Neutral greys without a colour cast, the same as AddaxAI, so a
+     night photo is judged against a neutral surround. */
+  .dark {
+    /* Native fields, scrollbars and date pickers follow */
+    color-scheme: dark;
+    --background: 0 0% 8.2%;          /* #151515 */
+    --foreground: 0 0% 92.2%;         /* #ebebeb */
+    --card: 0 0% 11.4%;               /* #1d1d1d */
+    --card-foreground: 0 0% 92.2%;
+    /* Indigo on a dark card is 2 to 1, too little for text, lines and
+       bars. So the brand colour is the light indigo here, with dark text
+       on it, as on the website. */
+    --primary: 220.8 61% 76.9%;       /* #a0b7e8 */
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary-light: 221.3 34.9% 46%;
+    --alert: 0 75% 60%;
+    /* Wells and hovers one clear step above the card */
+    --secondary: 0 0% 17.5%;          /* #2d2d2d */
+    --secondary-foreground: 0 0% 92.2%;
+    --muted: 0 0% 17.5%;
+    --muted-foreground: 0 0% 62.7%;   /* #a0a0a0 */
+    --accent: 0 0% 17.5%;
+    --accent-foreground: 0 0% 92.2%;
+    --border: 0 0% 20%;               /* #333333 */
+    /* Above --border: an outline button has the page colour inside, so
+       its border is all that shows it */
+    --input: 0 0% 25%;                /* #404040 */
+    --ring: 220.8 61% 76.9%;
   }
 }
 
@@ -107,7 +145,7 @@
     left: 0;
     right: 0;
     height: env(safe-area-inset-top);
-    background-color: hsl(var(--primary));
+    background-color: hsl(var(--brand));
     z-index: 60;
     pointer-events: none;
   }

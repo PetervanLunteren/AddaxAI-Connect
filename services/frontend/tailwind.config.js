@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // The `dark` class on <html>, set by public/theme.js
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -18,6 +20,7 @@ export default {
           light: "hsl(var(--primary-light))",
         },
         alert: "hsl(var(--alert))",
+        brand: "hsl(var(--brand))",
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",

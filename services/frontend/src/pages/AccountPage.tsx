@@ -2,7 +2,7 @@
  * Account page
  *
  * Everything about the account that is logged in: the email address, the
- * password, two-factor login and the language. Reached from the account menu
+ * password, two-factor login, the language and the look. Reached from the account menu
  * in the top bar. The two dialogs are the same ones the menu used to open,
  * this page only gives them a place that can be linked to.
  */
@@ -21,6 +21,7 @@ import { TwoFactorModal } from '../components/TwoFactorModal';
 import { useAuth } from '../hooks/useAuth';
 import { setLanguage } from '../api/auth';
 import { LANGUAGES, switchLanguage } from '../i18n';
+import { savedTheme, switchTheme, type Theme } from '../theme';
 import { apiErrorMessage } from '../api/client';
 import { captionLinkClass } from '../components/projects/SpeciesLabelsRow';
 import { isUploading, useBulkUploadStore } from '../lib/bulkUploadStore';
@@ -44,9 +45,14 @@ export const AccountPage: React.FC = () => {
     ),
   });
 
-  // Another language reloads the page, and an upload lives in the page, so
-  // that would stop it.
+  // Another language or look reloads the page, and an upload lives in the
+  // page, so that would stop it.
   const uploading = useBulkUploadStore(isUploading);
+  const waitForUpload = uploading && (
+    <p className="mt-1 text-xs text-muted-foreground">
+      {t('account.language.uploading', 'You can change this when your upload is finished.')}
+    </p>
+  );
 
   if (!user) return null;
 
@@ -110,11 +116,27 @@ export const AccountPage: React.FC = () => {
                 <option key={code} value={code}>{name}</option>
               ))}
             </Select>
-            {uploading && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('account.language.uploading', 'You can change this when your upload is finished.')}
-              </p>
-            )}
+            {waitForUpload}
+          </SettingRow>
+
+          <SettingRowDivider />
+
+          <SettingRow
+            title={t('account.theme.title', 'Appearance')}
+            titleFor="account-theme"
+            description={t('account.theme.description', 'Light, dark, or the same as this device. Kept on this device only.')}
+          >
+            <Select
+              id="account-theme"
+              value={savedTheme()}
+              disabled={uploading}
+              onValueChange={(theme) => switchTheme(theme as Theme)}
+            >
+              <option value="system">{t('account.theme.system', 'Same as this device')}</option>
+              <option value="light">{t('account.theme.light', 'Light')}</option>
+              <option value="dark">{t('account.theme.dark', 'Dark')}</option>
+            </Select>
+            {waitForUpload}
           </SettingRow>
         </CardContent>
       </Card>
