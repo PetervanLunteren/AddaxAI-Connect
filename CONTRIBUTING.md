@@ -33,6 +33,10 @@ A better translation needs no issue first. Change the text in the translation fi
 - If AI helped, say so in the pull request and name the model used.
 - I review every pull request. Expect questions and change requests.
 
+## Get help
+
+A question about using AddaxAI Connect goes on the [forum](https://forum.addaxai.com/). Found a bug? [Open an issue](https://github.com/PetervanLunteren/AddaxAI-Connect/issues).
+
 ## Security
 
 Found a security problem? Do not open an issue. [SECURITY.md](SECURITY.md) says how to report it.

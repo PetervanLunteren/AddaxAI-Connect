@@ -36,6 +36,8 @@ Forum: https://forum.addaxai.com/
 
 AddaxAI Connect looks at the photos your connected camera traps send, names the species, and tells you when it sees an animal you want to know about. It is free and open source, made for nature conservation, and it runs on your own server.
 
+Connected camera traps send their photos from the field as they are taken, far more than a team can look through, and a photo that matters has to reach the right person at once. AddaxAI Connect is made for conservation teams, researchers and rangers who want that under their own control: their own server, their own data, and the AI model that fits their region. Not sure it fits your work? See [similar software](https://connect.addaxai.com/similar-software/).
+
 <br>
 
 <picture>
@@ -45,6 +47,6 @@ AddaxAI Connect looks at the photos your connected camera traps send, names the 
 
 <br>
 
-Want to help build it? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to help build it, report a problem or ask a question? See [CONTRIBUTING.md](https://github.com/PetervanLunteren/AddaxAI-Connect/blob/main/CONTRIBUTING.md).
 
 Licence: [MIT](LICENSE)
