@@ -64,7 +64,22 @@ No camera can send photos to this setup and it sends no email. Everything else w
 
 3.  **Upload them.** Open the project, go to Admin tools, Bulk upload, and drop the `example-photos` folder in the window. Click New site to say where the photos were taken, then click Upload. The steps are explained in [upload an SD card](upload-sd-card.md).
 
-4.  **See the result.** The upload shows "Analysing" for a few minutes, because the app downloads the species model first. Then the Images page shows the photos with a box around each animal and the name of the species, here a wolf at night.
+4.  **See the result.** The upload shows "Analysing" for a few minutes, because the app downloads the species model first. When it says "Done", open the Images page.
+
+## What you should see
+
+The Images page shows three photos, each with a box around the animal and the label Wolf. Photos without an animal are left out until you ask for them. Choose Empty under Labels to see the other three.
+
+| Photo | Label |
+|---|---|
+| `336.jpg` | Wolf |
+| `337.jpg` | Wolf |
+| `338.jpg` | Wolf |
+| `339.jpg` | Empty |
+| `340.jpg` | Empty |
+| `341.jpg` | Empty |
+
+In `339.jpg` the app does find something, but it is less than 50% sure that it is an animal, and that is the limit a new project starts with.
 
 From here the [setup guide](setup-guide.md) explains the rest of the app.
 
