@@ -48,40 +48,19 @@ export const roleName = (role: string): string => {
   }
 };
 
-// Role badge component
+const ROLE_ICONS: Record<string, typeof Shield> = {
+  'server-admin': Shield,
+  'project-admin': Users,
+  'project-viewer': Eye,
+};
+
+/** Your role in the project, on its image. With the name and not the icon
+ *  alone: the icons do not explain themselves, and a phone has no hover. The
+ *  backing and the height are those of the menu button in the other corner. */
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
-  /* eslint-disable i18next/no-literal-string -- class names */
-  const getRoleConfig = (role: string) => {
-    switch (role) {
-      case 'server-admin':
-        return {
-          icon: Shield,
-          className: 'bg-primary/10 text-primary border-primary/20',
-        };
-      case 'project-admin':
-        return {
-          icon: Users,
-          className: 'bg-primary-light/40 text-primary border-primary-light',
-        };
-      case 'project-viewer':
-        return {
-          icon: Eye,
-          className: 'bg-muted text-foreground border-border',
-        };
-      default:
-        return {
-          icon: Shield,
-          className: 'bg-muted text-foreground border-border',
-        };
-    }
-  };
-  /* eslint-enable i18next/no-literal-string */
-
-  const config = getRoleConfig(role);
-  const Icon = config.icon;
-
+  const Icon = ROLE_ICONS[role] ?? Shield;
   return (
-    <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border ${config.className}`}>
+    <div className="absolute top-2 left-2 inline-flex h-8 items-center gap-1 rounded-md bg-card/90 px-2 text-xs font-medium">
       <Icon className="h-3 w-3" />
       <span>{roleName(role)}</span>
     </div>
@@ -110,7 +89,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
   return (
     <>
       <Card
-        className="flex h-full flex-col cursor-pointer hover:shadow-lg transition-shadow duration-200"
+        className="cursor-pointer hover:shadow-lg transition-shadow duration-200"
         onClick={handleCardClick}
       >
         {/* Project Image */}
@@ -126,6 +105,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
               <PlaceholderIcon className="h-16 w-16 text-white opacity-50" />
             </div>
           )}
+
+          <RoleBadge role={project.role} />
 
           {/* Three-dot menu (project admins and server admins) */}
           {canManage && (
@@ -161,12 +142,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         </div>
 
         {/* Project Info */}
-        {/* Two margins and not one gap: a line of text has empty space above
-            and below its letters and the badge has none, so equal gaps
-            between the boxes look unequal. These two look the same.
-            The tiles of a row are equally high, and the badge sits at the
-            bottom, so the badges line up whatever the lengths of the texts. */}
-        <CardContent className="flex flex-1 flex-col p-4">
+        <CardContent className="p-4">
           {/* Two lines: names often differ only at their end */}
           <h3 className="font-semibold text-lg line-clamp-2" title={project.name}>{project.name}</h3>
           {project.description && (
@@ -174,9 +150,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
               {project.description}
             </p>
           )}
-          <div className="mt-auto pt-3">
-            <RoleBadge role={project.role} />
-          </div>
         </CardContent>
       </Card>
 
