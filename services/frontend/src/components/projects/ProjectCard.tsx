@@ -54,15 +54,19 @@ const ROLE_ICONS: Record<string, typeof Shield> = {
   'project-viewer': Eye,
 };
 
-/** Your role in the project, on its image. With the name and not the icon
- *  alone: the icons do not explain themselves, and a phone has no hover. The
- *  backing and the height are those of the menu button in the other corner. */
+/** Your role in the project, on its image: an icon the size of the menu
+ *  button in the other corner, with the name of the role beside it when you
+ *  hover over it. A screen without hover, such as a phone, always shows the
+ *  name, because the icons do not explain themselves. The name is hidden
+ *  from the eye only, so a screen reader always reads it. */
 const RoleBadge: React.FC<{ role: string }> = ({ role }) => {
   const Icon = ROLE_ICONS[role] ?? Shield;
   return (
-    <div className="absolute top-2 left-2 inline-flex h-8 items-center gap-1 rounded-md bg-card/90 px-2 text-xs font-medium">
-      <Icon className="h-3 w-3" />
-      <span>{roleName(role)}</span>
+    <div className="group/role absolute top-2 left-2 inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md bg-card/90 px-2 text-xs font-medium">
+      <Icon className="h-4 w-4" />
+      <span className="[@media(hover:hover)]:sr-only [@media(hover:hover)]:group-hover/role:not-sr-only">
+        {roleName(role)}
+      </span>
     </div>
   );
 };
