@@ -161,14 +161,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         </div>
 
         {/* Project Info */}
-        <CardContent className="p-4 space-y-2">
+        {/* Two margins and not one gap: a line of text has empty space above
+            and below its letters and the badge has none, so equal gaps
+            between the boxes look unequal. These two look the same. */}
+        <CardContent className="p-4">
           <h3 className="font-semibold text-lg line-clamp-1">{project.name}</h3>
           {project.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
+            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
               {project.description}
             </p>
           )}
-          <RoleBadge role={project.role} />
+          <div className="mt-3">
+            <RoleBadge role={project.role} />
+          </div>
         </CardContent>
       </Card>
 
