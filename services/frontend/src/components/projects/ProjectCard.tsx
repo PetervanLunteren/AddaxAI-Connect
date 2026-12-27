@@ -110,7 +110,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
   return (
     <>
       <Card
-        className="cursor-pointer hover:shadow-lg transition-shadow duration-200"
+        className="flex h-full flex-col cursor-pointer hover:shadow-lg transition-shadow duration-200"
         onClick={handleCardClick}
       >
         {/* Project Image */}
@@ -163,15 +163,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, canManage }) 
         {/* Project Info */}
         {/* Two margins and not one gap: a line of text has empty space above
             and below its letters and the badge has none, so equal gaps
-            between the boxes look unequal. These two look the same. */}
-        <CardContent className="p-4">
-          <h3 className="font-semibold text-lg line-clamp-1">{project.name}</h3>
+            between the boxes look unequal. These two look the same.
+            The tiles of a row are equally high, and the badge sits at the
+            bottom, so the badges line up whatever the lengths of the texts. */}
+        <CardContent className="flex flex-1 flex-col p-4">
+          {/* Two lines: names often differ only at their end */}
+          <h3 className="font-semibold text-lg line-clamp-2" title={project.name}>{project.name}</h3>
           {project.description && (
             <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
               {project.description}
             </p>
           )}
-          <div className="mt-3">
+          <div className="mt-auto pt-3">
             <RoleBadge role={project.role} />
           </div>
         </CardContent>
