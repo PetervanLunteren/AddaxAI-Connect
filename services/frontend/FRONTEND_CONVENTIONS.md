@@ -12,8 +12,8 @@ The app has a light and a dark look, chosen on the Account page (`src/theme.ts`)
 
 - **Use the token classes**: `bg-background`, `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`, `border-input`, `hover:bg-accent`, `bg-primary` with `text-primary-foreground`, `bg-primary-light`, `text-alert`. Lint refuses a raw Tailwind colour such as `text-gray-500` or `bg-white`.
 - **Messages and states** (a tick, a cross, a warning) use `success`, `warning`, `info` or `destructive`, each with three parts: `text-success-ink`, `bg-success-subtle`, `border-success-border`. `Callout` and `StatusPill` already do.
-- **Text on `bg-primary` is `text-primary-foreground`**, never `text-white`. Why: the brand colour is light indigo in the dark look, and white on it cannot be read.
-- **`bg-brand`** is the logo indigo in both looks. Only for what must stay that colour, such as the tile of a project without an image.
+- **Text on `bg-primary` is `text-primary-foreground`**, never `text-white`. Why: the brand colour is light indigo in the dark look, and white on it cannot be read. Lint refuses the two in one class string.
+- **`bg-brand`**, and `BRAND` for a map, is the logo indigo in both looks. Only for what must stay that colour: the tile of a project without an image, and a site dot, because the street and satellite maps do not change with the look.
 - **White and black stay** on a photo (`text-white`, `bg-black/60`) and under a QR code, which scans on white only.
 - **A chart, canvas or map cannot read a class**, so it imports the colour from `src/lib/colors.ts`, which reads the tokens once when the page loads. `AXIS_COLOR`, `GRID_COLOR`, `FOREGROUND` and `CARD_COLOR` are for text, lines and the surface. Chart.js gets its text and grid colour there for every chart (`render.tsx`). Never type a brand colour or a grey as hex.
 - **Changing the look reloads the page**, so nothing has to listen for it. `isDark()` (`src/theme.ts`) is for a file to pick, such as the logo (`Logo`) or the map style.

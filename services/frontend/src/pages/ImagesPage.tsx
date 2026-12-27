@@ -672,7 +672,7 @@ export const ImagesPage: React.FC = () => {
                       className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center ring-2 ring-background bg-primary-light"
                       title={t('images.card.needsReview', 'Needs review')}
                     >
-                      <Flag className="h-3.5 w-3.5 text-primary fill-current" strokeWidth={2.5} />
+                      <Flag className="h-3.5 w-3.5 text-foreground fill-current" strokeWidth={2.5} />
                     </div>
                   )}
                 </div>

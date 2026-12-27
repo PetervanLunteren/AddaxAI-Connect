@@ -19,9 +19,12 @@
  *   dark red sank into dark imagery.
  */
 import L from 'leaflet';
-import { PRIMARY } from '../../lib/colors';
+import { BRAND } from '../../lib/colors';
 
-export const SITE_COLOR = PRIMARY;
+// Not PRIMARY: that one is light in the dark look, and the street and
+// satellite maps look the same in both. The white ring keeps the dot
+// visible on the dark map.
+export const SITE_COLOR = BRAND;
 export const FOCUS_COLOR = '#e6007e';
 
 /** The ring of every point: white, and its width in px. */

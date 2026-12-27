@@ -15,6 +15,9 @@ function token(name: string): string {
 }
 
 export const PRIMARY = token('--primary');
+/** The logo indigo, the same in both looks. For what sits on a background
+ *  that does not change with the look, such as a dot on a map. */
+export const BRAND = token('--brand');
 export const PRIMARY_LIGHT = token('--primary-light');
 /** Something is wrong. Bright, so it reads on satellite imagery too. */
 export const ALERT_COLOR = token('--alert');

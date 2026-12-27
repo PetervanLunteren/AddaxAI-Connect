@@ -31,9 +31,13 @@ const textThePluginSkips = [
 // with nothing after them stay allowed for text and shades on a photo.
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 const RAW_COLOUR = `/\\b[a-z]+-(${PALETTE})-[0-9]|\\bbg-white(\\s|$)/`;
-const rawColours = [`Literal[value=${RAW_COLOUR}]`, `TemplateElement[value.raw=${RAW_COLOUR}]`].map((selector) => (
-  { selector, message: 'Use a colour token, such as bg-card or text-muted-foreground' }
-));
+// White text on the brand colour cannot be read in the dark look, where the
+// brand colour is light.
+const WHITE_ON_PRIMARY = '/\\bbg-primary( .*)? text-white\\b|\\btext-white( .*)? bg-primary( |$)/';
+const colourRules = [
+  [RAW_COLOUR, 'Use a colour token, such as bg-card or text-muted-foreground'],
+  [WHITE_ON_PRIMARY, 'Text on bg-primary is text-primary-foreground'],
+].flatMap(([pattern, message]) => [`Literal[value=${pattern}]`, `TemplateElement[value.raw=${pattern}]`].map((selector) => ({ selector, message })));
 
 export default [
   // The react-hooks comments never match a report, see above
@@ -80,7 +84,7 @@ export default [
         // Error are for developers
         callees: { exclude: ['t', 'cn', 'cva', 'navigate', 'console\\..*', 'logger\\..*', 'Error'] },
       }],
-      'no-restricted-syntax': ['error', ...textThePluginSkips, ...rawColours],
+      'no-restricted-syntax': ['error', ...textThePluginSkips, ...colourRules],
     },
   },
 ];

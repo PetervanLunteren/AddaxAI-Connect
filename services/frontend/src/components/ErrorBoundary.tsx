@@ -8,6 +8,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { t } from 'i18next';
 import { logger } from '../utils/logger';
+import { Button } from './ui/Button';
 
 interface Props {
   children: ReactNode;
@@ -103,18 +104,12 @@ class ErrorBoundary extends Component<Props, State> {
               </div>
             )}
             <div className="mt-6 flex gap-3">
-              <button
-                onClick={this.handleReset}
-                className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
-              >
+              <Button className="flex-1" onClick={this.handleReset}>
                 {t('common.tryAgain', 'Try again')}
-              </button>
-              <button
-                onClick={() => (window.location.href = '/')}
-                className="flex-1 px-4 py-2 bg-muted text-foreground rounded hover:bg-accent transition-colors"
-              >
+              </Button>
+              <Button variant="outline" className="flex-1" onClick={() => (window.location.href = '/')}>
                 {t('errorBoundary.goHome', 'Go home')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

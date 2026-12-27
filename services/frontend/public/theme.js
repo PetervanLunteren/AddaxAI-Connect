@@ -15,4 +15,7 @@
     // No storage, so the light look
   }
   document.documentElement.classList.toggle('dark', dark);
+  // The stylesheet comes with the app, a moment later. Until then the
+  // browser paints its own page, and this makes that one dark too.
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 })();

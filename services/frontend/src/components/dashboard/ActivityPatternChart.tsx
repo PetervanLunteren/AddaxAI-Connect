@@ -11,6 +11,7 @@ import { statisticsApi } from '../../api/statistics';
 import type { HourlyActivityPoint, LabelSource, SunBands } from '../../api/types';
 import type { DateRange } from './DateRangeFilter';
 import { formatNumber } from '../../utils/numbers';
+import chroma from 'chroma-js';
 import { GRID_COLOR, ORANGE, PRIMARY, PRIMARY_LIGHT } from '../../lib/colors';
 
 interface ActivityPatternChartProps {
@@ -30,10 +31,10 @@ interface ActivityPatternChartProps {
   insightsHref?: string;
 }
 
-// Time-of-day color buckets (palette from FRONTEND_CONVENTIONS.md)
-const NIGHT = PRIMARY;
+// Time-of-day color buckets (palette from FRONTEND_CONVENTIONS.md). Night is
+// the darker of the two indigos, which is the other one in the dark look.
+const [NIGHT, DAY] = [PRIMARY, PRIMARY_LIGHT].sort((a, b) => chroma(a).luminance() - chroma(b).luminance());
 const TWILIGHT = ORANGE;
-const DAY = PRIMARY_LIGHT;
 
 function getHourColor(hour: number, bands: SunBands | null): string {
   if (bands) {

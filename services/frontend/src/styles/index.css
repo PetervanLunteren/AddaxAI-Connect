@@ -292,6 +292,7 @@ input[type="range"]::-moz-range-thumb {
    layer buttons, the credit line and our legends (class `legend`). */
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip,
+.leaflet-tooltip,
 .leaflet-bar a,
 .leaflet-bar button,
 .leaflet-control-layers,
@@ -319,6 +320,14 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+/* A tooltip has a border, and an arrow that is drawn as a border */
+.leaflet-tooltip {
+  border-color: hsl(var(--border));
+}
+.leaflet-tooltip-top:before { border-top-color: hsl(var(--card)); }
+.leaflet-tooltip-bottom:before { border-bottom-color: hsl(var(--card)); }
+.leaflet-tooltip-left:before { border-left-color: hsl(var(--card)); }
+.leaflet-tooltip-right:before { border-right-color: hsl(var(--card)); }
 /* The layers button is a dark picture */
 .dark .leaflet-control-layers-toggle {
   filter: invert(1);
