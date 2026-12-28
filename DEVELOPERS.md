@@ -1956,6 +1956,16 @@ Set by the `security` ansible role, checked afterwards by `security-check`.
 - **Passwords** need 15 characters, checked when a password is set
   (`MIN_PASSWORD_LENGTH` in `services/api/auth/user_manager.py`, mirrored in
   `services/frontend/src/lib/password.ts`). Existing passwords keep working.
+- **Login limits**, in `services/api/auth/rate_limit.py`, counted in Redis.
+  Logins per address (20 in 5 minutes), wrong passwords per account (10 in
+  15 minutes, from any address), reset mails per account (3 per hour, the
+  mail is skipped and the answer stays the same) and wrong two-factor codes
+  per account. Nginx limits every `/auth/` route to 10 requests per minute
+  per address on top of that. The block on an account ends by itself. The
+  price is that whoever knows an email address can keep that account out
+  while they keep trying. A failed login is logged as "Login failed" with
+  the email and the address, and the request log holds the visitor's
+  address from `X-Real-IP`, so `docker compose logs api` shows who knocked.
 - **CORS** allows only `CORS_ORIGINS`, by default the server's own https
   origin. No wildcard: the app reaches the API on its own origin.
 - **Log retention.** Container logs are capped at 5 files of 10 MB per

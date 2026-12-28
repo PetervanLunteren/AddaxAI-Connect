@@ -33,7 +33,7 @@ LOGIN_MAX_ATTEMPTS = 20
 LOGIN_WINDOW_SECONDS = 300  # 5 minutes
 
 # Wrong passwords, per account. See "Wrong passwords per account" below.
-LOGIN_ACCOUNT_MAX_FAILURES = 20
+LOGIN_ACCOUNT_MAX_FAILURES = 10
 LOGIN_ACCOUNT_WINDOW_SECONDS = 900  # 15 minutes
 
 # Password reset mails, per account.
