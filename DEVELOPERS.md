@@ -1622,6 +1622,11 @@ or with a live image.
 - Only `Image.origin == 'live'` counts. A bulk upload is an SD card carried
   in by hand, so it must never make a stolen camera look alive.
 
+A camera that was retired is `retired`, whatever its last contact: it left on
+purpose, so it is neither alive nor silent. A row of the deployment timeline is
+a site, and takes the status of its liveliest camera that is not retired
+(`_site_status` in `services/api/utils/timeline.py`).
+
 The API side gets the timestamps from `fetch_camera_recency` in
 `services/api/utils/camera_recency.py`, which returns both clocks in two
 grouped queries. The camera alert rules and the theft watch define contact the

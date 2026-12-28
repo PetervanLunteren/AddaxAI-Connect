@@ -764,7 +764,7 @@ export interface TimelineDeployment {
   file_count: number;
 }
 
-export type CameraLivenessStatus = 'active' | 'inactive' | 'never_reported';
+export type CameraLivenessStatus = 'active' | 'inactive' | 'never_reported' | 'retired';
 
 export interface TimelineSite {
   site_id: string | null;

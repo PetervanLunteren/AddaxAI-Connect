@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy.dialects import postgresql
@@ -19,7 +19,8 @@ _api = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "serv
 if _api not in sys.path:
     sys.path.insert(0, _api)
 
-from utils.timeline import get_deployment_timeline  # noqa: E402
+from utils.camera_recency import CameraRecency  # noqa: E402
+from utils.timeline import _site_status, get_deployment_timeline  # noqa: E402
 
 
 class _FakeResult:
@@ -86,3 +87,30 @@ class TestTimelineQueryCompiles:
         assert payload["heatmap"] == []
         assert payload["cdp_transitions"] == []
         assert payload["metrics"]["site_count"] == 0
+
+
+def _heard(**ago) -> datetime:
+    return datetime.now(timezone.utc) - timedelta(**ago)
+
+
+class TestSiteStatus:
+    """A site row takes the status of its liveliest camera. A retired camera
+    left on purpose: it never makes a row silent, and never makes it alive."""
+
+    def test_only_retired_cameras_is_retired(self):
+        recency = CameraRecency(last_image_arrival={1: _heard(hours=1), 2: _heard(days=200)})
+        assert _site_status({1, 2}, {1, 2}, recency) == 'retired'
+
+    def test_retired_camera_does_not_make_a_silent_site_alive(self):
+        recency = CameraRecency(last_image_arrival={1: _heard(hours=1), 2: _heard(days=30)})
+        assert _site_status({1, 2}, {1}, recency) == 'inactive'
+
+    def test_retired_camera_does_not_make_a_live_site_silent(self):
+        recency = CameraRecency(last_image_arrival={1: _heard(days=200), 2: _heard(hours=1)})
+        assert _site_status({1, 2}, {1}, recency) == 'active'
+
+    def test_no_retired_cameras_reads_last_contact(self):
+        recency = CameraRecency(last_report_arrival={1: _heard(days=30)}, last_image_arrival={2: _heard(hours=1)})
+        assert _site_status({1, 2}, set(), recency) == 'active'
+        assert _site_status({1}, set(), recency) == 'inactive'
+        assert _site_status({3}, set(), recency) == 'never_reported'

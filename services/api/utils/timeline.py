@@ -25,10 +25,10 @@ from typing import Optional
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.camera_status import camera_status
+from shared.camera_status import CameraStatus, camera_status
 from shared import effort
 from shared.effort import effort_last_day
-from utils.camera_recency import fetch_camera_recency
+from utils.camera_recency import CameraRecency, fetch_camera_recency
 from utils.timeline_activity import (
     clip_segments_to_window,
     concurrent_from_signal_days,
@@ -85,6 +85,7 @@ async def get_deployment_timeline(
         return _empty_payload()
 
     camera_id_set = sorted({row.camera_id for row in cdp_rows})
+    retired_cameras = {row.camera_id for row in cdp_rows if row.retired_at is not None}
 
     # 2. Per-day photo counts per deployment. Drives the bars, the per-CDP
     #    file_count, the heatmap and the concurrent strip.
@@ -207,16 +208,13 @@ async def get_deployment_timeline(
         img_days = sorted(group_image_days.get(gkey, set()))
         grp["last_image_day"] = img_days[-1] if img_days else None
 
-        # The site's status is that of its liveliest candidate camera, so one
-        # retired camera on the row cannot mark a live site as silent.
+        # The cameras that stand at the site now, or all that ever did when
+        # none does: an ended deployment cannot mark a live site as silent.
         candidate_cams = (
             open_cameras_by_group.get(gkey)
             or all_cameras_by_group.get(gkey, set())
         )
-        grp["camera_status"] = camera_status(
-            _latest(recency.last_report_arrival, candidate_cams),
-            _latest(recency.last_image_arrival, candidate_cams),
-        )
+        grp["camera_status"] = _site_status(candidate_cams, retired_cameras, recency)
 
     sites = sorted(groups.values(), key=lambda s: s["site_name"].lower())
 
@@ -311,6 +309,7 @@ async def _fetch_cdp_rows(
         SELECT
             c.id   AS camera_id,
             c.device_id AS camera_name,
+            c.retired_at AS retired_at,
             cdp.site_id AS site_id,
             s.name AS site_name,
             cdp.id AS cdp_id,
@@ -337,6 +336,23 @@ async def _fetch_cdp_rows(
         "clip_start": clip_start,
         "clip_end": clip_end,
     })).all()
+
+
+def _site_status(
+    candidates: set[int], retired: set[int], recency: CameraRecency
+) -> CameraStatus:
+    """The status of a site row: that of its liveliest candidate camera.
+
+    A retired camera left on purpose, so its old contact must not read as
+    silence: it does not count. A row with only retired cameras is `retired`.
+    """
+    standing = candidates - retired
+    if candidates and not standing:
+        return 'retired'
+    return camera_status(
+        _latest(recency.last_report_arrival, standing),
+        _latest(recency.last_image_arrival, standing),
+    )
 
 
 def _latest(
