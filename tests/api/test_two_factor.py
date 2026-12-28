@@ -399,6 +399,10 @@ class FakeRedis:
         self._check()
         self.counts.pop(key, None)
 
+    async def ttl(self, key):
+        self._check()
+        return self.expires.get(key, -1)
+
 
 @pytest.fixture
 def fake_redis(monkeypatch):
@@ -1102,6 +1106,11 @@ def client_for(user, db=None) -> tuple[TestClient, FakeManager]:
 
 
 class TestLoginRoute:
+    @pytest.fixture(autouse=True)
+    def counters(self, fake_redis):
+        """The wrong-password counter of auth/rate_limit.py, on a fake."""
+        return fake_redis
+
     def test_account_without_two_factor_gets_a_token(self):
         user, _ = make_user()
         client, _ = client_for(user)
@@ -1114,6 +1123,43 @@ class TestLoginRoute:
         answer = client.post("/auth/login", data=LOGIN_FORM)
         assert answer.status_code == 400
         assert answer.json()["detail"] == "LOGIN_BAD_CREDENTIALS"
+
+    def test_wrong_passwords_block_the_account_from_any_address(self):
+        client, manager = client_for(None)
+        for n in range(rate_limit.LOGIN_ACCOUNT_MAX_FAILURES):
+            answer = client.post("/auth/login", data=LOGIN_FORM, headers={"x-real-ip": f"203.0.113.{n}"})
+            assert answer.status_code == 400
+        # Now even the right password, from yet another address, has to wait.
+        manager.user, _ = make_user()
+        answer = client.post("/auth/login", data=LOGIN_FORM, headers={"x-real-ip": "198.51.100.4"})
+        assert answer.status_code == 429
+        assert int(answer.headers["Retry-After"]) > 0
+
+    def test_a_blocked_account_does_not_block_another(self):
+        client, manager = client_for(None)
+        for _ in range(rate_limit.LOGIN_ACCOUNT_MAX_FAILURES):
+            client.post("/auth/login", data=LOGIN_FORM)
+        manager.user, _ = make_user()
+        other = {**LOGIN_FORM, "username": "other@example.org"}
+        assert client.post("/auth/login", data=other).status_code == 200
+
+    def test_right_passwords_are_never_counted(self):
+        user, _ = make_user()
+        client, _ = client_for(user)
+        for _ in range(rate_limit.LOGIN_ACCOUNT_MAX_FAILURES + 5):
+            assert client.post("/auth/login", data=LOGIN_FORM).status_code == 200
+
+    def test_a_failed_login_is_logged_with_the_account_and_the_address(self, monkeypatch):
+        from auth import routes
+
+        written = []
+        monkeypatch.setattr(routes.logger, "warning", lambda message, **fields: written.append((message, fields)))
+        client, _ = client_for(None)
+        client.post("/auth/login", data=LOGIN_FORM, headers={"x-real-ip": "203.0.113.9"})
+        [(message, fields)] = written
+        assert message == "Login failed"
+        assert fields["email"] == LOGIN_FORM["username"] and fields["ip"] == "203.0.113.9"
+        assert LOGIN_FORM["password"] not in str(fields)
 
     def test_account_that_is_switched_off(self):
         user, _ = make_user(is_active=False)

@@ -22,6 +22,7 @@ from shared.logger import get_logger
 from mailer.sender import get_email_sender
 from utils.activity import record_activity
 from utils.language import get_server_language
+from .rate_limit import reset_mail_allowed
 from .stamps import now_stamp
 
 
@@ -107,13 +108,24 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         """
         Called after password reset requested.
 
-        Sends password reset email.
+        Sends password reset email, unless this account already got its
+        share for this hour (auth/rate_limit.py). The person asking gets the
+        same answer either way.
 
         Args:
             user: User requesting password reset
             token: Reset token
             request: Request object
         """
+        if not await reset_mail_allowed(user.id):
+            logger.warning(
+                "Password reset email not sent, too many requests for this account",
+                email=user.email,
+                user_id=user.id,
+                event="password_reset_limited",
+            )
+            return
+
         logger.info(
             "on_after_forgot_password callback triggered",
             email=user.email,

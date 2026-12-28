@@ -43,6 +43,16 @@ def response_lines(monkeypatch, user) -> list:
     return [fields for message, fields in written if message == "Outgoing response"]
 
 
+def test_the_request_line_names_the_visitor_not_the_web_server(monkeypatch):
+    # Nginx puts the visitor's address in X-Real-IP. The socket address is
+    # the same for every request, so it says nothing about who knocked.
+    written = []
+    monkeypatch.setattr(request_logging.logger, "info", lambda message, **fields: written.append((message, fields)))
+    TestClient(app_with(monkeypatch, None)).get("/", headers={"x-real-ip": "203.0.113.9"})
+    [line] = [fields for message, fields in written if message == "Incoming request"]
+    assert line["client"] == "203.0.113.9"
+
+
 def test_the_response_line_names_the_user(monkeypatch):
     [line] = response_lines(monkeypatch, SimpleNamespace(id=42))
     assert line["user_id"] == 42

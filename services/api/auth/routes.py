@@ -29,7 +29,7 @@ from .users import (
     get_jwt_strategy,
     may_renew,
 )
-from .rate_limit import login_rate_limit
+from .rate_limit import client_ip, count_login_failure, login_attempt_allowed, login_rate_limit
 from .stamps import now_stamp
 from . import two_factor
 from .two_factor_routes import router as two_factor_router
@@ -88,8 +88,18 @@ def get_auth_router() -> APIRouter:
         project requires two-factor and the account has none (see
         auth/two_factor.py).
         """
+        await login_attempt_allowed(credentials.username)
         user = await user_manager.authenticate(credentials)
         if user is None or not user.is_active:
+            await count_login_failure(credentials.username)
+            # The one line that says who tried which account. Never the
+            # password.
+            logger.warning(
+                "Login failed",
+                email=credentials.username,
+                ip=client_ip(request),
+                event="login_failed",
+            )
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=ErrorCode.LOGIN_BAD_CREDENTIALS,

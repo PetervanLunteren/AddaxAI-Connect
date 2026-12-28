@@ -10,6 +10,7 @@ from typing import Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from auth.rate_limit import client_ip
 from shared.logger import get_logger, set_request_id, clear_context
 
 
@@ -44,7 +45,8 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             method=request.method,
             path=request.url.path,
             query=str(request.url.query) if request.url.query else None,
-            client=request.client.host if request.client else None,
+            # The visitor, not the web server in front of the app.
+            client=client_ip(request),
         )
 
         # Process request

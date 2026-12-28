@@ -102,6 +102,10 @@ async def test_a_new_password_is_set_in_the_app_it_was_asked_in(monkeypatch, vie
     async def send(email, token, language, viewer):
         sent.append(viewer)
 
+    async def allowed(user_id):
+        return True
+
+    monkeypatch.setattr(user_manager_module, "reset_mail_allowed", allowed)
     monkeypatch.setattr(user_manager_module.settings, "viewer_app_url", viewer_app_url)
     monkeypatch.setattr(
         user_manager_module, "get_email_sender", lambda: SimpleNamespace(send_password_reset_email=send),
