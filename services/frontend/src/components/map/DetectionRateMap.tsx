@@ -125,6 +125,8 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
 
   const [zoomLevel, setZoomLevel] = useState(12);
   const [mapBounds, setMapBounds] = useState<L.LatLngBounds | null>(null);
+  // The map itself, for the projection the hexagons are made with.
+  const [map, setMap] = useState<L.Map | null>(null);
 
   const handleZoomChange = useCallback((zoom: number) => {
     setZoomLevel(zoom);
@@ -159,23 +161,14 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
     [visibleSites, metric],
   );
 
-  // Convert Leaflet bounds to bbox array for hex grid generation
-  const bboxBounds = useMemo<[number, number, number, number] | null>(() => {
-    if (!mapBounds) return null;
-    const sw = mapBounds.getSouthWest();
-    const ne = mapBounds.getNorthEast();
-    return [sw.lng, sw.lat, ne.lng, ne.lat]; // [minLon, minLat, maxLon, maxLat]
-  }, [mapBounds]);
-
-  // Calculate hex cells count for description (only when in hexbins view)
-  const hexCellsCount = useMemo(() => {
-    if (viewMode !== 'hexbins' || !visibleSites || visibleSites.length === 0 || !bboxBounds) {
-      return 0;
+  // The hexagons, made once here. The layer draws them and the info line
+  // under the map counts them.
+  const hexCells = useMemo(() => {
+    if (viewMode !== 'hexbins' || !map || !mapBounds || visibleSites.length === 0) {
+      return [];
     }
-    const hexGrid = generateHexGrid(bboxBounds, zoomLevel);
-    const cells = aggregateSitesToHexes(visibleSites, hexGrid);
-    return cells.length;
-  }, [viewMode, visibleSites, bboxBounds, zoomLevel]);
+    return aggregateSitesToHexes(visibleSites, generateHexGrid(map, mapBounds, zoomLevel));
+  }, [viewMode, visibleSites, map, mapBounds, zoomLevel]);
 
   // Calculate map center (average of all site locations)
   const mapCenter = useMemo<[number, number]>(() => {
@@ -220,7 +213,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
     switch (viewMode) {
       case 'hexbins':
         return t('map.hexbinsHelp', {
-          count: hexCellsCount,
+          count: hexCells.length,
           defaultValue_one: 'Sites are grouped into {{count}} hexagonal cell. Its color shows the value in the legend, over the sites within it.',
           defaultValue_other: "Sites are grouped into {{count}} hexagonal cells. Each hexagon's color shows the value in the legend, over the sites within it.",
         });
@@ -236,6 +229,7 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
   return (
     <div className="relative">
       <MapContainer
+        ref={setMap}
         center={mapCenter}
         zoom={12}
         maxZoom={MAP_MAX_ZOOM}
@@ -274,16 +268,13 @@ export function DetectionRateMap({ filters, viewMode, metric: metricId, ramp, ca
             />
           )
         ) : (
-          visibleSites && bboxBounds && (
-            <HexbinLayer
-              sites={visibleSites}
-              zoomLevel={zoomLevel}
-              mapBounds={bboxBounds}
-              metric={metric}
-              cap={colorDomain.cap}
-              ramp={ramp}
-            />
-          )
+          <HexbinLayer
+            hexCells={hexCells}
+            zoomLevel={zoomLevel}
+            metric={metric}
+            cap={colorDomain.cap}
+            ramp={ramp}
+          />
         )}
 
         <MapLegend

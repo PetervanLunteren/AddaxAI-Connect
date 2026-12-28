@@ -1,11 +1,15 @@
 /**
  * Hexbin grid utilities for aggregating sites on the detection-rate map.
+ *
+ * The grid is made in screen pixels, with Leaflet's project and unproject,
+ * the same way as in AddaxAI. So a hexagon is as large on screen at every
+ * zoom level and every latitude, and the grid is fixed to the world: it does
+ * not move when the map is panned.
  */
-import { hexGrid } from '@turf/hex-grid';
 import { pointsWithinPolygon } from '@turf/points-within-polygon';
-import { bbox as turfBbox } from '@turf/bbox';
-import { point, featureCollection } from '@turf/helpers';
-import type { Feature, FeatureCollection, Polygon, Point, BBox } from 'geojson';
+import { point, polygon, featureCollection } from '@turf/helpers';
+import type { Feature, FeatureCollection, Polygon, Point } from 'geojson';
+import type { LatLngBounds, Map as LeafletMap } from 'leaflet';
 import type { SiteFeature, SiteFeatureProperties } from '../api/types';
 
 export interface HexCell {
@@ -18,79 +22,58 @@ export interface HexCell {
   site_count: number;
 }
 
-/**
- * Get appropriate hex cell size (radius in km) based on zoom level
- *
- * Maintains constant pixel size across all zoom levels by adjusting
- * geographic size (km) proportionally to map scale. Since Leaflet
- * doubles the scale with each zoom level, we halve the km size.
- *
- * @param zoomLevel - Current map zoom level (1-20)
- * @returns Cell size in kilometers
- */
-export function getHexCellSize(zoomLevel: number): number {
-  // Reference zoom level and desired size at that zoom
-  const referenceZoom = 10;
-  const referenceSizeKm = 1.5; // Desired size at zoom 10 (in km)
-
-  // Size doubles/halves with each zoom level to maintain constant pixel size
-  // Lower zoom (zoomed out) = larger km size
-  // Higher zoom (zoomed in) = smaller km size
-  const size = referenceSizeKm * Math.pow(2, referenceZoom - zoomLevel);
-
-  // Maximum cell size of 500km to avoid issues at very low zoom
-  // No minimum - since we only generate hexes for visible viewport, performance is not an issue
-  return Math.min(500, size);
-}
+// The radius of a hexagon on screen, centre to corner, in pixels.
+const HEX_RADIUS_PX = 30;
 
 /**
- * Generate hexagonal grid covering the given bounding box
+ * The hexagons that cover the given bounds at the given zoom level.
  *
- * @param bounds - [minLon, minLat, maxLon, maxLat] bounding box
- * @param zoomLevel - Current map zoom level
- * @returns FeatureCollection of hexagon polygons
+ * @param map - The Leaflet map, for its projection
+ * @param bounds - The bounds to cover, the viewport
+ * @param zoom - The zoom level the bounds are shown at
  */
-export function generateHexGrid(bounds: BBox, zoomLevel: number): FeatureCollection<Polygon> {
-  const [minLon, minLat, maxLon, maxLat] = bounds;
-  const bboxWidth = maxLon - minLon;
-  const bboxHeight = maxLat - minLat;
+export function generateHexGrid(
+  map: LeafletMap,
+  bounds: LatLngBounds,
+  zoom: number,
+): FeatureCollection<Polygon> {
+  // Flat-top hexagons: columns are 1.5 r apart and rows sqrt(3) r, and every
+  // odd column sits half a row lower.
+  const r = HEX_RADIUS_PX;
+  const xStep = 1.5 * r;
+  const yStep = Math.sqrt(3) * r;
 
-  let cellSizeKm = getHexCellSize(zoomLevel);
+  const nw = map.project(bounds.getNorthWest(), zoom);
+  const se = map.project(bounds.getSouthEast(), zoom);
 
-  // Convert km to degrees (approximation: 1 degree latitude ≈ 111 km)
-  // For hexagons, the "radius" is the distance from center to vertex
-  let cellSizeDegrees = cellSizeKm / 111;
+  // Columns and rows are counted from the pixel origin of the world, which
+  // is what keeps the grid in place. One extra on each side, for the
+  // hexagons that the edge of the bounds cuts through.
+  const firstCol = Math.floor(nw.x / xStep) - 1;
+  const lastCol = Math.ceil(se.x / xStep) + 1;
+  const firstRow = Math.floor(nw.y / yStep) - 1;
+  const lastRow = Math.ceil(se.y / yStep) + 1;
 
-  // Ensure cell size is small enough to fit in the bounding box
-  // Hex grid needs at least 2x the cell size in each dimension to generate hexagons
-  const minBboxDimension = Math.min(bboxWidth, bboxHeight);
-  const maxCellSizeDegrees = minBboxDimension / 3;
+  const hexes: Feature<Polygon>[] = [];
+  for (let col = firstCol; col <= lastCol; col++) {
+    const cx = col * xStep;
+    const isOdd = ((col % 2) + 2) % 2 === 1;
+    for (let row = firstRow; row <= lastRow; row++) {
+      const cy = row * yStep + (isOdd ? yStep / 2 : 0);
 
-  if (cellSizeDegrees > maxCellSizeDegrees) {
-    cellSizeDegrees = maxCellSizeDegrees;
-    cellSizeKm = cellSizeDegrees * 111;
+      const ring: [number, number][] = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i;
+        const corner = map.unproject([cx + r * Math.cos(angle), cy + r * Math.sin(angle)], zoom);
+        ring.push([corner.lng, corner.lat]);
+      }
+      ring.push(ring[0]);
+
+      hexes.push(polygon([ring]));
+    }
   }
 
-  try {
-    // Pad bounds to ensure grid covers all sites
-    // Turf anchors hex lattice at top/left, so pad generously to guarantee coverage
-    // Use 2x cell size to account for hex spacing and ensure full coverage
-    const pad = cellSizeDegrees * 2;
-    const paddedBounds: BBox = [
-      minLon - pad,
-      minLat - pad,
-      maxLon + pad,
-      maxLat + pad,
-    ];
-
-    // Use degrees to ensure grid aligns with bounding box
-    const grid = hexGrid(paddedBounds, cellSizeDegrees, { units: 'degrees' });
-
-    return grid;
-  } catch (error) {
-    console.error('[generateHexGrid] Error:', error);
-    throw error;
-  }
+  return featureCollection(hexes);
 }
 
 /**
@@ -167,24 +150,4 @@ export function aggregateSitesToHexes(
   }
 
   return hexCells;
-}
-
-/**
- * Calculate the bounding box from an array of site features.
- * Returns [minLon, minLat, maxLon, maxLat].
- */
-export function getSiteBounds(sites: SiteFeature[]): BBox {
-  if (sites.length === 0) {
-    // Default to world bounds if there are no sites.
-    return [-180, -90, 180, 90];
-  }
-
-  const points = featureCollection(
-    sites.map((s) => {
-      const [lon, lat] = s.geometry.coordinates;
-      return point([lon, lat]);
-    })
-  );
-
-  return turfBbox(points);
 }

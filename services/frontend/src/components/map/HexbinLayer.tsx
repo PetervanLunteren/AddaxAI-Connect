@@ -1,18 +1,13 @@
 /**
  * Hexbin layer for detection rate map
- * Aggregates sites into hexagonal cells
+ * Draws the hexagonal cells that the map made from its sites
  */
 import { useMemo, useCallback } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { FeatureCollection, Polygon, Feature } from 'geojson';
 import type { Layer } from 'leaflet';
 import { featureCollection } from '@turf/helpers';
-import type { SiteFeature } from '../../api/types';
-import {
-  generateHexGrid,
-  aggregateSitesToHexes,
-  type HexCell,
-} from '../../utils/hex-grid';
+import type { HexCell } from '../../utils/hex-grid';
 import type { MapMetric } from '../../utils/map-metrics';
 import { getRateColor, type RateRamp } from '../../lib/heat-color-scale';
 import { ringPath } from './marker-style';
@@ -20,9 +15,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { HexPopup } from './HexPopup';
 
 interface HexbinLayerProps {
-  sites: SiteFeature[];
+  hexCells: HexCell[];
   zoomLevel: number;
-  mapBounds: [number, number, number, number]; // [minLon, minLat, maxLon, maxLat]
   metric: MapMetric;
   cap: number; // where the ramp ends (calculateRateDomain)
   ramp: RateRamp;
@@ -36,20 +30,7 @@ interface HexFeatureProperties {
   isZero: boolean;
 }
 
-export function HexbinLayer({ sites, zoomLevel, mapBounds, metric, cap, ramp }: HexbinLayerProps) {
-  // Generate hex grid and aggregate sites
-  const hexCells = useMemo(() => {
-    if (sites.length === 0) {
-      return [];
-    }
-
-    // Use map viewport bounds for consistent zoom-based sizing.
-    const hexGrid = generateHexGrid(mapBounds, zoomLevel);
-    const cells = aggregateSitesToHexes(sites, hexGrid);
-
-    return cells;
-  }, [sites, zoomLevel, mapBounds]);
-
+export function HexbinLayer({ hexCells, zoomLevel, metric, cap, ramp }: HexbinLayerProps) {
   // Create GeoJSON FeatureCollection with all hexagons. The cell value comes
   // from the metric's own aggregation (union for richness, pooled counts for
   // Shannon, sums otherwise), not from a mean of per-site numbers.
