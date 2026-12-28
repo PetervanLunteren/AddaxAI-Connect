@@ -14,7 +14,7 @@
 {% if web_allowed_ips | default([]) %}
     # Only these addresses get in (web_allowed_ips in host_vars).
     allow 127.0.0.1;
-    allow {{ ansible_default_ipv4.address }};
+    allow {{ ansible_facts["default_ipv4"]["address"] }};
 {% for address in web_allowed_ips %}
     allow {{ address }};
 {% endfor %}
