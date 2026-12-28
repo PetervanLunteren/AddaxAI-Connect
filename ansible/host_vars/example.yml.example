@@ -42,6 +42,16 @@ log_level: INFO
 # dev_notify_emails: "you@example.com"
 # dev_notify_chat_ids: "123456789"
 
+# A wall around the web app and the API, for a server that is not for the
+# public, such as a dev server that holds restored production data. Only these
+# addresses get in, everyone else gets a 403. An address is the public address
+# of an internet connection, so everyone on that network gets in. A range such
+# as 203.0.113.0/24 works too. Cameras are not affected, FTPS does not pass
+# through the web server. A SPARROW unit is: add its address.
+# Apply a change with --tags nginx. Leave it out on a production server.
+# web_allowed_ips:
+#   - 203.0.113.9
+
 # --- Passwords. Generate long random values, do not reuse them. ---------
 # `openssl rand -base64 32` gives a good one.
 

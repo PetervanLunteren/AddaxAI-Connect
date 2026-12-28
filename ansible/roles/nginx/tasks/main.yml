@@ -44,6 +44,15 @@
     mode: '0644'
   notify: restart nginx
 
+# A single address written as text would be read letter by letter.
+- name: Check that web_allowed_ips is a list
+  assert:
+    that: web_allowed_ips is not string and web_allowed_ips is sequence
+    fail_msg: >-
+      web_allowed_ips must be a list of addresses, one per line with a dash.
+      See ansible/host_vars/example.yml.example.
+  when: web_allowed_ips is defined
+
 - name: Create nginx configuration for AddaxAI Connect
   template:
     src: addaxai-connect.conf.j2

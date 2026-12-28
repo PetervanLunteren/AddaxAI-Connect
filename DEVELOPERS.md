@@ -1953,6 +1953,13 @@ Set by the `security` ansible role, checked afterwards by `security-check`.
   layer host goes in both `BaseLayersControl.tsx` and that header. The sweep
   runs against vite and never sees the header, so check a CSP change on a
   server build, with the console open on a map page.
+- **A wall for a dev server.** With `web_allowed_ips` in host_vars, nginx
+  answers the web app and the API only to those addresses, and to the server
+  itself (`visitor_wall` in the nginx template). Everyone else gets a 403. It
+  is for a server that holds restored production data: the production
+  passwords work there, and `scripts/restore.sh` switches two-factor login
+  off. It sits in front of the app, so a restore cannot undo it. FTPS and the
+  Let's Encrypt renewal do not pass it. Apply a change with `--tags nginx`.
 - **Passwords** need 15 characters, checked when a password is set
   (`MIN_PASSWORD_LENGTH` in `services/api/auth/user_manager.py`, mirrored in
   `services/frontend/src/lib/password.ts`). Existing passwords keep working.

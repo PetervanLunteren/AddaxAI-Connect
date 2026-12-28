@@ -1,4 +1,27 @@
 # Nginx configuration for AddaxAI Connect
+{#
+  The wall for a server that is not for the public, such as a dev server with
+  restored production data. With web_allowed_ips set in host_vars, the web
+  app and the API answer only to those addresses, and everyone else gets a
+  403. Empty or not set, which is every production server, writes nothing.
+
+  It goes in the server block that serves the app, never in the one that only
+  redirects port 80, so the Let's Encrypt renewal is not touched. The server
+  itself stays allowed, for scripts/verify-server.sh, which calls the app by
+  its domain name from the server.
+#}
+{% macro visitor_wall() %}
+{% if web_allowed_ips | default([]) %}
+    # Only these addresses get in (web_allowed_ips in host_vars).
+    allow 127.0.0.1;
+    allow {{ ansible_default_ipv4.address }};
+{% for address in web_allowed_ips %}
+    allow {{ address }};
+{% endfor %}
+    deny all;
+
+{% endif %}
+{% endmacro %}
 
 # Rate limiting zones
 # Increased from 100r/m to 600r/m (10 requests per second) for better user experience with concurrent thumbnail loading
@@ -28,7 +51,7 @@ server {
     # Serve application over HTTP
     client_max_body_size 100M;
 
-    # Auth endpoints - stricter rate limiting (before frontend catch-all)
+{{ visitor_wall() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
     location /auth/ {
         limit_req zone=auth_limit burst=5 nodelay;
 
@@ -200,7 +223,7 @@ server {
 
     client_max_body_size 100M;
 
-    # Auth endpoints - stricter rate limiting (before frontend catch-all)
+{{ visitor_wall() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
     location /auth/ {
         limit_req zone=auth_limit burst=5 nodelay;
 
