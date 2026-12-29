@@ -61,6 +61,10 @@ jobs:
           # with shared/, the same as in its image.
           - dir: tests/tier_watchdog
             reqs: ''
+          # The weekly snapshot script of .github/scripts, standard library
+          # only.
+          - dir: tests/metrics
+            reqs: ''
           # The one service on Python 3.12, which sparrow-comm needs. Its image
           # does not install shared/, but the step below does, and the pins
           # agree, so pip check still guards the combination.

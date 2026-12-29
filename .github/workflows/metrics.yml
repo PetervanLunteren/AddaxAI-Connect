@@ -1,0 +1,45 @@
+name: Metrics
+
+# Weekly snapshot of the usage numbers GitHub does not keep: the downloads of
+# the VERSION file (the count of live servers) and the views and clones of the
+# repo. See "Usage numbers" in DEVELOPERS.md.
+#
+# The commit is made with GITHUB_TOKEN, which does not start other workflows.
+on:
+  schedule:
+    - cron: "0 6 * * 1"        # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write              # push the commit with the CSV files
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Fetch the numbers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A personal token with "Administration: read" on this repo. The
+          # workflow's own token may not read traffic.
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: python .github/scripts/fetch_metrics.py
+
+      - name: Commit the snapshot
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add metrics
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Record the weekly download and clone numbers"
+          git push

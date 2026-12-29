@@ -1925,6 +1925,53 @@ consumer, so that reported three dead workers as healthy for months.
 The queue-depth trigger applies to the delivery workers only. For the
 pipeline workers a deep queue is a normal backlog, not a fault.
 
+## Usage numbers
+
+How many servers run AddaxAI Connect, without knowing which ones.
+
+Every release has its `VERSION` file attached. Each running server downloads
+it from the latest release once a day, at a random moment of the day, for
+the update line of Needs attention
+(`services/notifications/latest_release.py`). GitHub counts the downloads of
+a release file, and that count is the only thing that comes back: no
+address, no version, no name. So there is no setting to switch it off, and
+[privacy](docs/privacy.md) says in one line that GitHub counts the question.
+
+`.github/workflows/metrics.yml` saves the numbers every Monday, because
+GitHub keeps no history of downloads and 14 days of traffic:
+
+- `metrics/version_downloads.csv`: the downloads of `VERSION`, summed over
+  all releases, one row per run. Live servers per day is the growth between
+  two rows, divided by the days between them. Only the sum means something,
+  because every server downloads from the latest release.
+- `metrics/traffic.csv`: views and clones of the repo, one row per day.
+  Clones are not installs: bots, CI and our own deploys clone too. The
+  unique numbers are per day and cannot be added up.
+
+What the number is not:
+
+- A person or a bot that opens the file adds one, so it is slightly high.
+- A server counts from the release that has this, v0.34.0. Older ones ask
+  the GitHub API, which counts nothing.
+- A server on the `demo` profile, or one that cannot reach GitHub, is not
+  counted.
+- GitHub does not document how it counts. Tested on 29 Dec 2026: two
+  downloads within seven seconds counted as one, also from two addresses,
+  and two downloads two minutes apart counted as two. The count shows up
+  about ten minutes later. That is why the servers spread over the whole
+  day, and why the number is a lower bound that gets lower as servers are
+  added.
+- A server that restarts before its moment of that day skips the day.
+
+The job never runs at start-up, or every restart would count as a server.
+A release without the file silences the update line and the count, so the
+`release-partner` skill attaches it and checks the address.
+
+The traffic numbers need the secret `TRAFFIC_TOKEN`: a fine-grained personal
+token with "Administration: read" on this repo, because the workflow's own
+token may not read traffic. It expires after a year at most, and the failed
+run is the reminder.
+
 ## Server hardening
 
 Set by the `security` ansible role, checked afterwards by `security-check`.
