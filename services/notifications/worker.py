@@ -6,6 +6,7 @@ evaluates them against the users' detection alert rules.
 
 Also runs scheduled jobs (15-minute spacing convention):
 - Infra alert check daily at 03:00 UTC
+- Latest release check daily, at a random moment of the day
 - Email reports: daily at 06:00 UTC, weekly on Monday, monthly on 1st
 - Project inactivity alerts daily at 06:00 UTC
 - SIM expiry alerts on the 1st at 06:15 UTC
@@ -33,6 +34,7 @@ from sim_expiry import send_sim_expiry_alerts
 from reminders import send_due_reminders
 from disk_usage_alert import check_disk_usage_and_alert
 from infra_alert import check_infra_alerts
+from latest_release import store_latest_release
 from delivery_liveness import check_delivery_liveness
 from scheduled_species_reports import send_scheduled_species_reports
 from theft_watch import check_theft_watch_silence, handle_person_event
@@ -193,6 +195,22 @@ def main() -> None:
         name='Daily infra alert check at 03:00 UTC'
     )
 
+    # Latest release - once per UTC day, at a random moment of that day
+    # (midnight plus a jitter of up to 24 hours). These downloads are also the
+    # count of live servers, and GitHub counts two downloads that arrive
+    # within about a minute as one, also from different servers. So the
+    # servers spread over the whole day. Never at start-up, or a restart
+    # would count twice. See latest_release.py.
+    scheduler.add_job(
+        store_latest_release,
+        'cron',
+        hour=0,
+        minute=0,
+        jitter=24 * 3600,
+        id='latest_release',
+        name='Store the latest release once a day at a random moment'
+    )
+
     # Camera condition alert rules - daily at 07:00 UTC (next free slot
     # after reminders at 06:45)
     scheduler.add_job(
@@ -237,6 +255,7 @@ def main() -> None:
     logger.info("Scheduled project inactivity alerts at 06:00 UTC")
     logger.info("Scheduled disk usage alert check hourly")
     logger.info("Scheduled infra alert check daily at 03:00 UTC")
+    logger.info("Scheduled latest release check once a day at a random moment")
 
     # Listen to notification events queue
     queue = RedisQueue(QUEUE_NOTIFICATION_EVENTS)

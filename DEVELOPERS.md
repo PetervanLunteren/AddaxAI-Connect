@@ -209,6 +209,7 @@ addaxai-connect/
 │   │   ├── delivery_liveness.py       # Worker heartbeat and queue depth alerts
 │   │   ├── integration_channel.py     # Project channel dispatch (EarthRanger, Sensing Clues, WildlifeNL) and queueing
 │   │   ├── infra_alert.py             # Infrastructure health alerts
+│   │   ├── latest_release.py          # Daily download of the latest release version
 │   │   ├── sim_expiry.py              # SIM card expiry alerts
 │   │   ├── reminders.py               # Project reminder digests
 │   │   ├── templates/                 # Notification-specific email templates
@@ -1589,10 +1590,13 @@ used different limits for the same thing and which people learned to ignore.
   escalating" and Linear's snooze. Per person, so nobody quiets a problem
   for someone else. Decided 25 November 2026, replacing a shared "Not
   needed" on three lines.
-- **A newer release** (`utils/latest_release.py`, issue #104): the API asks
-  GitHub for the latest release once a day, keeps the tag in Redis and
-  compares it with `VERSION`. The tag is the key of the line, so a dismissed
-  line turns loud again at the next release. It speaks only when both are
+- **A newer release** (`utils/latest_release.py`, issue #104): the
+  notifications worker downloads the `VERSION` file of the latest release
+  once a day (`services/notifications/latest_release.py`) and keeps the tag
+  in Redis. The API reads it there and compares it with `VERSION`. A server
+  on the `demo` profile has no worker and so no line. The tag is the key of
+  the line, so a dismissed line turns loud again at the next release. It
+  speaks only when both are
   `vX.Y.Z` and the latest is higher, so a dev server on `main` is never
   nagged, and a failed check logs a warning and shows nothing. The line
   opens the update guide in a new tab, the only line that leaves the app:
