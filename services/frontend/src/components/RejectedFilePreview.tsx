@@ -19,9 +19,12 @@ export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) 
   const { data, isPending, error } = useQuery({
     queryKey: ['rejected-file-text', file.id],
     queryFn: () => getRejectedFileText(file.id),
-    enabled: file.preview === 'text',
+    enabled: file.preview === 'text' && file.size_bytes !== 0,
     throwOnError: false, // shows its own error
+    retry: false, // a file that is gone stays gone, say so at once
   });
+
+  const empty = <Callout variant="info">{t('fileManagement.preview.empty', 'This file is empty')}</Callout>;
 
   // A 404 is a row whose file is gone from the disk, for example after the
   // database was restored without the files. Anything else is a file the
@@ -34,13 +37,17 @@ export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) 
     </Callout>
   );
 
+  // Nothing to ask the server for, and the most common file without a picture
+  if (file.size_bytes === 0) return empty;
+
   if (file.preview === 'image') {
     return (
       <AuthenticatedImage
         src={`/api/ingestion-monitoring/rejected-files/${file.id}/image`} // eslint-disable-line i18next/no-literal-string
         alt={file.filename}
-        // Never wider than the dialog, and a small picture is not blown up
-        className="max-w-full rounded-md"
+        // Never wider or taller than fits the dialog, and a small picture is
+        // not blown up
+        className="max-w-full max-h-[70vh] w-auto rounded-md"
         fallback={notShown}
       />
     );
@@ -50,9 +57,7 @@ export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) 
     return <p className="text-sm text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>;
   }
   if (error) return notShown(error);
-  if (data.text === '') {
-    return <Callout variant="info">{t('fileManagement.preview.empty', 'This file is empty')}</Callout>;
-  }
+  if (data.text === '') return empty; // a row from before the size was stored
   return (
     <div className="space-y-2">
       <pre className="p-3 bg-muted rounded-md font-mono text-xs whitespace-pre-wrap break-all max-h-60 overflow-y-auto">
