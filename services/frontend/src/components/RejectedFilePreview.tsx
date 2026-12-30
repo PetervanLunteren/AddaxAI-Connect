@@ -31,7 +31,8 @@ export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) 
       <AuthenticatedImage
         src={`/api/ingestion-monitoring/rejected-files/${file.id}/image`} // eslint-disable-line i18next/no-literal-string
         alt={file.filename}
-        className="w-full min-h-24 rounded-md"
+        // Never wider than the dialog, and a small picture is not blown up
+        className="max-w-full rounded-md"
         fallback={notShown}
       />
     );
