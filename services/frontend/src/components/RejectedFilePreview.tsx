@@ -8,6 +8,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { getRejectedFileText, type RejectedFile } from '../api/ingestion-monitoring';
 import { AuthenticatedImage } from './AuthenticatedImage';
 import { Callout } from './ui/Callout';
@@ -15,15 +16,22 @@ import { Callout } from './ui/Callout';
 export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) => {
   const { t } = useTranslation();
 
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, error } = useQuery({
     queryKey: ['rejected-file-text', file.id],
     queryFn: () => getRejectedFileText(file.id),
     enabled: file.preview === 'text',
     throwOnError: false, // shows its own error
   });
 
-  const notShown = (
-    <Callout variant="info">{t('fileManagement.preview.notShown', 'This file cannot be shown')}</Callout>
+  // A 404 is a row whose file is gone from the disk, for example after the
+  // database was restored without the files. Anything else is a file the
+  // server refused to show, such as a .jpg that is not a picture.
+  const notShown = (failure: unknown) => (
+    <Callout variant="info">
+      {isAxiosError(failure) && failure.response?.status === 404
+        ? t('fileManagement.preview.gone', 'This file is no longer on the server')
+        : t('fileManagement.preview.notShown', 'This file cannot be shown')}
+    </Callout>
   );
 
   if (file.preview === 'image') {
@@ -41,7 +49,7 @@ export const RejectedFilePreview: React.FC<{ file: RejectedFile }> = ({ file }) 
   if (isPending) {
     return <p className="text-sm text-muted-foreground">{t('common.loadingDots', 'Loading...')}</p>;
   }
-  if (isError) return notShown;
+  if (error) return notShown(error);
   if (data.text === '') {
     return <Callout variant="info">{t('fileManagement.preview.empty', 'This file is empty')}</Callout>;
   }

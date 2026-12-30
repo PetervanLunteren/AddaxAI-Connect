@@ -17,7 +17,9 @@ interface AuthenticatedImageProps {
   src: string;
   alt: string;
   className?: string;
-  fallback?: React.ReactNode;
+  /** Shown when the image does not load. A function gets the error of the
+   *  request, to tell a file that is gone from one that cannot be shown. */
+  fallback?: React.ReactNode | ((error: unknown) => React.ReactNode);
   onLoad?: () => void;
   /** Inline style on the <img>. Used by DetectionCrop to position the frame. */
   style?: React.CSSProperties;
@@ -31,7 +33,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
     const [blobUrl, setBlobUrl] = useState<string | null>(null);
     const [isPreview, setIsPreview] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     const objectUrls: string[] = [];
@@ -41,7 +43,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
     setBlobUrl(null);
     setIsPreview(false);
     setLoading(true);
-    setError(false);
+    setError(null);
 
     // The preview is best-effort: a failure or a late arrival is simply
     // ignored, the real image is the one that decides loading and error.
@@ -73,7 +75,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
         fullArrived = true;
         if (cancelled) return;
         console.error('Failed to load authenticated image:', err);
-        setError(true);
+        setError(err);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -101,7 +103,7 @@ export const AuthenticatedImage = forwardRef<HTMLImageElement, AuthenticatedImag
 
     if (error || !blobUrl) {
       return fallback ? (
-        <>{fallback}</>
+        <>{typeof fallback === 'function' ? fallback(error) : fallback}</>
       ) : (
         <div className={`flex items-center justify-center bg-muted ${className}`}>
           <div className="text-muted-foreground text-sm">{t('images.loadFailed', 'Failed to load image')}</div>
