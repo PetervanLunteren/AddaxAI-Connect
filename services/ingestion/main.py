@@ -225,6 +225,14 @@ class IngestionEventHandler(FileSystemEventHandler):
         if _reserved_folder(filepath):
             return
 
+        # A camera uploads files, never links. A link is not followed: it can
+        # point at any file on the server, and _reserved_folder looks at where
+        # it points, so once moved to rejected/ it was picked up again, over
+        # and over, until the watcher died.
+        if os.path.islink(filepath):
+            logger.warning("Ignored a symlink in the upload directory", filepath=filepath)
+            return
+
         # Small delay to ensure file is fully written
         time.sleep(0.5)
 
@@ -859,11 +867,13 @@ def main():
     # Recursive scan picks up nested camera trees (e.g. INSTAR/<lat-lon>/<date>/images/),
     # The rejected/ and held/ folders are skipped: old rejections are never
     # processed again, and held photos are released by release_held_images.
+    # Links are skipped, as in IngestionEventHandler._handle.
     upload_path = Path(upload_dir)
 
     existing_files = [
         f for f in upload_path.rglob('*')
-        if f.is_file() and not _reserved_folder(str(f)) and not f.name.startswith('.')
+        if f.is_file() and not f.is_symlink()
+        and not _reserved_folder(str(f)) and not f.name.startswith('.')
     ]
     existing_images = [f for f in existing_files if f.suffix.lower() in ['.jpg', '.jpeg']]
     existing_reports = [f for f in existing_files if f.suffix.lower() == '.txt']

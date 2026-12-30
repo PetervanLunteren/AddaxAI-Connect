@@ -103,6 +103,34 @@ def test_created_file_with_autorename_suffix_is_handled(uploads, dispatched):
     assert dispatched == [(str(image), "jpg")]
 
 
+def test_symlink_is_ignored(uploads, dispatched):
+    """A link is never followed. It can point at any file on the server."""
+    target = uploads.parent / "outside.txt"
+    target.write_text("secret")
+    link = uploads / "report.txt"
+    link.symlink_to(target)
+
+    main.IngestionEventHandler().on_created(FileCreatedEvent(src_path=str(link)))
+
+    assert dispatched == []
+
+
+def test_symlink_in_rejected_is_ignored(uploads, dispatched):
+    """The loop this guards against: a link in rejected/ points outside it, so
+    the rejected/ check alone lets it through and it is rejected again, each
+    round under a longer name, until the move fails and the watcher dies."""
+    target = uploads.parent / "outside.txt"
+    target.write_text("secret")
+    link = uploads / "rejected" / "unknown_camera" / "report.txt"
+    link.symlink_to(target)
+
+    main.IngestionEventHandler().on_moved(
+        FileMovedEvent(src_path=str(uploads / "report.txt"), dest_path=str(link))
+    )
+
+    assert dispatched == []
+
+
 def test_directory_events_are_ignored(uploads, dispatched):
     """Nested camera trees create directories; those are not files to process."""
     folder = uploads / "INSTAR"
