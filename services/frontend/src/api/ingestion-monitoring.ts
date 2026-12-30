@@ -15,6 +15,12 @@ export interface RejectedFile {
   rejected_at: string;  // ISO 8601, server wall-clock
   captured_at: string | null;  // camera clock, naive ISO
   exif_metadata: Record<string, any> | null;
+  preview: 'image' | 'text' | null;  // which preview the server offers
+}
+
+export interface RejectedFileText {
+  text: string;
+  truncated: boolean;  // the file is longer than what is shown
 }
 
 export interface RejectedFilesResponse {
@@ -34,6 +40,16 @@ export interface BulkActionResponse {
 export const getRejectedFiles = async (): Promise<RejectedFilesResponse> => {
   const response = await apiClient.get<RejectedFilesResponse>(
     '/api/ingestion-monitoring/rejected-files'
+  );
+  return response.data;
+};
+
+/**
+ * The start of a rejected text file, such as a daily report (server admin only)
+ */
+export const getRejectedFileText = async (id: number): Promise<RejectedFileText> => {
+  const response = await apiClient.get<RejectedFileText>(
+    `/api/ingestion-monitoring/rejected-files/${id}/text`
   );
   return response.data;
 };

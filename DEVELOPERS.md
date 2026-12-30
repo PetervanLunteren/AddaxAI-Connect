@@ -1730,6 +1730,17 @@ the table; nothing scans the filesystem at read time.
   image endpoint for `?thumb=true`, which downscales on the fly
   (`REJECTION_THUMB_WIDTH`); a camera with 50 rejections is a few hundred
   KB instead of 20 MB of originals.
+- File management shows what is inside a rejected file, through two
+  server-admin routes in `ingestion_monitoring.py`: `/image` and `/text`.
+  The files are untrusted, every camera shares the FTPS password, so three
+  rules hold. The server decides the kind from the extension ingestion
+  routes on (`preview_kind`, with `base_extension` from
+  `shared/upload_names.py`): jpg and jpeg are a photo, txt is text, anything
+  else has no preview. A photo is decoded and saved again at 1280 px, so the
+  uploaded bytes never go to a browser. Text is cut at 64 KB and sent as a
+  JSON string. The photo is not blurred, because most of these rows have no
+  project to take the blur setting from, and every view writes "Rejected
+  file preview served" to the API log with the viewer.
 - Retention is 30 days, files and rows together, in
   `cleanup_old_rejected_files` (`services/ingestion/main.py`). Every count
   is therefore "within the last 30 days" without a parameter.

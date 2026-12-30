@@ -24,6 +24,7 @@ from shared.queue import (
     HEARTBEAT_TICK_SECONDS,
 )
 from shared.config import get_settings
+from shared.upload_names import base_extension
 
 from validators import validate_image, validate_daily_report
 from exif_parser import extract_exif, get_datetime_original, check_exif_offset
@@ -189,21 +190,6 @@ def _dispatch_file(filepath: str, base_ext: str) -> None:
         _reject(filepath, "unsupported_file_type", "Extension not recognized")
 
 
-def _base_extension(filename: str) -> str:
-    """
-    Extension to route on, ignoring Pure-FTPd's AutoRename suffix.
-
-    Pure-FTPd appends .1, .2 when a name already exists, so ``IMG.JPG.1``
-    still routes as a jpg.
-    """
-    parts = filename.lower().split('.')
-    if len(parts) < 2:
-        return ''
-    if parts[-1].isdigit() and len(parts) > 2:
-        return parts[-2]
-    return parts[-1]
-
-
 class IngestionEventHandler(FileSystemEventHandler):
     """
     Handles file system events in the FTPS upload directory.
@@ -246,7 +232,7 @@ class IngestionEventHandler(FileSystemEventHandler):
         if not os.path.exists(filepath):
             return
 
-        _dispatch_file(filepath, _base_extension(filename))
+        _dispatch_file(filepath, base_extension(filename))
 
 
 def strip_autorename_suffix(filename: str) -> str:

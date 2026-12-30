@@ -46,6 +46,7 @@ import {
   type TreeNode as TreeNodeData,
 } from '../../api/ingestion-monitoring';
 import { formatFileSize } from '../../utils/file-size';
+import { RejectedFilePreview } from '../../components/RejectedFilePreview';
 
 interface FileUploadStatus {
   filename: string;
@@ -668,6 +669,15 @@ export const FileManagementPage: React.FC = () => {
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.details.error', 'Error details')}</label>
                   <p className="text-sm mt-1 p-3 bg-muted rounded-md">{selectedFile.details}</p>
+                </div>
+              )}
+
+              {selectedFile.preview && (
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">{t('fileManagement.preview.title', 'Preview')}</label>
+                  <div className="mt-1">
+                    <RejectedFilePreview key={selectedFile.id} file={selectedFile} />
+                  </div>
                 </div>
               )}
 

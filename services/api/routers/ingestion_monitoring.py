@@ -8,11 +8,12 @@ feed and the per-camera count use. The bytes sit under
 <upload_root>/rejected/<reason>/ and both the api and ingestion containers
 mount that volume, so delete and reprocess act on the file the row points at.
 """
+import asyncio
 import os
 import shutil
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,13 +22,28 @@ from shared.models import User, Rejection
 from shared.config import get_settings
 from shared.database import get_async_session
 from shared.logger import get_logger
+from shared.upload_names import base_extension
 from auth.permissions import require_server_admin
 from utils.activity import record_activity, record_per_project
+from utils.image_processing import generate_thumbnail
 
 
 router = APIRouter(prefix="/api/ingestion-monitoring", tags=["ingestion-monitoring"])
 logger = get_logger("api.ingestion_monitoring")
 settings = get_settings()
+
+# Which rejected files get a preview, by the extension ingestion routes on.
+# These are the files ingestion accepts, so the ones an admin has to decide
+# about. Anything else is shown without a preview.
+PreviewKind = Literal["image", "text"]
+PREVIEW_KINDS: dict[str, PreviewKind] = {"jpg": "image", "jpeg": "image", "txt": "text"}
+
+# Wide enough to judge a photo in the details dialog, also on a sharp screen.
+PREVIEW_IMAGE_WIDTH = 1280
+# A bigger file is not opened at all, so one upload cannot fill the memory.
+PREVIEW_MAX_FILE_BYTES = 50 * 1024 * 1024
+# A daily report is under 1 KB. More than this is cut off and flagged.
+PREVIEW_TEXT_BYTES = 64 * 1024
 
 
 class RejectedFileResponse(BaseModel):
@@ -43,6 +59,13 @@ class RejectedFileResponse(BaseModel):
     rejected_at: str  # server wall-clock, ISO 8601
     captured_at: str | None = None  # camera clock, naive ISO
     exif_metadata: dict | None = None
+    preview: PreviewKind | None = None  # which preview route shows this file
+
+
+class RejectedFileTextResponse(BaseModel):
+    """The start of a rejected text file"""
+    text: str
+    truncated: bool  # the file is longer than what is shown
 
 
 class RejectedFilesResponse(BaseModel):
@@ -117,7 +140,36 @@ def _rejection_to_response(row: Rejection) -> RejectedFileResponse:
         rejected_at=row.rejected_at.isoformat(),
         captured_at=row.captured_at.isoformat() if row.captured_at else None,
         exif_metadata=row.exif_metadata,
+        preview=preview_kind(row.filename),
     )
+
+
+def preview_kind(filename: str) -> Optional[PreviewKind]:
+    """Which preview a rejected file gets, or None for no preview."""
+    return PREVIEW_KINDS.get(base_extension(filename))
+
+
+def render_image_preview(path: Path) -> bytes:
+    """A rejected photo as a new JPEG of at most PREVIEW_IMAGE_WIDTH wide.
+
+    The file is untrusted, anyone with the FTPS password can put it there.
+    It is decoded and saved again, so the uploaded bytes never go to a
+    browser. Raises ValueError for a file that is too large or that cannot
+    be decoded.
+    """
+    if path.stat().st_size > PREVIEW_MAX_FILE_BYTES:
+        raise ValueError("File is too large to preview")
+    with path.open("rb") as file:
+        return generate_thumbnail(file, max_width=PREVIEW_IMAGE_WIDTH).getvalue()
+
+
+def read_text_preview(path: Path) -> tuple[str, bool]:
+    """The first PREVIEW_TEXT_BYTES of a rejected text file, and whether
+    there is more. Bytes that are not UTF-8 become replacement characters."""
+    with path.open("rb") as file:
+        data = file.read(PREVIEW_TEXT_BYTES + 1)
+    text = data[:PREVIEW_TEXT_BYTES].decode("utf-8", errors="replace")
+    return text, len(data) > PREVIEW_TEXT_BYTES
 
 
 def reprocess_destination(upload_root: Path, source_path: Optional[str], disk_path: str) -> Path:
@@ -205,6 +257,73 @@ async def get_rejected_files(
         by_reason.setdefault(row.reason, []).append(_rejection_to_response(row))
 
     return RejectedFilesResponse(total_count=len(rows), by_reason=by_reason)
+
+
+async def _rejected_file_on_disk(
+    db: AsyncSession, rejection_id: int, kind: PreviewKind
+) -> tuple[Rejection, Path]:
+    """The row and the file of a preview request, or the HTTP error that fits."""
+    rows = await _load_rows(db, [rejection_id])
+    if not rows:
+        raise HTTPException(status_code=404, detail="Rejection not found")
+    row = rows[0]
+    path = Path(row.disk_path)
+    if not _in_rejected_tree(path):
+        raise HTTPException(status_code=400, detail="File not in rejected directory")
+    if preview_kind(row.filename) != kind:
+        raise HTTPException(status_code=415, detail="This file has no preview of this kind")
+    if not path.is_file():
+        # Retention removed it, or it was reprocessed in another tab.
+        raise HTTPException(status_code=404, detail="File no longer available")
+    return row, path
+
+
+@router.get("/rejected-files/{rejection_id}/image")
+async def get_rejected_file_image(
+    rejection_id: int,
+    current_user: User = Depends(require_server_admin),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """
+    A rejected photo for the details dialog (server admin only).
+
+    Served without the privacy blur, also when the file's project hides
+    people: most rows here have no project, and a server admin has to see
+    the photo to decide what to do with it. Every view is logged with the
+    viewer's identity, like the unblurred view of a project admin, and the
+    answer is not cached.
+    """
+    row, path = await _rejected_file_on_disk(db, rejection_id, "image")
+    try:
+        data = await asyncio.to_thread(render_image_preview, path)
+    except (OSError, ValueError):
+        raise HTTPException(status_code=415, detail="This file cannot be shown as a picture")
+    logger.info(
+        "Rejected file preview served",
+        user_id=current_user.id,
+        user_email=current_user.email,
+        rejection_id=row.id,
+        project_id=row.project_id,
+    )
+    return Response(
+        content=data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=0"}
+    )
+
+
+@router.get("/rejected-files/{rejection_id}/text", response_model=RejectedFileTextResponse)
+async def get_rejected_file_text(
+    rejection_id: int,
+    current_user: User = Depends(require_server_admin),
+    db: AsyncSession = Depends(get_async_session),
+):
+    """
+    The start of a rejected text file, such as a daily report (server admin only).
+
+    Sent as a JSON string and shown by the page as text, never as markup.
+    """
+    _, path = await _rejected_file_on_disk(db, rejection_id, "text")
+    text, truncated = read_text_preview(path)
+    return RejectedFileTextResponse(text=text, truncated=truncated)
 
 
 @router.post(
