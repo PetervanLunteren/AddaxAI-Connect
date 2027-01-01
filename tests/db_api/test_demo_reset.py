@@ -26,6 +26,7 @@ from demo_projects import DEMO_PROJECTS, EMPTY_SCENE  # noqa: E402
 from shared.classification_models import CLASSIFICATION_MODELS, SPECIESNET  # noqa: E402
 from shared.database import engine  # noqa: E402
 from shared.storage import BUCKET_RAW_IMAGES  # noqa: E402
+from utils.activity import ACTIONS  # noqa: E402
 
 
 class FakeStorage:
@@ -77,7 +78,7 @@ def server(tmp_path, monkeypatch):
 
 def small(p):
     """A spec at a size that runs in a second."""
-    return replace(p, cameras=8, days=40)
+    return replace(p, cameras=8, days=90)
 
 
 def photos_of(server, p) -> dict:
@@ -154,7 +155,8 @@ def test_a_project_is_built_whole(server, spec):
     assert scalar("SELECT count(*) FROM cameras WHERE project_id = :p", p=project_id) == p.cameras
     assert scalar("SELECT count(*) FROM images") == counts["images"] > 100
     assert scalar("SELECT count(*) FROM images WHERE deployment_id IS NULL") == 0
-    assert scalar("SELECT count(*) FROM images WHERE origin = 'bulk'") == demo.BULK_UPLOAD_IMAGE_COUNT
+    # The SD card upload holds photos the camera has, of one camera.
+    assert scalar("SELECT count(DISTINCT camera_id) FROM images WHERE origin = 'bulk'") == 1
     assert scalar("SELECT max(captured_at)::date >= current_date FROM images")
 
     # Every label on a photo is one of the project's own.
@@ -177,6 +179,38 @@ def test_a_project_is_built_whole(server, spec):
     assert all(r.email.endswith("@" + demo.MEMBER_DOMAIN) for r in roles if r.email != demo.DEMO_VISITOR_EMAIL)
     assert scalar("SELECT count(*) FROM images WHERE is_verified") == scalar(
         "SELECT count(DISTINCT image_id) FROM human_observations h JOIN images i ON i.id = h.image_id WHERE i.is_verified"
+    )
+
+    # The figures the charts are made of. A camera counts to its last photo,
+    # so every deployment with photos must know when that was.
+    assert scalar("""
+        SELECT count(*) FROM deployments d
+        WHERE last_photo_at IS NULL AND EXISTS (SELECT 1 FROM images i WHERE i.deployment_id = d.id)
+    """) == 0
+    # A verified photo counts as many animals as it has boxes, or the
+    # performance page shows animals the model missed.
+    assert scalar("""
+        SELECT count(*) FROM human_observations h JOIN images i ON i.id = h.image_id
+        WHERE i.is_verified AND h.count <> (
+            SELECT count(*) FROM detections d WHERE d.image_id = i.id AND d.category = 'animal'
+        )
+    """) == 0
+    # No species is at every site: each site has its own set.
+    per_site = rows("""
+        SELECT d.site_id, count(DISTINCT c.species) AS species FROM classifications c
+        JOIN detections det ON det.id = c.detection_id JOIN images i ON i.id = det.image_id
+        JOIN deployments d ON d.id = i.deployment_id GROUP BY d.site_id
+    """)
+    assert min(r.species for r in per_site) < len(p.species)
+
+    # Service work and a log that only holds actions the app knows.
+    assert scalar("SELECT count(*) FROM camera_maintenance_events") == len(p.visits)
+    assert scalar("SELECT count(*) FROM camera_service_tasks") == len(p.tasks)
+    assert scalar("SELECT count(*) FROM camera_service_tasks WHERE assigned_to_user_id = :v", v=visitor) > 0
+    logged = {r.action for r in rows("SELECT DISTINCT action FROM activity_events WHERE project_id = :p", p=project_id)}
+    assert {"verification.save", "photo.hide", "service.visits_add", "service.tasks_plan", "upload.finalize"} <= logged <= ACTIONS
+    assert scalar("SELECT count(*) FROM images WHERE is_hidden") == scalar(
+        "SELECT (details->>'count')::int FROM activity_events WHERE action = 'photo.hide'"
     )
 
     labels = scalar("SELECT count(*) FROM taxonomy_mapping WHERE project_id = :p", p=project_id)

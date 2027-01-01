@@ -537,7 +537,9 @@ because on any other server they would destroy real data.
 **A demo differs by its settings and its data, not by its code.** Before
 adding an `if demo_mode`, check whether the nightly reset already covers the
 problem. No outgoing email is a setting: the demo's host_vars set
-`mail_server: ""`, and the app then says that the email could not be sent.
+`mail_server: "127.0.0.1"`, where nothing listens, and the app then says
+that the email could not be sent. An empty value does not work, because the
+email worker refuses to start without a mail server.
 
 **The projects are data.** A `DemoProject` in `demo_projects.py` holds the
 area, the model, the species with their share and habits, and a few real
@@ -549,6 +551,15 @@ scaled down to 1280 px and kept under `demo/` in storage.
 
 The seeded detections and labels are made up. Only what a visitor uploads
 went through the models.
+
+**The charts need figures that hang together.** The generator writes rows
+with SQL and skips what the app does on the way in, so it sets by hand what
+the charts read: the last photo of each deployment (effort, and with it
+every rate per trap night), as many verified animals as a photo has boxes
+(the performance page compares animal by animal), a set of species per site
+(occupancy), and boxes above the detection threshold (or the photo counts as
+empty). `tests/db_api/test_demo_reset.py` checks each. After a change to the
+generator, look at the Dashboard and the Insights pages of a project.
 
 ## Classification models
 

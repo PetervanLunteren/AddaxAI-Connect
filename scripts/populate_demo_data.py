@@ -135,7 +135,9 @@ ACTIVITY_PATTERNS = {
         0.8, 0.7, 0.6, 0.5,
     ],
 }
-WINTER_GLOBAL_MULTIPLIER = 0.8
+# How busy the cameras are over the year, so a trend shows seasons and is not
+# a flat line.
+SEASON_ACTIVITY = {"spring": 1.1, "summer": 1.3, "autumn": 1.0, "winter": 0.65}
 
 # Confidence of a classification when the species gives no range of its own.
 DEFAULT_CONFIDENCE = (0.55, 0.90)
@@ -161,9 +163,9 @@ LIKED_RATE = 0.025
 NEEDS_REVIEW_RATE = 0.02
 
 # How often the human label differs from the model, for the species a project
-# lists under `confusion`. Tuned so the performance page lands around 93%
+# lists under `confusion`. Tuned so the performance page lands around 97%
 # top-1, which reads as a real model rather than a suspiciously perfect one.
-CONFUSION_RATE = 0.12
+CONFUSION_RATE = 0.05
 
 # Rejection reasons the Live feed and ingestion monitoring know about (see
 # services/ingestion/main.py). Weighted toward the everyday setup mistakes.
@@ -178,8 +180,7 @@ REJECTION_REASONS = [
     ("mime_type", "Upload is not a recognised image MIME type."),
 ]
 
-# One finished bulk upload (SD-card import) per project.
-BULK_UPLOAD_IMAGE_COUNT = 280
+# One finished bulk upload (SD-card import) per project: what it skipped.
 BULK_UPLOAD_DUPLICATES = 22
 BULK_UPLOAD_OTHER_SKIPPED = 6
 
@@ -243,21 +244,25 @@ def wipe_everything(engine, storage: StorageClient, settings) -> None:
 # Helper functions
 # ---------------------------------------------------------------------------
 
-def pick_demographics(p: DemoProject, species: str, season: str, rng: Random):
-    """Return (sex, life_stage, behavior, count) for a human observation.
-
-    Rough field priors: animals that live in groups are logged with more than
-    one, young show up in spring and summer, and small animals are usually
-    logged as one adult of unknown sex. Used only to make the demographic
-    charts look believable.
-    """
+def animals_in_frame(p: DemoProject, species: str, rng: Random) -> int:
+    """How many animals a photo of this species shows. Mostly one, and now
+    and then a few for the species that are seen together."""
     group = p.species[species].get("group")
     if group == "large":
-        count = rng.choices([1, 2, 3, 4, 6], weights=[3, 3, 2, 2, 1])[0]
-    elif group == "small":
-        count = rng.choices([1, 2, 3], weights=[6, 3, 1])[0]
-    else:
-        count = 1
+        return rng.choices([1, 2, 3, 4], weights=[70, 18, 8, 4])[0]
+    if group == "small":
+        return rng.choices([1, 2, 3], weights=[82, 14, 4])[0]
+    return 1
+
+
+def pick_demographics(p: DemoProject, species: str, season: str, rng: Random):
+    """Return (sex, life_stage, behavior) for a human observation.
+
+    Rough field priors: young show up in spring and summer, and small animals
+    are usually logged as an adult of unknown sex. Used only to make the
+    demographic charts look believable.
+    """
+    group = p.species[species].get("group")
 
     if group:
         sex = rng.choices(["unknown", "male", "female"], weights=[2, 4, 4])[0]
@@ -276,7 +281,7 @@ def pick_demographics(p: DemoProject, species: str, season: str, rng: Random):
          "drinking", "marking", "nursing"],
         weights=[6, 5, 3, 2, 1, 1, 1, nursing_weight],
     )[0]
-    return sex, life_stage, behavior, count
+    return sex, life_stage, behavior
 
 
 def get_season(p: DemoProject, d: date) -> str:
@@ -486,6 +491,17 @@ def _habitat_for_zones(p: DemoProject, zones: set, rng: Random) -> str:
     return p.habitats[zone]
 
 
+def species_present(p: DemoProject, zones: set, rng: Random) -> list:
+    """The species that live at a site. A common one is everywhere, a rare
+    one at some sites only, and each is always at the sites in the zone it
+    prefers. Without this every species turns up at every site in the end,
+    and occupancy is 100% for all of them."""
+    return [
+        label for label, cfg in p.species.items()
+        if cfg["zone"] in zones - {"everywhere"} or rng.random() < 0.35 + 3 * cfg["weight"]
+    ]
+
+
 def _date_in_gaps(d: date, gaps: list) -> bool:
     """True if date d falls inside any (start, end) offline range."""
     return any(gs <= d <= ge for gs, ge in gaps)
@@ -634,6 +650,7 @@ def generate_layout(p: DemoProject, rng: Random):
             "habitat": _habitat_for_zones(p, zones, rng),
             "lat": lat,
             "lon": lon,
+            "species": species_present(p, zones, rng),
         })
 
         for k in range(n_here):
@@ -658,6 +675,7 @@ def generate_layout(p: DemoProject, rng: Random):
                 "lat": clat,
                 "lon": clon,
                 "zones": czones,
+                "species": sites[site_key]["species"],
                 "start_date": start,
                 "end_date": None,
                 # Multi-camera sites are human-confirmed (a person split them by
@@ -689,6 +707,7 @@ def generate_layout(p: DemoProject, rng: Random):
             "habitat": _habitat_for_zones(p, nzones, rng),
             "lat": nlat,
             "lon": nlon,
+            "species": species_present(p, nzones, rng),
         })
         deployments.append({
             "key": dep_key,
@@ -698,6 +717,7 @@ def generate_layout(p: DemoProject, rng: Random):
             "lat": nlat,
             "lon": nlon,
             "zones": nzones,
+            "species": sites[site2_key]["species"],
             "start_date": reloc_date,
             "end_date": None,
             "site_source": "auto",
@@ -722,9 +742,7 @@ def generate_layout(p: DemoProject, rng: Random):
 
 def _day_image_count(p: DemoProject, zones: set, season: str, rng: Random) -> int:
     """Poisson draw for the number of images a deployment produces in a day."""
-    rate = p.images_per_camera_per_day
-    if season == "winter":
-        rate *= WINTER_GLOBAL_MULTIPLIER
+    rate = p.images_per_camera_per_day * SEASON_ACTIVITY[season]
     if "north" in zones:
         rate *= 1.8
     elif "south_east" in zones:
@@ -753,9 +771,9 @@ def box_record(normalized: list, width: int, height: int) -> str:
 
 def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, dep_key,
                     lat, lon, zones, current_date, photos, rng,
-                    origin="live", bulk_job_uuid=None):
-    """Create one image plus its detection/classification and append the records
-    to the `out` lists. Shared by the live and bulk-upload generators.
+                    present):
+    """Create one image plus its detections and classifications and append the
+    records to the `out` lists.
 
     An animal gets one of the photos of its species, with the box that goes
     with that photo. A person, a vehicle and an empty image get a photo of an
@@ -779,10 +797,11 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
     species = None
     if category == "animal":
         weights = [
-            cfg["weight"] * zone_weight(cfg["zone"], zones) * cfg.get("seasons", {}).get(season, 1.0)
-            for cfg in p.species.values()
+            p.species[label]["weight"] * zone_weight(p.species[label]["zone"], zones)
+            * p.species[label].get("seasons", {}).get(season, 1.0)
+            for label in present
         ]
-        species = rng.choices(list(p.species), weights=weights, k=1)[0]
+        species = rng.choices(present, weights=weights, k=1)[0]
         species_activity = p.species[species]["activity"]
         photo = rng.choice(photos[species])
     else:
@@ -822,15 +841,17 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
         "image_metadata": json.dumps(metadata),
         "gps_lat": lat,
         "gps_lon": lon,
-        "origin": origin,
-        "bulk_job_uuid": bulk_job_uuid,
+        "origin": "live",
+        "bulk_job_uuid": None,
         # AI result kept for downstream generators (observations, curation); not inserted directly.
         "ai_species": species,
         "ai_category": category,
+        "ai_count": 0,
         # Curation, filled in later by generate_curation_and_observations.
         "is_verified": False, "verified_at": None, "verified_by": None, "verification_notes": None,
         "is_liked": False, "liked_at": None, "liked_by": None,
         "needs_review": False, "needs_review_at": None, "needs_review_by": None,
+        "is_hidden": False,
     }
     out["images"].append(image_rec)
     counters["image"] += 1
@@ -839,23 +860,49 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
     if category is None:
         return
 
-    det_confidence = round(rng.uniform(0.3, 0.985), 4)
+    # Every box is above the project's detection threshold of 0.5. A box
+    # under it is not shown, and the photo then counts as empty with an
+    # animal in plain sight.
     if category == "animal":
-        normalized = photo["bbox"]
-    else:
-        if category == "person":
-            w_frac = rng.uniform(0.10, 0.25)
-            h_frac = rng.uniform(0.30, 0.60)
-        else:  # vehicle
-            w_frac = rng.uniform(0.20, 0.50)
-            h_frac = rng.uniform(0.15, 0.30)
-        normalized = [
-            rng.uniform(0.0, 1.0 - w_frac), rng.uniform(0.0, 1.0 - h_frac), w_frac, h_frac,
-        ]
+        # The photo shows one animal, with its own box. A second and third
+        # get a box of the same size half beside it, as of an animal that
+        # stands partly behind the first.
+        x, y, w, h = photo["bbox"]
+        image_rec["ai_count"] = animals_in_frame(p, species, rng)
+        conf_lo, conf_hi = p.species[species].get("confidence", DEFAULT_CONFIDENCE)
+        for number in range(image_rec["ai_count"]):
+            shift = 0.45 * w * number * (1 if x + w / 2 < 0.5 else -1)
+            box = [min(max(x + shift, 0.0), 1.0 - w), y, w, h]
+            out["detections"].append({
+                "id": counters["detection"],
+                "image_id": image_id,
+                "category": "animal",
+                "confidence": round(rng.uniform(0.55, 0.985), 4),
+                "bbox": box_record(box, img_w, img_h),
+            })
+            out["classifications"].append({
+                "id": counters["classification"],
+                "detection_id": counters["detection"],
+                "species": species,
+                "confidence": round(rng.uniform(conf_lo, conf_hi), 4),
+            })
+            counters["detection"] += 1
+            counters["classification"] += 1
+        return
 
-    detection_id = counters["detection"]
+    det_confidence = round(rng.uniform(0.55, 0.985), 4)
+    if category == "person":
+        w_frac = rng.uniform(0.10, 0.25)
+        h_frac = rng.uniform(0.30, 0.60)
+    else:  # vehicle
+        w_frac = rng.uniform(0.20, 0.50)
+        h_frac = rng.uniform(0.15, 0.30)
+    normalized = [
+        rng.uniform(0.0, 1.0 - w_frac), rng.uniform(0.0, 1.0 - h_frac), w_frac, h_frac,
+    ]
+
     out["detections"].append({
-        "id": detection_id,
+        "id": counters["detection"],
         "image_id": image_id,
         "category": category,
         "confidence": det_confidence,
@@ -863,23 +910,12 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
     })
     counters["detection"] += 1
 
-    if category == "animal":
-        conf_lo, conf_hi = p.species[species].get("confidence", DEFAULT_CONFIDENCE)
-        out["classifications"].append({
-            "id": counters["classification"],
-            "detection_id": detection_id,
-            "species": species,
-            "confidence": round(rng.uniform(conf_lo, conf_hi), 4),
-        })
-        counters["classification"] += 1
-
 
 def generate_all_data(p: DemoProject, deployments: list, cameras: list, rng: Random, photos: dict):
     """Generate live images, detections and classifications, one deployment at a
     time over the deployment's active date range.
 
-    Returns (images, detections, classifications, counters). The counters dict
-    is threaded into generate_bulk_data so the bulk import keeps unique ids.
+    Returns (images, detections, classifications).
     """
     out = {"images": [], "detections": [], "classifications": []}
     counters = {"image": 1, "detection": 1, "classification": 1, "img": 1}
@@ -902,43 +938,37 @@ def generate_all_data(p: DemoProject, deployments: list, cameras: list, rng: Ran
                     device_id=device_id, camera_index=dep["camera_index"],
                     dep_key=dep["key"], lat=dep["lat"], lon=dep["lon"],
                     zones=dep["zones"], current_date=current_date,
-                    photos=photos, rng=rng,
+                    photos=photos, rng=rng, present=dep["species"],
                 )
 
-    return out["images"], out["detections"], out["classifications"], counters
+    return out["images"], out["detections"], out["classifications"]
 
 
-def generate_bulk_data(p: DemoProject, deployments: list, cameras: list, rng: Random,
-                       photos: dict, counters: dict, job_uuid: str):
-    """Generate the images for one finished bulk SD-card import.
+def mark_bulk_upload(images: list, deployments: list, rng: Random, job_uuid: str):
+    """Make six weeks of photos of one camera the photos of an SD card upload.
 
-    Emits BULK_UPLOAD_IMAGE_COUNT images for one active deployment across a
-    six-week window, all origin='bulk' and linked to the job. Returns
-    (images, detections, classifications, camera_index, window_start, window_end).
+    They are photos the camera already has, not extra ones: a card holds what
+    the camera took, and a pile of extra photos at one site would show as a
+    peak in every chart. Returns (camera_index, window_start, window_end,
+    number of photos).
     """
-    device_by_index = {c["index"]: c["device_id"] for c in cameras}
-    active = [d for d in deployments if d["end_date"] is None]
-    dep = rng.choice(active)
-    device_id = device_by_index[dep["camera_index"]]
-
     window_end = DATE_END - timedelta(days=10)
     window_start = window_end - timedelta(days=42)
-    span_days = (window_end - window_start).days + 1
 
-    out = {"images": [], "detections": [], "classifications": []}
-    for _ in range(BULK_UPLOAD_IMAGE_COUNT):
-        current_date = window_start + timedelta(days=rng.randint(0, span_days - 1))
-        _emit_one_image(
-            p, out, counters,
-            device_id=device_id, camera_index=dep["camera_index"],
-            dep_key=dep["key"], lat=dep["lat"], lon=dep["lon"],
-            zones=dep["zones"], current_date=current_date,
-            photos=photos, rng=rng,
-            origin="bulk", bulk_job_uuid=job_uuid,
-        )
+    def on_card(dep: dict) -> list:
+        return [
+            im for im in images
+            if im["deployment_key"] == dep["key"] and window_start <= im["captured_at"].date() <= window_end
+        ]
 
-    return (out["images"], out["detections"], out["classifications"],
-            dep["camera_index"], window_start, window_end)
+    # The busiest of a few cameras that still stand, so the card is not empty.
+    active = [d for d in deployments if d["end_date"] is None]
+    dep = max(rng.sample(active, min(4, len(active))), key=lambda d: len(on_card(d)))
+    card = on_card(dep)
+    for im in card:
+        im["origin"] = "bulk"
+        im["bulk_job_uuid"] = job_uuid
+    return dep["camera_index"], window_start, window_end, len(card)
 
 
 def generate_health_reports(p: DemoProject, cameras: list, rng: Random) -> list:
@@ -1016,56 +1046,41 @@ def generate_health_reports(p: DemoProject, cameras: list, rng: Random) -> list:
     return reports
 
 
-def curate_first_page(p: DemoProject, images, detections, classifications, photos, rng):
-    """Make the first page (the 24 most recent images) show every species,
-    with no two images in a row of the same one."""
+def curate_first_page(p: DemoProject, images, detections, classifications, deployments, photos, rng):
+    """Make the first page (the 24 most recent photos of one animal) show as
+    many species as it can, with no two in a row of the same one. A photo
+    only gets a species that lives at its site."""
     FRONT_PAGE_SIZE = 24
 
-    # Build lookups: image_id -> detection, detection_id -> classification
-    img_to_det = {}
-    for det in detections:
-        if det["category"] == "animal":
-            img_to_det[det["image_id"]] = det
-    det_to_cls = {}
-    for cls in classifications:
-        det_to_cls[cls["detection_id"]] = cls
+    det_of = {det["image_id"]: det for det in detections if det["category"] == "animal"}
+    cls_of = {cls["detection_id"]: cls for cls in classifications}
+    lives_at = {dep["key"]: dep["species"] for dep in deployments}
 
-    # Find animal images that have classifications
-    animal_images = []
-    for img in images:
-        det = img_to_det.get(img["id"])
-        if det:
-            cls = det_to_cls.get(det["id"])
-            if cls:
-                animal_images.append((img, det, cls))
+    # One animal means one box, which is the box that goes with the new photo.
+    single = [img for img in images if img["ai_count"] == 1]
+    single.sort(key=lambda img: img["captured_at"], reverse=True)
 
-    # Sort by captured_at desc and pick top candidates
-    animal_images.sort(key=lambda x: x[0]["captured_at"], reverse=True)
-    selected = animal_images[:FRONT_PAGE_SIZE]
+    not_shown_yet = set(p.species)
+    previous = None
+    for img in single[:FRONT_PAGE_SIZE]:
+        here = lives_at[img["deployment_key"]]
+        options = [label for label in here if label != previous] or here
+        species = rng.choice([label for label in options if label in not_shown_yet] or options)
+        not_shown_yet.discard(species)
+        previous = species
 
-    # Every species once, then more of them until the page is full, never the
-    # same one twice in a row.
-    all_sp = list(p.species)
-    rng.shuffle(all_sp)
-    sequence = all_sp[:FRONT_PAGE_SIZE]
-    while len(sequence) < FRONT_PAGE_SIZE:
-        sequence.append(rng.choice([s for s in all_sp if s != sequence[-1]]))
-
-    # Make these 24 images the most recent by bumping their timestamps
-    max_ts = max(img["captured_at"] for img in images)
-    for i, ((img, det, cls), species) in enumerate(zip(selected, sequence)):
-        # Index 0 = most recent on the page (highest timestamp)
-        new_ts = max_ts + timedelta(minutes=FRONT_PAGE_SIZE - i)
         photo = rng.choice(photos[species])
+        det = det_of[img["id"]]
+        cls = cls_of[det["id"]]
 
-        img["captured_at"] = new_ts
+        # The photo keeps its moment, so the last day of the charts holds no
+        # more photos than any other day. Only the animal on it changes.
         img["ai_species"] = species
         img["storage_path"] = photo["storage_path"]
         img["thumbnail_path"] = photo["thumbnail_path"]
         meta = json.loads(img["image_metadata"])
         meta["width"] = photo["width"]
         meta["height"] = photo["height"]
-        meta["DateTimeOriginal"] = new_ts.strftime("%Y:%m:%d %H:%M:%S")
         img["image_metadata"] = json.dumps(meta)
         det["bbox"] = box_record(photo["bbox"], photo["width"], photo["height"])
 
@@ -1104,10 +1119,10 @@ def generate_curation_and_observations(p: DemoProject, images: list, detections:
     animal = [im for im in images if im["ai_category"] == "animal" and im["ai_species"]]
     obs: list = []
 
-    det_by_image: dict = {}
+    dets_by_image: dict = {}
     for d in detections:
-        if d["category"] == "animal" and d["image_id"] not in det_by_image:
-            det_by_image[d["image_id"]] = d
+        if d["category"] == "animal":
+            dets_by_image.setdefault(d["image_id"], []).append(d)
     cls_by_det = {c["detection_id"]: c for c in classifications}
 
     verify_notes = [
@@ -1117,17 +1132,20 @@ def generate_curation_and_observations(p: DemoProject, images: list, detections:
         "Good capture, identification is certain.",
     ]
 
-    def add_observation(im: dict, species: str, when) -> None:
+    def add_observation(im: dict, species: str, when, by: int) -> None:
         season = get_season(p, im["captured_at"].date())
-        sex, life_stage, behavior, count = pick_demographics(p, species, season, rng)
+        sex, life_stage, behavior = pick_demographics(p, species, season, rng)
         obs.append({
             "image_uuid": im["uuid"],
             "species": species,
-            "count": count,
+            # As many as the photo has boxes. The performance page compares
+            # animal by animal, so three deer on a photo with one box would
+            # count as two deer the model missed.
+            "count": im["ai_count"],
             "sex": sex,
             "life_stage": life_stage,
             "behavior": behavior,
-            "created_by": rng.choice(members),
+            "created_by": by,
             "created_at": when,
         })
 
@@ -1143,12 +1161,12 @@ def generate_curation_and_observations(p: DemoProject, images: list, detections:
         # Make the detection unambiguously visible so the AI top-1 is the
         # species (not "empty" from a sub-threshold detection).
         ai_sp = im["ai_species"]
-        det = det_by_image[im["id"]]
-        det["confidence"] = round(rng.uniform(0.80, 0.985), 4)
-        cls_by_det[det["id"]]["confidence"] = round(rng.uniform(0.88, 0.99), 4)
+        for det in dets_by_image[im["id"]]:
+            det["confidence"] = round(rng.uniform(0.80, 0.985), 4)
+            cls_by_det[det["id"]]["confidence"] = round(rng.uniform(0.88, 0.99), 4)
 
         species = ai_sp if rng.random() >= CONFUSION_RATE else p.confusion.get(ai_sp, ai_sp)
-        add_observation(im, species, im["verified_at"])
+        add_observation(im, species, im["verified_at"], im["verified_by"])
 
     # Force-like the most recent few so the first page shows favourites.
     by_recent = sorted(animal, key=lambda im: im["captured_at"], reverse=True)
@@ -1176,7 +1194,7 @@ def generate_curation_and_observations(p: DemoProject, images: list, detections:
     for im in rng.sample(unverified, max(1, int(len(unverified) * OBSERVATION_RATE))):
         ai_sp = im["ai_species"]
         species = ai_sp if rng.random() >= 0.10 else p.confusion.get(ai_sp, ai_sp)
-        add_observation(im, species, _recent_utc(rng))
+        add_observation(im, species, _recent_utc(rng), rng.choice(members))
 
     return obs
 
@@ -1324,10 +1342,10 @@ def insert_user(session: Session, email: str, *, superuser: bool = False,
 
 
 def insert_members(session: Session, p: DemoProject, project_id: int,
-                   visitor_id: int, admin_id: int) -> list:
+                   visitor_id: int, admin_id: int) -> dict:
     """Create the made-up members of a project and make the demo visitor one
-    of its admins. Returns the ids of the members that take part (active and
-    verified), the project admin first: they verify, like and observe."""
+    of its admins. Returns {id: email} of the members that take part (active
+    and verified), the project admin first: they verify, like and observe."""
     session.execute(
         text("""
             INSERT INTO project_memberships (user_id, project_id, role, added_by_user_id)
@@ -1335,12 +1353,11 @@ def insert_members(session: Session, p: DemoProject, project_id: int,
         """),
         {"uid": visitor_id, "pid": project_id, "admin_id": admin_id},
     )
-    taking_part = []
+    taking_part = {}
     for number, (verified, active, role) in enumerate(MEMBER_SPECS):
         name = ("john.doe", "jane.doe")[number % 2] + (str(number // 2 + 1) if number > 1 else "")
-        user_id = insert_user(
-            session, f"{name}.{p.key}@{MEMBER_DOMAIN}", verified=verified, active=active,
-        )
+        email = f"{name}.{p.key}@{MEMBER_DOMAIN}"
+        user_id = insert_user(session, email, verified=verified, active=active)
         # Who is not verified or not active has an account and no access yet.
         if not (verified and active):
             continue
@@ -1351,7 +1368,7 @@ def insert_members(session: Session, p: DemoProject, project_id: int,
             """),
             {"uid": user_id, "pid": project_id, "role": role, "admin_id": admin_id},
         )
-        taking_part.append(user_id)
+        taking_part[user_id] = email
     session.flush()
     return taking_part
 
@@ -1536,7 +1553,7 @@ def insert_images_batch(session: Session, images: list, cam_index_to_id: dict,
                 f"CAST(:metadata{k} AS jsonb), :gps_lat{k}, :gps_lon{k}, :origin{k}, :deployment_id{k}, "
                 f":bulk_job_id{k}, "
                 f"(CAST(:captured_at{k} AS timestamp) AT TIME ZONE '{SERVER_TIMEZONE}'), "
-                f"false, :is_verified{k}, :verified_at{k}, :verified_by{k}, "
+                f":is_hidden{k}, :is_verified{k}, :verified_at{k}, :verified_by{k}, "
                 f":verification_notes{k}, :is_liked{k}, :liked_at{k}, :liked_by{k}, "
                 f":needs_review{k}, :needs_review_at{k}, :needs_review_by{k})"
             )
@@ -1555,6 +1572,7 @@ def insert_images_batch(session: Session, images: list, cam_index_to_id: dict,
                 f"origin{k}": img["origin"],
                 f"deployment_id{k}": dep_key_to_id.get(img["deployment_key"]),
                 f"bulk_job_id{k}": job_uuid_to_id.get(bulk_uuid) if bulk_uuid else None,
+                f"is_hidden{k}": img["is_hidden"],
                 f"is_verified{k}": img["is_verified"],
                 f"verified_at{k}": img["verified_at"],
                 f"verified_by{k}": img["verified_by"],
@@ -1848,11 +1866,10 @@ def insert_reminders(session: Session, reminders: list, project_id: int):
     session.flush()
 
 
-def insert_project_documents(session: Session, storage: StorageClient, p: DemoProject,
+def insert_project_documents(session: Session, storage: StorageClient, docs: list,
                              project_id: int, uploaded_by: int) -> int:
     """Upload a few example documents to storage and register them, to showcase
     the project documents feature. Returns the number inserted."""
-    docs = demo_documents(p)
     for filename, content_type, description, content in docs:
         storage_path = f"{project_id}/{uuid.uuid4()}_{filename}"
         storage.upload_fileobj(io.BytesIO(content), BUCKET_PROJECT_DOCUMENTS, storage_path)
@@ -1945,6 +1962,215 @@ def update_camera_latest_fields(session: Session, cam_index_to_id: dict, cameras
     session.flush()
 
 
+def generate_service(p: DemoProject, cameras: list, members: list, visitor_id: int, rng: Random):
+    """Service visits that were done and tasks that are still open, from the
+    project's own lines. Returns (visits, tasks). A few tasks are for the
+    demo visitor, so the Service page has something under their name."""
+    deployed = [c for c in cameras if not c["never_deployed"]]
+    visits = [
+        {
+            "camera_index": rng.choice(deployed)["index"],
+            "event_date": DATE_END - timedelta(days=days_ago),
+            "action_types": actions,
+            "note": note,
+            "performed_by": rng.choice(members),
+            "created_by": members[0],
+        }
+        for days_ago, actions, note in p.visits
+    ]
+    tasks = [
+        {
+            "camera_index": rng.choice(deployed)["index"],
+            "due_date": DATE_END + timedelta(days=due_in_days),
+            "action_types": actions,
+            "note": note,
+            "assigned_to": visitor_id if number % 2 == 0 else rng.choice(members),
+            "created_by": members[0],
+        }
+        for number, (due_in_days, actions, note) in enumerate(p.tasks)
+    ]
+    return visits, tasks
+
+
+def hide_a_few(images: list, rng: Random) -> list:
+    """Hide a handful of recent photos without an animal, as someone tidying
+    up would. Returns them, for the activity log."""
+    recent_empty = [
+        im for im in images
+        if im["ai_category"] is None and (DATE_END - im["captured_at"].date()).days < 45
+    ]
+    hidden = rng.sample(recent_empty, min(6, len(recent_empty)))
+    for im in hidden:
+        im["is_hidden"] = True
+    return hidden
+
+
+def generate_activity(p: DemoProject, members: dict, images: list, observations: list,
+                      hidden: list, visits: list, tasks: list, bulk_job: dict,
+                      cameras: list, documents: list, rng: Random) -> list:
+    """Lines for the activity log, about what the seed really holds: the
+    verifications, the flags, the hidden photos, the service work, the upload
+    and the people. Each line is shaped as the route that writes it shapes it
+    (services/api/utils/activity.py), so the page shows them like real ones.
+    """
+    ids = list(members)
+    project_admin = ids[0]
+    device = {c["index"]: c["device_id"] for c in cameras}
+    start = datetime.combine(date_start(p), time(9, 0), tzinfo=timezone.utc)
+    lines: list = []
+
+    def line(when, who: int, action: str, target: str, details=None) -> None:
+        lines.append({
+            "created_at": when, "actor_user_id": who, "actor_label": members[who],
+            "action": action, "target_label": target, "details": details,
+        })
+
+    line(start, project_admin, "project.create", p.name)
+    for number, who in enumerate(ids[1:], start=1):
+        invited = start + timedelta(days=number, hours=2)
+        line(invited, project_admin, "member.invite", members[who], {"role": "project-viewer", "sites": None})
+        line(invited + timedelta(hours=rng.randint(1, 30)), who, "member.join", members[who], {"role": "project-viewer"})
+    for number, (filename, _, _, _) in enumerate(documents):
+        line(start + timedelta(days=3, minutes=number), project_admin, "project.document_add", filename)
+    line(
+        start + timedelta(days=40), project_admin, "project.update", p.name,
+        {"changes": {"detection_threshold": [0.4, 0.5]}},
+    )
+
+    by_image = {o["image_uuid"]: o for o in observations}
+    verified = [im for im in images if im["is_verified"]]
+    for im in rng.sample(verified, min(60, len(verified))):
+        seen = by_image[im["uuid"]]
+        animal = {"species": seen["species"], "count": seen["count"], **{
+            field: seen[field] for field in ("sex", "life_stage", "behavior") if seen[field] != "unknown"
+        }}
+        line(im["verified_at"], im["verified_by"], "verification.save", im["filename"], {
+            "photo": im["uuid"],
+            "changes": {"observations": [[], [animal]], "verified_by": [None, members[im["verified_by"]]]},
+        })
+    flagged = [im for im in images if im["needs_review"]]
+    for im in rng.sample(flagged, min(12, len(flagged))):
+        line(im["needs_review_at"], im["needs_review_by"], "photo.flag", im["filename"], {
+            "photo": im["uuid"], "changes": {"needs_review": [False, True]},
+        })
+    if hidden:
+        line(
+            _recent_utc(rng, 6), project_admin, "photo.hide",
+            "; ".join(im["filename"] for im in hidden), {"count": len(hidden)},
+        )
+
+    line(bulk_job["created_at"], project_admin, "upload.create", bulk_job["original_filename"], {
+        "upload": 1, "camera": device[bulk_job["camera_index"]], "files": bulk_job["total_files"],
+    })
+    line(bulk_job["process_started_at"], project_admin, "upload.finalize", bulk_job["original_filename"], {
+        "upload": 1, "files": bulk_job["total_files"],
+    })
+
+    for visit in visits:
+        when = datetime.combine(visit["event_date"], time(rng.randint(15, 19), rng.randint(0, 59)), tzinfo=timezone.utc)
+        line(when, visit["created_by"], "service.visits_add", device[visit["camera_index"]], {
+            "date": visit["event_date"].isoformat(), "actions": visit["action_types"],
+            "performed_by": members[visit["performed_by"]],
+        })
+    for task in tasks:
+        line(_recent_utc(rng, 5), task["created_by"], "service.tasks_plan", device[task["camera_index"]], {
+            "actions": task["action_types"], "due": task["due_date"].isoformat(),
+            "assigned_to": members[task["assigned_to"]],
+        })
+
+    lines.sort(key=lambda entry: entry["created_at"])
+    return lines
+
+
+def insert_service(session: Session, visits: list, tasks: list, cam_index_to_id: dict) -> None:
+    for visit in visits:
+        session.execute(
+            text("""
+                INSERT INTO camera_maintenance_events (
+                    camera_id, event_date, action_types, performed_by_user_id, note,
+                    created_by_user_id, created_at
+                ) VALUES (
+                    :camera_id, :event_date, CAST(:actions AS json), :performed_by, :note,
+                    :created_by, :event_date
+                )
+            """),
+            {
+                "camera_id": cam_index_to_id[visit["camera_index"]],
+                "event_date": visit["event_date"],
+                "actions": json.dumps(visit["action_types"]),
+                "performed_by": visit["performed_by"],
+                "note": visit["note"],
+                "created_by": visit["created_by"],
+            },
+        )
+    for task in tasks:
+        session.execute(
+            text("""
+                INSERT INTO camera_service_tasks (
+                    camera_id, action_types, note, due_date, assigned_to_user_id, created_by_user_id
+                ) VALUES (
+                    :camera_id, CAST(:actions AS json), :note, :due_date, :assigned_to, :created_by
+                )
+            """),
+            {
+                "camera_id": cam_index_to_id[task["camera_index"]],
+                "actions": json.dumps(task["action_types"]),
+                "note": task["note"],
+                "due_date": task["due_date"],
+                "assigned_to": task["assigned_to"],
+                "created_by": task["created_by"],
+            },
+        )
+    session.flush()
+
+
+def insert_activity(session: Session, p: DemoProject, project_id: int, lines: list) -> None:
+    for entry in lines:
+        session.execute(
+            text("""
+                INSERT INTO activity_events (
+                    created_at, actor_user_id, actor_label, project_id, project_name,
+                    action, target_label, details
+                ) VALUES (
+                    :created_at, :actor_user_id, :actor_label, :project_id, :project_name,
+                    :action, :target_label, CAST(:details AS json)
+                )
+            """),
+            {
+                **entry,
+                "project_id": project_id,
+                "project_name": p.name,
+                "details": json.dumps(entry["details"]) if entry["details"] is not None else None,
+            },
+        )
+    session.flush()
+
+
+def set_last_photo_of_deployments(session: Session, cam_index_to_id: dict) -> None:
+    """Give each deployment the time of its newest photo, as the rebuild
+    does. Effort counts a camera from its first day to its last photo
+    (shared/effort.py), so without it every camera has run one day and every
+    rate per trap night is wrong.
+
+    A camera that still stands counts up to today, also when its newest photo
+    is a few days old. Otherwise the last days of every chart have a handful
+    of cameras and a rate that shoots up.
+    """
+    session.execute(
+        text("""
+            UPDATE deployments d
+            SET last_photo_at = CASE WHEN d.end_at IS NULL THEN :today ELSE newest.at END
+            FROM (
+                SELECT deployment_id, max(captured_at) AS at FROM images
+                WHERE camera_id = ANY(:cameras) GROUP BY deployment_id
+            ) newest
+            WHERE d.id = newest.deployment_id
+        """),
+        {"cameras": list(cam_index_to_id.values()), "today": datetime.combine(DATE_END, time(23, 59))},
+    )
+    session.flush()
+
+
 # ---------------------------------------------------------------------------
 # Main orchestrator
 # ---------------------------------------------------------------------------
@@ -1954,32 +2180,37 @@ def populate_project(session: Session, storage: StorageClient, p: DemoProject, p
     """Build one project and insert it. Returns the row counts, for the report."""
     project_id = insert_project(session, p)
     set_project_image(session, storage, p, project_id, photos)
-    members = insert_members(session, p, project_id, visitor_id, admin_id)
+    people = insert_members(session, p, project_id, visitor_id, admin_id)
+    members = list(people)
     project_admin = members[0]
 
     sites, cameras, deployments = generate_layout(p, rng)
-    images, detections, classifications, counters = generate_all_data(
+    images, detections, classifications = generate_all_data(
         p, deployments, cameras, rng, photos
     )
-    curate_first_page(p, images, detections, classifications, photos, rng)
+    curate_first_page(p, images, detections, classifications, deployments, photos, rng)
     observations = generate_curation_and_observations(
         p, images, detections, classifications, members, rng
     )
 
     job_uuid = str(uuid.uuid4())
-    bulk_images, bulk_dets, bulk_cls, bulk_cam_index, win_start, win_end = generate_bulk_data(
-        p, deployments, cameras, rng, photos, counters, job_uuid
-    )
+    bulk_cam_index, win_start, win_end, on_card = mark_bulk_upload(images, deployments, rng, job_uuid)
     bulk_job = build_bulk_job_record(
-        p, job_uuid, bulk_cam_index, win_start, win_end, len(bulk_images), project_admin
+        p, job_uuid, bulk_cam_index, win_start, win_end, on_card, project_admin
     )
-    images += bulk_images
-    detections += bulk_dets
-    classifications += bulk_cls
 
     health_reports = generate_health_reports(p, cameras, rng)
     rejections = generate_rejections(p, cameras, rng)
     reminders = generate_reminders(p, project_admin)
+    visits, tasks = generate_service(p, cameras, members, visitor_id, rng)
+    hidden = hide_a_few(images, rng)
+    documents = demo_documents(p)
+    # The visitor does the planning of their own tasks too, so they are in
+    # the list of people a line can name.
+    activity = generate_activity(
+        p, {**people, visitor_id: DEMO_VISITOR_EMAIL}, images, observations, hidden,
+        visits, tasks, bulk_job, cameras, documents, rng,
+    )
 
     counts = {
         "sites": len(sites), "cameras": len(cameras), "deployments": len(deployments),
@@ -2002,12 +2233,15 @@ def populate_project(session: Session, storage: StorageClient, p: DemoProject, p
     )
     old_to_new_det = insert_detections_batch(session, detections, image_uuid_to_id, images)
     insert_classifications_batch(session, classifications, old_to_new_det)
+    set_last_photo_of_deployments(session, cam_index_to_id)
     insert_human_observations(session, observations, image_uuid_to_id)
     insert_health_reports_batch(session, health_reports, cam_index_to_id)
     update_camera_latest_fields(session, cam_index_to_id, cameras)
     insert_rejections(session, rejections, project_id, device_to_cam_id)
     insert_reminders(session, reminders, project_id)
-    insert_project_documents(session, storage, p, project_id, project_admin)
+    insert_project_documents(session, storage, documents, project_id, project_admin)
+    insert_service(session, visits, tasks, cam_index_to_id)
+    insert_activity(session, p, project_id, activity)
     session.commit()
     return counts
 

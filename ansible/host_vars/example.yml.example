@@ -21,8 +21,8 @@ domain_name: "camera.example.com"
 # demo_mode true makes this a public demo server: a login button for visitors,
 # the demo projects, and a reset of everything on the server every night.
 # Never set it on a server with real data. On a demo server set mail_server
-# to "" and leave the other mail settings out, so a visitor cannot send
-# email from it.
+# to "127.0.0.1", where nothing listens, so a visitor cannot send email from
+# it. Empty does not work: the email worker refuses to start without one.
 demo_mode: false
 
 # production or development. Leave this out and you get production, which is

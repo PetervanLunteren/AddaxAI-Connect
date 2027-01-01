@@ -51,6 +51,10 @@ class DemoProject:
     threshold_overrides: dict   # label -> its own classification threshold
     alert_species: list         # the species the project cares most about
     reminders: list     # (days from today, message)
+    # Service work, with the actions of services/api/routers/service.py. The
+    # notes may make a visitor smile: field work is like this.
+    visits: list        # done: (days ago, [actions], note)
+    tasks: list         # still open: (due in days, [actions], note), negative is overdue
     bulk_filename: str  # the name of the SD card upload that is shown as done
     taxonomy: Optional[dict] = None  # SpeciesNet only: latin name -> label
 
@@ -121,12 +125,28 @@ NETHERLANDS = DemoProject(
         (-12, "Replace the SIM that expired on the camera at the sand drift."),
     ],
     bulk_filename="SD-card-northern-cameras.zip",
+    visits=[
+        (3, ["angle_adjustment"], "A wild boar used the pole as a scratching post again. The camera was filming the sky. Straightened it."),
+        (9, ["cleaning"], "A spider built its web right over the lens. Evicted, politely."),
+        (16, ["sd_card_swap", "battery_change"], "Card was full. 412 photos of one fern waving in the wind."),
+        (24, ["vegetation_clearing"], "The bracken grew faster than we walk. Cleared two metres in front of the camera."),
+        (37, ["repair"], "Ants moved into the housing. They did not pay rent, so they had to go."),
+        (52, ["inspection"], "All fine. A roe deer watched the whole inspection and looked unimpressed."),
+        (71, ["battery_change"], "Batteries empty after a cold week. The camera itself was still in a good mood."),
+    ],
+    tasks=[
+        (4, ["cleaning"], "A red deer stag keeps licking the lens. Clean it, and good luck."),
+        (9, ["vegetation_clearing"], "The grass is winning. Bring the shears."),
+        (-2, ["sd_card_swap"], "Card nearly full, mostly of one very photogenic squirrel."),
+        (14, ["inspection"], "The wolf walked past twice and the camera looked the other way. Check the angle."),
+        (21, ["battery_change"], "Swap the batteries before the frost does it for us."),
+    ],
 )
 
 
 AUSTRALIA = DemoProject(
     key="au",
-    name="Paperbark Coast predator survey",
+    name="Paperbark predator survey",
     description=(
         "Example project with made-up data. Camera traps on sand tracks and "
         "in coastal forest in New South Wales, Australia, following dingoes, "
@@ -174,6 +194,20 @@ AUSTRALIA = DemoProject(
         (-10, "Move the camera at the swamp to higher ground before the wet months."),
     ],
     bulk_filename="SD-card-dune-cameras.zip",
+    visits=[
+        (2, ["angle_adjustment"], "A goanna sunbathes on top of the housing and pushes it down. Pointed it back at the track."),
+        (8, ["repair"], "A possum chewed through the strap. Replaced it with wire, which tastes worse."),
+        (15, ["other"], "A dingo pup ran off with the bait tube. Again. New tube, tied down this time."),
+        (27, ["cleaning"], "Salt spray on the lens. Every photo looked like a dream sequence."),
+        (41, ["sd_card_swap"], "Card swapped. 300 photos of a bush turkey rearranging the leaf litter."),
+        (63, ["inspection"], "All fine. Checked the housing for spiders before opening it, as one does here."),
+    ],
+    tasks=[
+        (3, ["repair"], "Cockatoos took an interest in the antenna. What is left of it needs replacing."),
+        (7, ["vegetation_clearing"], "The banksia has grown into the frame and is now the star of every photo."),
+        (-3, ["battery_change"], "Batteries low. The goanna is not helping by lying on the solar panel."),
+        (18, ["angle_adjustment"], "We only see dingo ears. Lower the camera a little."),
+    ],
 )
 
 
@@ -237,6 +271,21 @@ SOUTH_AFRICA = DemoProject(
         (-9, "Clear the grass in front of the cameras before the rains."),
     ],
     bulk_filename="SD-card-waterhole.zip",
+    visits=[
+        (2, ["repair"], "An elephant used the pole as a toothpick. New pole, a thicker one."),
+        (7, ["other"], "Baboons opened the housing and took the batteries. Closed it with a padlock now."),
+        (13, ["sd_card_swap"], "A lion slept in front of the camera for six hours. 300 photos of one ear."),
+        (22, ["angle_adjustment"], "A warthog dug a hole under the pole and the camera leaned over. Filled the hole."),
+        (36, ["cleaning"], "Dust everywhere after the herd passed. Cleaned the lens and my glasses."),
+        (58, ["inspection"], "All fine. Waited twenty minutes in the car for a giraffe to finish looking at the camera."),
+    ],
+    tasks=[
+        (2, ["repair"], "A hyaena chewed the strap. The camera is fine, the strap is not."),
+        (6, ["cleaning"], "Someone large rubbed against the lens. Mud, we hope."),
+        (-1, ["vegetation_clearing"], "Grass in front of the waterhole camera is taller than the impala."),
+        (12, ["inspection"], "Check the padlock. The baboons have been watching how it works."),
+        (25, ["battery_change"], "Swap the batteries before the rains make the road a river."),
+    ],
     # The label list of the project. SpeciesNet answers with a species or with
     # a group above it, and the first row that fits gives the label, so the
     # three classes at the end catch every animal that is not in the list.

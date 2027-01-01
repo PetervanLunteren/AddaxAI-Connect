@@ -9,15 +9,17 @@ import sys
 
 import pytest
 
-SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "..", "scripts")
-if SCRIPTS not in sys.path:
-    sys.path.insert(0, SCRIPTS)
+HERE = os.path.dirname(__file__)
+for folder in (os.path.join(HERE, "..", "..", "scripts"), os.path.join(HERE, "..", "..", "services", "api")):
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
 
 from demo_projects import DEMO_PROJECTS, EMPTY_SCENE  # noqa: E402
 from shared.classification_models import (  # noqa: E402
     CLASSIFICATION_MODELS, SPECIESNET, class_labels, speciesnet_taxa,
 )
 from shared.taxonomy import normalize_taxon  # noqa: E402
+from routers.service import VALID_ACTION_TYPES  # noqa: E402
 
 projects = pytest.mark.parametrize("p", DEMO_PROJECTS, ids=lambda p: p.key)
 
@@ -60,6 +62,14 @@ def test_the_rest_of_a_spec_points_at_its_species(p):
     assert set(p.threshold_overrides) <= set(p.species)
     assert set(p.confusion) | set(p.confusion.values()) <= set(p.species)
     assert abs(sum(cfg["weight"] for cfg in p.species.values()) - 1) < 0.01
+
+
+@projects
+def test_the_service_work_uses_actions_the_app_knows(p):
+    assert p.visits and p.tasks
+    for _, actions, note in p.visits + p.tasks:
+        assert actions and set(actions) <= VALID_ACTION_TYPES, actions
+        assert note
 
 
 @projects
