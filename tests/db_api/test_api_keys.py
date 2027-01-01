@@ -12,7 +12,6 @@ import pytest
 from fastapi import HTTPException
 
 from deployment_db import execute, make_api_key, make_member, make_project, make_user, rows, scalar
-import routers.api_keys as api_keys
 from auth.api_keys import CAMERAS_READ, LOCATIONS_READ, authenticate, hash_key
 from routers.api_keys import (
     ApiKeyCreate, create_project_key, create_server_key, list_project_keys, list_server_keys,
@@ -77,15 +76,6 @@ async def test_a_name_and_known_permissions_are_asked(session):
         with pytest.raises(HTTPException) as refused:
             await create_project_key(project_id=project, body=body, user=admin, db=session)
         assert refused.value.status_code == 400
-    assert scalar("SELECT count(*) FROM api_keys") == 0
-
-
-async def test_no_keys_on_a_demo_server(session, monkeypatch):
-    """The demo visitor is a project admin there."""
-    monkeypatch.setattr(api_keys, "settings", SimpleNamespace(demo_mode=True))
-    with pytest.raises(HTTPException) as refused:
-        await create_project_key(project_id=make_project(), body=new(), user=person(make_user(), "a@b.c"), db=session)
-    assert refused.value.status_code == 403
     assert scalar("SELECT count(*) FROM api_keys") == 0
 
 

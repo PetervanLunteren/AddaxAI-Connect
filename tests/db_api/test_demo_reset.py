@@ -1,0 +1,186 @@
+"""The nightly reset of a demo server (scripts/populate_demo_data.py).
+
+It empties the whole server and builds the demo projects again. Against a
+real database, because the wipe is one TRUNCATE over every table and the
+projects are written with SQL.
+"""
+import io
+import os
+import sys
+from dataclasses import replace
+from random import Random
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image
+from sqlalchemy.orm import Session
+
+from deployment_db import execute, make_api_key, make_camera, make_project, make_user, rows, scalar
+
+SCRIPTS = os.path.join(os.path.dirname(__file__), "..", "..", "scripts")
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import populate_demo_data as demo  # noqa: E402
+from demo_projects import DEMO_PROJECTS, EMPTY_SCENE  # noqa: E402
+from shared.classification_models import CLASSIFICATION_MODELS, SPECIESNET  # noqa: E402
+from shared.database import engine  # noqa: E402
+from shared.storage import BUCKET_RAW_IMAGES  # noqa: E402
+
+
+class FakeStorage:
+    """The calls the script makes, on a dict."""
+
+    def __init__(self):
+        self.objects: dict = {}
+
+    def upload_fileobj(self, file_obj, bucket, object_name):
+        self.objects[(bucket, object_name)] = file_obj.read()
+
+    def download_fileobj(self, bucket, object_name):
+        return self.objects[(bucket, object_name)]
+
+    def list_objects(self, bucket, prefix=None):
+        return [name for b, name in self.objects if b == bucket and name.startswith(prefix or "")]
+
+    def delete_object_versions(self, bucket, object_name):
+        del self.objects[(bucket, object_name)]
+
+
+def jpeg() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 48), "green").save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def server(tmp_path, monkeypatch):
+    """A demo server: settings, storage and the three folders, all made up.
+    server_settings is put back afterwards, the other tests count on its row."""
+    settings_row = rows("SELECT timezone FROM server_settings")
+    flushed = []
+    monkeypatch.setattr(demo.redis, "from_url", lambda url: SimpleNamespace(flushdb=lambda: flushed.append(url)))
+    monkeypatch.setattr(demo, "PROJECT_IMAGES_DIR", str(tmp_path / "covers"))
+    monkeypatch.setattr(demo, "REFERENCE_IMAGES_DIR", str(tmp_path / "references"))
+    (tmp_path / "uploads").mkdir()
+    yield SimpleNamespace(
+        settings=SimpleNamespace(demo_mode=True, redis_url="redis://made-up", ftps_upload_dir=str(tmp_path / "uploads")),
+        storage=FakeStorage(),
+        uploads=tmp_path / "uploads",
+        covers=tmp_path / "covers",
+        flushed=flushed,
+    )
+    execute("TRUNCATE server_settings")
+    for row in settings_row:
+        execute("INSERT INTO server_settings (timezone) VALUES (:tz)", tz=row.timezone)
+
+
+def small(p):
+    """A spec at a size that runs in a second."""
+    return replace(p, cameras=8, days=40)
+
+
+def photos_of(server, p) -> dict:
+    """What seed_photos returns, without fetching anything."""
+    result = {}
+    for label in p.photos:
+        path = f"{demo.SEED_PREFIX}{p.key}/{label}_1.jpg"
+        server.storage.objects[(BUCKET_RAW_IMAGES, path)] = jpeg()
+        result[label] = [{
+            "width": 64, "height": 48, "storage_path": path,
+            "thumbnail_path": path, "bbox": [0.1, 0.2, 0.3, 0.4],
+        }]
+    return result
+
+
+def test_it_refuses_a_server_that_is_no_demo(server):
+    project = make_project()
+    server.settings.demo_mode = False
+    with pytest.raises(SystemExit):
+        demo.wipe_everything(engine, server.storage, server.settings)
+    assert scalar("SELECT count(*) FROM projects WHERE id = :id", id=project) == 1
+    assert server.flushed == []
+
+
+def test_nothing_a_visitor_made_is_left(server):
+    project = make_project("A visitor's project")
+    make_camera("VISITOR1", project)
+    make_user("visitor@example.org")
+    make_api_key(project)
+    server.storage.objects[(BUCKET_RAW_IMAGES, "VISITOR1/2027/photo.jpg")] = b"theirs"
+    server.storage.objects[(BUCKET_RAW_IMAGES, f"{demo.SEED_PREFIX}nl/fox_1.jpg")] = b"ours"
+    (server.uploads / "rejected").mkdir()
+    (server.uploads / "rejected" / "broken.jpg").write_bytes(b"x")
+    (server.uploads / "waiting.jpg").write_bytes(b"x")
+
+    demo.wipe_everything(engine, server.storage, server.settings)
+
+    for table in ("projects", "cameras", "users", "api_keys", "server_settings"):
+        assert scalar(f"SELECT count(*) FROM {table}") == 0, table
+    assert list(server.storage.objects) == [(BUCKET_RAW_IMAGES, f"{demo.SEED_PREFIX}nl/fox_1.jpg")]
+    assert list(server.uploads.iterdir()) == []
+    assert server.flushed == ["redis://made-up"]
+
+
+def test_the_wipe_covers_every_table():
+    """The list comes from the models. A table the models do not know would
+    keep its rows, so the database must hold no other table."""
+    known = {table.name for table in demo.Base.metadata.sorted_tables}
+    in_database = {
+        row.tablename for row in rows(
+            "SELECT tablename FROM pg_tables WHERE schemaname = 'public'"
+        )
+    }
+    assert in_database - known == {"alembic_version", "spatial_ref_sys"}
+
+
+@pytest.mark.parametrize("spec", DEMO_PROJECTS, ids=lambda p: p.key)
+def test_a_project_is_built_whole(server, spec):
+    p = small(spec)
+    demo.wipe_everything(engine, server.storage, server.settings)
+    with Session(engine) as session:
+        demo.insert_server_settings(session)
+        admin = demo.insert_user(session, demo.SEED_ADMIN_EMAIL, superuser=True)
+        visitor = demo.insert_user(session, demo.DEMO_VISITOR_EMAIL)
+        counts = demo.populate_project(
+            session, server.storage, p, photos_of(server, p), visitor, admin, Random(1),
+        )
+
+    project = rows("SELECT id, name, classification_model, image_path FROM projects")
+    assert [(r.name, r.classification_model) for r in project] == [(p.name, p.model)]
+    project_id = project[0].id
+    assert (server.covers / project[0].image_path).is_file()
+
+    assert scalar("SELECT count(*) FROM cameras WHERE project_id = :p", p=project_id) == p.cameras
+    assert scalar("SELECT count(*) FROM images") == counts["images"] > 100
+    assert scalar("SELECT count(*) FROM images WHERE deployment_id IS NULL") == 0
+    assert scalar("SELECT count(*) FROM images WHERE origin = 'bulk'") == demo.BULK_UPLOAD_IMAGE_COUNT
+    assert scalar("SELECT max(captured_at)::date >= current_date FROM images")
+
+    # Every label on a photo is one of the project's own.
+    seen = {r.species for r in rows("SELECT DISTINCT species FROM classifications")}
+    assert seen and seen <= set(p.species)
+    # A photo without an animal shows an empty scene, never an animal.
+    empty_scene = {photo_path for photo_path in [f"{demo.SEED_PREFIX}{p.key}/{EMPTY_SCENE}_1.jpg"]}
+    without_animal = rows("""
+        SELECT DISTINCT i.storage_path FROM images i
+        WHERE NOT EXISTS (SELECT 1 FROM detections d WHERE d.image_id = i.id AND d.category = 'animal')
+    """)
+    assert {r.storage_path for r in without_animal} == empty_scene
+
+    # The visitor runs the project, next to the made-up members with access.
+    roles = rows("""
+        SELECT u.email, m.role FROM project_memberships m JOIN users u ON u.id = m.user_id
+        WHERE m.project_id = :p
+    """, p=project_id)
+    assert (demo.DEMO_VISITOR_EMAIL, "project-admin") in {(r.email, r.role) for r in roles}
+    assert all(r.email.endswith("@" + demo.MEMBER_DOMAIN) for r in roles if r.email != demo.DEMO_VISITOR_EMAIL)
+    assert scalar("SELECT count(*) FROM images WHERE is_verified") == scalar(
+        "SELECT count(DISTINCT image_id) FROM human_observations h JOIN images i ON i.id = h.image_id WHERE i.is_verified"
+    )
+
+    labels = scalar("SELECT count(*) FROM taxonomy_mapping WHERE project_id = :p", p=project_id)
+    if CLASSIFICATION_MODELS[p.model].kind == SPECIESNET:
+        assert labels == len(p.taxonomy)
+    else:
+        assert labels == 0

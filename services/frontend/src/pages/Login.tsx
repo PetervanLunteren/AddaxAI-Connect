@@ -244,6 +244,9 @@ export const Login: React.FC = () => {
               >
                 {loading ? t('login.signingIn', 'Signing in...') : t('login.demo.button', 'Log in as demo visitor')}
               </button>
+              <p className="mt-2 text-center text-sm text-muted-foreground">
+                {t('login.demo.resets', 'Try anything you like. The demo starts fresh every night.')}
+              </p>
             </div>
 
             <div className="relative">

@@ -93,7 +93,7 @@ Ingestion also groups photos into cameras, sites and deployments from their GPS.
 The `docker-compose.yml` uses profiles to support different configurations:
 
 - **`full`** is the whole stack. `deepfaune` and `speciesnet` are aliases from before projects picked their own model; servers deployed then still have one of them in `.env` until Ansible rewrites it.
-- **`demo`** runs the API, the database, Redis, MinIO and the frontend (no ML workers, for demos and development)
+- **`demo`** runs the API, the database, Redis, MinIO and the frontend (no ML workers), to look at the interface
 - **`sparrow`** adds the receiver for SPARROW units, on top of `full`. Ansible adds it when `sparrow_enabled` is true
 
 On a server with an NVIDIA GPU, `docker-compose.gpu.yml` is layered on top through `COMPOSE_FILE` in `.env` (written by Ansible when `use_gpu` is true). It gives the detection and classification workers the GPU; everything else is unchanged.

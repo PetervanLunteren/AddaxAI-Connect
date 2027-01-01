@@ -17,7 +17,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.config import get_settings
 from shared.database import get_async_session
 from shared.logger import get_logger
 from shared.models import ApiKey, User
@@ -26,7 +25,6 @@ from utils.activity import record_activity
 from auth.permissions import require_project_admin_access, require_server_admin
 
 logger = get_logger("api.api_keys")
-settings = get_settings()
 
 project_router = APIRouter(prefix="/api/projects/{project_id}/api-keys", tags=["api-keys"])
 server_router = APIRouter(prefix="/api/admin/api-keys", tags=["api-keys"])
@@ -91,12 +89,6 @@ async def _list(db: AsyncSession, project_id: Optional[int]) -> List[ApiKeyOut]:
 
 
 async def _create(db: AsyncSession, project_id: Optional[int], body: ApiKeyCreate, user: User) -> ApiKeyCreated:
-    if settings.demo_mode:
-        # The demo visitor is a project admin, so anyone could make keys.
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="API keys are switched off on the demo server",
-        )
     name = body.name.strip()
     if not name:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Give the key a name")

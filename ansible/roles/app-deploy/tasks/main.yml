@@ -119,29 +119,19 @@
   args:
     chdir: "{{ app_directory | default('/opt/addaxai-connect') }}"
   become_user: "{{ app_user | default('ubuntu') }}"
-  when: item.when | default(true)
   loop:
     - service: minio
     - service: api
     - service: frontend
     - service: ingestion
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: detection
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: classification
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications-telegram
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications-email
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications-earthranger
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications-sensingclues
-      when: "{{ not (demo_mode | default(false)) }}"
     - service: notifications-wildlifenl
-      when: "{{ not (demo_mode | default(false)) }}"
   async: 1800  # 30 minutes per service (first build downloads base images + deps)
   poll: 10
 
@@ -200,8 +190,10 @@
   when: db_init is defined
   tags: [env-refresh]
 
-- name: Populate demo data
-  command: docker compose exec -T api python /app/scripts/populate_demo_data.py
+# A demo server is a normal server with other data. This empties it and
+# builds the demo projects, the same as the nightly cron below.
+- name: Fill the demo server
+  command: bash scripts/reset-demo.sh
   args:
     chdir: "{{ app_directory | default('/opt/addaxai-connect') }}"
   become_user: "{{ app_user | default('ubuntu') }}"
@@ -280,15 +272,18 @@
     state: present
   tags: [security-status, sync-config, env-refresh]
 
-- name: Set up daily demo data refresh (cron)
+# Every night a demo server starts fresh, so what a visitor changed or
+# uploaded lasts a day at most. The script refuses to run without DEMO_MODE.
+- name: Schedule the nightly reset of the demo server
   cron:
     name: "Refresh demo data"
     minute: "0"
     hour: "3"
     user: "{{ app_user | default('ubuntu') }}"
-    job: "cd {{ app_directory | default('/opt/addaxai-connect') }} && docker compose exec -T api python /app/scripts/shift_demo_dates.py >> {{ app_directory | default('/opt/addaxai-connect') }}/logs/demo-refresh.log 2>&1"
+    job: "cd {{ app_directory | default('/opt/addaxai-connect') }} && bash scripts/reset-demo.sh >> {{ app_directory | default('/opt/addaxai-connect') }}/logs/demo-refresh.log 2>&1"
     state: present
   when: demo_mode | default(false)
+  tags: [sync-config, env-refresh]
 
 - name: Create admin invitation with registration URL
   command: >

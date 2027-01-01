@@ -18,7 +18,11 @@
 # cold-tier and backup buckets, so it must be unique per server.
 domain_name: "camera.example.com"
 
-# demo_mode true runs the interface with no ML workers, for a public demo
+# demo_mode true makes this a public demo server: a login button for visitors,
+# the demo projects, and a reset of everything on the server every night.
+# Never set it on a server with real data. On a demo server set mail_server
+# to "" and leave the other mail settings out, so a visitor cannot send
+# email from it.
 demo_mode: false
 
 # production or development. Leave this out and you get production, which is

@@ -391,8 +391,9 @@ addaxai-connect/
 │   ├── create_admin_invitation.py     # Create admin user invitation tokens
 │   ├── update-translation-files.sh    # Bring the translation files in line with the code
 │   ├── reset_two_factor.py            # Switch two-factor login off for an account, from the server
-│   ├── populate_demo_data.py          # Generate demo dataset
-│   ├── shift_demo_dates.py            # Shift demo dates for freshness
+│   ├── reset-demo.sh                  # Start a demo server fresh, nightly from cron
+│   ├── populate_demo_data.py          # Empty a demo server and build the demo projects
+│   ├── demo_projects.py               # The demo projects as data: area, model, species, photos
 │   ├── backfill_camera_tags_to_sites.py # Migrate legacy camera tags to sites
 │   ├── carry_over_deployments.py      # Turn deployments from before statements into statements, once per server
 │   ├── analyse_move_rule.py           # Read-only: GPS noise and what other move thresholds would give
@@ -507,7 +508,47 @@ Queue names (defined in `shared/shared/queue.py`):
 - **`full`** is the whole stack. `deepfaune` and `speciesnet` are aliases
   from before projects picked their own model; servers deployed then still
   have one of them in `.env` until Ansible rewrites it.
-- **`demo`** runs the API, the database, Redis, MinIO and the frontend (no ML workers)
+- **`demo`** runs the API, the database, Redis, MinIO and the frontend (no ML
+  workers), to look at the interface. Ansible no longer picks it, the demo
+  server runs `full`.
+
+## Demo server
+
+A demo server is a normal server with other data. It runs every service, so
+a visitor can upload photos and see a model name the animals. What makes it
+a demo is `demo_mode: true` in its host_vars, which does three things:
+
+- The login page gets the "Log in as demo visitor" button
+  (`/api/demo-login`). The visitor is one shared account, project admin of
+  the demo projects, and can create projects like any project admin.
+- The shared account cannot set up two-factor login, or one visitor would
+  lock everyone out.
+- Cron runs `scripts/reset-demo.sh` at 03:00. It stops the workers, runs
+  `scripts/populate_demo_data.py` and starts them again.
+
+**The reset is one rule: empty, then seed.** The script removes every row of
+every table (the list comes from the models), every stored file except its
+own seed photos, the upload folders and everything in Redis. Then it builds
+the projects of `scripts/demo_projects.py` from today backwards, so the
+dates are always current. Nothing tracks what a visitor touched, so nothing
+can be forgotten. Both scripts refuse to run unless `DEMO_MODE` is true,
+because on any other server they would destroy real data.
+
+**A demo differs by its settings and its data, not by its code.** Before
+adding an `if demo_mode`, check whether the nightly reset already covers the
+problem. No outgoing email is a setting: the demo's host_vars set
+`mail_server: ""`, and the app then says that the email could not be sent.
+
+**The projects are data.** A `DemoProject` in `demo_projects.py` holds the
+area, the model, the species with their share and habits, and a few real
+photos per species with the box of the animal. The generator in
+`populate_demo_data.py` knows no project. To add a species, add it to
+`species` and `photos` with a label the model gives;
+`tests/api/test_demo_projects.py` checks that. The photos are fetched once,
+scaled down to 1280 px and kept under `demo/` in storage.
+
+The seeded detections and labels are made up. Only what a visitor uploads
+went through the models.
 
 ## Classification models
 
@@ -1594,7 +1635,7 @@ used different limits for the same thing and which people learned to ignore.
   notifications worker downloads the `VERSION` file of the latest release
   once a day (`services/notifications/latest_release.py`) and keeps the tag
   in Redis. The API reads it there and compares it with `VERSION`. A server
-  on the `demo` profile has no worker and so no line. The tag is the key of
+  without the worker, such as one on the `demo` profile, has no line. The tag is the key of
   the line, so a dismissed line turns loud again at the next release. It
   speaks only when both are
   `vX.Y.Z` and the latest is higher, so a dev server on `main` is never
