@@ -830,6 +830,46 @@ def cleanup_old_rejected_files() -> None:
         logger.debug("Cleanup completed, no old files found")
 
 
+def waiting_files(upload_path: Path) -> list[Path]:
+    """
+    The files in the upload tree that nobody has looked at yet.
+
+    The scan is recursive, for nested camera trees such as
+    INSTAR/<lat-lon>/<date>/images/. The rejected/ and held/ folders are
+    skipped: old rejections are never processed again, and held photos are
+    released by release_held_images. Hidden files and links are skipped, as
+    in IngestionEventHandler._handle.
+    """
+    return [
+        f for f in upload_path.rglob('*')
+        if f.is_file() and not f.is_symlink()
+        and not _reserved_folder(str(f)) and not f.name.startswith('.')
+    ]
+
+
+def process_waiting_files(upload_path: Path) -> None:
+    """
+    Route every file that came in while the service was down.
+
+    Through _dispatch_file, so a waiting file is treated exactly like a live
+    upload. Pure-FTPd renames a second IMG.JPG to IMG.JPG.1 while the first
+    one still waits, which is exactly when the service is down.
+    """
+    files = waiting_files(upload_path)
+    if files:
+        logger.info("Processing existing files from upload directory", num_files=len(files))
+    for file in files:
+        try:
+            _dispatch_file(str(file), base_extension(file.name))
+        except Exception as e:
+            logger.error(
+                "Failed to process existing file",
+                file_name=file.name,
+                error=str(e),
+                exc_info=True
+            )
+
+
 def main():
     """
     Main entry point for ingestion service.
@@ -863,68 +903,8 @@ def main():
         log_level=settings.log_level
     )
 
-    # Process any existing files in the upload directory (from before service start).
-    # Recursive scan picks up nested camera trees (e.g. INSTAR/<lat-lon>/<date>/images/),
-    # The rejected/ and held/ folders are skipped: old rejections are never
-    # processed again, and held photos are released by release_held_images.
-    # Links are skipped, as in IngestionEventHandler._handle.
-    upload_path = Path(upload_dir)
-
-    existing_files = [
-        f for f in upload_path.rglob('*')
-        if f.is_file() and not f.is_symlink()
-        and not _reserved_folder(str(f)) and not f.name.startswith('.')
-    ]
-    existing_images = [f for f in existing_files if f.suffix.lower() in ['.jpg', '.jpeg']]
-    existing_reports = [f for f in existing_files if f.suffix.lower() == '.txt']
-    existing_videos = [f for f in existing_files if f.suffix.lower() == '.mp4']
-
-    if existing_images or existing_reports or existing_videos:
-        logger.info(
-            "Processing existing files from upload directory",
-            num_images=len(existing_images),
-            num_reports=len(existing_reports),
-            num_videos=len(existing_videos)
-        )
-
-        for image_file in existing_images:
-            try:
-                process_image(str(image_file))
-            except Exception as e:
-                logger.error(
-                    "Failed to process existing image",
-                    file_name=image_file.name,
-                    error=str(e),
-                    exc_info=True
-                )
-
-        for report_file in existing_reports:
-            try:
-                process_daily_report(str(report_file))
-            except Exception as e:
-                logger.error(
-                    "Failed to process existing report",
-                    file_name=report_file.name,
-                    error=str(e),
-                    exc_info=True
-                )
-
-        for video_file in existing_videos:
-            # Same policy as the dispatcher: log and delete.
-            logger.info(
-                "Deleted unsupported video",
-                file_name=video_file.name,
-                filepath=str(video_file),
-                reason="no_video_support",
-            )
-            try:
-                video_file.unlink()
-            except OSError as e:
-                logger.warning(
-                    "Failed to delete unsupported video",
-                    filepath=str(video_file),
-                    error=str(e),
-                )
+    # Files that came in while the service was down
+    process_waiting_files(Path(upload_dir))
 
     # Set up recursive file system observer.
     # Recursive mode is required so cameras that upload into nested directories

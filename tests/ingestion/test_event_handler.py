@@ -1,11 +1,16 @@
 """
-Tests for the upload-directory event handler.
+Tests for how a file in the upload directory is picked up.
 
 Files reach the handler two ways: written straight into the upload dir, or
 renamed into it. Pure-FTPd renames its atomic upload into place, and the API
 renames a file back when an admin reprocesses a rejection. Both must be
 processed, and the reject path itself must never come back in.
+
+A file that came in while the service was down is picked up by the scan at
+start-up. It must be treated exactly like a live upload.
 """
+from pathlib import Path
+
 import pytest
 from watchdog.events import FileCreatedEvent, FileMovedEvent
 
@@ -141,3 +146,69 @@ def test_directory_events_are_ignored(uploads, dispatched):
     main.IngestionEventHandler().on_created(event)
 
     assert dispatched == []
+
+
+def _waiting(uploads, *names):
+    paths = [uploads / name for name in names]
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    return paths
+
+
+def test_waiting_files_are_routed_like_live_uploads(uploads, dispatched):
+    """Pure-FTPd renames a second IMG.JPG to IMG.JPG.1 while the first still
+    waits, so the renamed file shows up exactly when the service was down.
+    The scan used to read its extension as ".1" and leave it for good."""
+    _waiting(uploads, "IMG.JPG", "IMG.JPG.1", "DailyReport.txt.3", "clip.mp4", "x.gif", "noextension")
+
+    main.process_waiting_files(uploads)
+
+    assert sorted((Path(path).name, ext) for path, ext in dispatched) == [
+        ("DailyReport.txt.3", "txt"),
+        ("IMG.JPG", "jpg"),
+        ("IMG.JPG.1", "jpg"),
+        ("clip.mp4", "mp4"),
+        ("noextension", ""),
+        ("x.gif", "gif"),
+    ]
+
+
+def test_waiting_file_in_a_nested_camera_folder_is_found(uploads, dispatched):
+    (photo,) = _waiting(uploads, "INSTAR/lat52.02_lon12.98/20260409/images/A.jpeg")
+
+    main.process_waiting_files(uploads)
+
+    assert dispatched == [(str(photo), "jpeg")]
+
+
+def test_scan_leaves_what_the_handler_leaves(uploads, dispatched):
+    """Rejected and held files, upload temp files and links are not new input."""
+    _waiting(
+        uploads,
+        "rejected/unknown_camera/E1000381.JPG",
+        "held/1763400000__861943071188840__20261117T162652__E1000381.JPG",
+        ".pureftpd-upload.abc123",
+    )
+    target = uploads.parent / "outside.txt"
+    target.write_text("secret")
+    (uploads / "report.txt").symlink_to(target)
+
+    main.process_waiting_files(uploads)
+
+    assert dispatched == []
+
+
+def test_one_failing_file_does_not_stop_the_scan(uploads, monkeypatch):
+    _waiting(uploads, "A.JPG", "B.JPG")
+    seen = []
+
+    def dispatch(path, ext):
+        seen.append(Path(path).name)
+        raise RuntimeError("broken file")
+
+    monkeypatch.setattr(main, "_dispatch_file", dispatch)
+
+    main.process_waiting_files(uploads)
+
+    assert sorted(seen) == ["A.JPG", "B.JPG"]
