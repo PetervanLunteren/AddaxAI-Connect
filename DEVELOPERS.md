@@ -1951,9 +1951,12 @@ address, no version, no name. So there is no setting to switch it off, and
 `.github/workflows/metrics.yml` saves the number every Monday, because
 GitHub keeps no history of downloads. It adds one row to
 `metrics/version_downloads.csv`: the downloads of `VERSION`, summed over all
-releases. Live servers per day is the growth between two rows, divided by
-the days between them. Only the sum means something, because every server
-downloads from the latest release.
+releases, and `live_servers`, which is the number to read. It is the growth
+of the total since the row before, divided by the days between the two
+(`add_row` in `.github/scripts/fetch_metrics.py`). Only the growth means
+something: the total started at 7, from tests and the dev server, and every
+server downloads from the latest release. The first row has no
+`live_servers`, and the number is an average with one decimal.
 
 Views and clones of the repo are not saved. Clones are not installs: more
 than half came from our own CI when it was measured in December 2026, and

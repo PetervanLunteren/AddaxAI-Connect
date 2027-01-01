@@ -5,7 +5,8 @@ Run by the "Metrics" workflow every week. It adds one row to
 was downloaded, summed over all releases. Every running server downloads it
 once a day (services/notifications/latest_release.py), so the growth between
 two rows, divided by the days between them, is the number of live servers.
-GitHub only has the running total, no history.
+The row holds that number too, so nobody has to work it out. GitHub only
+has the running total, no history.
 
 Standard library only. ``GITHUB_REPOSITORY`` and ``GITHUB_TOKEN`` come from
 GitHub Actions. See "Usage numbers" in DEVELOPERS.md.
@@ -16,12 +17,12 @@ import csv
 import json
 import os
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 METRICS_DIR = Path("metrics")
 DOWNLOADS_CSV = METRICS_DIR / "version_downloads.csv"
-DOWNLOADS_FIELDS = ["date", "downloads_total"]
+DOWNLOADS_FIELDS = ["date", "downloads_total", "live_servers"]
 
 # The file the servers download. Another file on a release is not a server.
 COUNTED_ASSET = "VERSION"
@@ -38,6 +39,24 @@ def total_downloads(releases: list[dict]) -> int:
         for asset in release["assets"]
         if asset["name"] == COUNTED_ASSET
     )
+
+
+def add_row(rows: list[dict], today: str, total: int) -> list[dict]:
+    """The rows with the one of today added, or replaced when this is a second
+    run on the same day.
+
+    ``live_servers`` is the growth of the total since the row before, divided
+    by the days between the two: each server downloads once a day. One
+    decimal, because it is an average over those days. Empty on the first row,
+    which has nothing to compare with.
+    """
+    earlier = [row for row in rows if row["date"] != today]
+    live_servers = ""
+    if earlier:
+        previous = earlier[-1]
+        days = (date.fromisoformat(today) - date.fromisoformat(previous["date"])).days
+        live_servers = f"{(total - int(previous['downloads_total'])) / days:.1f}"
+    return earlier + [{"date": today, "downloads_total": total, "live_servers": live_servers}]
 
 
 def get(path: str, token: str) -> dict | list:
@@ -83,10 +102,10 @@ def main() -> None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     total = total_downloads(fetch_releases(repo, os.environ["GITHUB_TOKEN"]))
-    downloads = [row for row in read_rows(DOWNLOADS_CSV) if row["date"] != today]
-    downloads.append({"date": today, "downloads_total": total})
-    write_rows(DOWNLOADS_CSV, DOWNLOADS_FIELDS, downloads)
-    print(f"{today}: {total} downloads of {COUNTED_ASSET} in total")
+    rows = add_row(read_rows(DOWNLOADS_CSV), today, total)
+    write_rows(DOWNLOADS_CSV, DOWNLOADS_FIELDS, rows)
+    print(f"{today}: {total} downloads of {COUNTED_ASSET} in total, "
+          f"live servers {rows[-1]['live_servers'] or 'not known yet'}")
 
 
 if __name__ == "__main__":
