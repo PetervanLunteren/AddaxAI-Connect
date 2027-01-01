@@ -1,20 +1,14 @@
-"""Save the usage numbers GitHub does not keep, as CSV files in metrics/.
+"""Save the usage number GitHub does not keep, as a CSV file in metrics/.
 
-Run by the "Metrics" workflow every week. Two files:
-
-- ``metrics/version_downloads.csv``, one row per run: how often the VERSION
-  file of a release was downloaded, summed over all releases. Every running
-  server downloads it once a day (services/notifications/latest_release.py),
-  so the growth between two rows, divided by the days between them, is the
-  number of live servers. GitHub only has the running total, no history.
-- ``metrics/traffic.csv``, one row per day: views and clones of the repo.
-  GitHub keeps 14 days, so a weekly run sees every day twice. A day that is
-  already in the file is replaced, because the newest day is never complete.
+Run by the "Metrics" workflow every week. It adds one row to
+``metrics/version_downloads.csv``: how often the VERSION file of a release
+was downloaded, summed over all releases. Every running server downloads it
+once a day (services/notifications/latest_release.py), so the growth between
+two rows, divided by the days between them, is the number of live servers.
+GitHub only has the running total, no history.
 
 Standard library only. ``GITHUB_REPOSITORY`` and ``GITHUB_TOKEN`` come from
-GitHub Actions. ``TRAFFIC_TOKEN`` is a personal token with "Administration:
-read", because the workflow's own token may not read traffic. See "Usage
-numbers" in DEVELOPERS.md.
+GitHub Actions. See "Usage numbers" in DEVELOPERS.md.
 """
 from __future__ import annotations
 
@@ -27,9 +21,7 @@ from pathlib import Path
 
 METRICS_DIR = Path("metrics")
 DOWNLOADS_CSV = METRICS_DIR / "version_downloads.csv"
-TRAFFIC_CSV = METRICS_DIR / "traffic.csv"
 DOWNLOADS_FIELDS = ["date", "downloads_total"]
-TRAFFIC_FIELDS = ["date", "views_total", "views_unique", "clones_total", "clones_unique"]
 
 # The file the servers download. Another file on a release is not a server.
 COUNTED_ASSET = "VERSION"
@@ -46,19 +38,6 @@ def total_downloads(releases: list[dict]) -> int:
         for asset in release["assets"]
         if asset["name"] == COUNTED_ASSET
     )
-
-
-def merge_traffic(rows: list[dict], views: list[dict], clones: list[dict]) -> list[dict]:
-    """The traffic rows with the days GitHub just gave added or replaced,
-    sorted by date. ``views`` and ``clones`` are the day lists of the API."""
-    by_date = {row["date"]: dict(row) for row in rows}
-    for kind, days in (("views", views), ("clones", clones)):
-        for day in days:
-            date = day["timestamp"][:10]
-            row = by_date.setdefault(date, dict.fromkeys(TRAFFIC_FIELDS, 0) | {"date": date})
-            row[f"{kind}_total"] = day["count"]
-            row[f"{kind}_unique"] = day["uniques"]
-    return [by_date[date] for date in sorted(by_date)]
 
 
 def get(path: str, token: str) -> dict | list:
@@ -108,12 +87,6 @@ def main() -> None:
     downloads.append({"date": today, "downloads_total": total})
     write_rows(DOWNLOADS_CSV, DOWNLOADS_FIELDS, downloads)
     print(f"{today}: {total} downloads of {COUNTED_ASSET} in total")
-
-    traffic_token = os.environ["TRAFFIC_TOKEN"]
-    views = get(f"/repos/{repo}/traffic/views", traffic_token)["views"]
-    clones = get(f"/repos/{repo}/traffic/clones", traffic_token)["clones"]
-    write_rows(TRAFFIC_CSV, TRAFFIC_FIELDS, merge_traffic(read_rows(TRAFFIC_CSV), views, clones))
-    print(f"{today}: traffic of {len(views)} days with views, {len(clones)} with clones")
 
 
 if __name__ == "__main__":

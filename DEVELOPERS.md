@@ -1948,16 +1948,16 @@ a release file, and that count is the only thing that comes back: no
 address, no version, no name. So there is no setting to switch it off, and
 [privacy](docs/privacy.md) says in one line that GitHub counts the question.
 
-`.github/workflows/metrics.yml` saves the numbers every Monday, because
-GitHub keeps no history of downloads and 14 days of traffic:
+`.github/workflows/metrics.yml` saves the number every Monday, because
+GitHub keeps no history of downloads. It adds one row to
+`metrics/version_downloads.csv`: the downloads of `VERSION`, summed over all
+releases. Live servers per day is the growth between two rows, divided by
+the days between them. Only the sum means something, because every server
+downloads from the latest release.
 
-- `metrics/version_downloads.csv`: the downloads of `VERSION`, summed over
-  all releases, one row per run. Live servers per day is the growth between
-  two rows, divided by the days between them. Only the sum means something,
-  because every server downloads from the latest release.
-- `metrics/traffic.csv`: views and clones of the repo, one row per day.
-  Clones are not installs: bots, CI and our own deploys clone too. The
-  unique numbers are per day and cannot be added up.
+Views and clones of the repo are not saved. Clones are not installs: more
+than half came from our own CI when it was measured in December 2026, and
+GitHub does not say who the rest are.
 
 What the number is not:
 
@@ -1977,11 +1977,6 @@ What the number is not:
 The job never runs at start-up, or every restart would count as a server.
 A release without the file silences the update line and the count, so the
 `release-partner` skill attaches it and checks the address.
-
-The traffic numbers need the secret `TRAFFIC_TOKEN`: a fine-grained personal
-token with "Administration: read" on this repo, because the workflow's own
-token may not read traffic. It expires after a year at most, and the failed
-run is the reminder.
 
 ## Server hardening
 
