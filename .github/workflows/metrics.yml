@@ -42,4 +42,8 @@ jobs:
           git add metrics
           git diff --cached --quiet && { echo "No changes"; exit 0; }
           git commit -m "Record the weekly download and clone numbers"
+          # main may have moved since the checkout, and a push onto an older
+          # main is refused. The snapshot only adds to the CSV files, so it
+          # goes on top of whatever came in.
+          git pull --rebase
           git push
