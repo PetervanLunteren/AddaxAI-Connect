@@ -42,6 +42,13 @@
       "title": "Contraseña"
     },
     "subtitle": "Tu propio acceso, el mismo en todos los proyectos",
+    "theme": {
+      "dark": "Oscuro",
+      "description": "Claro, oscuro o igual que este dispositivo. Se guarda solo en este dispositivo.",
+      "light": "Claro",
+      "system": "Igual que este dispositivo",
+      "title": "Apariencia"
+    },
     "title": "Cuenta",
     "twoFactor": {
       "description": "Después de la contraseña, escribes un código de una aplicación de autenticación de tu teléfono.",
@@ -1012,7 +1019,7 @@
       "subjects_other": "{{count}} sujetos"
     },
     "explainer": {
-      "how": "El color de las celdas va por fila de verde azulado claro (bajo) a oscuro (alto), para que destaque la predicción dominante de cada clase real. Haz clic en una celda distinta de cero para abrir sus fotos. Una foto puede contener varios sujetos, así que esa lista puede ser más corta que el número de la celda. Las celdas con <em>en blanco</em>, <em>persona</em> o <em>vehículo</em> reflejan errores de detección, no de clasificación. Cuando la lista de clases se recorta, las clases más pequeñas se agrupan en una fila y una columna <em>otras</em>, para que los totales sigan cuadrando.",
+      "how": "El color de las celdas va por fila de claro (bajo) a oscuro (alto), para que destaque la predicción dominante de cada clase real. Haz clic en una celda distinta de cero para abrir sus fotos. Una foto puede contener varios sujetos, así que esa lista puede ser más corta que el número de la celda. Las celdas con <em>en blanco</em>, <em>persona</em> o <em>vehículo</em> reflejan errores de detección, no de clasificación. Cuando la lista de clases se recorta, las clases más pequeñas se agrupan en una fila y una columna <em>otras</em>, para que los totales sigan cuadrando.",
       "what": "Cada sujeto de una foto verificada suma en una celda. La fila es lo que registró una persona, la columna es lo que predijo la IA para ese mismo sujeto. Una foto con una persona junto a un vehículo contiene dos sujetos, así que suma en dos celdas y las dos pueden ser correctas. En la diagonal están las coincidencias. Fuera de la diagonal, la IA dio la clase equivocada. La columna <em>en blanco</em> significa que la IA no encontró nada donde una persona registró algo, y la fila <em>en blanco</em> significa que la IA encontró algo que nadie registró."
     },
     "mode": {
@@ -1652,6 +1659,9 @@
       "description": "Registro del mantenimiento de campo con la fecha, las acciones, quién atendió la cámara y las notas (una fila por visita).",
       "title": "Visitas de mantenimiento"
     },
+    "share": {
+      "nudge": "¿Quieres ayudar a que la IA funcione mejor con tus propias fotos? Considera compartir tus etiquetas verificadas con quienes desarrollan los modelos. <guide>Cómo compartir tus datos<icon/></guide>"
+    },
     "spatial": {
       "description": "Datos geográficos de puntos para herramientas SIG (QGIS, ArcGIS).",
       "title": "Datos espaciales"
@@ -1698,6 +1708,13 @@
       "reason": "Motivo",
       "rejectedAt": "Rechazado el",
       "size": "Tamaño"
+    },
+    "preview": {
+      "empty": "Este archivo está vacío",
+      "gone": "Este archivo ya no está en el servidor",
+      "notShown": "Este archivo no se puede mostrar",
+      "title": "Vista previa",
+      "truncated": "Solo se muestra la primera parte de este archivo"
     },
     "rejected": {
       "empty": "No hay archivos rechazados",
@@ -2233,6 +2250,7 @@
       "button": "Entrar como visitante de la demo",
       "failed": "No se pudo entrar en la demo. Inténtalo de nuevo.",
       "or": "o inicia sesión con tu cuenta",
+      "resets": "Prueba todo lo que quieras. La demo empieza de cero cada noche.",
       "subtitle": "Explora la plataforma con una cuenta de demostración"
     },
     "email": "Correo electrónico",
@@ -2284,6 +2302,7 @@
     "zoomOut": "Alejar"
   },
   "mapLayer": {
+    "dark": "Oscuro",
     "light": "Claro",
     "satellite": "Satélite",
     "street": "Calles"
@@ -2549,7 +2568,7 @@
       "classes_other": "{{count}} clases"
     },
     "how": {
-      "scores": "La celda F1 usa una escala de color de rojo (bajo) a verde azulado medio y oscuro (alto), para reconocer fácilmente las clases fuertes y débiles. Haz clic en una fila para abrir sus fotos verificadas. Las categorías del detector (<em>en blanco</em>, <em>persona</em>, <em>vehículo</em>) van en cursiva y no entran en las medias macro y ponderada, porque no son predicciones del clasificador. El grupo <em>otras</em> tampoco entra en las medias, pero sí cada una de sus clases. El filtro Etiquetas elige las clases que se muestran. Una clase elegida conserva todos sus fallos y falsas alarmas, así que sus puntuaciones no cambian. Para dejar fuera de las puntuaciones los sujetos de una discrepancia conocida, como una especie escrita a mano que la IA no puede conocer, quita las etiquetas de los dos lados. La tabla por sitio siempre incluye todas las etiquetas."
+      "scores": "La celda F1 se colorea según su puntuación, para reconocer fácilmente las clases fuertes y débiles. Haz clic en una fila para abrir sus fotos verificadas. Las categorías del detector (<em>en blanco</em>, <em>persona</em>, <em>vehículo</em>) van en cursiva y no entran en las medias macro y ponderada, porque no son predicciones del clasificador. El grupo <em>otras</em> tampoco entra en las medias, pero sí cada una de sus clases. El filtro Etiquetas elige las clases que se muestran. Una clase elegida conserva todos sus fallos y falsas alarmas, así que sus puntuaciones no cambian. Para dejar fuera de las puntuaciones los sujetos de una discrepancia conocida, como una especie escrita a mano que la IA no puede conocer, quita las etiquetas de los dos lados. La tabla por sitio siempre incluye todas las etiquetas."
     },
     "macroF1": "F1 media macro",
     "other": "Otras",
@@ -2839,7 +2858,6 @@
   "ramp": {
     "heat": "Calor",
     "rainbow": "Arcoíris",
-    "teal": "Verde azulado",
     "thermal": "Térmico",
     "viridis": "Viridis"
   },
@@ -3637,7 +3655,7 @@
       "sortRows": "Ordenar filas"
     },
     "how": {
-      "days": "Un día aparece relleno cuando una cámara del sitio envió ese día al menos una foto o un informe diario. Un día sin ninguno de los dos deja un hueco, así que los huecos visibles significan que el sitio se quedó sin contacto. El punto de estado sigue la misma regla que la página Cámaras (verde si una cámara del sitio dio señales en la última semana). Las marcas tenues indican el día en que empezó un despliegue nuevo. En el modo mapa de calor, las celdas pasan de días a semanas cuando el periodo visible supera un año."
+      "days": "Un día aparece relleno cuando una cámara del sitio envió ese día al menos una foto o un informe diario. Un día sin ninguno de los dos deja un hueco, así que los huecos visibles significan que el sitio se quedó sin contacto. El punto de estado sigue la misma regla que la página Cámaras (activa si una cámara del sitio dio señales en la última semana). Las marcas tenues indican el día en que empezó un despliegue nuevo. En el modo mapa de calor, las celdas pasan de días a semanas cuando el periodo visible supera un año."
     },
     "images_one": "{{written}} foto",
     "images_many": "{{written}} de fotos",

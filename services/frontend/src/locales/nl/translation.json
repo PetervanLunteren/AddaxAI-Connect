@@ -42,6 +42,13 @@
       "title": "Wachtwoord"
     },
     "subtitle": "Je eigen login, dezelfde in elk project",
+    "theme": {
+      "dark": "Donker",
+      "description": "Licht, donker of hetzelfde als dit apparaat. Wordt alleen op dit apparaat bewaard.",
+      "light": "Licht",
+      "system": "Hetzelfde als dit apparaat",
+      "title": "Weergave"
+    },
     "title": "Account",
     "twoFactor": {
       "description": "Na je wachtwoord typ je een code uit een authenticator-app op je telefoon.",
@@ -963,7 +970,7 @@
       "subjects_other": "{{count}} onderwerpen"
     },
     "explainer": {
-      "how": "De celkleur loopt per rij van licht (laag) naar donker blauwgroen (hoog), zodat de meest voorspelde klasse voor elke werkelijke klasse opvalt. Klik op een cel die niet nul is om de foto's erachter te openen. Eén foto kan meerdere onderwerpen bevatten, dus die lijst kan korter zijn dan het getal in de cel. Cellen met <em>leeg</em>, <em>persoon</em> of <em>voertuig</em> tonen fouten in de detectie, niet in de classificatie. Als de lijst met klassen is ingekort, komen de kleinere klassen samen in een rij en kolom <em>overig</em>, zodat de totalen blijven kloppen.",
+      "how": "De celkleur loopt per rij van licht (laag) naar donker (hoog), zodat de meest voorspelde klasse voor elke werkelijke klasse opvalt. Klik op een cel die niet nul is om de foto's erachter te openen. Eén foto kan meerdere onderwerpen bevatten, dus die lijst kan korter zijn dan het getal in de cel. Cellen met <em>leeg</em>, <em>persoon</em> of <em>voertuig</em> tonen fouten in de detectie, niet in de classificatie. Als de lijst met klassen is ingekort, komen de kleinere klassen samen in een rij en kolom <em>overig</em>, zodat de totalen blijven kloppen.",
       "what": "Elk onderwerp op een gecontroleerde foto telt mee in één cel. De rij is wat een persoon heeft genoteerd, de kolom is wat de AI voor datzelfde onderwerp voorspelde. Een foto met een persoon naast een auto bevat twee onderwerpen, dus die telt mee in twee cellen en beide kunnen goed zijn. Op de diagonaal zijn mens en AI het eens. Buiten de diagonaal noemde de AI de verkeerde klasse. De kolom <em>leeg</em> betekent dat de AI niets vond waar een persoon wel iets noteerde. De rij <em>leeg</em> betekent dat de AI iets vond dat niemand heeft genoteerd."
     },
     "mode": {
@@ -1564,6 +1571,9 @@
       "description": "Logboek van onderhoud in het veld, met de datum, de werkzaamheden, wie het heeft gedaan en notities (één rij per bezoek).",
       "title": "Onderhoudsbezoeken"
     },
+    "share": {
+      "nudge": "Wil je helpen de AI beter te maken op je eigen foto's? Overweeg dan om je gecontroleerde labels te delen met modelontwikkelaars. <guide>Zo deel je je gegevens<icon/></guide>"
+    },
     "spatial": {
       "description": "Geografische puntgegevens voor GIS-programma's (QGIS, ArcGIS).",
       "title": "Ruimtelijke gegevens"
@@ -1607,6 +1617,13 @@
       "reason": "Reden",
       "rejectedAt": "Geweigerd op",
       "size": "Grootte"
+    },
+    "preview": {
+      "empty": "Dit bestand is leeg",
+      "gone": "Dit bestand staat niet meer op de server",
+      "notShown": "Dit bestand kan niet worden getoond",
+      "title": "Voorbeeld",
+      "truncated": "Alleen het eerste deel van dit bestand wordt getoond"
     },
     "rejected": {
       "empty": "Geen geweigerde bestanden",
@@ -2125,6 +2142,7 @@
       "button": "Inloggen als demobezoeker",
       "failed": "Inloggen op de demo is mislukt. Probeer het opnieuw.",
       "or": "of log in met je account",
+      "resets": "Probeer alles wat je wilt. De demo begint elke nacht opnieuw.",
       "subtitle": "Verken het platform met een demo-account"
     },
     "email": "E-mailadres",
@@ -2172,6 +2190,7 @@
     "zoomOut": "Uitzoomen"
   },
   "mapLayer": {
+    "dark": "Donker",
     "light": "Licht",
     "satellite": "Satelliet",
     "street": "Straten"
@@ -2423,7 +2442,7 @@
       "classes_other": "{{count}} klassen"
     },
     "how": {
-      "scores": "De kleur van de F1-cel loopt van rood (laag) via licht blauwgroen naar donker blauwgroen (hoog), zodat sterke en zwakke klassen opvallen. Klik op een rij om de gecontroleerde foto's erachter te openen. De categorieën van de detector (<em>leeg</em>, <em>persoon</em>, <em>voertuig</em>) staan cursief en tellen niet mee in het macrogemiddelde en het gewogen gemiddelde, omdat het geen voorspellingen van het soortmodel zijn. De groep <em>overig</em> telt zelf ook niet mee in de gemiddelden, maar elke klasse daarin wel. Met het filter Labels kies je welke klassen je ziet. Een gekozen klasse houdt al haar gemiste en onterechte detecties, dus de scores veranderen niet. Is er een bekend verschil, zoals zelf getypte soorten die de AI niet kan kennen, zet dan de labels aan beide kanten uit om die onderwerpen buiten de scores te houden. De tabel per locatie telt altijd alle labels mee."
+      "scores": "De F1-cel is gekleurd naar de score, zodat sterke en zwakke klassen opvallen. Klik op een rij om de gecontroleerde foto's erachter te openen. De categorieën van de detector (<em>leeg</em>, <em>persoon</em>, <em>voertuig</em>) staan cursief en tellen niet mee in het macrogemiddelde en het gewogen gemiddelde, omdat het geen voorspellingen van het soortmodel zijn. De groep <em>overig</em> telt zelf ook niet mee in de gemiddelden, maar elke klasse daarin wel. Met het filter Labels kies je welke klassen je ziet. Een gekozen klasse houdt al haar gemiste en onterechte detecties, dus de scores veranderen niet. Is er een bekend verschil, zoals zelf getypte soorten die de AI niet kan kennen, zet dan de labels aan beide kanten uit om die onderwerpen buiten de scores te houden. De tabel per locatie telt altijd alle labels mee."
     },
     "macroF1": "Macrogemiddelde F1",
     "other": "Overig",
@@ -2705,7 +2724,6 @@
   "ramp": {
     "heat": "Warmte",
     "rainbow": "Regenboog",
-    "teal": "Blauwgroen",
     "thermal": "Thermisch",
     "viridis": "Viridis"
   },
@@ -3464,7 +3482,7 @@
       "sortRows": "Rijen sorteren"
     },
     "how": {
-      "days": "Een dag is gevuld als een camera op de locatie die dag minstens één foto of één dagrapport stuurde. Een dag zonder allebei blijft leeg, dus een gat betekent dat de locatie stil was. De statusstip volgt de regel van de pagina Camera's (groen als een camera op de locatie zich in de afgelopen week heeft gemeld). Dunne streepjes geven de dag aan waarop een nieuwe plaatsing begon. In de heatmap worden de dagcellen weekcellen zodra de zichtbare periode langer is dan een jaar."
+      "days": "Een dag is gevuld als een camera op de locatie die dag minstens één foto of één dagrapport stuurde. Een dag zonder allebei blijft leeg, dus een gat betekent dat de locatie stil was. De statusstip volgt de regel van de pagina Camera's (actief als een camera op de locatie zich in de afgelopen week heeft gemeld). Dunne streepjes geven de dag aan waarop een nieuwe plaatsing begon. In de heatmap worden de dagcellen weekcellen zodra de zichtbare periode langer is dan een jaar."
     },
     "images_one": "{{written}} foto",
     "images_other": "{{written}} foto's",

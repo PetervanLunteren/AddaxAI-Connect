@@ -42,6 +42,13 @@
       "title": "Password"
     },
     "subtitle": "Your own login, the same in every project",
+    "theme": {
+      "dark": "Dark",
+      "description": "Light, dark, or the same as this device. Kept on this device only.",
+      "light": "Light",
+      "system": "Same as this device",
+      "title": "Appearance"
+    },
     "title": "Account",
     "twoFactor": {
       "description": "After your password you type a code from an authenticator app on your phone.",
@@ -963,7 +970,7 @@
       "subjects_other": "{{count}} subjects"
     },
     "explainer": {
-      "how": "Cell colour scales per row from pale teal (low) to dark teal (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up.",
+      "how": "Cell colour scales per row from pale (low) to dark (high), so the dominant prediction for each true class stands out. Click any non-zero cell to open the images behind it. One image can hold several subjects, so that list can be shorter than the number in the cell. Cells involving <em>empty</em>, <em>person</em>, or <em>vehicle</em> reflect detection errors rather than classification errors. When the class list is truncated, the smaller classes fold into an <em>other</em> row and column so the totals still add up.",
       "what": "Every subject in a verified image contributes one cell. The row is what a person recorded, the column is what the AI predicted for that same subject. An image with a person next to a car holds two subjects, so it adds two cells and both can be right. The diagonal is agreements. Off the diagonal the AI named the wrong class. The <em>empty</em> column means the AI found nothing where a person recorded something, and the <em>empty</em> row means the AI found something nobody recorded."
     },
     "mode": {
@@ -1564,6 +1571,9 @@
       "description": "Field service log with the date, actions, who serviced the camera, and notes (one row per visit).",
       "title": "Service visits"
     },
+    "share": {
+      "nudge": "Want to help make the AI better on your own photos? Consider sharing your verified labels with model developers. <guide>How to share your data<icon/></guide>"
+    },
     "spatial": {
       "description": "Geographic point data for GIS tools (QGIS, ArcGIS).",
       "title": "Spatial"
@@ -1607,6 +1617,13 @@
       "reason": "Reason",
       "rejectedAt": "Rejected at",
       "size": "Size"
+    },
+    "preview": {
+      "empty": "This file is empty",
+      "gone": "This file is no longer on the server",
+      "notShown": "This file cannot be shown",
+      "title": "Preview",
+      "truncated": "Only the first part of this file is shown"
     },
     "rejected": {
       "empty": "No rejected files",
@@ -2125,6 +2142,7 @@
       "button": "Log in as demo visitor",
       "failed": "Demo login failed. Please try again.",
       "or": "or sign in with your account",
+      "resets": "Try anything you like. The demo starts fresh every night.",
       "subtitle": "Explore the platform with a demo account"
     },
     "email": "Email address",
@@ -2172,6 +2190,7 @@
     "zoomOut": "Zoom out"
   },
   "mapLayer": {
+    "dark": "Dark",
     "light": "Light",
     "satellite": "Satellite",
     "street": "Street"
@@ -2423,7 +2442,7 @@
       "classes_other": "{{count}} classes"
     },
     "how": {
-      "scores": "The F1 cell uses a diverging palette from red (low) through mid teal to dark teal (high) so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
+      "scores": "The F1 cell is coloured by its score, so strong and weak classes are easy to spot. Click any row to open the underlying verified images. Detector categories (<em>empty</em>, <em>person</em>, <em>vehicle</em>) render in italics and are excluded from the macro / weighted averages because they are not classifier predictions. The <em>other</em> bucket is not averaged either, but each class inside it is. The Labels filter picks the classes to show. A selected class keeps all its misses and false alarms, so its scores do not change. Deselect the labels on both sides of a known mismatch, like hand-typed species the AI cannot know, to keep those subjects out of the scores. The by-site table always covers all labels."
     },
     "macroF1": "Macro avg F1",
     "other": "Other",
@@ -2705,7 +2724,6 @@
   "ramp": {
     "heat": "Heat",
     "rainbow": "Rainbow",
-    "teal": "Teal",
     "thermal": "Thermal",
     "viridis": "Viridis"
   },
@@ -3464,7 +3482,7 @@
       "sortRows": "Sort rows"
     },
     "how": {
-      "days": "A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (green if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year."
+      "days": "A day is filled when a camera at the site sent at least one image or one daily check-in that day. A day with neither leaves a gap, so visible gaps mean the site went silent. The status dot follows the Cameras-page rule (active if a camera at the site checked in within the last week). Faint ticks mark the day a new deployment started. In heatmap mode, day cells switch to weekly cells once the visible range goes past a year."
     },
     "images_one": "{{written}} image",
     "images_other": "{{written}} images",

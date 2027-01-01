@@ -42,6 +42,13 @@
       "title": "Mot de passe"
     },
     "subtitle": "Vos informations de connexion, les mêmes dans tous les projets",
+    "theme": {
+      "dark": "Sombre",
+      "description": "Clair, sombre ou comme cet appareil. Ce choix reste sur cet appareil uniquement.",
+      "light": "Clair",
+      "system": "Comme cet appareil",
+      "title": "Apparence"
+    },
     "title": "Compte",
     "twoFactor": {
       "description": "Après votre mot de passe, vous saisissez un code fourni par une application d’authentification sur votre téléphone.",
@@ -1012,7 +1019,7 @@
       "subjects_other": "{{count}} sujets"
     },
     "explainer": {
-      "how": "La couleur des cellules va, par ligne, du turquoise pâle (faible) au turquoise foncé (élevé), pour que la prédiction dominante de chaque classe réelle ressorte. Cliquez sur une cellule non nulle pour ouvrir les photos correspondantes. Une photo peut contenir plusieurs sujets, la liste peut donc être plus courte que le nombre dans la cellule. Les cellules qui concernent <em>vide</em>, <em>personne</em> ou <em>véhicule</em> reflètent des erreurs de détection et non de classification. Quand la liste des classes est tronquée, les plus petites classes sont regroupées dans une ligne et une colonne <em>autre</em> pour que les totaux restent justes.",
+      "how": "La couleur des cellules va, par ligne, du clair (faible) au foncé (élevé), pour que la prédiction dominante de chaque classe réelle ressorte. Cliquez sur une cellule non nulle pour ouvrir les photos correspondantes. Une photo peut contenir plusieurs sujets, la liste peut donc être plus courte que le nombre dans la cellule. Les cellules qui concernent <em>vide</em>, <em>personne</em> ou <em>véhicule</em> reflètent des erreurs de détection et non de classification. Quand la liste des classes est tronquée, les plus petites classes sont regroupées dans une ligne et une colonne <em>autre</em> pour que les totaux restent justes.",
       "what": "Chaque sujet d’une photo vérifiée compte pour une cellule. La ligne est ce qu’une personne a noté, la colonne ce que l’IA a prédit pour ce même sujet. Une photo avec une personne à côté d’une voiture contient deux sujets, elle ajoute donc deux cellules et les deux peuvent être justes. La diagonale montre les accords. En dehors de la diagonale, l’IA a donné la mauvaise classe. La colonne <em>vide</em> signifie que l’IA n’a rien trouvé là où une personne a noté quelque chose, et la ligne <em>vide</em> que l’IA a trouvé quelque chose que personne n’a noté."
     },
     "mode": {
@@ -1652,6 +1659,9 @@
       "description": "Journal de maintenance avec la date, les actions, la personne qui est intervenue et les notes (une ligne par visite).",
       "title": "Visites de maintenance"
     },
+    "share": {
+      "nudge": "Vous voulez aider à améliorer l’IA sur vos propres photos ? Pensez à partager vos étiquettes vérifiées avec les développeurs de modèles. <guide>Comment partager vos données<icon/></guide>"
+    },
     "spatial": {
       "description": "Points géographiques pour les outils SIG (QGIS, ArcGIS).",
       "title": "Données spatiales"
@@ -1698,6 +1708,13 @@
       "reason": "Motif",
       "rejectedAt": "Rejeté le",
       "size": "Taille"
+    },
+    "preview": {
+      "empty": "Ce fichier est vide",
+      "gone": "Ce fichier n’est plus sur le serveur",
+      "notShown": "Ce fichier ne peut pas être affiché",
+      "title": "Aperçu",
+      "truncated": "Seule la première partie de ce fichier est affichée"
     },
     "rejected": {
       "empty": "Aucun fichier rejeté",
@@ -2233,6 +2250,7 @@
       "button": "Se connecter à la démo",
       "failed": "La connexion à la démo a échoué. Réessayez.",
       "or": "ou connectez-vous avec votre compte",
+      "resets": "Essayez tout ce que vous voulez. La démo repart de zéro chaque nuit.",
       "subtitle": "Découvrez la plateforme avec un compte de démonstration"
     },
     "email": "Adresse e-mail",
@@ -2284,6 +2302,7 @@
     "zoomOut": "Zoom arrière"
   },
   "mapLayer": {
+    "dark": "Sombre",
     "light": "Clair",
     "satellite": "Satellite",
     "street": "Rues"
@@ -2549,7 +2568,7 @@
       "classes_other": "{{count}} classes"
     },
     "how": {
-      "scores": "La cellule F1 utilise une palette divergente du rouge (faible) au turquoise moyen puis foncé (élevé), pour repérer facilement les classes fortes et faibles. Cliquez sur une ligne pour ouvrir les photos vérifiées correspondantes. Les catégories du détecteur (<em>vide</em>, <em>personne</em>, <em>véhicule</em>) sont en italique et exclues des moyennes macro et pondérée, car ce ne sont pas des prédictions du classificateur. La ligne <em>autre</em> n’entre pas non plus dans la moyenne, mais chaque classe qu’elle contient y entre. Le filtre Étiquettes choisit les classes à afficher. Une classe sélectionnée garde toutes ses détections manquées et ses fausses alertes, ses scores ne changent donc pas. Désélectionnez les étiquettes des deux côtés d’une différence connue, comme une espèce saisie à la main que l’IA ne peut pas connaître, pour exclure ces sujets des scores. Le tableau par site couvre toujours toutes les étiquettes."
+      "scores": "La cellule F1 est colorée selon son score, pour repérer facilement les classes fortes et faibles. Cliquez sur une ligne pour ouvrir les photos vérifiées correspondantes. Les catégories du détecteur (<em>vide</em>, <em>personne</em>, <em>véhicule</em>) sont en italique et exclues des moyennes macro et pondérée, car ce ne sont pas des prédictions du classificateur. La ligne <em>autre</em> n’entre pas non plus dans la moyenne, mais chaque classe qu’elle contient y entre. Le filtre Étiquettes choisit les classes à afficher. Une classe sélectionnée garde toutes ses détections manquées et ses fausses alertes, ses scores ne changent donc pas. Désélectionnez les étiquettes des deux côtés d’une différence connue, comme une espèce saisie à la main que l’IA ne peut pas connaître, pour exclure ces sujets des scores. Le tableau par site couvre toujours toutes les étiquettes."
     },
     "macroF1": "F1 moyen (macro)",
     "other": "Autre",
@@ -2839,7 +2858,6 @@
   "ramp": {
     "heat": "Chaleur",
     "rainbow": "Arc-en-ciel",
-    "teal": "Turquoise",
     "thermal": "Thermique",
     "viridis": "Viridis"
   },
@@ -3637,7 +3655,7 @@
       "sortRows": "Trier les lignes"
     },
     "how": {
-      "days": "Un jour est rempli quand une caméra du site a envoyé au moins une photo ou un rapport quotidien ce jour-là. Un jour sans l’un ni l’autre laisse un vide, un vide visible signifie donc que le site est resté silencieux. Le point d’état suit la règle de la page Caméras (vert si une caméra du site a donné signe de vie au cours de la dernière semaine). De légers traits marquent le jour où un nouveau déploiement a commencé. En mode carte de chaleur, les cellules passent du jour à la semaine dès que la période visible dépasse un an."
+      "days": "Un jour est rempli quand une caméra du site a envoyé au moins une photo ou un rapport quotidien ce jour-là. Un jour sans l’un ni l’autre laisse un vide, un vide visible signifie donc que le site est resté silencieux. Le point d’état suit la règle de la page Caméras (active si une caméra du site a donné signe de vie au cours de la dernière semaine). De légers traits marquent le jour où un nouveau déploiement a commencé. En mode carte de chaleur, les cellules passent du jour à la semaine dès que la période visible dépasse un an."
     },
     "images_one": "{{written}} photo",
     "images_many": "{{written}} photos",

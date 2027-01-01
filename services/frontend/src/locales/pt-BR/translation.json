@@ -42,6 +42,13 @@
       "title": "Senha"
     },
     "subtitle": "Seu próprio login, o mesmo em todos os projetos",
+    "theme": {
+      "dark": "Escuro",
+      "description": "Claro, escuro ou igual a este dispositivo. Fica salvo só neste dispositivo.",
+      "light": "Claro",
+      "system": "Igual a este dispositivo",
+      "title": "Aparência"
+    },
     "title": "Conta",
     "twoFactor": {
       "description": "Depois da senha, você digita um código de um aplicativo autenticador no celular.",
@@ -1012,7 +1019,7 @@
       "subjects_other": "{{count}} objetos"
     },
     "explainer": {
-      "how": "A cor das células varia por linha, do verde-azulado claro (baixo) ao escuro (alto), para destacar a predição dominante de cada classe real. Clique em uma célula diferente de zero para abrir as fotos dela. Uma foto pode conter vários objetos, então essa lista pode ser menor que o número na célula. As células com <em>vazio</em>, <em>pessoa</em> ou <em>veículo</em> refletem erros de detecção, não de classificação. Quando a lista de classes é cortada, as classes menores são reunidas em uma linha e uma coluna <em>outras</em>, para que os totais continuem batendo.",
+      "how": "A cor das células varia por linha, do claro (baixo) ao escuro (alto), para destacar a predição dominante de cada classe real. Clique em uma célula diferente de zero para abrir as fotos dela. Uma foto pode conter vários objetos, então essa lista pode ser menor que o número na célula. As células com <em>vazio</em>, <em>pessoa</em> ou <em>veículo</em> refletem erros de detecção, não de classificação. Quando a lista de classes é cortada, as classes menores são reunidas em uma linha e uma coluna <em>outras</em>, para que os totais continuem batendo.",
       "what": "Cada objeto de uma foto validada conta em uma célula. A linha é o que uma pessoa registrou, a coluna é o que a IA previu para esse mesmo objeto. Uma foto com uma pessoa ao lado de um carro contém dois objetos, então conta em duas células e as duas podem estar certas. Na diagonal estão as concordâncias. Fora da diagonal, a IA deu a classe errada. A coluna <em>vazio</em> significa que a IA não encontrou nada onde uma pessoa registrou algo, e a linha <em>vazio</em> significa que a IA encontrou algo que ninguém registrou."
     },
     "mode": {
@@ -1652,6 +1659,9 @@
       "description": "Registro da manutenção em campo com a data, as ações, quem atendeu a câmera e as notas (uma linha por visita).",
       "title": "Visitas de manutenção"
     },
+    "share": {
+      "nudge": "Quer ajudar a IA a funcionar melhor com as suas próprias fotos? Considere compartilhar seus rótulos validados com quem desenvolve os modelos. <guide>Como compartilhar seus dados<icon/></guide>"
+    },
     "spatial": {
       "description": "Dados geográficos de pontos para ferramentas SIG (QGIS, ArcGIS).",
       "title": "Dados espaciais"
@@ -1698,6 +1708,13 @@
       "reason": "Motivo",
       "rejectedAt": "Rejeitado em",
       "size": "Tamanho"
+    },
+    "preview": {
+      "empty": "Este arquivo está vazio",
+      "gone": "Este arquivo não está mais no servidor",
+      "notShown": "Não é possível mostrar este arquivo",
+      "title": "Prévia",
+      "truncated": "Só a primeira parte deste arquivo é mostrada"
     },
     "rejected": {
       "empty": "Nenhum arquivo rejeitado",
@@ -2233,6 +2250,7 @@
       "button": "Entrar como visitante da demonstração",
       "failed": "Não foi possível entrar na demonstração. Tente de novo.",
       "or": "ou entre com a sua conta",
+      "resets": "Teste o que quiser. A demonstração recomeça do zero toda noite.",
       "subtitle": "Explore a plataforma com uma conta de demonstração"
     },
     "email": "Endereço de e-mail",
@@ -2284,6 +2302,7 @@
     "zoomOut": "Reduzir"
   },
   "mapLayer": {
+    "dark": "Escuro",
     "light": "Claro",
     "satellite": "Satélite",
     "street": "Ruas"
@@ -2549,7 +2568,7 @@
       "classes_other": "{{count}} classes"
     },
     "how": {
-      "scores": "A célula F1 usa uma escala de cores que vai do vermelho (baixo) ao verde-azulado médio e escuro (alto), para que classes fortes e fracas sejam fáceis de notar. Clique em uma linha para abrir as fotos validadas dela. As categorias do detector (<em>vazio</em>, <em>pessoa</em>, <em>veículo</em>) aparecem em itálico e não entram nas médias macro e ponderada, porque não são predições do classificador. O grupo <em>outras</em> também não entra nas médias, mas cada classe dentro dele entra. O filtro Rótulos define as classes mostradas. Uma classe selecionada mantém todos os seus erros e alarmes falsos, então as pontuações dela não mudam. Para deixar fora das pontuações os objetos de uma divergência conhecida, como uma espécie digitada à mão que a IA não tem como conhecer, desmarque os rótulos dos dois lados. A tabela por ponto amostral sempre inclui todos os rótulos."
+      "scores": "A célula F1 é colorida de acordo com a pontuação, para que classes fortes e fracas sejam fáceis de notar. Clique em uma linha para abrir as fotos validadas dela. As categorias do detector (<em>vazio</em>, <em>pessoa</em>, <em>veículo</em>) aparecem em itálico e não entram nas médias macro e ponderada, porque não são predições do classificador. O grupo <em>outras</em> também não entra nas médias, mas cada classe dentro dele entra. O filtro Rótulos define as classes mostradas. Uma classe selecionada mantém todos os seus erros e alarmes falsos, então as pontuações dela não mudam. Para deixar fora das pontuações os objetos de uma divergência conhecida, como uma espécie digitada à mão que a IA não tem como conhecer, desmarque os rótulos dos dois lados. A tabela por ponto amostral sempre inclui todos os rótulos."
     },
     "macroF1": "F1 médio macro",
     "other": "Outras",
@@ -2839,7 +2858,6 @@
   "ramp": {
     "heat": "Calor",
     "rainbow": "Arco-íris",
-    "teal": "Verde-azulado",
     "thermal": "Térmico",
     "viridis": "Viridis"
   },
@@ -3637,7 +3655,7 @@
       "sortRows": "Ordenar linhas"
     },
     "how": {
-      "days": "Um dia aparece preenchido quando uma câmera no ponto amostral enviou pelo menos uma foto ou um relatório diário nesse dia. Um dia sem nenhum dos dois deixa uma lacuna, então lacunas visíveis significam que o ponto amostral ficou sem comunicação. A bolinha de status segue a regra da página Câmeras (verde se uma câmera no ponto amostral se comunicou na última semana). Marcas claras indicam o dia em que uma nova implantação começou. No modo mapa de calor, as células passam de dias para semanas quando o período visível passa de um ano."
+      "days": "Um dia aparece preenchido quando uma câmera no ponto amostral enviou pelo menos uma foto ou um relatório diário nesse dia. Um dia sem nenhum dos dois deixa uma lacuna, então lacunas visíveis significam que o ponto amostral ficou sem comunicação. A bolinha de status segue a regra da página Câmeras (ativa se uma câmera no ponto amostral se comunicou na última semana). Marcas claras indicam o dia em que uma nova implantação começou. No modo mapa de calor, as células passam de dias para semanas quando o período visível passa de um ano."
     },
     "images_one": "{{written}} foto",
     "images_many": "{{written}} de fotos",
