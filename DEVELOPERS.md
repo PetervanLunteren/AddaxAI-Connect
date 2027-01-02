@@ -529,8 +529,10 @@ a demo is `demo_mode: true` in its host_vars, which does three things:
 **The reset is one rule: empty, then seed.** The script removes every row of
 every table (the list comes from the models), every stored file except its
 own seed photos, the upload folders and everything in Redis. Then it builds
-the projects of `scripts/demo_projects.py` from today backwards, so the
-dates are always current. Nothing tracks what a visitor touched, so nothing
+the projects of `scripts/demo_projects.py` from now backwards, so the
+dates are always current. The photos are fetched and every row is made in
+memory before anything is removed, so a mistake in a project or a photo that
+cannot be fetched stops the run while yesterday's data is still there. Nothing tracks what a visitor touched, so nothing
 can be forgotten. Both scripts refuse to run unless `DEMO_MODE` is true,
 because on any other server they would destroy real data.
 
@@ -542,8 +544,10 @@ that the email could not be sent. An empty value does not work, because the
 email worker refuses to start without a mail server.
 
 **The projects are data.** A `DemoProject` in `demo_projects.py` holds the
-area, the model, the species with their share and habits, and a few real
-photos per species with the box of the animal. The generator in
+area, the model, the species with their share and habits, and real photos
+per species (`demo_photos.py`) with a box per animal. A photo with several
+boxes is a group, and only such a photo gives a detection of several
+animals: the generator never makes up a box. The generator in
 `populate_demo_data.py` knows no project. To add a species, add it to
 `species` and `photos` with a label the model gives;
 `tests/api/test_demo_projects.py` checks that. The photos are fetched once,
@@ -557,8 +561,8 @@ with SQL and skips what the app does on the way in, so it sets by hand what
 the charts read: the last photo of each deployment (effort, and with it
 every rate per trap night), as many verified animals as a photo has boxes
 (the performance page compares animal by animal), a set of species per site
-(occupancy), and boxes above the detection threshold (or the photo counts as
-empty). `tests/db_api/test_demo_reset.py` checks each. After a change to the
+(occupancy), boxes above the detection threshold (or the photo counts as
+empty), and nothing dated later than now. `tests/db_api/test_demo_reset.py` checks each. After a change to the
 generator, look at the Dashboard and the Insights pages of a project.
 
 ## Classification models

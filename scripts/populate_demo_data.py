@@ -9,7 +9,8 @@ images with detections and classifications, health reports and the rest.
 The dates are built from today, so the data always looks current.
 
 It refuses to run unless DEMO_MODE is true, because on any other server it
-would destroy real data.
+would destroy real data. Everything is fetched and built before the server is
+emptied, so a run that fails early leaves yesterday's data in place.
 
 Usage, on the server, through scripts/reset-demo.sh (which also stops and
 starts the workers around it):
@@ -27,6 +28,7 @@ import uuid
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from random import Random
+from zoneinfo import ZoneInfo
 
 # Add shared module to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "shared"))
@@ -57,8 +59,15 @@ from demo_projects import DEMO_PROJECTS, EMPTY_SCENE, DemoProject
 
 RANDOM_SEED = 42
 
-# The data ends today. Each project starts `days` before it.
-DATE_END = date.today()
+# Camera clocks are wall-clock local, stored naive and read under
+# ServerSettings.timezone (see DEVELOPERS.md). A server has one timezone, so
+# the projects on other continents are read in it too.
+SERVER_TIMEZONE = "Europe/Amsterdam"
+
+# The data ends now, on the camera clock: no photo or report is from later
+# today. Each project starts `days` before today.
+NOW = datetime.now(ZoneInfo(SERVER_TIMEZONE)).replace(tzinfo=None)
+DATE_END = NOW.date()
 
 # Detection category distribution (non-empty images)
 DETECTION_RATES = {
@@ -95,17 +104,10 @@ REFERENCE_IMAGES_DIR = "/app/reference-images"
 DEMO_VISITOR_EMAIL = "demo@email.com"
 SEED_ADMIN_EMAIL = "admin@demo.addaxai.com"
 
-# Made-up members per project: (verified, active, role). They sit on a domain
-# of our own, so no address can belong to a real person.
+# The made-up members of each project, the project admin first. They sit on a
+# domain of our own, so no address can belong to a real person.
 MEMBER_DOMAIN = "demo.addaxai.com"
-MEMBER_SPECS = [
-    (True,  True,  "project-admin"),
-    (True,  True,  "project-viewer"),
-    (True,  True,  "project-viewer"),
-    (True,  True,  "project-viewer"),
-    (False, True,  "project-viewer"),
-    (True,  False, "project-viewer"),
-]
+MEMBER_ROLES = ["project-admin", "project-viewer", "project-viewer", "project-viewer"]
 
 # Activity patterns: hour -> relative probability (0-23)
 ACTIVITY_PATTERNS = {
@@ -139,17 +141,15 @@ ACTIVITY_PATTERNS = {
 # a flat line.
 SEASON_ACTIVITY = {"spring": 1.1, "summer": 1.3, "autumn": 1.0, "winter": 0.65}
 
+# How often a species that is seen together gets a photo of a group.
+GROUP_PHOTO_SHARE = {"small": 0.12, "large": 0.25}
+
 # Confidence of a classification when the species gives no range of its own.
 DEFAULT_CONFIDENCE = (0.55, 0.90)
 
 # Camera make/model
 CAMERA_MAKE = "Willfine"
 CAMERA_MODEL = "4.0CG"
-
-# Camera clocks are wall-clock local, stored naive and read under
-# ServerSettings.timezone (see DEVELOPERS.md). A server has one timezone, so
-# the projects on other continents are read in it too.
-SERVER_TIMEZONE = "Europe/Amsterdam"
 
 # Layout knobs.
 P_MULTI_CAMERA_SITE = 0.18   # share of sites that host 2-3 cameras
@@ -191,6 +191,14 @@ pwd_context = PasswordHelper()
 
 def date_start(p: DemoProject) -> date:
     return DATE_END - timedelta(days=p.days - 1)
+
+
+def member_emails(p: DemoProject) -> list:
+    """The addresses of a project's made-up members, in the order of
+    MEMBER_ROLES. While the data is built a person is an address; the insert
+    turns it into the id the database gave."""
+    names = ["john.doe", "jane.doe", "john.doe2", "jane.doe2"]
+    return [f"{name}.{p.key}@{MEMBER_DOMAIN}" for name in names[:len(MEMBER_ROLES)]]
 
 
 # ---------------------------------------------------------------------------
@@ -244,15 +252,15 @@ def wipe_everything(engine, storage: StorageClient, settings) -> None:
 # Helper functions
 # ---------------------------------------------------------------------------
 
-def animals_in_frame(p: DemoProject, species: str, rng: Random) -> int:
-    """How many animals a photo of this species shows. Mostly one, and now
-    and then a few for the species that are seen together."""
-    group = p.species[species].get("group")
-    if group == "large":
-        return rng.choices([1, 2, 3, 4], weights=[70, 18, 8, 4])[0]
-    if group == "small":
-        return rng.choices([1, 2, 3], weights=[82, 14, 4])[0]
-    return 1
+def pick_photo(p: DemoProject, species: str, photos: dict, rng: Random) -> dict:
+    """One of the photos of a species. Mostly a photo of one animal, and now
+    and then a photo of a group for the species that are seen together. The
+    number of animals is the number of boxes the photo has: every box is
+    around a real animal, none is made up."""
+    single = [photo for photo in photos[species] if len(photo["boxes"]) == 1]
+    groups = [photo for photo in photos[species] if len(photo["boxes"]) > 1]
+    share = GROUP_PHOTO_SHARE.get(p.species[species].get("group"), 0)
+    return rng.choice(groups if groups and rng.random() < share else single)
 
 
 def pick_demographics(p: DemoProject, species: str, season: str, rng: Random):
@@ -447,8 +455,9 @@ def seed_photos(storage: StorageClient, p: DemoProject) -> dict:
     storage. A photo that cannot be fetched stops the run: this happens before
     the wipe, so the server keeps the data it has.
 
-    Returns {label: [{width, height, storage_path, thumbnail_path, bbox}]},
-    with the photos of an empty scene under EMPTY_SCENE.
+    Returns {label: [{width, height, storage_path, thumbnail_path, boxes}]},
+    with the photos of an empty scene under EMPTY_SCENE. `boxes` holds one
+    box per animal on the photo.
     """
     prefix = f"{SEED_PREFIX}{p.key}/"
     stored = set(storage.list_objects(BUCKET_RAW_IMAGES, prefix=prefix))
@@ -475,7 +484,7 @@ def seed_photos(storage: StorageClient, p: DemoProject) -> dict:
                 "height": height,
                 "storage_path": storage_path,
                 "thumbnail_path": thumbnail_path,
-                "bbox": photo.get("bbox"),
+                "boxes": photo.get("boxes", []),
             })
     return result
 
@@ -530,6 +539,10 @@ def assign_camera_gaps(p: DemoProject, cameras: list, rng: Random) -> None:
             gs = date_start(p) + timedelta(days=start_off)
             ge = min(gs + timedelta(days=length - 1), DATE_END)
             cam["gaps"].append((gs, ge))
+        # A silent camera sent nothing for more than CAMERA_SILENCE_DAYS
+        # (shared/camera_status.py), which the app shows as inactive.
+        if cam["silent"]:
+            cam["gaps"].append((DATE_END - timedelta(days=rng.randint(10, 14)), DATE_END))
 
 
 def assign_camera_showcase_fields(p: DemoProject, cameras: list, rng: Random) -> None:
@@ -537,8 +550,9 @@ def assign_camera_showcase_fields(p: DemoProject, cameras: list, rng: Random) ->
 
     Spreads SIM dates so one camera is already expired and two expire within
     two weeks (drives the SIM-expiry alert), and tags a handful of cameras with
-    a reference photo and free-form custom fields. Two cameras stopped
-    reporting more than a week ago, so the page shows what inactive looks like.
+    a reference photo and free-form custom fields. Two cameras went silent
+    more than a week ago, one has a low battery and one a nearly full SD card,
+    so the Cameras page and Needs attention show what those look like.
     """
     deployed = [c for c in cameras if not c["never_deployed"]]
 
@@ -549,12 +563,14 @@ def assign_camera_showcase_fields(p: DemoProject, cameras: list, rng: Random) ->
             cam["sim_expiry_date"] = None
         else:
             cam["sim_expiry_date"] = DATE_END + timedelta(days=rng.randint(40, 700))
-        cam["silent"] = False
-    expired, soon, sooner, silent_a, silent_b = rng.sample(deployed, 5)
+        cam["silent"] = cam["low_battery"] = cam["sd_nearly_full"] = False
+    expired, soon, sooner, silent_a, silent_b, low_battery, sd_full = rng.sample(deployed, 7)
     expired["sim_expiry_date"] = DATE_END - timedelta(days=4)
     soon["sim_expiry_date"] = DATE_END + timedelta(days=6)
     sooner["sim_expiry_date"] = DATE_END + timedelta(days=12)
     silent_a["silent"] = silent_b["silent"] = True
+    low_battery["low_battery"] = True
+    sd_full["sd_nearly_full"] = True
 
     # Reference images on a handful of deployed cameras (written as files at
     # insert time from the seed photos).
@@ -803,7 +819,7 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
         ]
         species = rng.choices(present, weights=weights, k=1)[0]
         species_activity = p.species[species]["activity"]
-        photo = rng.choice(photos[species])
+        photo = pick_photo(p, species, photos, rng)
     else:
         species_activity = "day_visitor" if category else "diurnal"
         photo = rng.choice(photos[EMPTY_SCENE])
@@ -813,6 +829,8 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
         current_date.year, current_date.month, current_date.day,
         hour, rng.randint(0, 59), rng.randint(0, 59),
     )  # naive local
+    if capture_dt > NOW:
+        return  # later today: the camera has not taken it yet
 
     img_uuid = str(uuid.UUID(int=rng.getrandbits(128), version=4))
     img_w, img_h = photo["width"], photo["height"]
@@ -864,15 +882,9 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
     # under it is not shown, and the photo then counts as empty with an
     # animal in plain sight.
     if category == "animal":
-        # The photo shows one animal, with its own box. A second and third
-        # get a box of the same size half beside it, as of an animal that
-        # stands partly behind the first.
-        x, y, w, h = photo["bbox"]
-        image_rec["ai_count"] = animals_in_frame(p, species, rng)
+        image_rec["ai_count"] = len(photo["boxes"])
         conf_lo, conf_hi = p.species[species].get("confidence", DEFAULT_CONFIDENCE)
-        for number in range(image_rec["ai_count"]):
-            shift = 0.45 * w * number * (1 if x + w / 2 < 0.5 else -1)
-            box = [min(max(x + shift, 0.0), 1.0 - w), y, w, h]
+        for box in photo["boxes"]:
             out["detections"].append({
                 "id": counters["detection"],
                 "image_id": image_id,
@@ -897,8 +909,9 @@ def _emit_one_image(p: DemoProject, out, counters, *, device_id, camera_index, d
     else:  # vehicle
         w_frac = rng.uniform(0.20, 0.50)
         h_frac = rng.uniform(0.15, 0.30)
+    # In the lower part of the photo, where the ground is.
     normalized = [
-        rng.uniform(0.0, 1.0 - w_frac), rng.uniform(0.0, 1.0 - h_frac), w_frac, h_frac,
+        rng.uniform(0.0, 1.0 - w_frac), rng.uniform(0.35, 1.0 - h_frac), w_frac, h_frac,
     ]
 
     out["detections"].append({
@@ -989,21 +1002,23 @@ def generate_health_reports(p: DemoProject, cameras: list, rng: Random) -> list:
         sent_images = 0
         # Per-camera signal baseline
         signal_base = rng.randint(12, 22)
-        # Vary when cameras last reported (not all today). A silent camera
-        # reported last more than 7 days ago, which the app shows as inactive.
-        if cam["silent"]:
-            days_short = rng.randint(10, 14)
-        else:
-            days_short = rng.choices([0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5], k=1)[0]
+        # How often the sun reaches the panel differs per camera, so the
+        # batteries do not all sit at 100%.
+        sun = rng.uniform(0.04, 0.40)
+        first_report = len(reports)
+        # Vary when cameras last reported (not all today).
+        days_short = rng.choices([0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5], k=1)[0]
 
         for day_offset in range(p.days - days_short):
             current_date = start + timedelta(days=day_offset)
-            if _date_in_gaps(current_date, cam["gaps"]):
-                continue  # camera offline: no daily report
+            # Synthetic daily reports arrive at 08:00 local time.
+            reported_at = datetime.combine(current_date, time(8, 0))
+            if _date_in_gaps(current_date, cam["gaps"]) or reported_at > NOW:
+                continue  # camera offline, or later today: no daily report
 
             # Battery: decay + solar recharge
             battery -= rng.uniform(0.05, 0.25)
-            if rng.random() < 0.40:  # solar recharge
+            if rng.random() < sun:  # solar recharge
                 battery += rng.uniform(1.0, 5.0)
             battery = min(battery, 100.0)
             if battery < 15:
@@ -1032,8 +1047,7 @@ def generate_health_reports(p: DemoProject, cameras: list, rng: Random) -> list:
             reports.append({
                 "id": report_id,
                 "camera_index": cam["index"],
-                # Synthetic daily reports arrive at 08:00 local time.
-                "reported_at": datetime.combine(current_date, time(8, 0)),
+                "reported_at": reported_at,
                 "battery_percent": max(0, min(100, int(battery))),
                 "signal_quality": signal,
                 "temperature_c": int(round(temp)),
@@ -1042,6 +1056,16 @@ def generate_health_reports(p: DemoProject, cameras: list, rng: Random) -> list:
                 "sent_images": min(sent_images, total_images),
             })
             report_id += 1
+
+        # The two cameras that need a visit: the battery ran down over the
+        # last weeks, or the card filled up. Both are past the limits of
+        # shared/camera_status.py in the newest report.
+        recent = reports[first_report:][-30:]
+        for step, report in enumerate(reversed(recent)):
+            if cam["low_battery"]:
+                report["battery_percent"] = min(report["battery_percent"], 14 + 2 * step)
+            if cam["sd_nearly_full"]:
+                report["sd_utilization_percent"] = max(report["sd_utilization_percent"], 91.0 - 2 * step)
 
     return reports
 
@@ -1069,7 +1093,7 @@ def curate_first_page(p: DemoProject, images, detections, classifications, deplo
         not_shown_yet.discard(species)
         previous = species
 
-        photo = rng.choice(photos[species])
+        photo = rng.choice([photo for photo in photos[species] if len(photo["boxes"]) == 1])
         det = det_of[img["id"]]
         cls = cls_of[det["id"]]
 
@@ -1082,7 +1106,7 @@ def curate_first_page(p: DemoProject, images, detections, classifications, deplo
         meta["width"] = photo["width"]
         meta["height"] = photo["height"]
         img["image_metadata"] = json.dumps(meta)
-        det["bbox"] = box_record(photo["bbox"], photo["width"], photo["height"])
+        det["bbox"] = box_record(photo["boxes"][0], photo["width"], photo["height"])
 
         conf_lo, conf_hi = p.species[species].get("confidence", DEFAULT_CONFIDENCE)
         cls["species"] = species
@@ -1290,7 +1314,7 @@ def generate_rejections(p: DemoProject, cameras: list, rng: Random) -> list:
     return rejections
 
 
-def generate_reminders(p: DemoProject, admin_user_id: int) -> list:
+def generate_reminders(p: DemoProject, project_admin: str) -> list:
     """Project reminder digests, as (days from today, message). One in the
     past is already sent."""
     reminders = []
@@ -1302,7 +1326,7 @@ def generate_reminders(p: DemoProject, admin_user_id: int) -> list:
         reminders.append({
             "send_on": send_on,
             "message": message,
-            "created_by": admin_user_id,
+            "created_by": project_admin,
             "sent_at": sent_at,
         })
     return reminders
@@ -1322,21 +1346,18 @@ def insert_server_settings(session: Session) -> None:
     session.flush()
 
 
-def insert_user(session: Session, email: str, *, superuser: bool = False,
-                verified: bool = True, active: bool = True) -> int:
+def insert_user(session: Session, email: str, *, superuser: bool = False) -> int:
     """Insert one user with a password nobody knows. Returns its id."""
     return session.execute(
         text("""
             INSERT INTO users (email, hashed_password, is_active, is_superuser, is_verified)
-            VALUES (:email, :pw, :active, :superuser, :verified)
+            VALUES (:email, :pw, true, :superuser, true)
             RETURNING id
         """),
         {
             "email": email,
             "pw": pwd_context.hash(str(uuid.uuid4())),
-            "active": active,
             "superuser": superuser,
-            "verified": verified,
         },
     ).scalar_one()
 
@@ -1344,23 +1365,10 @@ def insert_user(session: Session, email: str, *, superuser: bool = False,
 def insert_members(session: Session, p: DemoProject, project_id: int,
                    visitor_id: int, admin_id: int) -> dict:
     """Create the made-up members of a project and make the demo visitor one
-    of its admins. Returns {id: email} of the members that take part (active
-    and verified), the project admin first: they verify, like and observe."""
-    session.execute(
-        text("""
-            INSERT INTO project_memberships (user_id, project_id, role, added_by_user_id)
-            VALUES (:uid, :pid, 'project-admin', :admin_id)
-        """),
-        {"uid": visitor_id, "pid": project_id, "admin_id": admin_id},
-    )
-    taking_part = {}
-    for number, (verified, active, role) in enumerate(MEMBER_SPECS):
-        name = ("john.doe", "jane.doe")[number % 2] + (str(number // 2 + 1) if number > 1 else "")
-        email = f"{name}.{p.key}@{MEMBER_DOMAIN}"
-        user_id = insert_user(session, email, verified=verified, active=active)
-        # Who is not verified or not active has an account and no access yet.
-        if not (verified and active):
-            continue
+    of its admins. Returns {email: id} of the members."""
+    ids = {email: insert_user(session, email) for email in member_emails(p)}
+    roles = [(visitor_id, "project-admin")] + list(zip(ids.values(), MEMBER_ROLES))
+    for user_id, role in roles:
         session.execute(
             text("""
                 INSERT INTO project_memberships (user_id, project_id, role, added_by_user_id)
@@ -1368,15 +1376,13 @@ def insert_members(session: Session, p: DemoProject, project_id: int,
             """),
             {"uid": user_id, "pid": project_id, "role": role, "admin_id": admin_id},
         )
-        taking_part[user_id] = email
     session.flush()
-    return taking_part
+    return ids
 
 
 def insert_project(session: Session, p: DemoProject) -> int:
-    """Create the project, with its boundary and, for SpeciesNet, its label
-    list. included_species stays empty, which means every class of the model:
-    a visitor can upload any animal and get the model's own answer."""
+    """Create the project, with its boundary, the species that live in its
+    area and, for SpeciesNet, its label list."""
     coords = ", ".join(f"{lon} {lat}" for lon, lat in p.boundary)
     # Per-species classification thresholds: a default plus a couple of
     # overrides, to showcase the threshold feature on the project settings page.
@@ -1384,11 +1390,11 @@ def insert_project(session: Session, p: DemoProject) -> int:
     project_id = session.execute(
         text("""
             INSERT INTO projects (
-                name, description, location,
+                name, description, location, included_species,
                 classification_model, detection_threshold, classification_thresholds,
                 blur_people, blur_vehicles, independence_interval_minutes
             ) VALUES (
-                :name, :description, ST_GeogFromText(:boundary),
+                :name, :description, ST_GeogFromText(:boundary), CAST(:included AS json),
                 :model, 0.5, CAST(:cls_thresholds AS json),
                 true, true, 30
             ) RETURNING id
@@ -1397,6 +1403,7 @@ def insert_project(session: Session, p: DemoProject) -> int:
             "name": p.name,
             "description": p.description,
             "boundary": f"POLYGON(({coords}))",
+            "included": json.dumps(p.included_species) if p.included_species else None,
             "model": p.model,
             "cls_thresholds": json.dumps(classification_thresholds),
         },
@@ -1962,10 +1969,10 @@ def update_camera_latest_fields(session: Session, cam_index_to_id: dict, cameras
     session.flush()
 
 
-def generate_service(p: DemoProject, cameras: list, members: list, visitor_id: int, rng: Random):
+def generate_service(p: DemoProject, cameras: list, members: list, rng: Random):
     """Service visits that were done and tasks that are still open, from the
-    project's own lines. Returns (visits, tasks). A few tasks are for the
-    demo visitor, so the Service page has something under their name."""
+    project's own lines. Returns (visits, tasks). Every second task is for
+    the demo visitor, so the Service page has something under their name."""
     deployed = [c for c in cameras if not c["never_deployed"]]
     visits = [
         {
@@ -1984,7 +1991,7 @@ def generate_service(p: DemoProject, cameras: list, members: list, visitor_id: i
             "due_date": DATE_END + timedelta(days=due_in_days),
             "action_types": actions,
             "note": note,
-            "assigned_to": visitor_id if number % 2 == 0 else rng.choice(members),
+            "assigned_to": DEMO_VISITOR_EMAIL if number % 2 == 0 else rng.choice(members),
             "created_by": members[0],
         }
         for number, (due_in_days, actions, note) in enumerate(p.tasks)
@@ -2005,7 +2012,7 @@ def hide_a_few(images: list, rng: Random) -> list:
     return hidden
 
 
-def generate_activity(p: DemoProject, members: dict, images: list, observations: list,
+def generate_activity(p: DemoProject, members: list, images: list, observations: list,
                       hidden: list, visits: list, tasks: list, bulk_job: dict,
                       cameras: list, documents: list, rng: Random) -> list:
     """Lines for the activity log, about what the seed really holds: the
@@ -2013,23 +2020,22 @@ def generate_activity(p: DemoProject, members: dict, images: list, observations:
     and the people. Each line is shaped as the route that writes it shapes it
     (services/api/utils/activity.py), so the page shows them like real ones.
     """
-    ids = list(members)
-    project_admin = ids[0]
+    project_admin = members[0]
     device = {c["index"]: c["device_id"] for c in cameras}
     start = datetime.combine(date_start(p), time(9, 0), tzinfo=timezone.utc)
     lines: list = []
 
-    def line(when, who: int, action: str, target: str, details=None) -> None:
+    def line(when, who: str, action: str, target: str, details=None) -> None:
         lines.append({
-            "created_at": when, "actor_user_id": who, "actor_label": members[who],
+            "created_at": when, "actor_user_id": who, "actor_label": who,
             "action": action, "target_label": target, "details": details,
         })
 
     line(start, project_admin, "project.create", p.name)
-    for number, who in enumerate(ids[1:], start=1):
+    for number, who in enumerate(members[1:], start=1):
         invited = start + timedelta(days=number, hours=2)
-        line(invited, project_admin, "member.invite", members[who], {"role": "project-viewer", "sites": None})
-        line(invited + timedelta(hours=rng.randint(1, 30)), who, "member.join", members[who], {"role": "project-viewer"})
+        line(invited, project_admin, "member.invite", who, {"role": "project-viewer", "sites": None})
+        line(invited + timedelta(hours=rng.randint(1, 30)), who, "member.join", who, {"role": "project-viewer"})
     for number, (filename, _, _, _) in enumerate(documents):
         line(start + timedelta(days=3, minutes=number), project_admin, "project.document_add", filename)
     line(
@@ -2046,7 +2052,7 @@ def generate_activity(p: DemoProject, members: dict, images: list, observations:
         }}
         line(im["verified_at"], im["verified_by"], "verification.save", im["filename"], {
             "photo": im["uuid"],
-            "changes": {"observations": [[], [animal]], "verified_by": [None, members[im["verified_by"]]]},
+            "changes": {"observations": [[], [animal]], "verified_by": [None, im["verified_by"]]},
         })
     flagged = [im for im in images if im["needs_review"]]
     for im in rng.sample(flagged, min(12, len(flagged))):
@@ -2068,14 +2074,14 @@ def generate_activity(p: DemoProject, members: dict, images: list, observations:
 
     for visit in visits:
         when = datetime.combine(visit["event_date"], time(rng.randint(15, 19), rng.randint(0, 59)), tzinfo=timezone.utc)
-        line(when, visit["created_by"], "service.visits_add", device[visit["camera_index"]], {
+        line(min(when, datetime.now(timezone.utc)), visit["created_by"], "service.visits_add", device[visit["camera_index"]], {
             "date": visit["event_date"].isoformat(), "actions": visit["action_types"],
-            "performed_by": members[visit["performed_by"]],
+            "performed_by": visit["performed_by"],
         })
     for task in tasks:
         line(_recent_utc(rng, 5), task["created_by"], "service.tasks_plan", device[task["camera_index"]], {
             "actions": task["action_types"], "due": task["due_date"].isoformat(),
-            "assigned_to": members[task["assigned_to"]],
+            "assigned_to": task["assigned_to"],
         })
 
     lines.sort(key=lambda entry: entry["created_at"])
@@ -2146,27 +2152,64 @@ def insert_activity(session: Session, p: DemoProject, project_id: int, lines: li
     session.flush()
 
 
+def insert_notification_rules(session: Session, p: DemoProject, project_id: int, visitor_id: int) -> None:
+    """The visitor's own alerts and reports, so the Notifications page shows
+    what a set-up account looks like. A rule is private to its maker, which
+    is why they are the visitor's. No email leaves a demo server, so a rule
+    that fires only leaves a line in the notification log."""
+    for rule in p.alerts:
+        session.execute(
+            text("""
+                INSERT INTO detection_alert_rules (
+                    project_id, created_by_user_id, species, channels,
+                    hour_from, hour_to, min_group_size, cooldown_minutes
+                ) VALUES (
+                    :pid, :uid, CAST(:species AS json), '["email"]',
+                    :hour_from, :hour_to, :min_group_size, :cooldown_minutes
+                )
+            """),
+            {
+                "pid": project_id, "uid": visitor_id, "species": json.dumps(rule["species"]),
+                "hour_from": rule.get("hour_from"), "hour_to": rule.get("hour_to"),
+                "min_group_size": rule.get("min_group_size"),
+                "cooldown_minutes": rule.get("cooldown_minutes"),
+            },
+        )
+    session.execute(
+        text("""
+            INSERT INTO scheduled_report_rules (project_id, created_by_user_id, species, frequency)
+            VALUES (:pid, :uid, CAST(:species AS json), 'monthly')
+        """),
+        {"pid": project_id, "uid": visitor_id, "species": json.dumps(p.alert_species)},
+    )
+    session.flush()
+
+
 def set_last_photo_of_deployments(session: Session, cam_index_to_id: dict) -> None:
     """Give each deployment the time of its newest photo, as the rebuild
     does. Effort counts a camera from its first day to its last photo
     (shared/effort.py), so without it every camera has run one day and every
     rate per trap night is wrong.
 
-    A camera that still stands counts up to today, also when its newest photo
-    is a few days old. Otherwise the last days of every chart have a handful
-    of cameras and a rate that shoots up.
+    A camera that still sends counts up to now, also when its newest photo is
+    a few days old. Otherwise the last days of every chart have a handful of
+    cameras and a rate that shoots up. A camera that went silent stops at its
+    last photo, as it would on a real server.
     """
     session.execute(
         text("""
             UPDATE deployments d
-            SET last_photo_at = CASE WHEN d.end_at IS NULL THEN :today ELSE newest.at END
+            SET last_photo_at = CASE
+                WHEN d.end_at IS NULL AND newest.at > CAST(:now AS timestamp) - interval '7 days' THEN :now
+                ELSE newest.at
+            END
             FROM (
                 SELECT deployment_id, max(captured_at) AS at FROM images
                 WHERE camera_id = ANY(:cameras) GROUP BY deployment_id
             ) newest
             WHERE d.id = newest.deployment_id
         """),
-        {"cameras": list(cam_index_to_id.values()), "today": datetime.combine(DATE_END, time(23, 59))},
+        {"cameras": list(cam_index_to_id.values()), "now": NOW},
     )
     session.flush()
 
@@ -2175,19 +2218,16 @@ def set_last_photo_of_deployments(session: Session, cam_index_to_id: dict) -> No
 # Main orchestrator
 # ---------------------------------------------------------------------------
 
-def populate_project(session: Session, storage: StorageClient, p: DemoProject, photos: dict,
-                     visitor_id: int, admin_id: int, rng: Random) -> dict:
-    """Build one project and insert it. Returns the row counts, for the report."""
-    project_id = insert_project(session, p)
-    set_project_image(session, storage, p, project_id, photos)
-    people = insert_members(session, p, project_id, visitor_id, admin_id)
-    members = list(people)
+def build_project(p: DemoProject, photos: dict, rng: Random) -> dict:
+    """Everything one project holds, as rows in memory. Nothing here touches
+    the database, so it runs before the server is emptied: a mistake in a
+    spec or in the generator stops the run while yesterday's data is still
+    there. A person is an email address until the insert."""
+    members = member_emails(p)
     project_admin = members[0]
 
     sites, cameras, deployments = generate_layout(p, rng)
-    images, detections, classifications = generate_all_data(
-        p, deployments, cameras, rng, photos
-    )
+    images, detections, classifications = generate_all_data(p, deployments, cameras, rng, photos)
     curate_first_page(p, images, detections, classifications, deployments, photos, rng)
     observations = generate_curation_and_observations(
         p, images, detections, classifications, members, rng
@@ -2199,51 +2239,72 @@ def populate_project(session: Session, storage: StorageClient, p: DemoProject, p
         p, job_uuid, bulk_cam_index, win_start, win_end, on_card, project_admin
     )
 
-    health_reports = generate_health_reports(p, cameras, rng)
-    rejections = generate_rejections(p, cameras, rng)
-    reminders = generate_reminders(p, project_admin)
-    visits, tasks = generate_service(p, cameras, members, visitor_id, rng)
+    visits, tasks = generate_service(p, cameras, members, rng)
     hidden = hide_a_few(images, rng)
     documents = demo_documents(p)
-    # The visitor does the planning of their own tasks too, so they are in
-    # the list of people a line can name.
-    activity = generate_activity(
-        p, {**people, visitor_id: DEMO_VISITOR_EMAIL}, images, observations, hidden,
-        visits, tasks, bulk_job, cameras, documents, rng,
-    )
-
-    counts = {
-        "sites": len(sites), "cameras": len(cameras), "deployments": len(deployments),
-        "images": len(images), "detections": len(detections),
-        "classifications": len(classifications), "observations": len(observations),
-        "health reports": len(health_reports),
+    return {
+        "sites": sites, "cameras": cameras, "deployments": deployments,
+        "images": images, "detections": detections, "classifications": classifications,
+        "observations": observations, "bulk_job": bulk_job,
+        "health_reports": generate_health_reports(p, cameras, rng),
+        "rejections": generate_rejections(p, cameras, rng),
+        "reminders": generate_reminders(p, project_admin),
+        "visits": visits, "tasks": tasks, "documents": documents,
+        "activity": generate_activity(
+            p, members, images, observations, hidden, visits, tasks, bulk_job, cameras, documents, rng,
+        ),
     }
 
-    # Insert in foreign key order. The big inserts commit per chunk, so
-    # Postgres never holds one transaction of a hundred thousand rows.
-    site_key_to_id = insert_sites(session, sites, project_id)
+
+def people_to_ids(rows: list, ids: dict, *fields: str) -> None:
+    """Replace the email address in the named fields by the user's id."""
+    for row in rows:
+        for field in fields:
+            if row[field] is not None:
+                row[field] = ids[row[field]]
+
+
+def insert_project_rows(session: Session, storage: StorageClient, p: DemoProject, built: dict,
+                        photos: dict, visitor_id: int, admin_id: int) -> None:
+    """Write what build_project made. In foreign key order; the big inserts
+    commit per chunk, so Postgres never holds one transaction of a hundred
+    thousand rows."""
+    project_id = insert_project(session, p)
+    set_project_image(session, storage, p, project_id, photos)
+    ids = insert_members(session, p, project_id, visitor_id, admin_id)
+    ids[DEMO_VISITOR_EMAIL] = visitor_id
+    project_admin = ids[member_emails(p)[0]]
+
+    people_to_ids(built["images"], ids, "verified_by", "liked_by", "needs_review_by")
+    people_to_ids(built["observations"] + built["reminders"] + [built["bulk_job"]], ids, "created_by")
+    people_to_ids(built["visits"], ids, "performed_by", "created_by")
+    people_to_ids(built["tasks"], ids, "assigned_to", "created_by")
+    people_to_ids(built["activity"], ids, "actor_user_id")
+
+    cameras = built["cameras"]
+    site_key_to_id = insert_sites(session, built["sites"], project_id)
     cam_index_to_id = insert_cameras(session, storage, p, cameras, project_id, photos)
-    dep_key_to_id = insert_deployments(session, deployments, cam_index_to_id, site_key_to_id)
-    job_uuid_to_id = insert_bulk_jobs(session, [bulk_job], project_id, cam_index_to_id)
+    dep_key_to_id = insert_deployments(session, built["deployments"], cam_index_to_id, site_key_to_id)
+    job_uuid_to_id = insert_bulk_jobs(session, [built["bulk_job"]], project_id, cam_index_to_id)
     device_to_cam_id = {cam["device_id"]: cam_index_to_id[cam["index"]] for cam in cameras}
     session.commit()
 
     image_uuid_to_id = insert_images_batch(
-        session, images, cam_index_to_id, dep_key_to_id, job_uuid_to_id
+        session, built["images"], cam_index_to_id, dep_key_to_id, job_uuid_to_id
     )
-    old_to_new_det = insert_detections_batch(session, detections, image_uuid_to_id, images)
-    insert_classifications_batch(session, classifications, old_to_new_det)
+    old_to_new_det = insert_detections_batch(session, built["detections"], image_uuid_to_id, built["images"])
+    insert_classifications_batch(session, built["classifications"], old_to_new_det)
     set_last_photo_of_deployments(session, cam_index_to_id)
-    insert_human_observations(session, observations, image_uuid_to_id)
-    insert_health_reports_batch(session, health_reports, cam_index_to_id)
+    insert_human_observations(session, built["observations"], image_uuid_to_id)
+    insert_health_reports_batch(session, built["health_reports"], cam_index_to_id)
     update_camera_latest_fields(session, cam_index_to_id, cameras)
-    insert_rejections(session, rejections, project_id, device_to_cam_id)
-    insert_reminders(session, reminders, project_id)
-    insert_project_documents(session, storage, documents, project_id, project_admin)
-    insert_service(session, visits, tasks, cam_index_to_id)
-    insert_activity(session, p, project_id, activity)
+    insert_rejections(session, built["rejections"], project_id, device_to_cam_id)
+    insert_reminders(session, built["reminders"], project_id)
+    insert_project_documents(session, storage, built["documents"], project_id, project_admin)
+    insert_service(session, built["visits"], built["tasks"], cam_index_to_id)
+    insert_notification_rules(session, p, project_id, visitor_id)
+    insert_activity(session, p, project_id, built["activity"])
     session.commit()
-    return counts
 
 
 def main():
@@ -2252,31 +2313,37 @@ def main():
     engine = create_engine(settings.database_url, pool_pre_ping=True)
     storage = StorageClient()
 
-    # The photos first: a photo that cannot be fetched stops the run here,
-    # while the server still holds yesterday's data.
-    print("[1/3] Seed photos...")
+    # The photos and the rows first: a photo that cannot be fetched or a
+    # mistake in a project stops the run here, while the server still holds
+    # yesterday's data.
+    print("[1/3] Seed photos and the rows of each project...")
     photos = {p.key: seed_photos(storage, p) for p in DEMO_PROJECTS}
+    # A seed per project, so a change to one leaves the others as they were.
+    built = {
+        p.key: build_project(p, photos[p.key], Random(RANDOM_SEED + number))
+        for number, p in enumerate(DEMO_PROJECTS)
+    }
 
     print("[2/3] Emptying the server...")
     wipe_everything(engine, storage, settings)
 
-    print("[3/3] Building the projects...")
+    print("[3/3] Writing the projects...")
     with Session(engine) as session:
         insert_server_settings(session)
         admin_id = insert_user(session, SEED_ADMIN_EMAIL, superuser=True)
         visitor_id = insert_user(session, DEMO_VISITOR_EMAIL)
         session.commit()
 
-        for number, p in enumerate(DEMO_PROJECTS):
-            # A seed per project, so a change to one leaves the others as they were.
-            counts = populate_project(
-                session, storage, p, photos[p.key], visitor_id, admin_id,
-                Random(RANDOM_SEED + number),
-            )
-            print(f"   {p.name}: " + ", ".join(f"{n} {what}" for what, n in counts.items()))
+        for p in DEMO_PROJECTS:
+            rows = built.pop(p.key)
+            insert_project_rows(session, storage, p, rows, photos[p.key], visitor_id, admin_id)
+            print(f"   {p.name}: " + ", ".join(
+                f"{len(rows[what])} {what}" for what in ("sites", "cameras", "images", "detections")
+            ))
+            del rows
             gc.collect()
 
-    print(f"Done. The data runs to {DATE_END}.")
+    print(f"Done. The data runs to {NOW:%Y-%m-%d %H:%M}.")
 
 
 if __name__ == "__main__":

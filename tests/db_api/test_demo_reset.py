@@ -5,6 +5,7 @@ real database, because the wipe is one TRUNCATE over every table and the
 projects are written with SQL.
 """
 import io
+import json
 import os
 import sys
 from dataclasses import replace
@@ -25,6 +26,7 @@ import populate_demo_data as demo  # noqa: E402
 from demo_projects import DEMO_PROJECTS, EMPTY_SCENE  # noqa: E402
 from shared.classification_models import CLASSIFICATION_MODELS, SPECIESNET  # noqa: E402
 from shared.database import engine  # noqa: E402
+from shared.camera_status import LOW_BATTERY_PERCENT, SD_NEARLY_FULL_PERCENT  # noqa: E402
 from shared.storage import BUCKET_RAW_IMAGES  # noqa: E402
 from utils.activity import ACTIONS  # noqa: E402
 
@@ -82,16 +84,31 @@ def small(p):
 
 
 def photos_of(server, p) -> dict:
-    """What seed_photos returns, without fetching anything."""
+    """What seed_photos returns, without fetching anything: per label a photo
+    of one animal, and a photo of two for a species that is seen together."""
+    one, two = [0.1, 0.2, 0.3, 0.4], [0.5, 0.2, 0.3, 0.4]
     result = {}
     for label in p.photos:
         path = f"{demo.SEED_PREFIX}{p.key}/{label}_1.jpg"
         server.storage.objects[(BUCKET_RAW_IMAGES, path)] = jpeg()
-        result[label] = [{
-            "width": 64, "height": 48, "storage_path": path,
-            "thumbnail_path": path, "bbox": [0.1, 0.2, 0.3, 0.4],
-        }]
+        photo = {"width": 64, "height": 48, "storage_path": path, "thumbnail_path": path}
+        result[label] = [{**photo, "boxes": [one]}]
+        if p.species.get(label, {}).get("group"):
+            result[label].append({**photo, "boxes": [one, two]})
+    result[EMPTY_SCENE] = [{**result[EMPTY_SCENE][0], "boxes": []}]
     return result
+
+
+def test_the_rows_are_made_without_the_database():
+    """The reset builds every project before it empties the server, so a
+    mistake in a project stops it while yesterday's data is still there.
+    That only holds while building needs no database and no stored file."""
+    p = small(DEMO_PROJECTS[0])
+    fake = SimpleNamespace(storage=SimpleNamespace(objects={}))
+    built = demo.build_project(p, photos_of(fake, p), Random(1))
+    assert len(built["images"]) > 100
+    # A person is an address until the insert gives it an id.
+    assert {im["verified_by"] for im in built["images"] if im["is_verified"]} <= set(demo.member_emails(p))
 
 
 def test_it_refuses_a_server_that_is_no_demo(server):
@@ -143,9 +160,9 @@ def test_a_project_is_built_whole(server, spec):
         demo.insert_server_settings(session)
         admin = demo.insert_user(session, demo.SEED_ADMIN_EMAIL, superuser=True)
         visitor = demo.insert_user(session, demo.DEMO_VISITOR_EMAIL)
-        counts = demo.populate_project(
-            session, server.storage, p, photos_of(server, p), visitor, admin, Random(1),
-        )
+        photos = photos_of(server, p)
+        built = demo.build_project(p, photos, Random(1))
+        demo.insert_project_rows(session, server.storage, p, built, photos, visitor, admin)
 
     project = rows("SELECT id, name, classification_model, image_path FROM projects")
     assert [(r.name, r.classification_model) for r in project] == [(p.name, p.model)]
@@ -153,11 +170,14 @@ def test_a_project_is_built_whole(server, spec):
     assert (server.covers / project[0].image_path).is_file()
 
     assert scalar("SELECT count(*) FROM cameras WHERE project_id = :p", p=project_id) == p.cameras
-    assert scalar("SELECT count(*) FROM images") == counts["images"] > 100
+    assert scalar("SELECT count(*) FROM images") == len(built["images"]) > 100
     assert scalar("SELECT count(*) FROM images WHERE deployment_id IS NULL") == 0
     # The SD card upload holds photos the camera has, of one camera.
     assert scalar("SELECT count(DISTINCT camera_id) FROM images WHERE origin = 'bulk'") == 1
-    assert scalar("SELECT max(captured_at)::date >= current_date FROM images")
+    # The data runs up to now and not past it.
+    assert scalar("SELECT max(captured_at) > :now - interval '2 days' FROM images", now=demo.NOW)
+    assert scalar("SELECT count(*) FROM images WHERE captured_at > :now", now=demo.NOW) == 0
+    assert scalar("SELECT count(*) FROM camera_health_reports WHERE reported_at > :now", now=demo.NOW) == 0
 
     # Every label on a photo is one of the project's own.
     seen = {r.species for r in rows("SELECT DISTINCT species FROM classifications")}
@@ -202,6 +222,27 @@ def test_a_project_is_built_whole(server, spec):
         JOIN deployments d ON d.id = i.deployment_id GROUP BY d.site_id
     """)
     assert min(r.species for r in per_site) < len(p.species)
+
+    # The Cameras page has something to show: two cameras that went silent
+    # (a third can be in a gap by chance), one with a low battery and one
+    # with a nearly full card.
+    assert scalar("""
+        SELECT count(*) FROM cameras c WHERE c.status = 'active' AND :now - interval '7 days' > (
+            SELECT max(captured_at) FROM images i WHERE i.camera_id = c.id
+        )
+    """, now=demo.NOW) >= 2
+    assert scalar("SELECT count(*) FROM cameras WHERE battery_percent < :limit", limit=LOW_BATTERY_PERCENT) == 1
+    assert scalar(
+        "SELECT count(*) FROM cameras WHERE (config->'last_health_report'->>'sd_utilization_percentage')::float > :limit",
+        limit=SD_NEARLY_FULL_PERCENT,
+    ) == 1
+
+    # The visitor's own alerts and report, and the species of the area.
+    assert scalar("SELECT count(*) FROM detection_alert_rules WHERE created_by_user_id = :v", v=visitor) == len(p.alerts)
+    assert scalar("SELECT count(*) FROM scheduled_report_rules WHERE created_by_user_id = :v", v=visitor) == 1
+    assert scalar("SELECT included_species::text FROM projects WHERE id = :p", p=project_id) == (
+        json.dumps(p.included_species) if p.included_species else None
+    )
 
     # Service work and a log that only holds actions the app knows.
     assert scalar("SELECT count(*) FROM camera_maintenance_events") == len(p.visits)

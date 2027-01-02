@@ -40,17 +40,20 @@ def test_every_label_is_one_the_model_gives(p):
         assert set(p.species) <= set(p.taxonomy.values())
     else:
         assert p.taxonomy is None
-        assert set(p.species) <= set(class_labels(p.model))
+        assert set(p.species) <= set(p.included_species) <= set(class_labels(p.model))
 
 
 @projects
 def test_every_species_has_photos_with_a_box(p):
     assert set(p.photos) == set(p.species) | {EMPTY_SCENE}
-    for label in p.species:
-        assert p.photos[label], label
+    for label, cfg in p.species.items():
+        numbers = [len(photo["boxes"]) for photo in p.photos[label]]
+        assert 1 in numbers, f"{label} needs a photo of one animal"
+        # A group photo only makes sense for a species that is seen together.
+        assert max(numbers) == 1 or cfg.get("group"), label
         for photo in p.photos[label]:
-            x, y, width, height = photo["bbox"]
-            assert 0 <= x and 0 <= y and x + width <= 1.001 and y + height <= 1.001, (label, photo)
+            for x, y, width, height in photo["boxes"]:
+                assert 0 <= x and 0 <= y and x + width <= 1.001 and y + height <= 1.001, (label, photo)
     assert p.photos[EMPTY_SCENE]
     for photos in p.photos.values():
         assert all(photo["url"].startswith("https://") and photo["source"] for photo in photos)
@@ -59,6 +62,9 @@ def test_every_species_has_photos_with_a_box(p):
 @projects
 def test_the_rest_of_a_spec_points_at_its_species(p):
     assert set(p.alert_species) <= set(p.species)
+    for rule in p.alerts:
+        assert set(rule["species"]) <= set(p.species) | {"person", "vehicle"}
+        assert ("hour_from" in rule) == ("hour_to" in rule)
     assert set(p.threshold_overrides) <= set(p.species)
     assert set(p.confusion) | set(p.confusion.values()) <= set(p.species)
     assert abs(sum(cfg["weight"] for cfg in p.species.values()) - 1) < 0.01

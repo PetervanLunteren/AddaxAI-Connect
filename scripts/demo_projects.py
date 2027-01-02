@@ -44,12 +44,17 @@ class DemoProject:
     # ({season: multiplier}), confidence ((low, high) of the model) and group
     # ("small" or "large" for animals that are seen together).
     species: dict
-    photos: dict        # label -> [{url, source, bbox}], and EMPTY_SCENE -> [{url, source}]
+    # label -> [{url, source, boxes}], one box per animal on the photo, and
+    # EMPTY_SCENE -> [{url, source}]. A photo with several boxes is a group.
+    photos: dict
     confusion: dict     # label -> the label a person sometimes corrects it to
     site_names: list    # at least twice the number of cameras
     habitats: dict      # zone -> habitat of a site there
     threshold_overrides: dict   # label -> its own classification threshold
     alert_species: list         # the species the project cares most about
+    # The visitor's detection alerts: species (labels, or person and vehicle),
+    # and optionally hour_from with hour_to, min_group_size, cooldown_minutes.
+    alerts: list
     reminders: list     # (days from today, message)
     # Service work, with the actions of services/api/routers/service.py, and
     # a short note as someone writes it in the field.
@@ -57,6 +62,9 @@ class DemoProject:
     tasks: list         # still open: (due in days, [actions], note), negative is overdue
     bulk_filename: str  # the name of the SD card upload that is shown as done
     taxonomy: Optional[dict] = None  # SpeciesNet only: latin name -> label
+    # Fixed models only: the classes that live in the area, as a project
+    # admin picks them in the settings. The model chooses among these.
+    included_species: Optional[list] = None
 
 
 NETHERLANDS = DemoProject(
@@ -119,6 +127,17 @@ NETHERLANDS = DemoProject(
     },
     threshold_overrides={"wolf": 0.4, "bird": 0.6},
     alert_species=["wolf", "wild_boar"],
+    alerts=[
+        {"species": ["wolf"]},
+        {"species": ["wild_boar"], "min_group_size": 3, "cooldown_minutes": 60},
+        {"species": ["person"], "hour_from": 22, "hour_to": 5},
+    ],
+    # What a ranger on the Veluwe can meet, grazers of the heath included.
+    included_species=[
+        "badger", "bird", "cat", "cow", "dog", "equid", "fallow_deer", "fox", "hedgehog",
+        "lagomorph", "micromammal", "mouflon", "mustelid", "red_deer", "roe_deer", "sheep",
+        "squirrel", "wild_boar", "wolf",
+    ],
     reminders=[
         (6, "Swap SD cards and check batteries on the northern cameras."),
         (19, "Quarterly export for the province biodiversity report."),
@@ -190,6 +209,20 @@ AUSTRALIA = DemoProject(
     },
     threshold_overrides={"quoll_sp": 0.4},
     alert_species=["dingo", "quoll_sp"],
+    alerts=[
+        {"species": ["quoll_sp"]},
+        {"species": ["dingo"], "min_group_size": 2},
+        {"species": ["red_fox"], "cooldown_minutes": 120},
+    ],
+    # The forest animals of eastern New South Wales among the model's classes.
+    included_species=[
+        "dingo", "red_fox", "domestic_cat", "quoll_sp", "lace_goanna", "brushtail_possum_sp",
+        "ring-tailed_possum_sp", "glider_sp", "koala", "swamp_wallaby", "red-necked_wallaby",
+        "red-legged_pademelon", "grey_kangaroo_sp", "long-nosed_potoroo", "long-nosed_bandicoot_sp",
+        "short-beaked_echidna", "wombat_sp", "bush_rat", "black_rat", "hare_and_rabbit_sp", "pig",
+        "deer_sp", "cattle", "australian_brush-turkey", "kookaburra_sp", "australian_magpie",
+        "currawong_sp", "parrot_sp", "small_bird_sp", "bluetongue_sp", "skink_sp",
+    ],
     reminders=[
         (5, "Swap the batteries on the ridge cameras before the long weekend."),
         (23, "Send the quoll records of this quarter to the parks office."),
@@ -267,6 +300,11 @@ SOUTH_AFRICA = DemoProject(
     },
     threshold_overrides={"leopard": 0.4, "lion": 0.4},
     alert_species=["lion", "leopard", "african elephant"],
+    alerts=[
+        {"species": ["lion", "leopard"]},
+        {"species": ["african elephant"], "cooldown_minutes": 60},
+        {"species": ["person"], "hour_from": 19, "hour_to": 5},
+    ],
     reminders=[
         (4, "Check the camera at the waterhole, elephants pushed the pole last month."),
         (21, "Send the predator sightings of this quarter to the reserve manager."),
