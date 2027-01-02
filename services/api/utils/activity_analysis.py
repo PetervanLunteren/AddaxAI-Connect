@@ -224,10 +224,15 @@ def classify_diel(
         night = max(0.0, 1.0 - day)
         density_by_phase = {"day": day, "night": night, "twilight": 0.0}
     else:
-        day_mask = (grid_hours >= sun_bands.sunrise) & (grid_hours < sun_bands.sunset)
+        def _in_window(hours: np.ndarray, start: float, end: float) -> np.ndarray:
+            if start <= end:
+                return (hours >= start) & (hours < end)
+            return (hours >= start) | (hours < end)
+
+        day_mask = _in_window(grid_hours, sun_bands.sunrise, sun_bands.sunset)
         twilight_mask = (
-            ((grid_hours >= sun_bands.dawn) & (grid_hours < sun_bands.sunrise))
-            | ((grid_hours >= sun_bands.sunset) & (grid_hours < sun_bands.dusk))
+            _in_window(grid_hours, sun_bands.dawn, sun_bands.sunrise)
+            | _in_window(grid_hours, sun_bands.sunset, sun_bands.dusk)
         )
         day = float(density[day_mask].sum() * dx)
         twilight = float(density[twilight_mask].sum() * dx)
