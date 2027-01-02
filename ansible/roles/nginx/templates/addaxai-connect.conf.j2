@@ -22,6 +22,26 @@
 
 {% endif %}
 {% endmacro %}
+{#
+  The page for when the app does not answer. An update stops the containers
+  for a few minutes, and nginx then has nobody to pass a request to: a 502
+  or a 504. The catch-all location below turns those two into a 503 "back
+  soon" with this page, which nginx serves by itself.
+
+  Only those two, and only for the web app: a 503 the app gives itself is
+  never hidden, and the API keeps its own errors, which the open app and
+  the clients of the public API already handle. The location has its own
+  add_header, so the security headers of the server block are not on this
+  one page, which holds no script and no link.
+#}
+{% macro maintenance_page() %}
+    location = /maintenance.html {
+        internal;
+        root /var/www/addaxai-maintenance;
+        add_header Retry-After 120 always;
+    }
+
+{% endmacro %}
 
 # Rate limiting zones
 # Increased from 100r/m to 600r/m (10 requests per second) for better user experience with concurrent thumbnail loading
@@ -51,7 +71,7 @@ server {
     # Serve application over HTTP
     client_max_body_size 100M;
 
-{{ visitor_wall() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
+{{ visitor_wall() }}{{ maintenance_page() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
     location /auth/ {
         limit_req zone=auth_limit burst=5 nodelay;
 
@@ -100,6 +120,8 @@ server {
         # Support for SPA routing
         proxy_intercept_errors on;
         error_page 404 = @frontend;
+        # The app does not answer, see maintenance_page above
+        error_page 502 504 =503 /maintenance.html;
     }
 
     location @frontend {
@@ -223,7 +245,7 @@ server {
 
     client_max_body_size 100M;
 
-{{ visitor_wall() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
+{{ visitor_wall() }}{{ maintenance_page() }}    # Auth endpoints - stricter rate limiting (before frontend catch-all)
     location /auth/ {
         limit_req zone=auth_limit burst=5 nodelay;
 
@@ -272,6 +294,8 @@ server {
         # Support for SPA routing
         proxy_intercept_errors on;
         error_page 404 = @frontend;
+        # The app does not answer, see maintenance_page above
+        error_page 502 504 =503 /maintenance.html;
     }
 
     location @frontend {

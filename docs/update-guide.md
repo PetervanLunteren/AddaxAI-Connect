@@ -68,6 +68,8 @@ bash scripts/update-database.sh
 
 The app stops while the database migrates, about a minute, and starts again
 after. Photos that arrive in that minute wait and are taken in when it starts.
+Someone who opens the web app in that minute sees a page that says an update
+is running. It reloads by itself, so the app comes back without a click.
 If this step fails, the app stays down until you fix the cause and run it again.
 
 Watch the output. Most update problems show up here.

@@ -13,21 +13,29 @@
     state: absent
   notify: restart nginx
 
-- name: Create placeholder directory
+# The page nginx shows while the app does not answer, see maintenance_page
+# in the config template.
+- name: Create the folder of the maintenance page
   file:
-    path: /var/www/addaxai-placeholder
+    path: /var/www/addaxai-maintenance
     state: directory
     owner: www-data
     group: www-data
     mode: '0755'
 
-- name: Create placeholder HTML page
-  template:
-    src: placeholder.html.j2
-    dest: /var/www/addaxai-placeholder/index.html
+- name: Install the maintenance page
+  copy:
+    src: maintenance.html
+    dest: /var/www/addaxai-maintenance/maintenance.html
     owner: www-data
     group: www-data
     mode: '0644'
+
+# A "work in progress" page from the first days, which no config ever served.
+- name: Remove the old placeholder page
+  file:
+    path: /var/www/addaxai-placeholder
+    state: absent
 
 - name: Check if SSL certificate exists
   stat:
